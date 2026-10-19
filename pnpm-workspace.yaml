@@ -1,5 +1,11 @@
 packages:
     - '.'
 
+allowBuilds:
+    bcrypto: false
+    bstring: false
+    tiny-secp256k1: false
+    unrs-resolver: true
+
 publicHoistPattern:
     - '@inertiajs/core'
