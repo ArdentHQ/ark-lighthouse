@@ -10,14 +10,6 @@ enum UserRole: string
     case User = 'user';
 
     /**
-     * Get the display label for the role.
-     */
-    public function label(): string
-    {
-        return ucfirst($this->value);
-    }
-
-    /**
      * Get all the permissions for this role.
      *
      * @return array<UserPermission>
