@@ -4,8 +4,8 @@ import { ClaimStepBar } from '@/components/claim/claim-step-bar';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { HighlightedText } from '@/components/highlighted-text';
-import { home } from '@/routes';
 import type { ClaimableDelegate, ClaimChallenge } from '@/types';
+import { home } from '@/routes';
 
 type DelegateClaimProperties = {
     delegate: ClaimableDelegate;
