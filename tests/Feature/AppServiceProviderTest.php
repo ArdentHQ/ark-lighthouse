@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\UserPermission;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password;
 
 it('requires strong, uncompromised passwords in production', function () {
@@ -22,3 +25,15 @@ it('falls back to the framework password defaults outside production', function 
         'uncompromised' => false,
     ]);
 });
+
+it('grants admins every user permission', function (UserPermission $permission) {
+    $user = User::factory()->admin()->create();
+
+    expect(Gate::forUser($user)->allows($permission->value))->toBeTrue();
+})->with(UserPermission::cases());
+
+it('denies regular users every user permission', function (UserPermission $permission) {
+    $user = User::factory()->create();
+
+    expect(Gate::forUser($user)->allows($permission->value))->toBeFalse();
+})->with(UserPermission::cases());

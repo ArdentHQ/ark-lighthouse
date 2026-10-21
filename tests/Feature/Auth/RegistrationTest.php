@@ -23,3 +23,18 @@ it('new users can register', function () {
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
 });
+
+it('registers new users as regular users even when a role is submitted', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+        'role' => 'admin',
+    ]);
+
+    $this->assertDatabaseHas('users', [
+        'email' => 'test@example.com',
+        'role' => 'user',
+    ]);
+});
