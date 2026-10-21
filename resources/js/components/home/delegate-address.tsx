@@ -11,7 +11,7 @@ type DelegateAddressProperties = {
 };
 
 const iconButtonClassName =
-    'flex cursor-pointer rounded p-1 text-gray-700 outline-none hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
 
 export function DelegateAddress({
     delegate,

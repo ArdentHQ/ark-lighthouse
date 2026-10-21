@@ -121,7 +121,7 @@ function DelegatesTableHeader({
                         })}
                         preserveScroll
                         aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
-                        className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
                     >
                         Rank
                         <span className="flex shrink-0 p-1">
@@ -191,7 +191,7 @@ function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
             <td className="py-3 pl-6 align-top text-gray-700">
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 group-hover:opacity-100"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100"
                 />
                 <span
                     aria-hidden="true"
@@ -276,7 +276,7 @@ function DelegateClaimButton() {
     return (
         <button
             type="button"
-            className="cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+            className="cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
         >
             Claim
         </button>

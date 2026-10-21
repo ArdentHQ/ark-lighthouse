@@ -34,7 +34,7 @@ export function PublicHeader() {
                     <Button
                         asChild
                         variant="outline"
-                        className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none hover:bg-blue-100 hover:text-blue-600"
+                        className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none transition-default hover:bg-blue-100 hover:text-blue-600"
                     >
                         <Link
                             href={home()}
@@ -56,7 +56,7 @@ export function PublicHeader() {
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                         aria-label="Open menu"
-                        className="flex cursor-pointer rounded p-1 outline-none hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
+                        className="flex cursor-pointer rounded p-1 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
                     >
                         <span className="flex size-4 items-center justify-center">
                             <img
@@ -96,7 +96,7 @@ export function PublicHeader() {
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
                 <Button
                     asChild
-                    className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none hover:bg-blue-600/90"
+                    className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700"
                 >
                     {auth.user ? (
                         <Link href={dashboard()}>Dashboard</Link>

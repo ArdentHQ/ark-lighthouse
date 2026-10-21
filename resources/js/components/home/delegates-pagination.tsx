@@ -68,7 +68,7 @@ export function DelegatesPagination({
                             <SelectItem
                                 key={option}
                                 value={String(option)}
-                                className="cursor-pointer justify-center rounded px-3 py-2 text-gray-700 focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden"
+                                className="cursor-pointer justify-center rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden"
                             >
                                 {option}
                             </SelectItem>
@@ -168,7 +168,7 @@ function DelegatesPaginationLink({
             aria-label={label}
             className={cn(
                 baseClassName,
-                'cursor-pointer bg-blue-100 text-blue-600 outline-none hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                'cursor-pointer bg-blue-100 text-blue-600 outline-none transition-default hover:bg-blue-700 hover:text-white focus-visible:ring-3 focus-visible:ring-blue-600/50',
                 className,
             )}
         >
