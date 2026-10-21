@@ -17,6 +17,9 @@ it('seeds the ardent developers as admins', function () {
         'sam@ardenthq.com',
         'shahin@ardenthq.com',
     ]);
+
+    expect(User::where('email', 'alex@ardenthq.com')->first()->isAdmin())->toBeTrue()
+        ->and(User::where('email', 'user@example.com')->first()->isAdmin())->toBeFalse();
 });
 
 it('seeds a regular user that can log in with the default password', function () {
