@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
-import { ChevronDownIcon } from '@/components/icons/chevron-down-icon';
+import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import {
     Select,
     SelectContent,
@@ -100,7 +100,7 @@ export function DelegatesPagination({
                     label="Previous page"
                     className="max-sm:order-3"
                 >
-                    <ChevronDownIcon className="rotate-90" />
+                    <ChevronDownIcon aria-hidden="true" className="rotate-90" />
                 </DelegatesPaginationLink>
                 <span className="col-span-4 rounded bg-blue-100 px-3 py-2 text-center text-base leading-5 font-semibold text-blue-600 max-sm:order-1">
                     Page {currentPage} of {lastPage}
@@ -110,7 +110,10 @@ export function DelegatesPagination({
                     label="Next page"
                     className="max-sm:order-4"
                 >
-                    <ChevronDownIcon className="-rotate-90" />
+                    <ChevronDownIcon
+                        aria-hidden="true"
+                        className="-rotate-90"
+                    />
                 </DelegatesPaginationLink>
                 <DelegatesPaginationLink
                     href={isLastPage ? null : delegates.links.last}

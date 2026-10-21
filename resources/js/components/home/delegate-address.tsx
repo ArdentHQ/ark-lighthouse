@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
-import { CopyIcon } from '@/components/icons/copy-icon';
-import { ExternalLinkIcon } from '@/components/icons/external-link-icon';
+import CopyIcon from '@/../images/icons/copy.svg?react';
+import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
@@ -38,7 +38,7 @@ export function DelegateAddress({
                     className={iconButtonClassName}
                 >
                     <span className="flex size-4 items-center justify-center">
-                        <CopyIcon className="-scale-x-100" />
+                        <CopyIcon aria-hidden="true" className="-scale-x-100" />
                     </span>
                 </button>
                 <a
@@ -49,7 +49,7 @@ export function DelegateAddress({
                     className={iconButtonClassName}
                 >
                     <span className="flex size-4 items-center justify-center">
-                        <ExternalLinkIcon />
+                        <ExternalLinkIcon aria-hidden="true" />
                     </span>
                 </a>
             </span>
