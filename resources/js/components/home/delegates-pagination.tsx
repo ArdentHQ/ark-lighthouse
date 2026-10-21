@@ -56,7 +56,7 @@ export function DelegatesPagination({
                 >
                     <SelectTrigger
                         aria-labelledby="delegates-per-page-label delegates-per-page-suffix"
-                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:bg-white dark:hover:bg-white [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
                     >
                         <SelectValue />
                     </SelectTrigger>

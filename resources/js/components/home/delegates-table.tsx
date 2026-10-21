@@ -140,12 +140,15 @@ function DelegatesTableHeader({
                 <th scope="col" className="py-2 font-semibold lg:w-44">
                     Delegate
                 </th>
-                <th scope="col" className="w-36 py-2 font-semibold lg:w-47">
+                <th
+                    scope="col"
+                    className="w-36 py-2 font-semibold lg:w-40 xl:w-47"
+                >
                     Status
                 </th>
                 <th
                     scope="col"
-                    className="w-82 py-2 font-semibold max-lg:hidden"
+                    className="w-62 py-2 font-semibold max-lg:hidden xl:w-82"
                 >
                     Address
                 </th>
