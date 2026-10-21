@@ -1,0 +1,79 @@
+import { Head, Link } from '@inertiajs/react';
+import arrowDownIcon from '@/../images/icons/arrow-down.svg';
+import { ClaimStepBar } from '@/components/claim/claim-step-bar';
+import { DelegateSummary } from '@/components/claim/delegate-summary';
+import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
+import { HighlightedText } from '@/components/highlighted-text';
+import { home } from '@/routes';
+import type { ClaimableDelegate, ClaimChallenge } from '@/types';
+
+type DelegateClaimProperties = {
+    delegate: ClaimableDelegate;
+    challenge: ClaimChallenge;
+};
+
+export default function DelegateClaim({
+    delegate,
+    challenge,
+}: DelegateClaimProperties) {
+    return (
+        <>
+            <Head title={`Claim ${delegate.username}`} />
+
+            <div className="mx-auto flex w-full max-w-300 flex-col gap-2">
+                <div className="flex flex-col gap-8">
+                    <Link
+                        href={home()}
+                        className="inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <img
+                            src={arrowDownIcon}
+                            alt=""
+                            width={10}
+                            height={10}
+                            className="rotate-90"
+                        />
+                        Back to Delegates
+                    </Link>
+
+                    <div className="flex flex-col gap-4">
+                        <div className="flex flex-col gap-1">
+                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 sm:text-4xl sm:leading-13">
+                                <HighlightedText>Claim</HighlightedText>
+                                Delegate
+                            </h1>
+                            <p className="text-sm leading-5 font-medium text-gray-700">
+                                Verify that you operate this delegate to get
+                                alerts for missed blocks, required node
+                                upgrades, and security advisories.
+                            </p>
+                        </div>
+
+                        <DelegateSummary delegate={delegate} />
+                    </div>
+                </div>
+
+                <span
+                    aria-hidden="true"
+                    className="mx-auto h-4 w-px bg-gray-300"
+                />
+
+                {challenge.isVerified ? (
+                    <ClaimStepBar
+                        number={1}
+                        title="Ownership verified"
+                        isCompleted
+                    />
+                ) : (
+                    <VerifyOwnershipStep
+                        key={challenge.message}
+                        delegate={delegate}
+                        challenge={challenge}
+                    />
+                )}
+                <ClaimStepBar number={2} title="Create your account" />
+                <ClaimStepBar number={3} title="Verify your email" />
+            </div>
+        </>
+    );
+}
