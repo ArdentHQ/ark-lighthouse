@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Jobs\SyncDelegates;
 use App\Models\Delegate;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 
@@ -19,6 +21,18 @@ function delegatesPage(array $delegates, ?string $next = null): array
     return [
         'meta' => ['next' => $next],
         'data' => $delegates,
+    ];
+}
+
+/**
+ * @return array<string, PromiseInterface>
+ */
+function nodeConfiguration(int $activeDelegates = 51): array
+{
+    return [
+        'https://api.ark.io/api/node/configuration' => Http::response([
+            'data' => ['constants' => ['activeDelegates' => $activeDelegates]],
+        ]),
     ];
 }
 
@@ -44,6 +58,7 @@ function apiDelegate(string $username, ?int $rank, bool $isResigned = false): ar
 it('should store delegates from every page', function () {
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', 1), apiDelegate('bravo', 2)],
             next: '/delegates?limit=100&page=2',
@@ -67,9 +82,24 @@ it('should store delegates from every page', function () {
     $this->assertDatabaseHas('delegates', ['username' => 'charlie', 'rank' => 3]);
 });
 
+it('should store the active delegate count from the network configuration', function () {
+    Http::preventStrayRequests();
+    Http::fake([
+        ...nodeConfiguration(activeDelegates: 53),
+        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+            [apiDelegate('alpha', 1)],
+        )),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(53);
+});
+
 it('should store resigned delegates without a rank', function () {
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', null, isResigned: true)],
         )),
@@ -94,6 +124,7 @@ it('should update existing delegates instead of duplicating them', function () {
 
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', null, isResigned: true)],
         )),
@@ -110,6 +141,7 @@ it('should update existing delegates instead of duplicating them', function () {
 it('should store a delegate once when it appears on more than one page', function () {
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', 1), apiDelegate('bravo', 2)],
             next: '/delegates?limit=100&page=2',
@@ -130,6 +162,7 @@ it('should keep delegates that are no longer returned by the network', function 
 
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', 1)],
         )),
@@ -142,10 +175,12 @@ it('should keep delegates that are no longer returned by the network', function 
 
 it('should leave existing delegates untouched when a page fails to load', function () {
     $delegate = Delegate::factory()->create(['rank' => 5]);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
 
     Sleep::fake();
     Http::preventStrayRequests();
     Http::fake([
+        ...nodeConfiguration(activeDelegates: 53),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
             [apiDelegate('alpha', 1)],
             next: '/delegates?limit=100&page=2',
@@ -157,6 +192,7 @@ it('should leave existing delegates untouched when a page fails to load', functi
 
     expect(Delegate::count())->toBe(1);
     expect($delegate->fresh()->rank)->toBe(5);
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(51);
 });
 
 it('should be scheduled to run hourly', function () {
