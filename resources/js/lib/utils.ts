@@ -10,3 +10,14 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
     return typeof url === 'string' ? url : url.url;
 }
+
+export function truncateMiddle(
+    value: string,
+    visibleCharacters: number,
+): string {
+    if (value.length <= visibleCharacters * 2) {
+        return value;
+    }
+
+    return `${value.slice(0, visibleCharacters)}...${value.slice(-visibleCharacters)}`;
+}

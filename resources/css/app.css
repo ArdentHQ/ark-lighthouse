@@ -17,6 +17,7 @@
     --color-gray-100: #f7fafb;
     --color-gray-200: #eef3f5;
     --color-gray-300: #dbdee5;
+    --color-gray-500: #a5adb9;
     --color-gray-700: #637282;
     --color-gray-900: #212225;
 
@@ -24,7 +25,12 @@
     --color-blue-100: #e5f0f8;
     --color-blue-200: #bad6f0;
     --color-blue-600: #007dff;
+    --color-blue-700: #075af2;
     --color-blue-800: #0b4dc7;
+
+    --color-green-100: #e2f0e6;
+    --color-green-200: #b0dbbc;
+    --color-green-700: #307845;
 
     --color-red-400: #de5846;
 

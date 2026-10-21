@@ -1,14 +1,31 @@
 import { Head } from '@inertiajs/react';
 import { ClaimDelegateSteps } from '@/components/home/claim-delegate-steps';
+import { DelegatesTable } from '@/components/home/delegates-table';
 import { HomeHero } from '@/components/home/home-hero';
+import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 
-export default function Welcome() {
+type WelcomeProperties = {
+    delegates: PaginatedResource<Delegate>;
+    perPageOptions: number[];
+    direction: SortDirection;
+};
+
+export default function Welcome({
+    delegates,
+    perPageOptions,
+    direction,
+}: WelcomeProperties) {
     return (
         <>
             <Head title="Delegates" />
             <div className="flex flex-col gap-6 md:gap-8">
                 <HomeHero />
                 <ClaimDelegateSteps />
+                <DelegatesTable
+                    delegates={delegates}
+                    perPageOptions={perPageOptions}
+                    direction={direction}
+                />
             </div>
         </>
     );
