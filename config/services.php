@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'ark' => [
+        'api_url' => env('ARK_API_URL', 'https://api.ark.io/api'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

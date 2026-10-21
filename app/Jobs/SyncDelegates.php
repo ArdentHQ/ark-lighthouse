@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use App\Models\Delegate;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+
+class SyncDelegates implements ShouldBeUnique, ShouldQueue
+{
+    use Queueable;
+
+    private const int PAGE_LIMIT = 100;
+
+    /**
+     * The number of seconds after which the job's unique lock will be released.
+     */
+    public int $uniqueFor = 3600;
+
+    /**
+     * Fetch every registered delegate from the network and store them locally.
+     *
+     * All pages are fetched before anything is written so a failed request
+     * leaves the existing delegates untouched. Results are keyed by address
+     * because ranks can shift between page requests, returning a delegate on
+     * more than one page, which a single upsert statement cannot handle.
+     */
+    public function handle(): void
+    {
+        $delegates = [];
+        $page = 1;
+
+        do {
+            $response = $this->client()->get('delegates', [
+                'page' => $page,
+                'limit' => self::PAGE_LIMIT,
+            ]);
+
+            /** @var list<array{username: string, address: string, publicKey: string, rank?: int, isResigned: bool}> $data */
+            $data = $response->json('data');
+
+            foreach ($data as $delegate) {
+                $delegates[$delegate['address']] = [
+                    'username' => $delegate['username'],
+                    'address' => $delegate['address'],
+                    'public_key' => $delegate['publicKey'],
+                    'rank' => $delegate['rank'] ?? null,
+                    'is_resigned' => $delegate['isResigned'],
+                ];
+            }
+
+            $page++;
+        } while ($response->json('meta.next') !== null);
+
+        DB::transaction(function () use ($delegates): void {
+            foreach (array_chunk(array_values($delegates), 500) as $chunk) {
+                Delegate::upsert($chunk, ['address'], ['username', 'public_key', 'rank', 'is_resigned']);
+            }
+        });
+    }
+
+    private function client(): PendingRequest
+    {
+        return Http::baseUrl(config()->string('services.ark.api_url'))
+            ->acceptJson()
+            ->timeout(10)
+            ->retry(3, 1000);
+    }
+}
