@@ -9,8 +9,8 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
+import { home } from '@/routes';
 
 type DelegatesPaginationProperties = {
     delegates: PaginatedResource<Delegate>;
