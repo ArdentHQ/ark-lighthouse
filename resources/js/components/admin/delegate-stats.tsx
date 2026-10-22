@@ -25,10 +25,12 @@ function shareOfTotal(count: number, total: number): string {
 
 function DelegateStat({ label, value, badge }: DelegateStatProperties) {
     return (
-        <div className="flex flex-col gap-1 bg-white px-6 py-3 font-semibold">
-            <dt className="text-sm leading-5 text-gray-700">{label}</dt>
-            <dd className="flex items-center gap-1.5">
-                <span className="text-2xl leading-9 text-gray-900">
+        <div className="flex flex-col gap-0.5 bg-white px-6 py-3 sm:gap-1">
+            <dt className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5 sm:font-semibold">
+                {label}
+            </dt>
+            <dd className="flex items-center gap-1.5 font-semibold">
+                <span className="text-lg leading-7.5 text-gray-900 md:text-2xl md:leading-9">
                     {numberFormatter.format(value)}
                 </span>
                 {badge && (
@@ -43,7 +45,7 @@ function DelegateStat({ label, value, badge }: DelegateStatProperties) {
 
 export function DelegateStats({ stats }: DelegateStatsProperties) {
     return (
-        <dl className="grid gap-px overflow-hidden rounded-xl border border-gray-300 bg-gray-300 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 sm:grid-cols-2 sm:rounded-xl md-lg:grid-cols-4">
             <DelegateStat label="Total delegates" value={stats.total} />
             <DelegateStat
                 label="Claimed delegates"
