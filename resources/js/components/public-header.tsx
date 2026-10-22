@@ -1,4 +1,6 @@
-import { Link, usePage } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import logoutIcon from '@/../images/icons/logout.svg';
 import menuIcon from '@/../images/icons/menu.svg';
 import usersIcon from '@/../images/icons/users.svg';
 import AppLogo from '@/components/app-logo';
@@ -11,13 +13,99 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
-import { dashboard, home, login } from '@/routes';
+import { dashboard, home, login, logout } from '@/routes';
+import { delegates as adminDelegates } from '@/routes/admin';
+
+type NavigationItem = {
+    title: string;
+    href: NonNullable<InertiaLinkProps['href']> | null;
+};
+
+type NavigationItemProperties = {
+    item: NavigationItem;
+    isActive: boolean;
+};
+
+const guestNavigationItems: NavigationItem[] = [
+    { title: 'Delegates', href: home() },
+];
+
+const adminNavigationItems: NavigationItem[] = [
+    { title: 'Overview', href: null },
+    { title: 'Delegates', href: adminDelegates() },
+    { title: 'Releases', href: null },
+];
+
+function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {
+    const className =
+        'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
+
+    if (item.href === null) {
+        return (
+            <span
+                aria-disabled="true"
+                className={cn(className, 'cursor-not-allowed opacity-50')}
+            >
+                {item.title}
+            </span>
+        );
+    }
+
+    return (
+        <Link
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+                className,
+                'outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                isActive &&
+                    'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600',
+            )}
+        >
+            {item.title}
+        </Link>
+    );
+}
+
+function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
+    const className = cn(
+        'mx-1 my-0.5 cursor-pointer rounded-lg px-3 py-2 leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700',
+        isActive &&
+            'bg-gray-200 text-blue-600 focus:bg-gray-200 focus:text-blue-600',
+    );
+
+    if (item.href === null) {
+        return (
+            <DropdownMenuItem disabled className={className}>
+                {item.title}
+            </DropdownMenuItem>
+        );
+    }
+
+    return (
+        <DropdownMenuItem asChild className={className}>
+            <Link href={item.href} aria-current={isActive ? 'page' : undefined}>
+                {item.title}
+            </Link>
+        </DropdownMenuItem>
+    );
+}
 
 export function PublicHeader() {
     const { auth } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
 
-    const isOnDelegates = isCurrentUrl(home());
+    const isAdmin = auth.permissions.canAccessAdmin;
+    const navigationItems = isAdmin
+        ? adminNavigationItems
+        : guestNavigationItems;
+
+    const isActive = (item: NavigationItem): boolean =>
+        item.href !== null && isCurrentUrl(item.href);
+
+    const handleLogout = () => {
+        router.flushAll();
+    };
 
     return (
         <header className="flex h-13 border-b border-gray-300 bg-white">
@@ -31,26 +119,40 @@ export function PublicHeader() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden md:block">
-                    <Button
-                        asChild
-                        variant="outline"
-                        className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none transition-default hover:bg-blue-100 hover:text-blue-600"
-                    >
-                        <Link
-                            href={home()}
-                            aria-current={isOnDelegates ? 'page' : undefined}
-                        >
-                            <span className="flex size-4 items-center justify-center">
-                                <img
-                                    src={usersIcon}
-                                    alt=""
-                                    width={15.9999}
-                                    height={12.16}
+                    {isAdmin ? (
+                        <div className="flex items-center gap-2">
+                            {navigationItems.map((item) => (
+                                <AdminNavigationItem
+                                    key={item.title}
+                                    item={item}
+                                    isActive={isActive(item)}
                                 />
-                            </span>
-                            Delegates
-                        </Link>
-                    </Button>
+                            ))}
+                        </div>
+                    ) : (
+                        <Button
+                            asChild
+                            variant="outline"
+                            className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none transition-default hover:bg-blue-100 hover:text-blue-600"
+                        >
+                            <Link
+                                href={home()}
+                                aria-current={
+                                    isCurrentUrl(home()) ? 'page' : undefined
+                                }
+                            >
+                                <span className="flex size-4 items-center justify-center">
+                                    <img
+                                        src={usersIcon}
+                                        alt=""
+                                        width={15.9999}
+                                        height={12.16}
+                                    />
+                                </span>
+                                Delegates
+                            </Link>
+                        </Button>
+                    )}
                 </nav>
 
                 <DropdownMenu modal={false}>
@@ -72,38 +174,47 @@ export function PublicHeader() {
                         sideOffset={9}
                         className="flex min-w-25 flex-col rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)]"
                     >
-                        <DropdownMenuItem
-                            asChild
-                            className={cn(
-                                'mx-1 my-0.5 cursor-pointer rounded-lg px-3 py-2 leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700',
-                                isOnDelegates &&
-                                    'bg-gray-200 text-blue-600 focus:bg-gray-200 focus:text-blue-600',
-                            )}
-                        >
-                            <Link
-                                href={home()}
-                                aria-current={
-                                    isOnDelegates ? 'page' : undefined
-                                }
-                            >
-                                Delegates
-                            </Link>
-                        </DropdownMenuItem>
+                        {navigationItems.map((item) => (
+                            <MobileNavigationItem
+                                key={item.title}
+                                item={item}
+                                isActive={isActive(item)}
+                            />
+                        ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
-                <Button
-                    asChild
-                    className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700"
-                >
-                    {auth.user ? (
-                        <Link href={dashboard()}>Dashboard</Link>
-                    ) : (
-                        <Link href={login()}>Log In</Link>
-                    )}
-                </Button>
+                {isAdmin ? (
+                    <Link
+                        href={logout()}
+                        as="button"
+                        aria-label="Log out"
+                        onClick={handleLogout}
+                        className="flex cursor-pointer rounded p-1 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <span className="flex size-4 items-center justify-center">
+                            <img
+                                src={logoutIcon}
+                                alt=""
+                                width={14.9999}
+                                height={13.0391}
+                            />
+                        </span>
+                    </Link>
+                ) : (
+                    <Button
+                        asChild
+                        className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700"
+                    >
+                        {auth.user ? (
+                            <Link href={dashboard()}>Dashboard</Link>
+                        ) : (
+                            <Link href={login()}>Log In</Link>
+                        )}
+                    </Button>
+                )}
             </div>
         </header>
     );
