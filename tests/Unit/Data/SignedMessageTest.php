@@ -96,5 +96,5 @@ it('rejects input that is not a signature', function (string $input) {
 it('rejects a signature when the public key is not on the curve', function () {
     ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
 
-    expect(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE, '02'.str_repeat('f', 64)))->toBeFalse();
+    expect(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE, '02'.str_pad('5', 64, '0', STR_PAD_LEFT)))->toBeFalse();
 });
