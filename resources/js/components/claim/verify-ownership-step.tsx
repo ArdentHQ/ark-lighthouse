@@ -20,12 +20,12 @@ import {
 import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { formatCountdown, useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
+import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 import {
     challenge as regenerateChallenge,
     verify,
 } from '@/routes/delegates/claim';
-import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
     delegate: Delegate;
