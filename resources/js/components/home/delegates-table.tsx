@@ -5,6 +5,7 @@ import { DelegateAddress } from '@/components/home/delegate-address';
 import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
 import { DelegatesPagination } from '@/components/home/delegates-pagination';
+import { DelegatesSearch } from '@/components/home/delegates-search';
 import {
     Tooltip,
     TooltipContent,
@@ -18,11 +19,17 @@ type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
     direction: SortDirection;
+    search: string;
 };
 
 type DelegatesTableHeaderProperties = {
     perPage: number;
     direction: SortDirection;
+    search: string;
+};
+
+type DelegatesEmptyStateProperties = {
+    search: string;
 };
 
 type DelegatesTableRowProperties = {
@@ -45,29 +52,47 @@ export function DelegatesTable({
     delegates,
     perPageOptions,
     direction,
+    search,
 }: DelegatesTableProperties) {
     const total = delegates.meta.total;
+    const isEmpty = delegates.data.length === 0;
+    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
 
     return (
         <section
             aria-labelledby="delegates-heading"
-            className="rounded-lg border border-gray-300 bg-white p-2 md:rounded-xl"
+            className="flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-2 md:rounded-xl"
         >
-            <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-200">
+            <DelegatesSearch
+                search={search}
+                perPage={delegates.meta.per_page}
+                direction={direction}
+            />
+
+            <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-300">
                 <h2
                     id="delegates-heading"
                     className="px-2 text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
                 >
-                    All {numberFormatter.format(total)}{' '}
-                    {total === 1 ? 'delegate' : 'delegates'}
+                    {search === ''
+                        ? `All ${numberFormatter.format(total)} ${delegatesLabel}`
+                        : `${numberFormatter.format(total)} ${delegatesLabel} found`}
                 </h2>
 
                 <table className="w-full table-fixed border-collapse text-sm leading-5 font-semibold max-md:hidden">
                     <DelegatesTableHeader
                         perPage={delegates.meta.per_page}
                         direction={direction}
+                        search={search}
                     />
                     <tbody>
+                        {isEmpty && (
+                            <tr>
+                                <td colSpan={6} className="px-6 py-3">
+                                    <DelegatesEmptyState search={search} />
+                                </td>
+                            </tr>
+                        )}
                         {delegates.data.map((delegate) => (
                             <DelegatesTableRow
                                 key={delegate.address}
@@ -76,6 +101,12 @@ export function DelegatesTable({
                         ))}
                     </tbody>
                 </table>
+
+                {isEmpty && (
+                    <div className="py-3 md:hidden">
+                        <DelegatesEmptyState search={search} />
+                    </div>
+                )}
 
                 <ul className="flex flex-col gap-3 md:hidden">
                     {delegates.data.map((delegate) => (
@@ -86,11 +117,12 @@ export function DelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-200 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
+                <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
                     <DelegatesPagination
                         delegates={delegates}
                         perPageOptions={perPageOptions}
                         direction={direction}
+                        search={search}
                     />
                 </div>
             </div>
@@ -101,6 +133,7 @@ export function DelegatesTable({
 function DelegatesTableHeader({
     perPage,
     direction,
+    search,
 }: DelegatesTableHeaderProperties) {
     const nextDirection: SortDirection = direction === 'asc' ? 'desc' : 'asc';
 
@@ -117,6 +150,7 @@ function DelegatesTableHeader({
                             query: {
                                 per_page: perPage,
                                 direction: nextDirection,
+                                search: search || undefined,
                             },
                         })}
                         preserveScroll
@@ -195,9 +229,9 @@ function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
                 />
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-6 bottom-0 h-px bg-gray-200 group-last:hidden"
+                    className="absolute inset-x-6 bottom-0 h-px bg-[repeating-linear-gradient(to_right,var(--color-gray-300)_0_2px,transparent_2px_4px)] group-last:hidden"
                 />
-                {delegate.rank ?? '-'}
+                {formatRank(delegate.rank)}
             </td>
             <td className="py-3 pr-4 align-top text-gray-900">
                 <span className="block truncate">{delegate.username}</span>
@@ -227,17 +261,21 @@ function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
 
 function DelegateCard({ delegate }: DelegateCardProperties) {
     return (
-        <li className="overflow-hidden rounded-lg border border-gray-200">
+        <li className="overflow-hidden rounded border border-gray-300">
             <div className="flex items-center justify-between gap-2 bg-gray-100 px-4 py-2 text-sm leading-5 font-semibold">
                 <span className="truncate text-gray-900">
-                    <span className="text-gray-700">
-                        {delegate.rank ?? '-'}.
-                    </span>{' '}
+                    {delegate.rank !== null && (
+                        <>
+                            <span className="text-gray-700">
+                                {formatRank(delegate.rank)}.
+                            </span>{' '}
+                        </>
+                    )}
                     {delegate.username}
                 </span>
                 <DelegateClaimButton />
             </div>
-            <dl className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+            <dl className="flex flex-col gap-2 px-4 pt-2 pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <DelegateCardField label="Address">
                     <DelegateAddress
                         delegate={delegate}
@@ -257,6 +295,23 @@ function DelegateCard({ delegate }: DelegateCardProperties) {
     );
 }
 
+function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
+    return (
+        <div className="flex flex-col items-center gap-0.5 text-center text-sm leading-5">
+            <p className="font-semibold text-gray-900">No delegates found</p>
+            {search !== '' && (
+                <p className="font-normal break-words text-gray-700">
+                    No delegates match "{search}". Try another name or address.
+                </p>
+            )}
+        </div>
+    );
+}
+
+function formatRank(rank: number | null): string {
+    return rank === null ? '-' : numberFormatter.format(rank);
+}
+
 function DelegateCardField({
     label,
     className,
@@ -264,7 +319,7 @@ function DelegateCardField({
 }: DelegateCardFieldProperties) {
     return (
         <div className={cn('flex flex-col gap-1', className)}>
-            <dt className="text-xs leading-4 font-medium text-gray-700">
+            <dt className="text-xs leading-4 font-semibold text-gray-700">
                 {label}
             </dt>
             <dd className="flex">{children}</dd>
