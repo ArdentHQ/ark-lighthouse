@@ -1,7 +1,7 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Group">
-<path id="Vector" d="M15.2 8C15.2 11.9764 11.9764 15.2 8 15.2C4.02355 15.2 0.8 11.9764 0.8 8C0.8 4.02355 4.02355 0.8 8 0.8C11.9764 0.8 15.2 4.02355 15.2 8Z" stroke-width="1.6" stroke-miterlimit="10" stroke="#212225"/>
-<path id="Vector_2" d="M8.00625 4.00313C7.84802 4.00313 7.69335 4.05004 7.56179 4.13795C7.43023 4.22585 7.3277 4.3508 7.26715 4.49698C7.2066 4.64316 7.19075 4.80401 7.22162 4.9592C7.25249 5.11438 7.32868 5.25693 7.44056 5.36881C7.55245 5.48069 7.69499 5.55688 7.85018 5.58775C8.00536 5.61862 8.16622 5.60278 8.3124 5.54223C8.45858 5.48168 8.58352 5.37914 8.67143 5.24758C8.75933 5.11602 8.80625 4.96135 8.80625 4.80313C8.80625 4.59095 8.72197 4.38747 8.57194 4.23744C8.42191 4.08741 8.21842 4.00313 8.00625 4.00313Z" fill="#212225"/>
-<path id="Vector_3" d="M8.00313 11.5969V7.59688" stroke-width="1.6" stroke-miterlimit="10" stroke-linecap="round" stroke="#212225"/>
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M10 20C15.5228 20 20 15.5228 20 10C20 4.47715 15.5228 0 10 0C4.47715 0 0 4.47715 0 10C0 15.5228 4.47715 20 10 20Z" fill="#E5F0F8"/>
+<g transform="translate(8.3 5)">
+<path d="M3.6 9.0002H3.1C2.5 9.0002 2 8.4002 2 7.8002V4.8002C2 4.5002 1.8 4.2002 1.5 4.2002H1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#007DFF"/>
+<circle cx="1.7002" cy="1" r="1" fill="#007DFF"/>
 </g>
 </svg>

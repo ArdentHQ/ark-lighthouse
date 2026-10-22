@@ -1,14 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
-import arrowDownIcon from '@/../images/icons/arrow-down.svg';
+import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { HighlightedText } from '@/components/highlighted-text';
 import { home } from '@/routes';
-import type { ClaimableDelegate, ClaimChallenge } from '@/types';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type DelegateClaimProperties = {
-    delegate: ClaimableDelegate;
+    delegate: Delegate;
     challenge: ClaimChallenge;
 };
 
@@ -26,12 +26,9 @@ export default function DelegateClaim({
                         href={home()}
                         className="inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
                     >
-                        <img
-                            src={arrowDownIcon}
-                            alt=""
-                            width={10}
-                            height={10}
-                            className="rotate-90"
+                        <ChevronDownIcon
+                            aria-hidden="true"
+                            className="size-2.5 rotate-90"
                         />
                         Back to Delegates
                     </Link>

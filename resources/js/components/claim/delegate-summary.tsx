@@ -1,24 +1,24 @@
-import { Check } from 'lucide-react';
-import copyIcon from '@/../images/icons/copy.svg';
-import externalLinkIcon from '@/../images/icons/external-link.svg';
-import { DelegateStatusBadge } from '@/components/claim/delegate-status-badge';
-import { useCopyFeedback } from '@/hooks/use-copy-feedback';
-import type { ClaimableDelegate } from '@/types';
+import { toast } from 'sonner';
+import CopyIcon from '@/../images/icons/copy.svg?react';
+import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
+import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
+import { useClipboard } from '@/hooks/use-clipboard';
+import { truncateMiddle } from '@/lib/utils';
+import type { Delegate } from '@/types';
 
 type DelegateSummaryProperties = {
-    delegate: ClaimableDelegate;
+    delegate: Delegate;
 };
 
-function truncateMiddle(value: string, visibleCharacters = 5): string {
-    if (value.length <= visibleCharacters * 2) {
-        return value;
-    }
-
-    return `${value.slice(0, visibleCharacters)}...${value.slice(-visibleCharacters)}`;
-}
-
 export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
-    const [isAddressCopied, copyAddress] = useCopyFeedback();
+    const [, copy] = useClipboard();
+
+    const handleCopyAddress = async () => {
+        if (await copy(delegate.address)) {
+            toast.success('Address copied');
+        }
+    };
 
     return (
         <section
@@ -38,7 +38,8 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                         ? 'Unranked'
                         : `Rank #${delegate.rank}`}
                 </p>
-                <span className="sm:order-4 sm:ml-auto">
+                <span className="flex items-center gap-2 sm:order-4 sm:ml-auto">
+                    <DelegateClaimBadge isClaimed={delegate.is_claimed} />
                     <DelegateStatusBadge status={delegate.status} />
                 </span>
             </div>
@@ -48,7 +49,7 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                     <span className="text-gray-700">Address</span>
                     <span className="truncate text-gray-900">
                         <span className="md:hidden">
-                            {truncateMiddle(delegate.address)}
+                            {truncateMiddle(delegate.address, 5)}
                         </span>
                         <span className="max-md:hidden">
                             {delegate.address}
@@ -56,41 +57,32 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                     </span>
                     <button
                         type="button"
-                        aria-label={
-                            isAddressCopied ? 'Address copied' : 'Copy address'
-                        }
-                        onClick={() => void copyAddress(delegate.address)}
-                        className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded outline-none hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
+                        aria-label={`Copy address of ${delegate.username}`}
+                        onClick={handleCopyAddress}
+                        className="flex shrink-0 cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
                     >
-                        {isAddressCopied ? (
-                            <Check
+                        <span className="flex size-4 items-center justify-center">
+                            <CopyIcon
                                 aria-hidden="true"
-                                className="size-4 text-green-700"
+                                className="-scale-x-100"
                             />
-                        ) : (
-                            <img
-                                src={copyIcon}
-                                alt=""
-                                width={13.6549}
-                                height={15.5997}
-                            />
-                        )}
+                        </span>
                     </button>
                 </div>
 
                 <a
-                    href={delegate.explorerUrl}
+                    href={delegate.explorer_url}
                     target="_blank"
-                    rel="noreferrer"
-                    className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${delegate.username} on ARKScan`}
+                    className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
                 >
-                    <span className="max-sm:sr-only">View on ARKScan</span>
-                    <img
-                        src={externalLinkIcon}
-                        alt=""
-                        width={11.997}
-                        height={11.9964}
-                        className="max-sm:size-4"
+                    <span aria-hidden="true" className="max-sm:hidden">
+                        View on ARKScan
+                    </span>
+                    <ExternalLinkIcon
+                        aria-hidden="true"
+                        className="size-3 text-gray-500 max-sm:size-4 max-sm:text-gray-700"
                     />
                 </a>
             </div>

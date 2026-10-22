@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use Elliptic\EC;
-use Throwable;
+use ArkEcosystem\Crypto\Identities\PublicKey;
+use ArkEcosystem\Crypto\Utils\Hash;
+use InvalidArgumentException;
 
 /**
  * A signature pasted by the user, either as the bare hex value or as the full
  * JSON that ARK Vault produces (`{"message", "signatory", "signature"}`).
  * Signatures are ECDSA (secp256k1) over the SHA-256 hash of the message,
- * matching ARK Core's `Crypto.Message.sign`.
+ * matching ARK Core's `Crypto.Message.sign`, and are checked with the ARK
+ * crypto package.
  */
 readonly class SignedMessage
 {
@@ -55,15 +57,9 @@ readonly class SignedMessage
             return false;
         }
 
-        if (! ctype_xdigit($this->signature) || ! ctype_xdigit($publicKey)) {
-            return false;
-        }
-
         try {
-            return new EC('secp256k1')
-                ->keyFromPublic($publicKey, 'hex')
-                ->verify(hash('sha256', $message), $this->signature);
-        } catch (Throwable) {
+            return PublicKey::fromHex($publicKey)->verify(Hash::sha256($message), $this->signature);
+        } catch (InvalidArgumentException) {
             return false;
         }
     }

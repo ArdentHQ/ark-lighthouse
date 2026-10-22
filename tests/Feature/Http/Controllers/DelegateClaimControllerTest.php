@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function claimableDelegate(): Delegate
@@ -23,6 +24,7 @@ function pendingClaimMessage(Delegate $delegate): string
 describe('show', function () {
     it('renders the delegate with a message that expires in 30 minutes', function () {
         $this->freezeTime();
+        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
         $delegate = claimableDelegate();
 
         $this->get(route('delegates.claim.show', $delegate))
@@ -34,7 +36,8 @@ describe('show', function () {
                     'address' => 'ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
                     'rank' => 4,
                     'status' => 'active',
-                    'explorerUrl' => 'https://live.arkscan.io/addresses/ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
+                    'explorer_url' => 'https://live.arkscan.io/addresses/ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
+                    'is_claimed' => false,
                 ])
                 ->where('challenge', [
                     'message' => 'ark-claim:boldninja:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp(),

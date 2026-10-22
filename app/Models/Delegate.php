@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -27,28 +28,14 @@ class Delegate extends Model
     /** @use HasFactory<DelegateFactory> */
     use HasFactory;
 
-    /**
-     * Resolve whether the delegate is forging, waiting outside the active set, or resigned.
-     */
-    public function status(): DelegateStatus
-    {
-        if ($this->is_resigned) {
-            return DelegateStatus::Resigned;
-        }
-
-        if ($this->rank !== null && $this->rank <= config()->integer('services.ark.active_delegates')) {
-            return DelegateStatus::Active;
-        }
-
-        return DelegateStatus::Standby;
-    }
+    public const string ACTIVE_COUNT_CACHE_KEY = 'delegates.active_count';
 
     /**
-     * Get the delegate's address page on the network explorer.
+     * The number of top ranked delegates that are actively forging on the network.
      */
-    public function explorerUrl(): string
+    public static function activeCount(): int
     {
-        return rtrim(config()->string('services.ark.explorer_url'), '/').'/addresses/'.$this->address;
+        return (int) Cache::memo()->get(self::ACTIVE_COUNT_CACHE_KEY, 0);
     }
 
     /**
@@ -62,5 +49,17 @@ class Delegate extends Model
             'rank' => 'integer',
             'is_resigned' => 'boolean',
         ];
+    }
+
+    /**
+     * Whether the delegate is forging, waiting outside the active set, or resigned.
+     */
+    public function status(): DelegateStatus
+    {
+        return match (true) {
+            $this->is_resigned => DelegateStatus::Resigned,
+            $this->rank !== null && $this->rank <= self::activeCount() => DelegateStatus::Active,
+            default => DelegateStatus::Standby,
+        };
     }
 }

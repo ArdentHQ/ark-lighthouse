@@ -1,8 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
-import copyBlueIcon from '@/../images/icons/copy-blue.svg';
-import infoIcon from '@/../images/icons/info.svg';
+import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
+import CopyIcon from '@/../images/icons/copy.svg?react';
+import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import warningIcon from '@/../images/icons/warning.svg';
 import { HighlightedText } from '@/components/highlighted-text';
@@ -24,21 +25,21 @@ import {
     challenge as regenerateChallenge,
     verify,
 } from '@/routes/delegates/claim';
-import type { ClaimableDelegate, ClaimChallenge } from '@/types';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
-    delegate: ClaimableDelegate;
+    delegate: Delegate;
     challenge: ClaimChallenge;
 };
 
 type ClaimMessageProperties = {
-    delegate: ClaimableDelegate;
+    delegate: Delegate;
     message: string;
     secondsRemaining: number;
 };
 
 type SignatureFormProperties = {
-    delegate: ClaimableDelegate;
+    delegate: Delegate;
     isExpired: boolean;
 };
 
@@ -153,12 +154,12 @@ function ClaimMessage({
                         {isCopied ? (
                             <Check aria-hidden="true" className="size-4" />
                         ) : (
-                            <img
-                                src={copyBlueIcon}
-                                alt=""
-                                width={13.6549}
-                                height={15.5997}
-                            />
+                            <span className="flex size-4 items-center justify-center">
+                                <CopyIcon
+                                    aria-hidden="true"
+                                    className="-scale-x-100"
+                                />
+                            </span>
                         )}
                         <span aria-live="polite">
                             {isCopied ? 'Copied' : 'Copy Message'}
@@ -264,7 +265,7 @@ function SigningInstructions() {
 
     const heading = (
         <>
-            <img src={infoIcon} alt="" width={16} height={16} />
+            <InfoOutlineIcon aria-hidden="true" className="size-4 shrink-0" />
             How to sign this message
         </>
     );
@@ -277,10 +278,10 @@ function SigningInstructions() {
         >
             <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 bg-gray-100 px-4 py-2 text-left text-sm leading-5 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset md:hidden">
                 {heading}
-                <ChevronDown
+                <ChevronDownIcon
                     aria-hidden="true"
                     className={cn(
-                        'ml-auto size-4 text-gray-700 transition-transform',
+                        'ml-auto size-3 text-gray-700 transition-transform',
                         isOpen && 'rotate-180',
                     )}
                 />

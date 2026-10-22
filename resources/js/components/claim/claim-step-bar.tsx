@@ -1,4 +1,4 @@
-import checkDoubleIcon from '@/../images/icons/check-double.svg';
+import doubleCheckIcon from '@/../images/icons/double-check.svg';
 import { cn } from '@/lib/utils';
 
 type ClaimStepBarProperties = {
@@ -25,7 +25,7 @@ export function ClaimStepBar({
             )}
         >
             {isCompleted && (
-                <img src={checkDoubleIcon} alt="" width={16} height={16} />
+                <img src={doubleCheckIcon} alt="" width={16} height={16} />
             )}
             <span>Step {number}.</span>
             <span>{title}</span>

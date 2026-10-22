@@ -4,23 +4,37 @@ declare(strict_types=1);
 
 use App\Enums\DelegateStatus;
 use App\Models\Delegate;
+use Illuminate\Support\Facades\Cache;
 
-it('resolves the status from the rank and the size of the active set', function (array $attributes, DelegateStatus $status) {
-    config(['services.ark.active_delegates' => 51]);
+it('should be active when ranked within the active delegate count', function (int $rank) {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
 
-    expect(Delegate::factory()->make($attributes)->status())->toBe($status);
+    $delegate = Delegate::factory()->make(['rank' => $rank]);
+
+    expect($delegate->status())->toBe(DelegateStatus::Active);
 })->with([
-    'top of the active set' => [['rank' => 1], DelegateStatus::Active],
-    'last forging slot' => [['rank' => 51], DelegateStatus::Active],
-    'first standby slot' => [['rank' => 52], DelegateStatus::Standby],
-    'without a rank' => [['rank' => null], DelegateStatus::Standby],
-    'resigned' => [['rank' => 3, 'is_resigned' => true], DelegateStatus::Resigned],
+    'top rank' => 1,
+    'last active rank' => 51,
 ]);
 
-it('links to the address on the configured explorer', function () {
-    config(['services.ark.explorer_url' => 'https://test.arkscan.io/']);
+it('should be on standby when ranked outside the active delegate count', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
 
-    $delegate = Delegate::factory()->make(['address' => 'ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D']);
+    $delegate = Delegate::factory()->make(['rank' => 52]);
 
-    expect($delegate->explorerUrl())->toBe('https://test.arkscan.io/addresses/ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D');
+    expect($delegate->status())->toBe(DelegateStatus::Standby);
+});
+
+it('should be resigned when the delegate has resigned', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    $delegate = Delegate::factory()->resigned()->make();
+
+    expect($delegate->status())->toBe(DelegateStatus::Resigned);
+});
+
+it('should be on standby when the active delegate count has not been synced', function () {
+    $delegate = Delegate::factory()->make(['rank' => 1]);
+
+    expect($delegate->status())->toBe(DelegateStatus::Standby);
 });

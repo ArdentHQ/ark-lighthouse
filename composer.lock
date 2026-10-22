@@ -4,8 +4,67 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dde187785ce76e9f11b14e2683959004",
+    "content-hash": "e29154bb051417540ee12a0e8bd6488f",
     "packages": [
+        {
+            "name": "arkecosystem/crypto",
+            "version": "dev-refactor/drop-protonlabs-bitcoin",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ArkEcosystem/php-crypto.git",
+                "reference": "50269de05e08bf6666e84fa5cb0a86c02c0587b2"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/50269de05e08bf6666e84fa5cb0a86c02c0587b2",
+                "reference": "50269de05e08bf6666e84fa5cb0a86c02c0587b2",
+                "shasum": ""
+            },
+            "require": {
+                "ext-gmp": "*",
+                "php": "^8.5",
+                "simplito/elliptic-php": "^1.0"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "pestphp/pest": "^5.3"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ArkEcosystem\\Crypto\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Brian Faust",
+                    "email": "hello@brianfaust.me",
+                    "homepage": "https://github.com/faustbrian"
+                }
+            ],
+            "description": "A simple PHP Cryptography Implementation for the Ark Blockchain.",
+            "keywords": [
+                "api",
+                "ark",
+                "blockchain",
+                "crypto",
+                "currency"
+            ],
+            "support": {
+                "issues": "https://github.com/ArkEcosystem/php-crypto/issues",
+                "source": "https://github.com/ArkEcosystem/php-crypto/tree/refactor/drop-protonlabs-bitcoin"
+            },
+            "time": "2026-10-21T17:34:40+00:00"
+        },
         {
             "name": "bacon/bacon-qr-code",
             "version": "v3.1.1",
@@ -11918,7 +11977,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "arkecosystem/crypto": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

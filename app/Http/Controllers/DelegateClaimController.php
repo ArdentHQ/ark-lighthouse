@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Data\ClaimChallenge;
 use App\Data\SignedMessage;
 use App\Http\Requests\VerifyDelegateClaimRequest;
+use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,13 +25,7 @@ class DelegateClaimController extends Controller
         $challenge = ClaimChallenge::current($request->session(), $delegate);
 
         return Inertia::render('delegates/claim', [
-            'delegate' => [
-                'username' => $delegate->username,
-                'address' => $delegate->address,
-                'rank' => $delegate->rank,
-                'status' => $delegate->status(),
-                'explorerUrl' => $delegate->explorerUrl(),
-            ],
+            'delegate' => DelegateResource::make($delegate)->resolve($request),
             'challenge' => [
                 'message' => $challenge->message,
                 'expiresAt' => $challenge->expiresAt->toIso8601String(),

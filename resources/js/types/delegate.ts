@@ -1,11 +1,30 @@
 export type DelegateStatus = 'active' | 'standby' | 'resigned';
 
-export type ClaimableDelegate = {
+export type Delegate = {
     username: string;
     address: string;
     rank: number | null;
     status: DelegateStatus;
-    explorerUrl: string;
+    explorer_url: string;
+    is_claimed: boolean;
+};
+
+export type SortDirection = 'asc' | 'desc';
+
+export type PaginatedResource<T> = {
+    data: T[];
+    links: {
+        first: string;
+        last: string;
+        prev: string | null;
+        next: string | null;
+    };
+    meta: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+    };
 };
 
 export type ClaimChallenge = {
