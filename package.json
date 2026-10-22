@@ -67,7 +67,8 @@
         "globals": "^15.14.0",
         "prettier": "^3.4.2",
         "prettier-plugin-tailwindcss": "^0.6.11",
-        "typescript-eslint": "^8.23.0"
+        "typescript-eslint": "^8.23.0",
+        "vite-plugin-svgr": "^5.2.0"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1",

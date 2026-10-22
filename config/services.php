@@ -16,6 +16,7 @@ return [
 
     'ark' => [
         'api_url' => env('ARK_API_URL', 'https://api.ark.io/api'),
+        'explorer_url' => env('ARK_EXPLORER_URL', 'https://live.arkscan.io'),
     ],
 
     'postmark' => [

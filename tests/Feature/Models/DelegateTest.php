@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Enums\DelegateStatus;
+use App\Models\Delegate;
+use Illuminate\Support\Facades\Cache;
+
+it('should be active when ranked within the active delegate count', function (int $rank) {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    $delegate = Delegate::factory()->make(['rank' => $rank]);
+
+    expect($delegate->status())->toBe(DelegateStatus::Active);
+})->with([
+    'top rank' => 1,
+    'last active rank' => 51,
+]);
+
+it('should be on standby when ranked outside the active delegate count', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    $delegate = Delegate::factory()->make(['rank' => 52]);
+
+    expect($delegate->status())->toBe(DelegateStatus::Standby);
+});
+
+it('should be resigned when the delegate has resigned', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    $delegate = Delegate::factory()->resigned()->make();
+
+    expect($delegate->status())->toBe(DelegateStatus::Resigned);
+});
+
+it('should be on standby when the active delegate count has not been synced', function () {
+    $delegate = Delegate::factory()->make(['rank' => 1]);
+
+    expect($delegate->status())->toBe(DelegateStatus::Standby);
+});

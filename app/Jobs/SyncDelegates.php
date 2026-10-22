@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -24,7 +25,8 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
     public int $uniqueFor = 3600;
 
     /**
-     * Fetch every registered delegate from the network and store them locally.
+     * Fetch every registered delegate and the active delegate count from the
+     * network and store them locally.
      *
      * All pages are fetched before anything is written so a failed request
      * leaves the existing delegates untouched. Results are keyed by address
@@ -33,6 +35,9 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
+        /** @var int $activeCount */
+        $activeCount = $this->client()->get('node/configuration')->json('data.constants.activeDelegates');
+
         $delegates = [];
         $page = 1;
 
@@ -63,6 +68,8 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
                 Delegate::upsert($chunk, ['address'], ['username', 'public_key', 'rank', 'is_resigned']);
             }
         });
+
+        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, $activeCount);
     }
 
     private function client(): PendingRequest
