@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import menuIcon from '@/../images/icons/menu.svg';
-import usersIcon from '@/../images/icons/users.svg';
+import UsersIcon from '@/../images/icons/users.svg?react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +18,7 @@ export function PublicHeader() {
     const { isCurrentUrl } = useCurrentUrl();
 
     const isOnDelegates = isCurrentUrl(home());
+    const isOnLogin = isCurrentUrl(login());
 
     return (
         <header className="flex h-13 border-b border-gray-300 bg-white">
@@ -34,19 +35,19 @@ export function PublicHeader() {
                     <Button
                         asChild
                         variant="outline"
-                        className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none transition-default hover:bg-blue-100 hover:text-blue-600"
+                        className={cn(
+                            'h-auto rounded px-3 py-1.5 font-semibold shadow-none transition-default',
+                            isOnDelegates
+                                ? 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600'
+                                : 'border-transparent bg-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+                        )}
                     >
                         <Link
                             href={home()}
                             aria-current={isOnDelegates ? 'page' : undefined}
                         >
                             <span className="flex size-4 items-center justify-center">
-                                <img
-                                    src={usersIcon}
-                                    alt=""
-                                    width={15.9999}
-                                    height={12.16}
-                                />
+                                <UsersIcon aria-hidden="true" />
                             </span>
                             Delegates
                         </Link>
@@ -96,12 +97,21 @@ export function PublicHeader() {
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
                 <Button
                     asChild
-                    className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700"
+                    className={cn(
+                        'rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700',
+                        isOnLogin &&
+                            'bg-gray-200 text-gray-500 hover:bg-gray-200',
+                    )}
                 >
                     {auth.user ? (
                         <Link href={dashboard()}>Dashboard</Link>
                     ) : (
-                        <Link href={login()}>Log In</Link>
+                        <Link
+                            href={login()}
+                            aria-current={isOnLogin ? 'page' : undefined}
+                        >
+                            Log In
+                        </Link>
                     )}
                 </Button>
             </div>

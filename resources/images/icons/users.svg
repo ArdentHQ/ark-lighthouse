@@ -1,8 +1,8 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15.9999" height="12.16" viewBox="0 0 15.9999 12.16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="15.9999" height="12.16" viewBox="0 0 15.9999 12.16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Regular">
-<path id="Oval" d="M5.12003 6.08C6.57806 6.08 7.76003 4.89803 7.76003 3.44C7.76003 1.98197 6.57806 0.8 5.12003 0.8C3.662 0.8 2.48003 1.98197 2.48003 3.44C2.48003 4.89803 3.662 6.08 5.12003 6.08Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#007DFF"/>
-<path id="Shape" d="M0.8 11.3592C0.8 8.97334 2.73413 7.03921 5.12 7.03921C7.50587 7.03921 9.44 8.97334 9.44 11.3592" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#007DFF"/>
-<path id="Oval_2" d="M11.6652 7.04002C12.8582 7.04002 13.8252 6.07295 13.8252 4.88002C13.8252 3.68708 12.8582 2.72002 11.6652 2.72002C10.4723 2.72002 9.50523 3.68708 9.50523 4.88002C9.50523 6.07295 10.4723 7.04002 11.6652 7.04002Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#007DFF"/>
-<path id="Shape_2" d="M10.4402 8.04352C11.5249 7.64373 12.7366 7.79934 13.6851 8.46025C14.6336 9.12116 15.1992 10.2039 15.1999 11.36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#007DFF"/>
+<path id="Oval" d="M5.12003 6.08C6.57806 6.08 7.76003 4.89803 7.76003 3.44C7.76003 1.98197 6.57806 0.8 5.12003 0.8C3.662 0.8 2.48003 1.98197 2.48003 3.44C2.48003 4.89803 3.662 6.08 5.12003 6.08Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Shape" d="M0.8 11.3592C0.8 8.97334 2.73413 7.03921 5.12 7.03921C7.50587 7.03921 9.44 8.97334 9.44 11.3592" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Oval_2" d="M11.6652 7.04002C12.8582 7.04002 13.8252 6.07295 13.8252 4.88002C13.8252 3.68708 12.8582 2.72002 11.6652 2.72002C10.4723 2.72002 9.50523 3.68708 9.50523 4.88002C9.50523 6.07295 10.4723 7.04002 11.6652 7.04002Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
+<path id="Shape_2" d="M10.4402 8.04352C11.5249 7.64373 12.7366 7.79934 13.6851 8.46025C14.6336 9.12116 15.1992 10.2039 15.1999 11.36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
 </g>
 </svg>
