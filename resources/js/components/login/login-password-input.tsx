@@ -16,10 +16,13 @@ export function LoginPasswordInput({
     const [isVisible, setIsVisible] = useState(false);
 
     return (
-        <div className="relative">
+        <div className="group/password relative">
             <input
                 type={isVisible ? 'text' : 'password'}
-                className={cn('pr-11', className)}
+                className={cn(
+                    'pr-11 group-hover/password:border-blue-400 group-hover/password:ring-3 group-hover/password:ring-gray-200',
+                    className,
+                )}
                 {...props}
             />
             <button

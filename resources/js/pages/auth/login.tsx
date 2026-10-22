@@ -15,7 +15,7 @@ type LoginProperties = {
 };
 
 const inputClassName =
-    'h-9.5 w-full rounded border border-gray-400 bg-white pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 focus:border-blue-400 focus:ring-3 focus:ring-gray-200 aria-invalid:border-red-400 sm:h-11 sm:text-base sm:leading-6';
+    'h-9.5 w-full rounded border border-gray-400 bg-white pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-400 focus:ring-3 focus:ring-gray-200 aria-invalid:border-red-400 sm:h-11 sm:text-base sm:leading-6';
 
 const linkClassName =
     'rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
