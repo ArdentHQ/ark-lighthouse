@@ -1,8 +1,8 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, router, usePage } from '@inertiajs/react';
-import logoutIcon from '@/../images/icons/logout.svg';
-import menuIcon from '@/../images/icons/menu.svg';
-import usersIcon from '@/../images/icons/users.svg';
+import LogoutIcon from '@/../images/icons/logout.svg?react';
+import MenuIcon from '@/../images/icons/menu.svg?react';
+import UsersIcon from '@/../images/icons/users.svg?react';
 import AppLogo from '@/components/app-logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -142,12 +142,7 @@ export function PublicHeader() {
                                 }
                             >
                                 <span className="flex size-4 items-center justify-center">
-                                    <img
-                                        src={usersIcon}
-                                        alt=""
-                                        width={15.9999}
-                                        height={12.16}
-                                    />
+                                    <UsersIcon aria-hidden="true" />
                                 </span>
                                 Delegates
                             </Link>
@@ -158,15 +153,10 @@ export function PublicHeader() {
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                         aria-label="Open menu"
-                        className="flex cursor-pointer rounded p-1 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
                     >
                         <span className="flex size-4 items-center justify-center">
-                            <img
-                                src={menuIcon}
-                                alt=""
-                                width={16.0002}
-                                height={10.4625}
-                            />
+                            <MenuIcon aria-hidden="true" />
                         </span>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
@@ -192,15 +182,10 @@ export function PublicHeader() {
                         as="button"
                         aria-label="Log out"
                         onClick={handleLogout}
-                        className="flex cursor-pointer rounded p-1 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
                     >
                         <span className="flex size-4 items-center justify-center">
-                            <img
-                                src={logoutIcon}
-                                alt=""
-                                width={14.9999}
-                                height={13.0391}
-                            />
+                            <LogoutIcon aria-hidden="true" />
                         </span>
                     </Link>
                 ) : (
