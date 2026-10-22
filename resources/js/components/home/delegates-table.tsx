@@ -5,6 +5,7 @@ import { DelegateAddress } from '@/components/home/delegate-address';
 import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
 import { DelegatesPagination } from '@/components/home/delegates-pagination';
+import { DelegatesSearch } from '@/components/home/delegates-search';
 import {
     Tooltip,
     TooltipContent,
@@ -12,7 +13,6 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
-import { DelegatesSearch } from '@/components/home/delegates-search';
 import { home } from '@/routes';
 
 type DelegatesTableProperties = {
