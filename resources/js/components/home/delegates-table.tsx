@@ -10,7 +10,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
 
@@ -39,8 +39,6 @@ type DelegateCardFieldProperties = {
     children: React.ReactNode;
 };
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-
 export function DelegatesTable({
     delegates,
     perPageOptions,
@@ -58,7 +56,7 @@ export function DelegatesTable({
                     id="delegates-heading"
                     className="px-2 text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
                 >
-                    All {numberFormatter.format(total)}{' '}
+                    All {formatNumber(total)}{' '}
                     {total === 1 ? 'delegate' : 'delegates'}
                 </h2>
 

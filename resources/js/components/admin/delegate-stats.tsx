@@ -1,3 +1,4 @@
+import { formatNumber, formatPercentage } from '@/lib/utils';
 import type { DelegateStats as DelegateStatsData } from '@/types';
 
 type DelegateStatsProperties = {
@@ -10,17 +11,10 @@ type DelegateStatProperties = {
     badge?: string;
 };
 
-const numberFormatter = new Intl.NumberFormat('en-US');
-
-const percentageFormatter = new Intl.NumberFormat('en-US', {
-    style: 'percent',
-    maximumFractionDigits: 1,
-});
-
 function shareOfTotal(count: number, total: number): string {
     const share = total === 0 ? 0 : count / total;
 
-    return `${percentageFormatter.format(share)} of total`;
+    return `${formatPercentage(share)} of total`;
 }
 
 function DelegateStat({ label, value, badge }: DelegateStatProperties) {
@@ -31,7 +25,7 @@ function DelegateStat({ label, value, badge }: DelegateStatProperties) {
             </dt>
             <dd className="flex items-center gap-1.5 font-semibold">
                 <span className="text-lg leading-7.5 text-gray-900 md:text-2xl md:leading-9">
-                    {numberFormatter.format(value)}
+                    {formatNumber(value)}
                 </span>
                 {badge && (
                     <span className="rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs leading-4 whitespace-nowrap text-gray-700">
