@@ -245,7 +245,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                         </div>
                     </div>
 
-                    <p className="flex justify-center gap-2 border-t border-gray-300 bg-gray-200 px-4 py-2 text-xs leading-4 font-medium sm:justify-end">
+                    <p className="flex justify-center gap-2 bg-gray-200 px-4 py-2 text-xs leading-4 font-medium sm:justify-end">
                         <span className="text-gray-700">
                             Not your delegate?
                         </span>
