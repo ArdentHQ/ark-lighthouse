@@ -1,22 +1,17 @@
 import { Form, Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
-import WarningIcon from '@/../images/icons/warning.svg?react';
+import { FieldErrorHint } from '@/components/auth/field-error-hint';
 import { HighlightedText } from '@/components/highlighted-text';
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { formatCountdown, useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
@@ -329,43 +324,47 @@ function SignatureInput({
     disabled,
     onInput,
 }: SignatureInputProperties) {
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const [isFocused, setIsFocused] = useState(false);
     const hasError = errorMessage !== undefined;
+
+    // Move focus to the field once a failed verification re-enables it, so the error hint shows and is announced.
+    useEffect(() => {
+        if (errorMessage !== undefined && !disabled) {
+            textareaRef.current?.focus();
+        }
+    }, [errorMessage, disabled]);
 
     return (
         <div className="relative">
             <textarea
+                ref={textareaRef}
                 id="signature"
                 name="signature"
                 rows={1}
                 disabled={disabled}
                 onInput={onInput}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
                 aria-invalid={hasError}
                 aria-describedby={hasError ? 'signature-error' : undefined}
                 placeholder="Paste your signature or the full JSON response"
                 spellCheck={false}
                 autoComplete="off"
-                className="block h-14 w-full resize-none rounded border border-gray-400 bg-white py-1.75 pr-10 pl-4 text-sm leading-5 text-gray-900 outline-none placeholder:text-gray-500 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-600/20 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 aria-invalid:border-red-400 sm:h-11 sm:py-2.25 sm:text-base sm:leading-6"
+                className="block h-14 w-full resize-none rounded border border-gray-400 bg-white py-1.75 pr-10 pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:ring-0 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 sm:h-11 sm:py-2.25 sm:text-base sm:leading-6"
             />
 
             {hasError && (
                 <>
-                    <Tooltip open>
-                        <TooltipTrigger asChild>
-                            <span className="absolute top-3.5 right-2.5 flex size-4 items-center justify-center text-yellow-900">
-                                <WarningIcon aria-hidden="true" />
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent
-                            side="top"
-                            aria-hidden="true"
-                            className="max-w-61 bg-gray-900 px-2 py-1 text-xs leading-4 font-medium wrap-anywhere text-white"
-                        >
-                            {errorMessage}
-                        </TooltipContent>
-                    </Tooltip>
-                    <p id="signature-error" role="alert" className="sr-only">
+                    <span id="signature-error" className="sr-only">
                         {errorMessage}
-                    </p>
+                    </span>
+                    <span className="absolute top-1/2 right-2.5 -translate-y-1/2">
+                        <FieldErrorHint
+                            message={errorMessage}
+                            isFieldFocused={isFocused}
+                        />
+                    </span>
                 </>
             )}
         </div>
