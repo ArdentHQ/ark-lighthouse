@@ -85,6 +85,7 @@ export default function ResetPassword({
                                                         event.target.value,
                                                     )
                                                 }
+                                                error={errors.password}
                                                 className="rounded-b-none"
                                             />
                                             <PasswordRequirements
@@ -117,8 +118,7 @@ export default function ResetPassword({
                                             error={
                                                 isMismatched
                                                     ? 'Passwords do not match.'
-                                                    : (errors.password ??
-                                                      errors.password_confirmation ??
+                                                    : (errors.password_confirmation ??
                                                       errors.email)
                                             }
                                         />
