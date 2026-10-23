@@ -7,7 +7,7 @@ import { login } from '@/routes';
 
 type AuthCardProperties = {
     title: string;
-    description: string;
+    description?: string;
     hasBackToLogin?: boolean;
     isTopAligned?: boolean;
     children: ReactNode;
@@ -56,9 +56,11 @@ export function AuthCard({
                         <h1 className="text-xl leading-8 font-semibold text-gray-900 sm:text-2xl sm:leading-9 sm:font-bold">
                             {title}
                         </h1>
-                        <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
-                            {description}
-                        </p>
+                        {description && (
+                            <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                                {description}
+                            </p>
+                        )}
                     </div>
 
                     <hr className="border-gray-300 md:hidden" />

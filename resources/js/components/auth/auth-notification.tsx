@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import CheckCircleIcon from '@/../images/icons/check-circle.svg?react';
-import WarningIcon from '@/../images/icons/warning.svg?react';
+import CircleIcon from '@/../images/icons/circle.svg?react';
+import RemoveIcon from '@/../images/icons/remove.svg?react';
 import { cn } from '@/lib/utils';
 
 type AuthNotificationProperties = {
@@ -28,18 +29,19 @@ export function AuthNotification({
                 className={cn(
                     'flex items-center gap-2 rounded-t-lg px-4 py-1 text-sm leading-5 font-semibold',
                     isError
-                        ? 'bg-red-100 text-gray-900'
+                        ? 'bg-red-100 text-red-700'
                         : 'bg-green-100 text-green-700',
                 )}
             >
-                <span
-                    className={cn(
-                        'flex size-4 items-center justify-center',
-                        isError && 'text-yellow-900',
-                    )}
-                >
+                <span className="relative flex size-4 items-center justify-center">
                     {isError ? (
-                        <WarningIcon aria-hidden="true" />
+                        <>
+                            <CircleIcon aria-hidden="true" />
+                            <RemoveIcon
+                                aria-hidden="true"
+                                className="absolute"
+                            />
+                        </>
                     ) : (
                         <CheckCircleIcon
                             aria-hidden="true"

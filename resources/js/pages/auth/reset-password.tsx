@@ -1,5 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthNotification } from '@/components/auth/auth-notification';
 import { AuthPasswordInput } from '@/components/auth/auth-password-input';
@@ -39,10 +40,18 @@ export default function ResetPassword({
             <Head title="Create a new password" />
 
             <AuthCard
-                title="Create a new password"
-                description="Choose a new password for your account."
+                title={
+                    status || isLinkValid
+                        ? 'Create a new password'
+                        : 'Password reset link expired'
+                }
+                description={
+                    status || isLinkValid
+                        ? 'Choose a new password for your account.'
+                        : undefined
+                }
                 hasBackToLogin
-                isTopAligned={!!status || !isLinkValid}
+                isTopAligned={!!status}
             >
                 {status ? (
                     <>
@@ -57,18 +66,27 @@ export default function ResetPassword({
                     </>
                 ) : !isLinkValid ? (
                     <>
-                        <AuthNotification
-                            title="This link has expired"
-                            variant="error"
-                        >
-                            Password reset links can only be used once and
-                            expire after 60 minutes. Request a new one to
-                            continue.
+                        <AuthNotification title="Link expired" variant="error">
+                            This link has expired or has already been used.
+                            Request a new password reset link to continue.
                         </AuthNotification>
 
-                        <Button asChild variant="primary" className="w-full">
-                            <Link href={request()}>Request a new link</Link>
-                        </Button>
+                        <div className="flex flex-col gap-2">
+                            <Button
+                                asChild
+                                variant="primary"
+                                className="w-full"
+                            >
+                                <Link href={request()}>Request a new link</Link>
+                            </Button>
+                            <p className="flex items-start gap-1.5 text-xs leading-4 font-medium text-gray-700">
+                                <span className="flex h-4 w-3 shrink-0 rotate-180 items-center justify-center">
+                                    <StatusWarningIcon aria-hidden="true" />
+                                </span>
+                                Password reset links are valid for 60 minutes
+                                and can only be used once.
+                            </p>
+                        </div>
                     </>
                 ) : (
                     <Form
