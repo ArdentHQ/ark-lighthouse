@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
@@ -16,6 +16,8 @@ export default function DelegateClaim({
     delegate,
     challenge,
 }: DelegateClaimProperties) {
+    setLayoutProps({ compactTop: true });
+
     return (
         <>
             <Head title={`Claim ${delegate.username}`} />

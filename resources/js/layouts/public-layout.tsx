@@ -1,15 +1,24 @@
 import { PublicFooter } from '@/components/public-footer';
 import { PublicHeader } from '@/components/public-header';
+import { cn } from '@/lib/utils';
 
 export default function PublicLayout({
     children,
+    compactTop = false,
 }: {
     children: React.ReactNode;
+    /** Pages that start with a back link sit 12px below the header instead of the roomier default. */
+    compactTop?: boolean;
 }) {
     return (
         <div className="flex min-h-svh flex-col bg-white text-gray-900">
             <PublicHeader />
-            <main className="mx-auto w-full max-w-7xl flex-1 px-6 pt-6 pb-6 md:px-10 md:pt-8 lg:pt-12">
+            <main
+                className={cn(
+                    'mx-auto w-full max-w-7xl flex-1 px-6 pb-6 md:px-10',
+                    compactTop ? 'pt-3' : 'pt-6 md:pt-8 lg:pt-12',
+                )}
+            >
                 {children}
             </main>
             <PublicFooter />
