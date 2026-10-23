@@ -9,6 +9,13 @@ export type Delegate = {
     is_claimed: boolean;
 };
 
+export type DelegateStats = {
+    total: number;
+    claimed: number;
+    pendingConfirmation: number;
+    unclaimed: number;
+};
+
 export type SortDirection = 'asc' | 'desc';
 
 export type PaginatedResource<T> = {
