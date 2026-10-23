@@ -1,69 +1,82 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
-import InputError from '@/components/input-error';
-import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form, Head, Link } from '@inertiajs/react';
+import { AuthButton } from '@/components/auth/auth-button';
+import { AuthCard } from '@/components/auth/auth-card';
+import { AuthInput } from '@/components/auth/auth-input';
+import { AuthNotification } from '@/components/auth/auth-notification';
+import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
-import { email } from '@/routes/password';
+import { email as sendResetLink } from '@/routes/password';
 
-export default function ForgotPassword({ status }: { status?: string }) {
+type ForgotPasswordProperties = {
+    status?: string;
+    email?: string;
+};
+
+export default function ForgotPassword({
+    status,
+    email,
+}: ForgotPasswordProperties) {
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title="Reset your password" />
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            <AuthCard
+                title="Reset your password"
+                description="Enter the email address associated with your account. We'll send you a link to reset your password."
+                hasBackToLogin
+                isTopAligned
+            >
+                {status ? (
+                    <>
+                        <AuthNotification title="Check your inbox">
+                            If an account exists for this email, we've sent a
+                            password reset link
+                            {email ? ` to ${email}` : ''}.
+                        </AuthNotification>
 
-            <div className="space-y-6">
-                <Form {...email.form()}>
-                    {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    autoComplete="off"
-                                    autoFocus
-                                    placeholder="email@example.com"
-                                />
+                        <AuthButton asChild>
+                            <Link href={login()}>Back to Log In</Link>
+                        </AuthButton>
+                    </>
+                ) : (
+                    <Form
+                        {...sendResetLink.form()}
+                        className="flex flex-col gap-4"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="flex flex-col gap-1">
+                                    <label
+                                        htmlFor="email"
+                                        className="text-sm leading-5 font-medium text-gray-700"
+                                    >
+                                        Email address
+                                    </label>
+                                    <AuthInput
+                                        id="email"
+                                        type="email"
+                                        name="email"
+                                        required
+                                        autoFocus
+                                        autoComplete="email"
+                                        placeholder="you@example.com"
+                                        error={errors.email}
+                                    />
+                                </div>
 
-                                <InputError message={errors.email} />
-                            </div>
-
-                            <div className="my-6 flex items-center justify-start">
-                                <Button
-                                    className="w-full"
+                                <AuthButton
+                                    type="submit"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    Email password reset link
-                                </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
-                </div>
-            </div>
+                                    {processing && <Spinner />}
+                                    Send reset link
+                                </AuthButton>
+                            </>
+                        )}
+                    </Form>
+                )}
+            </AuthCard>
         </>
     );
 }
-
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};

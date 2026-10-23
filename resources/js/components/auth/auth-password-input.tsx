@@ -1,49 +1,78 @@
 import { Eye } from 'lucide-react';
-import type { ComponentPropsWithoutRef } from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
+import type { AuthInputProperties } from '@/components/auth/auth-input';
+import {
+    authInputClassName,
+    useFieldFocus,
+} from '@/components/auth/auth-input';
+import { FieldErrorHint } from '@/components/auth/field-error-hint';
 import { cn } from '@/lib/utils';
 
-type LoginPasswordInputProperties = Omit<
-    ComponentPropsWithoutRef<'input'>,
-    'type'
->;
+type AuthPasswordInputProperties = Omit<AuthInputProperties, 'type'>;
 
-export function LoginPasswordInput({
+export function AuthPasswordInput({
+    error,
     className,
+    onFocus,
+    onBlur,
     ...props
-}: LoginPasswordInputProperties) {
+}: AuthPasswordInputProperties) {
+    const errorId = useId();
     const [isVisible, setIsVisible] = useState(false);
+    const { isFocused, handleFocus, handleBlur } = useFieldFocus({
+        onFocus,
+        onBlur,
+    });
 
     return (
         <div className="group/password relative">
             <input
                 type={isVisible ? 'text' : 'password'}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
                 className={cn(
-                    'pr-11 group-hover/password:border-blue-400 group-hover/password:ring-3 group-hover/password:ring-gray-200',
+                    authInputClassName,
+                    'group-hover/password:not-focus:border-blue-400 group-hover/password:not-focus:ring-3 group-hover/password:not-focus:ring-gray-200 aria-invalid:group-hover/password:not-focus:border-red-400 aria-invalid:group-hover/password:not-focus:ring-red-100',
+                    error ? 'pr-15' : 'pr-11',
                     className,
                 )}
                 {...props}
             />
-            <button
-                type="button"
-                onClick={() => setIsVisible((visible) => !visible)}
-                aria-label="Show password"
-                aria-pressed={isVisible}
-                className="absolute top-1/2 right-1.5 flex -translate-y-1/2 cursor-pointer rounded p-1 text-blue-gray-300 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:right-2.5"
-            >
-                <span className="flex size-4 items-center justify-center">
-                    {isVisible ? (
-                        <Eye
-                            aria-hidden="true"
-                            className="size-4"
-                            strokeWidth={1.6}
-                        />
-                    ) : (
-                        <ViewOffIcon aria-hidden="true" />
-                    )}
+            {error && (
+                <span id={errorId} className="sr-only">
+                    {error}
                 </span>
-            </button>
+            )}
+            <div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-2 sm:right-2.5">
+                {error && (
+                    <FieldErrorHint
+                        message={error}
+                        isFieldFocused={isFocused}
+                    />
+                )}
+                <button
+                    type="button"
+                    onClick={() => setIsVisible((visible) => !visible)}
+                    aria-label="Show password"
+                    aria-pressed={isVisible}
+                    className="flex cursor-pointer rounded p-1 text-blue-gray-300 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                >
+                    <span className="flex size-4 items-center justify-center">
+                        {isVisible ? (
+                            <Eye
+                                aria-hidden="true"
+                                className="size-4"
+                                strokeWidth={1.6}
+                            />
+                        ) : (
+                            <ViewOffIcon aria-hidden="true" />
+                        )}
+                    </span>
+                </button>
+            </div>
         </div>
     );
 }

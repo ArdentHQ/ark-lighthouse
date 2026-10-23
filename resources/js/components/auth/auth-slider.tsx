@@ -60,7 +60,7 @@ const SLIDES: Slide[] = [
 
 const AUTOPLAY_INTERVAL_MS = 6000;
 
-export function LoginSlider() {
+export function AuthSlider() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
