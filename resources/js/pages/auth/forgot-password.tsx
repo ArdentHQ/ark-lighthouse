@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthInput } from '@/components/auth/auth-input';
 import { AuthNotification } from '@/components/auth/auth-notification';
@@ -9,13 +10,11 @@ import { email as sendResetLink } from '@/routes/password';
 
 type ForgotPasswordProperties = {
     status?: string;
-    email?: string;
 };
 
-export default function ForgotPassword({
-    status,
-    email,
-}: ForgotPasswordProperties) {
+export default function ForgotPassword({ status }: ForgotPasswordProperties) {
+    const [email, setEmail] = useState('');
+
     return (
         <>
             <Head title="Reset your password" />
@@ -41,6 +40,7 @@ export default function ForgotPassword({
                 ) : (
                     <Form
                         {...sendResetLink.form()}
+                        options={{ preserveState: true }}
                         className="flex flex-col gap-4"
                     >
                         {({ processing, errors }) => (
@@ -60,6 +60,10 @@ export default function ForgotPassword({
                                         autoFocus
                                         autoComplete="email"
                                         placeholder="you@example.com"
+                                        value={email}
+                                        onChange={(event) =>
+                                            setEmail(event.target.value)
+                                        }
                                         error={errors.email}
                                     />
                                 </div>

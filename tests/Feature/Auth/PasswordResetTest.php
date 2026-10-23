@@ -27,7 +27,7 @@ it('reset password link can be requested', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
-it('shows the sent state with the submitted email after requesting a link', function () {
+it('shows the sent state after requesting a link', function () {
     Notification::fake();
 
     $user = User::factory()->create();
@@ -42,8 +42,7 @@ it('shows the sent state with the submitted email after requesting a link', func
     $this->get(route('password.request'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('auth/forgot-password')
-            ->where('status', 'We have emailed your password reset link.')
-            ->where('email', $user->email),
+            ->where('status', 'We have emailed your password reset link.'),
         );
 });
 
