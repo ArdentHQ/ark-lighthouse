@@ -5,7 +5,7 @@ import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
-import warningIcon from '@/../images/icons/warning.svg';
+import WarningIcon from '@/../images/icons/warning.svg?react';
 import { HighlightedText } from '@/components/highlighted-text';
 import {
     Collapsible,
@@ -346,13 +346,8 @@ function SignatureInput({
                 <>
                     <Tooltip open>
                         <TooltipTrigger asChild>
-                            <span className="absolute top-3.5 right-2.5 flex size-4 items-center justify-center">
-                                <img
-                                    src={warningIcon}
-                                    alt=""
-                                    width={15.2}
-                                    height={15.1989}
-                                />
+                            <span className="absolute top-3.5 right-2.5 flex size-4 items-center justify-center text-yellow-900">
+                                <WarningIcon aria-hidden="true" />
                             </span>
                         </TooltipTrigger>
                         <TooltipContent

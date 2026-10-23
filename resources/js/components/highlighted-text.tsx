@@ -1,20 +1,22 @@
 import { cn } from '@/lib/utils';
 
 type HighlightedTextProperties = React.ComponentPropsWithoutRef<'span'> & {
+    markerClassName?: string;
     /** Smaller markers for headings around 20px, which the default ones overwhelm. */
     compact?: boolean;
 };
 
 export function HighlightedText({
     className,
-    children,
+    markerClassName,
     compact = false,
+    children,
     ...properties
 }: HighlightedTextProperties) {
     return (
         <span
             className={cn(
-                'relative isolate inline-block text-blue-800',
+                'relative isolate inline-block text-blue-800 [--highlight-height:0.73em]',
                 className,
             )}
             {...properties}
@@ -22,14 +24,15 @@ export function HighlightedText({
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute inset-x-0.75 top-[0.4375em] -z-10 h-[0.73em] bg-blue-100',
+                    'absolute inset-x-0.75 top-[0.4375em] -z-10 h-(--highlight-height) bg-blue-100',
                     !compact && 'md:inset-x-1',
+                    markerClassName,
                 )}
             />
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute top-[0.4375em] left-0.5 h-[0.73em] w-0.5 rounded-full bg-blue-600',
+                    'absolute top-[0.4375em] left-0.5 h-(--highlight-height) w-0.5 rounded-full bg-blue-600',
                     !compact && 'md:left-0.75',
                 )}
             >
@@ -43,7 +46,7 @@ export function HighlightedText({
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute top-[0.4375em] right-0.5 h-[0.73em] w-0.5 rounded-full bg-blue-600',
+                    'absolute top-[0.4375em] right-0.5 h-(--highlight-height) w-0.5 rounded-full bg-blue-600',
                     !compact && 'md:right-0.75',
                 )}
             >
