@@ -23,7 +23,7 @@ export default function DelegateClaim({
             <Head title={`Claim ${delegate.username}`} />
 
             <div className="mx-auto flex w-full max-w-300 flex-col gap-2">
-                <div className="flex flex-col gap-8">
+                <div className="flex flex-col gap-2 md:gap-8">
                     <Link
                         href={home()}
                         className="inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
