@@ -92,7 +92,8 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
 }
 
 export function PublicHeader() {
-    const { auth } = usePage().props;
+    const { props, component } = usePage();
+    const { auth } = props;
     const { isCurrentUrl } = useCurrentUrl();
 
     const isAdmin = auth.permissions.canAccessAdmin;
@@ -102,6 +103,7 @@ export function PublicHeader() {
 
     const isOnDelegates = isCurrentUrl(home());
     const isOnLogin = isCurrentUrl(login());
+    const isOnAuthPage = component.startsWith('auth/');
 
     const isActive = (item: NavigationItem): boolean =>
         item.href !== null && isCurrentUrl(item.href);
@@ -201,7 +203,7 @@ export function PublicHeader() {
                         asChild
                         className={cn(
                             'rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700',
-                            isOnLogin &&
+                            isOnAuthPage &&
                                 'bg-gray-200 text-gray-500 hover:bg-gray-200',
                         )}
                     >
