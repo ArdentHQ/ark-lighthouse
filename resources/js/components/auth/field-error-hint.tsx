@@ -35,7 +35,9 @@ export function FieldErrorHint({
                 >
                     {message}
                     <TooltipPrimitive.Arrow asChild width={10} height={6}>
-                        <HintArrowIcon className="-mt-px text-gray-900" />
+                        <span className="-mt-px flex text-gray-900">
+                            <HintArrowIcon />
+                        </span>
                     </TooltipPrimitive.Arrow>
                 </TooltipPrimitive.Content>
             </TooltipPrimitive.Portal>
