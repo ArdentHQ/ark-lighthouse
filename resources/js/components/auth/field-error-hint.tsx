@@ -31,7 +31,7 @@ export function FieldErrorHint({
                 <TooltipPrimitive.Content
                     side="top"
                     sideOffset={4}
-                    className="z-50 max-w-61 animate-in rounded-[5px] bg-gray-900 px-3 py-1 text-xs leading-4 wrap-anywhere text-gray-50 fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+                    className="z-50 max-w-64 animate-in rounded-[5px] bg-gray-900 px-3 py-1 text-xs leading-4 wrap-anywhere text-gray-50 fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
                 >
                     {message}
                     <TooltipPrimitive.Arrow asChild width={10} height={6}>
