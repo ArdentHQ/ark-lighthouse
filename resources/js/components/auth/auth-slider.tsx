@@ -96,7 +96,7 @@ export function AuthSlider() {
                 />
             ))}
 
-            <div className="absolute bottom-5.5 left-5.5 flex gap-2 lg:left-4.5 xl:bottom-5.75 xl:left-11.75">
+            <div className="absolute bottom-6 left-6 flex gap-2 lg:left-5 xl:left-12">
                 {SLIDES.map((slide, index) => (
                     <button
                         key={slide.lines[0].text}
@@ -143,17 +143,17 @@ function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
                 alt=""
                 width={226.766}
                 height={237.774}
-                className="absolute top-0.5 right-0 max-w-none lg:hidden"
+                className="absolute top-1 right-0 max-w-none lg:hidden"
             />
             <img
                 src={slide.image}
                 alt=""
                 width={313}
                 height={535.715}
-                className="absolute top-3.25 right-[-1.5px] hidden max-w-none lg:block"
+                className="absolute top-4 right-[-1.5px] hidden max-w-none lg:block"
             />
 
-            <div className="absolute top-5.75 left-5.75 flex flex-col gap-0.5 lg:top-1/2 lg:left-4.5 lg:-translate-y-1/2 xl:top-30.75 xl:left-11.75 xl:translate-y-0">
+            <div className="absolute top-6 left-6 flex flex-col gap-0.5 lg:top-1/2 lg:left-5 lg:-translate-y-1/2 xl:top-31 xl:left-12 xl:translate-y-0">
                 <h2 className="flex flex-col items-start font-bold">
                     {slide.lines.map((line) =>
                         line.isHighlighted ? (
