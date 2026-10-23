@@ -11,6 +11,7 @@ use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,7 +63,7 @@ class DelegateClaimController extends Controller
         if (! $signedMessage->verify($challenge->message, $delegate->public_key)) {
             throw ValidationException::withMessages([
                 'signature' => __("Signature didn't match. Sign the message above with the wallet that registered :address, then paste the signature again.", [
-                    'address' => $delegate->address,
+                    'address' => Str::substr($delegate->address, 0, 5).'...'.Str::substr($delegate->address, -5),
                 ]),
             ]);
         }

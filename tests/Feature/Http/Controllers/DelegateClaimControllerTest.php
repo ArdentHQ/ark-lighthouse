@@ -140,7 +140,7 @@ describe('verify', function () {
 
         $this->post(route('delegates.claim.verify', $delegate), ['signature' => $signature])
             ->assertSessionHasErrors([
-                'signature' => "Signature didn't match. Sign the message above with the wallet that registered ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D, then paste the signature again.",
+                'signature' => "Signature didn't match. Sign the message above with the wallet that registered ARMy9...kyU7D, then paste the signature again.",
             ]);
 
         $this->assertNull(session('claim.challenges.'.$delegate->id.'.signature'));
