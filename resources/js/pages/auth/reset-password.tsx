@@ -1,6 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { AuthButton } from '@/components/auth/auth-button';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthNotification } from '@/components/auth/auth-notification';
 import { AuthPasswordInput } from '@/components/auth/auth-password-input';
@@ -8,6 +7,7 @@ import {
     PasswordRequirements,
     meetsPasswordRequirements,
 } from '@/components/auth/password-requirements';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { update } from '@/routes/password';
@@ -49,9 +49,9 @@ export default function ResetPassword({
                             now log in with your new password.
                         </AuthNotification>
 
-                        <AuthButton asChild>
+                        <Button asChild variant="primary" className="w-full">
                             <Link href={login()}>Back to Log In</Link>
-                        </AuthButton>
+                        </Button>
                     </>
                 ) : (
                     <Form
@@ -125,14 +125,16 @@ export default function ResetPassword({
                                     </div>
                                 </div>
 
-                                <AuthButton
+                                <Button
                                     type="submit"
+                                    variant="primary"
+                                    className="w-full"
                                     disabled={!canSubmit || processing}
                                     data-test="reset-password-button"
                                 >
                                     {processing && <Spinner />}
                                     Update password
-                                </AuthButton>
+                                </Button>
                             </>
                         )}
                     </Form>

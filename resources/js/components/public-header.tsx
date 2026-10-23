@@ -201,8 +201,9 @@ export function PublicHeader() {
                 ) : (
                     <Button
                         asChild
+                        variant="primary"
                         className={cn(
-                            'rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700',
+                            'px-3',
                             isOnAuthPage &&
                                 'bg-gray-200 text-gray-500 hover:bg-gray-200',
                         )}

@@ -1,13 +1,15 @@
-import { Form, Head } from '@inertiajs/react';
-import { AuthButton } from '@/components/auth/auth-button';
+import { Form, Head, Link } from '@inertiajs/react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthInput } from '@/components/auth/auth-input';
-import { AuthLink } from '@/components/auth/auth-link';
 import { AuthPasswordInput } from '@/components/auth/auth-password-input';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+
+const linkClassName =
+    'rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
 
 type LoginProperties = {
     status?: string;
@@ -65,9 +67,12 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                             Password
                                         </label>
                                         {canResetPassword && (
-                                            <AuthLink href={request()}>
+                                            <Link
+                                                href={request()}
+                                                className={linkClassName}
+                                            >
                                                 Forgot password?
-                                            </AuthLink>
+                                            </Link>
                                         )}
                                     </div>
                                     <AuthPasswordInput
@@ -82,21 +87,25 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                             </div>
 
                             <div className="flex flex-col items-center gap-3">
-                                <AuthButton
+                                <Button
                                     type="submit"
+                                    variant="primary"
                                     disabled={processing}
                                     data-test="login-button"
-                                    className="group-has-[input:placeholder-shown]/form:bg-gray-200 group-has-[input:placeholder-shown]/form:text-gray-500"
+                                    className="w-full group-has-[input:placeholder-shown]/form:bg-gray-200 group-has-[input:placeholder-shown]/form:text-gray-500"
                                 >
                                     {processing && <Spinner />}
                                     Log in
-                                </AuthButton>
+                                </Button>
 
                                 <p className="flex gap-1.5 text-xs leading-4 font-medium text-gray-700">
                                     Don't have an account?
-                                    <AuthLink href={register()}>
+                                    <Link
+                                        href={register()}
+                                        className={linkClassName}
+                                    >
                                         Claim a delegate
-                                    </AuthLink>
+                                    </Link>
                                 </p>
                             </div>
                         </>

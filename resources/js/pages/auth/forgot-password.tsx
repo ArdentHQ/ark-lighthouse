@@ -1,8 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { AuthButton } from '@/components/auth/auth-button';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthInput } from '@/components/auth/auth-input';
 import { AuthNotification } from '@/components/auth/auth-notification';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { email as sendResetLink } from '@/routes/password';
@@ -34,9 +34,9 @@ export default function ForgotPassword({
                             {email ? ` to ${email}` : ''}.
                         </AuthNotification>
 
-                        <AuthButton asChild>
+                        <Button asChild variant="primary" className="w-full">
                             <Link href={login()}>Back to Log In</Link>
-                        </AuthButton>
+                        </Button>
                     </>
                 ) : (
                     <Form
@@ -64,14 +64,16 @@ export default function ForgotPassword({
                                     />
                                 </div>
 
-                                <AuthButton
+                                <Button
                                     type="submit"
+                                    variant="primary"
+                                    className="w-full"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
                                     {processing && <Spinner />}
                                     Send reset link
-                                </AuthButton>
+                                </Button>
                             </>
                         )}
                     </Form>

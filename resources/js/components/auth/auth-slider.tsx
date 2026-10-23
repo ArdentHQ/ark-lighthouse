@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import slideIllustrationCompact from '@/../images/login/slide-illustration-compact.svg';
 import slideIllustration from '@/../images/login/slide-illustration.svg';
+import { HighlightedText } from '@/components/highlighted-text';
 import { cn } from '@/lib/utils';
 
 type SlideLine = {
@@ -156,7 +157,13 @@ function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
                 <h2 className="flex flex-col items-start font-bold">
                     {slide.lines.map((line) =>
                         line.isHighlighted ? (
-                            <HighlightedLine key={line.text} text={line.text} />
+                            <HighlightedText
+                                key={line.text}
+                                markerClassName="bg-blue-300"
+                                className="pr-3 pl-2 text-4xl leading-13 [--highlight-height:0.6875em] xl:pl-2.5 xl:text-5xl xl:leading-17"
+                            >
+                                {line.text}
+                            </HighlightedText>
                         ) : (
                             <span
                                 key={line.text}
@@ -172,29 +179,5 @@ function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
                 </p>
             </div>
         </div>
-    );
-}
-
-function HighlightedLine({ text }: { text: string }) {
-    return (
-        <span className="relative isolate inline-block pr-3 pl-2 text-4xl leading-13 text-blue-800 xl:pl-2.5 xl:text-5xl xl:leading-17">
-            <span
-                aria-hidden="true"
-                className="absolute top-4.25 right-1 left-1 -z-10 h-6.25 bg-blue-300 xl:top-5.25 xl:h-8.25"
-            />
-            <span
-                aria-hidden="true"
-                className="absolute top-4.25 left-0.75 h-6.25 w-0.5 rounded-full bg-blue-600 xl:top-5.25 xl:h-8.25"
-            >
-                <span className="absolute -bottom-1.25 left-1/2 size-2 -translate-x-1/2 rounded-full bg-blue-600" />
-            </span>
-            <span
-                aria-hidden="true"
-                className="absolute top-3.75 right-0.75 h-6.75 w-0.5 rounded-full bg-blue-600 xl:top-4.75 xl:h-8.75"
-            >
-                <span className="absolute -top-1.25 left-1/2 size-2 -translate-x-1/2 rounded-full bg-blue-600 xl:-top-0.75" />
-            </span>
-            {text}
-        </span>
     );
 }
