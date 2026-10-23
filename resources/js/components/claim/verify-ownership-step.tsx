@@ -308,7 +308,7 @@ function SigningInstructions() {
                         <span className="text-sm leading-5 text-gray-900">
                             -
                         </span>
-                        <code className="rounded-[2px] border border-gray-300 bg-gray-200 px-1 font-sans">
+                        <code className="rounded-xs border border-gray-300 bg-gray-200 px-1 font-sans">
                             ark message:sign
                         </code>
                         Sign the message using the corresponding address.
@@ -353,7 +353,7 @@ function SignatureInput({
                         <TooltipContent
                             side="top"
                             aria-hidden="true"
-                            className="max-w-61 bg-gray-900 px-2 py-1 text-xs leading-4 font-medium [overflow-wrap:anywhere] text-white"
+                            className="max-w-61 bg-gray-900 px-2 py-1 text-xs leading-4 font-medium wrap-anywhere text-white"
                         >
                             {errorMessage}
                         </TooltipContent>
