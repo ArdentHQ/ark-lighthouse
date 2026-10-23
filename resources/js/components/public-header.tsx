@@ -100,6 +100,9 @@ export function PublicHeader() {
         ? adminNavigationItems
         : guestNavigationItems;
 
+    const isOnDelegates = isCurrentUrl(home());
+    const isOnLogin = isCurrentUrl(login());
+
     const isActive = (item: NavigationItem): boolean =>
         item.href !== null && isCurrentUrl(item.href);
 
@@ -133,12 +136,17 @@ export function PublicHeader() {
                         <Button
                             asChild
                             variant="outline"
-                            className="h-auto rounded border-blue-200 bg-blue-50 px-3 py-1.5 font-semibold text-blue-600 shadow-none transition-default hover:bg-blue-100 hover:text-blue-600"
+                            className={cn(
+                                'h-auto rounded px-3 py-1.5 font-semibold shadow-none transition-default',
+                                isOnDelegates
+                                    ? 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600'
+                                    : 'border-transparent bg-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900',
+                            )}
                         >
                             <Link
                                 href={home()}
                                 aria-current={
-                                    isCurrentUrl(home()) ? 'page' : undefined
+                                    isOnDelegates ? 'page' : undefined
                                 }
                             >
                                 <span className="flex size-4 items-center justify-center">
@@ -191,12 +199,21 @@ export function PublicHeader() {
                 ) : (
                     <Button
                         asChild
-                        className="rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700"
+                        className={cn(
+                            'rounded bg-blue-600 px-3 font-semibold text-white shadow-none transition-default hover:bg-blue-700',
+                            isOnLogin &&
+                                'bg-gray-200 text-gray-500 hover:bg-gray-200',
+                        )}
                     >
                         {auth.user ? (
                             <Link href={dashboard()}>Dashboard</Link>
                         ) : (
-                            <Link href={login()}>Log In</Link>
+                            <Link
+                                href={login()}
+                                aria-current={isOnLogin ? 'page' : undefined}
+                            >
+                                Log In
+                            </Link>
                         )}
                     </Button>
                 )}
