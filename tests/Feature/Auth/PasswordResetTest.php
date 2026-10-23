@@ -151,6 +151,20 @@ it('password can be reset with valid token', function () {
     });
 });
 
+it('returns the reset status as json when requested', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $response = $this->postJson(route('password.update'), [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'new-Password-123!',
+        'password_confirmation' => 'new-Password-123!',
+    ]);
+
+    $response->assertOk()->assertExactJson(['message' => 'Your password has been reset.']);
+});
+
 it('password cannot be reset with invalid token', function () {
     $user = User::factory()->create();
 
