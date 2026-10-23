@@ -11,4 +11,6 @@ Artisan::command('inspire', function () {
 
 Schedule::job(new SyncDelegates)->hourly();
 
-Schedule::command('horizon:snapshot')->everyFiveMinutes();
+Schedule::command('horizon:snapshot')
+    ->everyFiveMinutes()
+    ->description('Capture Horizon queue metrics');
