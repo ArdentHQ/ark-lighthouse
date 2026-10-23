@@ -16,7 +16,7 @@ export default function DelegateClaim({
     delegate,
     challenge,
 }: DelegateClaimProperties) {
-    setLayoutProps({ compactTop: true });
+    setLayoutProps({ compactTop: true, flushBottomOnMobile: true });
 
     return (
         <>
