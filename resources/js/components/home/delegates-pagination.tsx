@@ -16,6 +16,7 @@ type DelegatesPaginationProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
     direction: SortDirection;
+    search: string;
 };
 
 type DelegatesPaginationLinkProperties = {
@@ -29,15 +30,24 @@ export function DelegatesPagination({
     delegates,
     perPageOptions,
     direction,
+    search,
 }: DelegatesPaginationProperties) {
     const { current_page: currentPage, last_page: lastPage } = delegates.meta;
 
     const isFirstPage = currentPage === 1;
     const isLastPage = currentPage === lastPage;
+    const fitsOnSmallestPage =
+        delegates.meta.total <= Math.min(...perPageOptions);
 
     const handlePerPageChange = (value: string) => {
         router.get(
-            home.url({ query: { per_page: value, direction } }),
+            home.url({
+                query: {
+                    per_page: value,
+                    direction,
+                    search: search || undefined,
+                },
+            }),
             {},
             { preserveScroll: true },
         );
@@ -53,10 +63,11 @@ export function DelegatesPagination({
                 <Select
                     value={String(delegates.meta.per_page)}
                     onValueChange={handlePerPageChange}
+                    disabled={fitsOnSmallestPage}
                 >
                     <SelectTrigger
                         aria-labelledby="delegates-per-page-label delegates-per-page-suffix"
-                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:bg-white dark:hover:bg-white [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 disabled:[&_svg]:text-gray-500"
                     >
                         <SelectValue />
                     </SelectTrigger>

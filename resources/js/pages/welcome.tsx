@@ -8,12 +8,14 @@ type WelcomeProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
     direction: SortDirection;
+    search: string;
 };
 
 export default function Welcome({
     delegates,
     perPageOptions,
     direction,
+    search,
 }: WelcomeProperties) {
     return (
         <>
@@ -25,6 +27,7 @@ export default function Welcome({
                     delegates={delegates}
                     perPageOptions={perPageOptions}
                     direction={direction}
+                    search={search}
                 />
             </div>
         </>
