@@ -22,7 +22,7 @@ export default function DelegateClaim({
         <>
             <Head title={`Claim ${delegate.username}`} />
 
-            <div className="mx-auto flex w-full max-w-300 flex-col gap-2">
+            <div className="mx-auto flex w-full max-w-300 flex-col md:gap-2">
                 <div className="flex flex-col gap-2 md:gap-8">
                     <Link
                         href={home()}
@@ -56,7 +56,7 @@ export default function DelegateClaim({
 
                 <span
                     aria-hidden="true"
-                    className="mx-auto h-4 w-px bg-gray-300"
+                    className="mx-auto h-4 w-px bg-gray-300 max-md:hidden"
                 />
 
                 {challenge.isVerified ? (

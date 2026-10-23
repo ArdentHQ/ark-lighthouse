@@ -64,12 +64,12 @@ export function VerifyOwnershipStep({
     return (
         <section
             aria-labelledby="verify-ownership-heading"
-            className="flex flex-col items-center gap-4 border-y border-gray-300 bg-white px-6 pt-4 pb-6 max-sm:-mx-6 sm:rounded-xl sm:border"
+            className="flex flex-col items-center gap-4 border-t border-gray-300 bg-white px-6 pt-4 pb-6 max-md:-mx-6 md:rounded-xl md:border md:px-2 md:pb-2 lg:px-6 lg:pb-6"
         >
-            <div className="flex w-full max-w-180 flex-col gap-1">
+            <div className="flex w-full flex-col gap-1 md:px-4 lg:max-w-180 lg:px-0">
                 <h2
                     id="verify-ownership-heading"
-                    className="flex flex-wrap items-center gap-x-2 text-xl leading-8 font-semibold text-gray-900"
+                    className="flex flex-wrap items-center gap-x-2 text-base leading-6 font-semibold text-gray-900 md:text-xl md:leading-8"
                 >
                     <HighlightedText compact className="px-2">
                         Step 1
@@ -82,7 +82,7 @@ export function VerifyOwnershipStep({
                 </p>
             </div>
 
-            <div className="flex w-full max-w-188 flex-col gap-2">
+            <div className="flex w-full flex-col gap-3 sm:gap-2 lg:max-w-188">
                 <ClaimMessage
                     delegate={delegate}
                     message={challenge.message}
@@ -107,8 +107,8 @@ function ClaimMessage({
 
     return (
         <div className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4">
-            <div className="flex flex-col gap-1">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 sm:gap-1">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <h3 className="text-sm leading-5 font-semibold text-gray-700">
                         1. Message
                     </h3>
@@ -129,11 +129,11 @@ function ClaimMessage({
                 </div>
                 <p
                     className={cn(
-                        'rounded border border-gray-300 bg-gray-100 px-4 py-2.5 text-base leading-6 break-all sm:truncate',
+                        'flex items-center rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm leading-5 break-all sm:text-base sm:leading-6 md:h-11 md:py-0',
                         isExpired ? 'text-gray-500' : 'text-gray-700',
                     )}
                 >
-                    {message}
+                    <span className="min-w-0 md:truncate">{message}</span>
                 </p>
             </div>
 
@@ -191,7 +191,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
                 return false;
             }}
-            className="flex flex-col overflow-hidden rounded-lg border border-gray-300"
+            className="flex flex-col overflow-hidden rounded border border-gray-300 sm:rounded-lg"
         >
             {({ errors, processing, clearErrors }) => (
                 <>
@@ -265,35 +265,40 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 function SigningInstructions() {
     const [isOpen, setIsOpen] = useState(false);
 
-    const heading = (
-        <>
-            <InfoOutlineIcon aria-hidden="true" className="size-4 shrink-0" />
-            How to sign this message
-        </>
-    );
-
     return (
         <Collapsible
             open={isOpen}
             onOpenChange={setIsOpen}
             className="overflow-hidden rounded border border-gray-300"
         >
-            <CollapsibleTrigger className="flex w-full cursor-pointer items-center gap-2 bg-gray-100 px-4 py-2 text-left text-sm leading-5 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset md:hidden">
-                {heading}
-                <ChevronDownIcon
-                    aria-hidden="true"
-                    className={cn(
-                        'ml-auto size-3 text-gray-700 transition-transform',
-                        isOpen && 'rotate-180',
-                    )}
-                />
+            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 bg-gray-100 px-4 py-2 text-left text-xs leading-4 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset sm:hidden">
+                <span className="flex items-center gap-2">
+                    <InfoOutlineIcon
+                        aria-hidden="true"
+                        className="size-3 shrink-0"
+                    />
+                    How to sign this message
+                </span>
+                <span className="flex size-5 items-center justify-center">
+                    <ChevronDownIcon
+                        aria-hidden="true"
+                        className={cn(
+                            'size-3 text-gray-700 transition-transform',
+                            isOpen && 'rotate-180',
+                        )}
+                    />
+                </span>
             </CollapsibleTrigger>
-            <p className="flex items-center gap-2 bg-gray-100 px-4 py-2 text-sm leading-5 font-semibold text-gray-900 max-md:hidden">
-                {heading}
+            <p className="flex items-center gap-2 bg-gray-100 px-4 py-2 text-sm leading-5 font-semibold text-gray-900 max-sm:hidden">
+                <InfoOutlineIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                />
+                How to sign this message
             </p>
             <CollapsibleContent
                 forceMount
-                className="border-t border-gray-300 bg-gray-50 px-4 py-2 data-[state=closed]:hidden md:data-[state=closed]:block"
+                className="border-t border-gray-300 bg-gray-50 px-4 py-2 data-[state=closed]:hidden sm:data-[state=closed]:block"
             >
                 <ul className="flex flex-col gap-1 text-xs leading-4 text-gray-700">
                     <li>
@@ -339,7 +344,7 @@ function SignatureInput({
                 placeholder="Paste your signature or the full JSON response"
                 spellCheck={false}
                 autoComplete="off"
-                className="block min-h-17 w-full resize-none rounded border border-gray-400 bg-white py-2.5 pr-10 pl-4 text-base leading-6 text-gray-900 outline-none placeholder:text-gray-500 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-600/20 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 aria-invalid:border-red-400 sm:h-11 sm:min-h-11"
+                className="block h-14 w-full resize-none rounded border border-gray-400 bg-white py-1.75 pr-10 pl-4 text-sm leading-5 text-gray-900 outline-none placeholder:text-gray-500 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-600/20 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 aria-invalid:border-red-400 sm:h-11 sm:py-2.25 sm:text-base sm:leading-6"
             />
 
             {hasError && (
