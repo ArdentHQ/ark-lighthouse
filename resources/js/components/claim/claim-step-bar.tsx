@@ -21,7 +21,7 @@ export function ClaimStepBar({
                 'flex items-center justify-center gap-2 border-t px-6 py-2 text-sm leading-5 font-semibold max-md:-mx-6 md:rounded-xl md:border',
                 isCompleted
                     ? 'border-green-100 bg-green-50 text-green-700'
-                    : 'border-gray-200 bg-gray-100 text-gray-500',
+                    : 'border-gray-300 bg-gray-100 text-gray-500 md:border-gray-200',
             )}
         >
             {isCompleted && (
