@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\UserPermission;
+use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -18,5 +20,12 @@ Route::controller(DelegateClaimController::class)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
+
+Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('delegates', AdminDelegateController::class)->name('delegates');
+    });
 
 require __DIR__.'/settings.php';

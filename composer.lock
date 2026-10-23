@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e29154bb051417540ee12a0e8bd6488f",
+    "content-hash": "817d571b32d9af57e679df1e77f0c70d",
     "packages": [
         {
             "name": "arkecosystem/crypto",
-            "version": "dev-refactor/drop-protonlabs-bitcoin",
+            "version": "2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ArkEcosystem/php-crypto.git",
-                "reference": "50269de05e08bf6666e84fa5cb0a86c02c0587b2"
+                "reference": "842d21d9c511600ba50d41d2ae6474a3065af011"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/50269de05e08bf6666e84fa5cb0a86c02c0587b2",
-                "reference": "50269de05e08bf6666e84fa5cb0a86c02c0587b2",
+                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/842d21d9c511600ba50d41d2ae6474a3065af011",
+                "reference": "842d21d9c511600ba50d41d2ae6474a3065af011",
                 "shasum": ""
             },
             "require": {
@@ -61,9 +61,9 @@
             ],
             "support": {
                 "issues": "https://github.com/ArkEcosystem/php-crypto/issues",
-                "source": "https://github.com/ArkEcosystem/php-crypto/tree/refactor/drop-protonlabs-bitcoin"
+                "source": "https://github.com/ArkEcosystem/php-crypto/tree/2.0.0"
             },
-            "time": "2026-10-21T17:34:40+00:00"
+            "time": "2026-10-23T09:42:46+00:00"
         },
         {
             "name": "bacon/bacon-qr-code",
@@ -11977,9 +11977,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "arkecosystem/crypto": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

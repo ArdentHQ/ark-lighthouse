@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Enums\DelegateStatus;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -36,6 +38,25 @@ class Delegate extends Model
     public static function activeCount(): int
     {
         return (int) Cache::memo()->get(self::ACTIVE_COUNT_CACHE_KEY, 0);
+    }
+
+    /**
+     * Match delegates whose name, address, or public key contains the term,
+     * ignoring case. LIKE wildcards in the term are escaped so characters
+     * such as the underscore common in usernames match literally.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
+
+        $query->where(function (Builder $query) use ($pattern): void {
+            foreach (['username', 'address', 'public_key'] as $column) {
+                $query->orWhereRaw("lower({$column}) like ? escape ?", [$pattern, '\\']);
+            }
+        });
     }
 
     /**

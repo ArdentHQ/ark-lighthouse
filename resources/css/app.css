@@ -30,9 +30,15 @@
     --color-blue-50: #f5faff;
     --color-blue-100: #e5f0f8;
     --color-blue-200: #bad6f0;
+    --color-blue-300: #99c7ee;
+    --color-blue-400: #77b9fe;
+    --color-blue-500: #3e9dff;
     --color-blue-600: #007dff;
     --color-blue-700: #075af2;
     --color-blue-800: #0b4dc7;
+    --color-blue-900: #173e85;
+
+    --color-blue-gray-300: #c2c9d8;
 
     --color-green-50: #f0fdf4;
     --color-green-100: #e2f0e6;

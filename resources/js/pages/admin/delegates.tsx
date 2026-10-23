@@ -1,0 +1,30 @@
+import { Head } from '@inertiajs/react';
+import { DelegateStats } from '@/components/admin/delegate-stats';
+import { HighlightedText } from '@/components/highlighted-text';
+import type { DelegateStats as DelegateStatsData } from '@/types';
+
+type AdminDelegatesProperties = {
+    stats: DelegateStatsData;
+};
+
+export default function AdminDelegates({ stats }: AdminDelegatesProperties) {
+    return (
+        <>
+            <Head title="Delegates" />
+            <div className="flex flex-col gap-6">
+                <section className="flex flex-col gap-0.5">
+                    <h1 className="text-4xl leading-13 font-semibold">
+                        <HighlightedText className="px-3">
+                            Delegates
+                        </HighlightedText>
+                    </h1>
+                    <p className="text-sm leading-5 font-medium text-gray-700">
+                        View and manage registered delegates, claims, and update
+                        confirmations.
+                    </p>
+                </section>
+                <DelegateStats stats={stats} />
+            </div>
+        </>
+    );
+}

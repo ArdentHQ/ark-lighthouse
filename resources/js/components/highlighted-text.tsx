@@ -1,39 +1,58 @@
 import { cn } from '@/lib/utils';
 
-type HighlightedTextProperties = React.ComponentPropsWithoutRef<'span'>;
+type HighlightedTextProperties = React.ComponentPropsWithoutRef<'span'> & {
+    /** Smaller markers for headings around 20px, which the default ones overwhelm. */
+    compact?: boolean;
+};
 
-/**
- * Marker-style highlight sized in `em`/`lh` so it scales with the surrounding
- * heading's font size and line height.
- */
 export function HighlightedText({
     className,
     children,
+    compact = false,
     ...properties
 }: HighlightedTextProperties) {
     return (
         <span
             className={cn(
-                'relative isolate inline-block px-[0.23em] text-blue-800',
+                'relative isolate inline-block text-blue-800',
                 className,
             )}
             {...properties}
         >
             <span
                 aria-hidden="true"
-                className="absolute inset-x-[0.11em] top-[calc((1lh-1em)/2+0.25em)] -z-10 h-[0.68em] bg-blue-100"
+                className={cn(
+                    'absolute inset-x-0.75 top-[0.4375em] -z-10 h-[0.73em] bg-blue-100',
+                    !compact && 'md:inset-x-1',
+                )}
             />
             <span
                 aria-hidden="true"
-                className="absolute top-[calc((1lh-1em)/2+0.25em)] left-[0.08em] h-[0.68em] w-0.5 rounded-full bg-blue-600"
+                className={cn(
+                    'absolute top-[0.4375em] left-0.5 h-[0.73em] w-0.5 rounded-full bg-blue-600',
+                    !compact && 'md:left-0.75',
+                )}
             >
-                <span className="absolute -bottom-[max(3px,0.11em)] left-1/2 size-[max(6px,0.22em)] -translate-x-1/2 rounded-full bg-blue-600" />
+                <span
+                    className={cn(
+                        'absolute -bottom-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-blue-600',
+                        !compact && 'md:-bottom-1 md:size-2',
+                    )}
+                />
             </span>
             <span
                 aria-hidden="true"
-                className="absolute top-[calc((1lh-1em)/2+0.2em)] right-[0.08em] h-[0.74em] w-0.5 rounded-full bg-blue-600"
+                className={cn(
+                    'absolute top-[0.4375em] right-0.5 h-[0.73em] w-0.5 rounded-full bg-blue-600',
+                    !compact && 'md:right-0.75',
+                )}
             >
-                <span className="absolute -top-[max(3px,0.11em)] left-1/2 size-[max(6px,0.22em)] -translate-x-1/2 rounded-full bg-blue-600" />
+                <span
+                    className={cn(
+                        'absolute -top-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-blue-600',
+                        !compact && 'md:-top-1 md:size-2 lg:-top-1.25',
+                    )}
+                />
             </span>
             {children}
         </span>

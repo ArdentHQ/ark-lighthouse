@@ -21,3 +21,18 @@ export function truncateMiddle(
 
     return `${value.slice(0, visibleCharacters)}...${value.slice(-visibleCharacters)}`;
 }
+
+const numberFormatter = new Intl.NumberFormat('en-US');
+
+const percentageFormatter = new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+});
+
+export function formatNumber(value: number): string {
+    return numberFormatter.format(value);
+}
+
+export function formatPercentage(ratio: number): string {
+    return percentageFormatter.format(ratio);
+}

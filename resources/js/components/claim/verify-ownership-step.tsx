@@ -71,7 +71,9 @@ export function VerifyOwnershipStep({
                     id="verify-ownership-heading"
                     className="flex flex-wrap items-center gap-x-2 text-xl leading-8 font-semibold text-gray-900"
                 >
-                    <HighlightedText>Step 1</HighlightedText>
+                    <HighlightedText compact className="px-2">
+                        Step 1
+                    </HighlightedText>
                     Verify ownership
                 </h2>
                 <p className="text-sm leading-5 text-gray-700">
