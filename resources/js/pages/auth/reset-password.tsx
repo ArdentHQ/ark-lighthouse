@@ -10,13 +10,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
-import { update } from '@/routes/password';
+import { request, update } from '@/routes/password';
 
 type ResetPasswordProperties = {
     token: string;
     email: string;
     passwordRules: string;
     status?: string;
+    isLinkValid: boolean;
 };
 
 export default function ResetPassword({
@@ -24,6 +25,7 @@ export default function ResetPassword({
     email,
     passwordRules,
     status,
+    isLinkValid,
 }: ResetPasswordProperties) {
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
@@ -40,7 +42,7 @@ export default function ResetPassword({
                 title="Create a new password"
                 description="Choose a new password for your account."
                 hasBackToLogin
-                isTopAligned={!!status}
+                isTopAligned={!!status || !isLinkValid}
             >
                 {status ? (
                     <>
@@ -51,6 +53,21 @@ export default function ResetPassword({
 
                         <Button asChild variant="primary" className="w-full">
                             <Link href={login()}>Back to Log In</Link>
+                        </Button>
+                    </>
+                ) : !isLinkValid ? (
+                    <>
+                        <AuthNotification
+                            title="This link has expired"
+                            variant="error"
+                        >
+                            Password reset links can only be used once and
+                            expire after 60 minutes. Request a new one to
+                            continue.
+                        </AuthNotification>
+
+                        <Button asChild variant="primary" className="w-full">
+                            <Link href={request()}>Request a new link</Link>
                         </Button>
                     </>
                 ) : (
@@ -118,8 +135,7 @@ export default function ResetPassword({
                                             error={
                                                 isMismatched
                                                     ? 'Passwords do not match.'
-                                                    : (errors.password_confirmation ??
-                                                      errors.email)
+                                                    : errors.password_confirmation
                                             }
                                         />
                                     </div>

@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
@@ -87,6 +88,34 @@ it('reset password screen can be rendered', function () {
 
         return true;
     });
+});
+
+it('marks a fresh reset link as valid', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $response = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('isLinkValid', true));
+});
+
+it('marks a reset link with an unknown token as invalid', function () {
+    $user = User::factory()->create();
+
+    $response = $this->get(route('password.reset', ['token' => 'unknown-token', 'email' => $user->email]));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('isLinkValid', false));
+});
+
+it('marks an expired reset link as invalid', function () {
+    $user = User::factory()->create();
+    $token = Password::createToken($user);
+
+    $this->travel(61)->minutes();
+
+    $response = $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('isLinkValid', false));
 });
 
 it('password can be reset with valid token', function () {
