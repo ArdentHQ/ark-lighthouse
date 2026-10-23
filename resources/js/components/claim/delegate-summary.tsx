@@ -23,29 +23,38 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
     return (
         <section
             aria-label="Delegate"
-            className="flex flex-col gap-3 bg-gray-200 px-2 pt-4 pb-2 max-sm:-mx-6 sm:rounded-xl"
+            className="flex flex-col gap-3 bg-gray-200 px-2 pt-3 pb-2 max-md:-mx-6 md:rounded-xl md:pt-4"
         >
-            <div className="grid grid-cols-[1fr_auto] items-center gap-2 px-2 sm:flex sm:gap-3 sm:px-4">
-                <p className="col-span-2 border-b border-dashed border-gray-300 pb-2 text-base leading-6 font-semibold text-gray-900 sm:order-3 sm:border-0 sm:pb-0">
-                    {delegate.username}
-                </p>
-                <span
-                    aria-hidden="true"
-                    className="hidden h-5 w-px bg-gray-300 sm:order-2 sm:block"
-                />
-                <p className="text-base leading-6 font-semibold text-gray-700 sm:order-1">
-                    {delegate.rank === null
-                        ? 'Unranked'
-                        : `Rank #${delegate.rank}`}
-                </p>
-                <span className="flex items-center gap-2 sm:order-4 sm:ml-auto">
-                    <DelegateClaimBadge isClaimed={delegate.is_claimed} />
-                    <DelegateStatusBadge status={delegate.status} />
-                </span>
+            <div className="flex flex-col gap-2 px-3 text-sm leading-5 font-semibold sm:flex-row sm:items-center sm:justify-between sm:px-4 md:text-base md:leading-6">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                    <p className="text-gray-900 sm:order-3">
+                        {delegate.username}
+                    </p>
+                    <span
+                        aria-hidden="true"
+                        className="-mb-px border-t border-dashed border-gray-300 sm:order-2 sm:mb-0 sm:h-5 sm:border-t-0 sm:border-l sm:border-solid"
+                    />
+                    <p className="text-gray-700 max-sm:hidden sm:order-1">
+                        {delegate.rank === null
+                            ? 'Unranked'
+                            : `Rank #${delegate.rank}`}
+                    </p>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                    <p className="text-gray-700 sm:hidden">
+                        {delegate.rank === null
+                            ? 'Unranked'
+                            : `Rank #${delegate.rank}`}
+                    </p>
+                    <span className="flex items-center gap-2">
+                        <DelegateClaimBadge isClaimed={delegate.is_claimed} />
+                        <DelegateStatusBadge status={delegate.status} />
+                    </span>
+                </div>
             </div>
 
-            <div className="flex h-12 items-center justify-between gap-4 rounded-lg bg-white px-4 py-3">
-                <div className="flex min-w-0 items-center gap-2 text-base leading-6 font-semibold">
+            <div className="flex items-center gap-2 rounded bg-white px-4 py-3 md:rounded-lg">
+                <span className="flex min-w-0 items-center gap-1.5 text-sm leading-5 font-semibold sm:gap-2 md:text-base md:leading-6">
                     <span className="text-gray-700">Address</span>
                     <span className="truncate text-gray-900">
                         <span className="md:hidden">
@@ -55,35 +64,33 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                             {delegate.address}
                         </span>
                     </span>
-                    <button
-                        type="button"
-                        aria-label={`Copy address of ${delegate.username}`}
-                        onClick={handleCopyAddress}
-                        className="flex shrink-0 cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
-                    >
-                        <span className="flex size-4 items-center justify-center">
-                            <CopyIcon
-                                aria-hidden="true"
-                                className="-scale-x-100"
-                            />
-                        </span>
-                    </button>
-                </div>
-
+                </span>
+                <button
+                    type="button"
+                    aria-label={`Copy address of ${delegate.username}`}
+                    onClick={handleCopyAddress}
+                    className="flex shrink-0 cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
+                >
+                    <span className="flex size-4 items-center justify-center">
+                        <CopyIcon aria-hidden="true" className="-scale-x-100" />
+                    </span>
+                </button>
                 <a
                     href={delegate.explorer_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View ${delegate.username} on ARKScan`}
-                    className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:p-1 max-sm:text-gray-700 max-sm:hover:bg-gray-200 max-sm:hover:text-gray-900 sm:ml-auto"
                 >
                     <span aria-hidden="true" className="max-sm:hidden">
                         View on ARKScan
                     </span>
-                    <ExternalLinkIcon
-                        aria-hidden="true"
-                        className="size-3 text-gray-500 max-sm:size-4 max-sm:text-gray-700"
-                    />
+                    <span className="flex size-4 items-center justify-center sm:size-3">
+                        <ExternalLinkIcon
+                            aria-hidden="true"
+                            className="size-4 sm:size-3 sm:text-gray-500"
+                        />
+                    </span>
                 </a>
             </div>
         </section>
