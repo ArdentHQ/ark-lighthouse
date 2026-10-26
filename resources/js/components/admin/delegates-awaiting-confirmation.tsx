@@ -4,11 +4,11 @@ import doubleCheckIcon from '@/../images/icons/double-check.svg';
 import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
 import { cn, formatNumber } from '@/lib/utils';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type {
     AwaitingConfirmation,
     AwaitingConfirmationDelegate,
 } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type DelegatesAwaitingConfirmationProperties = {
     awaitingConfirmation: AwaitingConfirmation;
