@@ -28,10 +28,11 @@ it('should show admins the adoption overview', function () {
 it('should preview the top ranked active delegates awaiting confirmation', function () {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
 
-    foreach ([5, 3, 1, 4, 2, 6] as $rank) {
+    foreach ([5, 3, 4, 2, 6] as $rank) {
         Delegate::factory()->create(['username' => "rank_{$rank}", 'rank' => $rank]);
     }
-    Delegate::factory()->resigned()->create();
+    Delegate::factory()->claimed()->notified()->create(['username' => 'rank_1', 'rank' => 1]);
+    Delegate::factory()->resigned()->claimed()->create();
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -39,11 +40,13 @@ it('should preview the top ranked active delegates awaiting confirmation', funct
             ->has('awaitingConfirmation.delegates', 4)
             ->where('awaitingConfirmation.delegates.0.username', 'rank_1')
             ->where('awaitingConfirmation.delegates.0.status', 'active')
-            ->where('awaitingConfirmation.delegates.0.is_claimed', false)
-            ->where('awaitingConfirmation.delegates.0.is_notified', false)
+            ->where('awaitingConfirmation.delegates.0.is_claimed', true)
+            ->where('awaitingConfirmation.delegates.0.is_notified', true)
+            ->where('awaitingConfirmation.delegates.1.is_claimed', false)
+            ->where('awaitingConfirmation.delegates.1.is_notified', false)
             ->where('awaitingConfirmation.delegates.3.username', 'rank_4')
             ->where('awaitingConfirmation.total', 5)
-            ->where('awaitingConfirmation.unclaimed', 5),
+            ->where('awaitingConfirmation.unclaimed', 4),
         );
 });
 

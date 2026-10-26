@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Cache;
  * @property string $public_key
  * @property int|null $rank
  * @property bool $is_resigned
+ * @property int|null $user_id
+ * @property Carbon|null $notified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -83,7 +86,34 @@ class Delegate extends Model
         return [
             'rank' => 'integer',
             'is_resigned' => 'boolean',
+            'notified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The account that claimed the delegate, if any.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Whether an account has claimed the delegate.
+     */
+    public function isClaimed(): bool
+    {
+        return $this->user_id !== null;
+    }
+
+    /**
+     * Whether the delegate has been notified about the latest release.
+     */
+    public function isNotified(): bool
+    {
+        return $this->notified_at !== null;
     }
 
     /**

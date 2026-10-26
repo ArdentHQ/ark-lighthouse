@@ -26,7 +26,7 @@ class DelegateResource extends JsonResource
             'rank' => $this->rank,
             'status' => $this->status()->value,
             'explorer_url' => config()->string('services.ark.explorer_url').'/addresses/'.$this->address,
-            'is_claimed' => false,
+            'is_claimed' => $this->isClaimed(),
         ];
     }
 }

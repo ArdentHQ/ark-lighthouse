@@ -50,3 +50,11 @@ it('should only match ranked delegates within the active set as active', functio
     expect(Delegate::query()->active()->orderBy('rank')->pluck('username')->all())
         ->toBe(['first', 'second']);
 });
+
+it('should release its claim when the claiming user is deleted', function () {
+    $delegate = Delegate::factory()->claimed()->create();
+
+    $delegate->user->delete();
+
+    expect($delegate->fresh()->isClaimed())->toBeFalse();
+});

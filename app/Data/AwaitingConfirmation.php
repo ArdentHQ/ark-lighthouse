@@ -24,17 +24,15 @@ readonly class AwaitingConfirmation implements JsonSerializable
 
     /**
      * Preview the top ranked active delegates that have not confirmed the
-     * latest release. Release confirmations and claims are not stored yet,
-     * so every active delegate is awaiting confirmation and unclaimed.
+     * latest release. Release confirmations are not stored yet, so every
+     * active delegate is awaiting confirmation.
      */
     public static function current(): self
     {
-        $total = Delegate::query()->active()->count();
-
         return new self(
             delegates: Delegate::query()->active()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
-            total: $total,
-            unclaimed: $total,
+            total: Delegate::query()->active()->count(),
+            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
         );
     }
 
