@@ -223,7 +223,7 @@ function DelegatesAwaitingConfirmationCard({
                 </span>
                 <ViewButton username={delegate.username} />
             </div>
-            <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[14.1875rem_11.375rem_1fr] sm:gap-0">
+            <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[1fr_11.375rem_6rem] sm:gap-0">
                 <DelegatesAwaitingConfirmationField label="Status">
                     <DelegateStatusBadge status={delegate.status} />
                     <DelegateClaimBadge isClaimed={delegate.is_claimed} />
