@@ -1,7 +1,7 @@
 import { DelegatesSearchInput } from '@/components/delegates/delegates-search-input';
 import { useDelegatesSearch } from '@/hooks/use-delegates-search';
-import { home } from '@/routes';
 import type { SortDirection } from '@/types';
+import { home } from '@/routes';
 
 type DelegatesSearchProperties = {
     search: string;

@@ -7,12 +7,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn, formatNumber } from '@/lib/utils';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type {
     DelegateStatus,
     DelegateStatusCounts,
     DelegatesQuery,
 } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type StatusTab = DelegateStatus | 'all';
 

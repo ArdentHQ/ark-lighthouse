@@ -8,8 +8,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type { DelegateFilter, DelegatesQuery } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type AdminDelegatesQuickFiltersProperties = {
     filters: DelegateFilter[];

@@ -5,8 +5,8 @@ import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-r
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { formatNumber } from '@/lib/utils';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type { AwaitingConfirmation } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type DelegatesAwaitingConfirmationProperties = {
     awaitingConfirmation: AwaitingConfirmation;
