@@ -2,6 +2,7 @@
 
 use App\Enums\UserPermission;
 use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
+use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
     ->name('admin.')
     ->group(function () {
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
+        Route::get('releases', AdminReleaseController::class)->name('releases');
     });
 
 require __DIR__.'/settings.php';
