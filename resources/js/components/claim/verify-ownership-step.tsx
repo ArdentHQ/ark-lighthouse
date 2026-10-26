@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
@@ -100,6 +101,14 @@ function ClaimMessage({
     const [isCopied, copy] = useCopyFeedback();
     const isExpired = secondsRemaining === 0;
 
+    const handleCopyMessage = async () => {
+        if (!(await copy(message))) {
+            toast.error(
+                "Couldn't copy the message. Select it and copy it manually.",
+            );
+        }
+    };
+
     return (
         <div className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4">
             <div className="flex flex-col gap-2 sm:gap-1">
@@ -116,7 +125,10 @@ function ClaimMessage({
                             <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75">
                                 Expires in
                             </span>
-                            <span className="rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 tabular-nums">
+                            <span
+                                suppressHydrationWarning
+                                className="rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 tabular-nums"
+                            >
                                 {formatCountdown(secondsRemaining)}
                             </span>
                         </span>
@@ -145,7 +157,7 @@ function ClaimMessage({
                 ) : (
                     <button
                         type="button"
-                        onClick={() => void copy(message)}
+                        onClick={handleCopyMessage}
                         className={secondaryButtonClassName}
                     >
                         {isCopied ? (
@@ -328,6 +340,18 @@ function SignatureInput({
     const [isFocused, setIsFocused] = useState(false);
     const hasError = errorMessage !== undefined;
 
+    // `field-sizing: content` grows the field natively; this covers browsers that don't support it yet, up to the CSS max height.
+    const growWithContent = () => {
+        const textarea = textareaRef.current;
+
+        if (!textarea || CSS.supports('field-sizing', 'content')) {
+            return;
+        }
+
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight + textarea.offsetHeight - textarea.clientHeight}px`;
+    };
+
     // Move focus to the field once a failed verification re-enables it, so the error hint shows and is announced.
     useEffect(() => {
         if (errorMessage !== undefined && !disabled) {
@@ -343,7 +367,10 @@ function SignatureInput({
                 name="signature"
                 rows={1}
                 disabled={disabled}
-                onInput={onInput}
+                onInput={() => {
+                    growWithContent();
+                    onInput();
+                }}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 aria-invalid={hasError}
@@ -351,7 +378,7 @@ function SignatureInput({
                 placeholder="Paste your signature or the full JSON response"
                 spellCheck={false}
                 autoComplete="off"
-                className="block h-14 w-full resize-none rounded border border-gray-400 bg-white py-1.75 pr-10 pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:ring-0 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 sm:h-11 sm:py-2.25 sm:text-base sm:leading-6"
+                className="block field-sizing-content max-h-29 min-h-14 w-full resize-none overflow-y-auto rounded border border-gray-400 bg-white py-1.75 pr-10 pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:ring-0 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 sm:max-h-35 sm:min-h-11 sm:py-2.25 sm:text-base sm:leading-6"
             />
 
             {hasError && (

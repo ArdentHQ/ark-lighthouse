@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useClipboard } from '@/hooks/use-clipboard';
 
-export type UseCopyFeedbackReturn = [boolean, (text: string) => Promise<void>];
+export type UseCopyFeedbackReturn = [
+    boolean,
+    (text: string) => Promise<boolean>,
+];
 
 /**
  * Copy text to the clipboard and flag it as copied for a short moment so the
@@ -14,9 +17,9 @@ export function useCopyFeedback(duration = 2000): UseCopyFeedbackReturn {
 
     useEffect(() => () => window.clearTimeout(resetTimeout.current), []);
 
-    const copy = async (text: string): Promise<void> => {
+    const copy = async (text: string): Promise<boolean> => {
         if (!(await copyToClipboard(text))) {
-            return;
+            return false;
         }
 
         setIsCopied(true);
@@ -25,6 +28,8 @@ export function useCopyFeedback(duration = 2000): UseCopyFeedbackReturn {
             () => setIsCopied(false),
             duration,
         );
+
+        return true;
     };
 
     return [isCopied, copy];

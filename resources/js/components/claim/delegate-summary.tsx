@@ -17,7 +17,13 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
     const handleCopyAddress = async () => {
         if (await copy(delegate.address)) {
             toast.success('Address copied');
+
+            return;
         }
+
+        toast.error(
+            "Couldn't copy the address. Select it and copy it manually.",
+        );
     };
 
     return (
