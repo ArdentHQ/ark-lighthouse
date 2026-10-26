@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
+    overview as adminOverview,
     releases as adminReleases,
 } from '@/routes/admin';
 
@@ -34,7 +35,7 @@ const guestNavigationItems: NavigationItem[] = [
 ];
 
 const adminNavigationItems: NavigationItem[] = [
-    { title: 'Overview', href: null },
+    { title: 'Overview', href: adminOverview() },
     { title: 'Delegates', href: adminDelegates() },
     { title: 'Releases', href: adminReleases() },
 ];
