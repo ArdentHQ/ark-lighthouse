@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
-import dashIcon from '@/../images/icons/dash.svg';
-import doubleCheckIcon from '@/../images/icons/double-check.svg';
+import DashIcon from '@/../images/icons/dash.svg?react';
+import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
 import { DelegateActionButton } from '@/components/delegates/delegate-action-button';
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
@@ -282,12 +282,14 @@ function ClaimIcon({ isClaimed }: ClaimIconProperties) {
                 isClaimed ? 'border-green-200 bg-green-100' : 'border-gray-300',
             )}
         >
-            <img
-                src={isClaimed ? doubleCheckIcon : dashIcon}
-                alt=""
-                width={12}
-                height={12}
-            />
+            {isClaimed ? (
+                <DoubleCheckIcon
+                    aria-hidden="true"
+                    className="size-3 text-green-700"
+                />
+            ) : (
+                <DashIcon aria-hidden="true" className="size-3 text-gray-700" />
+            )}
             <span className="sr-only">
                 {isClaimed ? 'Claimed' : 'Not Claimed'}
             </span>
@@ -298,7 +300,7 @@ function ClaimIcon({ isClaimed }: ClaimIconProperties) {
 function PendingIcon() {
     return (
         <span className="flex size-5.5 items-center justify-center rounded border border-gray-300">
-            <img src={dashIcon} alt="" width={12} height={12} />
+            <DashIcon aria-hidden="true" className="size-3 text-gray-700" />
             <span className="sr-only">Pending</span>
         </span>
     );
