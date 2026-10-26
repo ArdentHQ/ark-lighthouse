@@ -11,9 +11,6 @@ use Inertia\Response;
 
 class ReleaseController extends Controller
 {
-    /**
-     * Show the admin overview of releases and their adoption.
-     */
     public function __invoke(): Response
     {
         return Inertia::render('admin/releases', [

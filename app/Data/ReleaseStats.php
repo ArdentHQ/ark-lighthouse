@@ -18,12 +18,6 @@ readonly class ReleaseStats implements JsonSerializable
         private ?array $nextActivation,
     ) {}
 
-    /**
-     * Summarise how the active set is handling the latest release.
-     * Releases, milestones, claims and upgrade confirmations are not
-     * stored yet, so there is no latest release or next activation and
-     * no active delegate counts as upgraded or claimed.
-     */
     public static function current(): self
     {
         return new self(
