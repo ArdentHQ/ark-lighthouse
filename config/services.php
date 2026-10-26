@@ -17,6 +17,7 @@ return [
     'ark' => [
         'api_url' => env('ARK_API_URL', 'https://api.ark.io/api'),
         'explorer_url' => env('ARK_EXPLORER_URL', 'https://live.arkscan.io'),
+        'milestones_url' => env('ARK_MILESTONES_URL', 'https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json'),
     ],
 
     'postmark' => [
