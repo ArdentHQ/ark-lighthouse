@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a6585517e1307588b62251a52517acde",
+    "content-hash": "d30237b1f1aad3f12a2c0b09019784ad",
     "packages": [
         {
             "name": "arkecosystem/crypto",
-            "version": "dev-feat/schnorr-verification",
+            "version": "2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ArkEcosystem/php-crypto.git",
-                "reference": "f92e475ea229463bdc520a84e9c820a714401ffa"
+                "reference": "771742fa034a117e0e03ca0081fc50ca6a5b656e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/f92e475ea229463bdc520a84e9c820a714401ffa",
-                "reference": "f92e475ea229463bdc520a84e9c820a714401ffa",
+                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/771742fa034a117e0e03ca0081fc50ca6a5b656e",
+                "reference": "771742fa034a117e0e03ca0081fc50ca6a5b656e",
                 "shasum": ""
             },
             "require": {
@@ -61,9 +61,9 @@
             ],
             "support": {
                 "issues": "https://github.com/ArkEcosystem/php-crypto/issues",
-                "source": "https://github.com/ArkEcosystem/php-crypto/tree/feat/schnorr-verification"
+                "source": "https://github.com/ArkEcosystem/php-crypto/tree/2.1.0"
             },
-            "time": "2026-10-26T14:33:25+00:00"
+            "time": "2026-10-26T16:08:25+00:00"
         },
         {
             "name": "bacon/bacon-qr-code",
@@ -12193,9 +12193,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "arkecosystem/crypto": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
