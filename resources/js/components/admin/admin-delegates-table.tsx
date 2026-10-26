@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
 import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
 import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
 import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
@@ -29,6 +31,7 @@ type AdminDelegatesTableProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    targetVersion: string | null;
 };
 
 export function AdminDelegatesTable({
@@ -39,7 +42,11 @@ export function AdminDelegatesTable({
     search,
     status,
     filters,
+    targetVersion,
 }: AdminDelegatesTableProperties) {
+    const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
     const query: DelegatesQuery = {
         per_page: delegates.meta.per_page,
         direction,
@@ -61,6 +68,16 @@ export function AdminDelegatesTable({
     const clearFiltersHref = adminDelegates.url({
         query: { ...query, status: undefined, filters: undefined },
     });
+
+    const selectedDelegate =
+        delegates.data.find(
+            (delegate) => delegate.address === selectedAddress,
+        ) ?? null;
+
+    const handleView = (delegate: AdminDelegate) => {
+        setSelectedAddress(delegate.address);
+        setIsDetailsOpen(true);
+    };
 
     const emptyState = (
         <AdminDelegatesEmptyState
@@ -136,6 +153,7 @@ export function AdminDelegatesTable({
                             <AdminDelegateTableRow
                                 key={delegate.address}
                                 delegate={delegate}
+                                onView={handleView}
                             />
                         ))}
                     </tbody>
@@ -152,6 +170,7 @@ export function AdminDelegatesTable({
                         <AdminDelegateTableCard
                             key={delegate.address}
                             delegate={delegate}
+                            onView={handleView}
                         />
                     ))}
                 </ul>
@@ -165,6 +184,13 @@ export function AdminDelegatesTable({
                     />
                 </div>
             </section>
+
+            <AdminDelegateDetails
+                delegate={selectedDelegate}
+                targetVersion={targetVersion}
+                open={isDetailsOpen && selectedDelegate !== null}
+                onOpenChange={setIsDetailsOpen}
+            />
         </div>
     );
 }

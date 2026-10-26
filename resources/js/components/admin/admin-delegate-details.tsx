@@ -1,0 +1,259 @@
+import CloseIcon from '@/../images/icons/close.svg?react';
+import { CopyButton } from '@/components/copy-button';
+import { DelegateCardField } from '@/components/delegates/delegate-card-field';
+import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import { formatRank, truncateMiddle } from '@/lib/utils';
+import type { AdminDelegate } from '@/types';
+
+type AdminDelegateDetailsProperties = {
+    delegate: AdminDelegate | null;
+    targetVersion: string | null;
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+type AdminDelegateDetailsSectionProperties = {
+    title: string;
+    children: React.ReactNode;
+};
+
+type AdminDelegateDetailsFieldProperties = {
+    label: string;
+    children: React.ReactNode;
+};
+
+const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
+
+export function AdminDelegateDetails({
+    delegate,
+    targetVersion,
+    open,
+    onOpenChange,
+}: AdminDelegateDetailsProperties) {
+    return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetContent
+                aria-describedby={undefined}
+                showCloseButton={false}
+                overlayClassName="bg-gray-900/10 backdrop-blur-md"
+                className="w-full gap-0 border-l-0 bg-white sm:max-w-none md:w-150"
+            >
+                <header className="flex h-12 shrink-0 items-start justify-between border-b border-gray-300 px-6 py-3">
+                    <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
+                        Delegate details
+                    </SheetTitle>
+                    <SheetClose className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                        <span className="flex size-4 items-center justify-center">
+                            <CloseIcon aria-hidden="true" />
+                        </span>
+                        <span className="sr-only">Close</span>
+                    </SheetClose>
+                </header>
+
+                {delegate !== null && (
+                    <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-6 pt-4 pb-6">
+                        <AdminDelegateDetailsIdentity delegate={delegate} />
+
+                        {targetVersion !== null && (
+                            <AdminDelegateDetailsSection title="Current release">
+                                <AdminDelegateDetailsRelease
+                                    targetVersion={targetVersion}
+                                />
+                            </AdminDelegateDetailsSection>
+                        )}
+
+                        <AdminDelegateDetailsSection title="Activity">
+                            <AdminDelegateDetailsCard>
+                                <AdminDelegateDetailsField label="Last seen">
+                                    {delegate.last_seen === null ? (
+                                        <NotAvailable />
+                                    ) : (
+                                        `Logged in ${delegate.last_seen}`
+                                    )}
+                                </AdminDelegateDetailsField>
+                                <AdminDelegateDetailsField label="Last confirmed release">
+                                    <NotAvailable />
+                                </AdminDelegateDetailsField>
+                                <AdminDelegateDetailsField label="Delegate address">
+                                    <span title={delegate.address}>
+                                        {truncateMiddle(delegate.address, 5)}
+                                    </span>
+                                    <CopyButton
+                                        value={delegate.address}
+                                        successMessage="Address copied"
+                                        aria-label={`Copy address of ${delegate.username}`}
+                                        className={copyButtonClassName}
+                                    />
+                                </AdminDelegateDetailsField>
+                                <AdminDelegateDetailsField label="Claimed">
+                                    {delegate.is_claimed ? (
+                                        'Yes'
+                                    ) : (
+                                        <NotAvailable />
+                                    )}
+                                </AdminDelegateDetailsField>
+                            </AdminDelegateDetailsCard>
+                        </AdminDelegateDetailsSection>
+
+                        <AdminDelegateDetailsSection title="Contact">
+                            <AdminDelegateDetailsCard>
+                                <AdminDelegateDetailsField label="Email">
+                                    {delegate.email === null ? (
+                                        <NotAvailable />
+                                    ) : (
+                                        <>
+                                            <span className="truncate">
+                                                {delegate.email}
+                                            </span>
+                                            <CopyButton
+                                                value={delegate.email}
+                                                successMessage="Email copied"
+                                                aria-label={`Copy email of ${delegate.username}`}
+                                                className={copyButtonClassName}
+                                            />
+                                        </>
+                                    )}
+                                </AdminDelegateDetailsField>
+                                <AdminDelegateDetailsField label="Last contacted">
+                                    {delegate.last_contacted ?? (
+                                        <NotAvailable />
+                                    )}
+                                </AdminDelegateDetailsField>
+                                <AdminDelegateDetailsField label="Emails sent">
+                                    <NotAvailable />
+                                </AdminDelegateDetailsField>
+                            </AdminDelegateDetailsCard>
+                        </AdminDelegateDetailsSection>
+                    </div>
+                )}
+
+                <footer className="mt-auto flex shrink-0 justify-end border-t border-gray-300 px-6 py-4">
+                    <Button
+                        variant="primary"
+                        disabled
+                        className="max-sm:w-full"
+                    >
+                        Resend email
+                    </Button>
+                </footer>
+            </SheetContent>
+        </Sheet>
+    );
+}
+
+function AdminDelegateDetailsIdentity({
+    delegate,
+}: {
+    delegate: AdminDelegate;
+}) {
+    return (
+        <div className="flex flex-col gap-2 rounded-lg border border-blue-200 bg-linear-to-r from-blue-100 to-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:rounded-xl">
+            <p className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-blue-900 sm:gap-3 sm:text-base sm:leading-6">
+                <span className="shrink-0">
+                    {delegate.rank === null
+                        ? 'Unranked'
+                        : `Rank #${formatRank(delegate.rank)}`}
+                </span>
+                <span
+                    aria-hidden="true"
+                    className="h-3 w-px shrink-0 bg-blue-200 sm:h-4"
+                />
+                <span className="truncate">{delegate.username}</span>
+            </p>
+            <span
+                aria-hidden="true"
+                className="border-t border-dashed border-blue-300 sm:hidden"
+            />
+            <span className="flex shrink-0 flex-wrap gap-2">
+                <DelegateStatusBadge status={delegate.status} />
+                <DelegateClaimBadge isClaimed={delegate.is_claimed} />
+            </span>
+        </div>
+    );
+}
+
+function AdminDelegateDetailsRelease({
+    targetVersion,
+}: {
+    targetVersion: string;
+}) {
+    return (
+        <div>
+            <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-yellow-200 bg-white px-2 pt-2 pb-4 sm:rounded-t-xl">
+                <p className="rounded border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 px-3 py-1 text-xs leading-4 font-semibold text-gray-900 sm:rounded-lg sm:text-sm sm:leading-5">
+                    {targetVersion}
+                </p>
+                <dl className="flex flex-col gap-2 px-2 sm:px-4">
+                    <AdminDelegateDetailsField label="Confirmation">
+                        <DelegateConfirmationBadge className="w-auto text-gray-700" />
+                    </AdminDelegateDetailsField>
+                    <AdminDelegateDetailsField label="Running version">
+                        <NotAvailable />
+                    </AdminDelegateDetailsField>
+                    <AdminDelegateDetailsField label="Target version">
+                        {targetVersion}
+                    </AdminDelegateDetailsField>
+                </dl>
+            </div>
+            <div className="flex flex-col gap-0.5 rounded-b-lg border-x border-b border-yellow-200 bg-yellow-50 px-4 pt-2 pb-3 sm:rounded-b-xl sm:px-6">
+                <p className="text-sm leading-5 font-semibold text-yellow-900">
+                    Needs attention
+                </p>
+                <p className="text-xs leading-4 font-medium text-gray-700">
+                    {`This delegate hasn't confirmed Core ${targetVersion}.`}
+                </p>
+            </div>
+        </div>
+    );
+}
+
+function AdminDelegateDetailsSection({
+    title,
+    children,
+}: AdminDelegateDetailsSectionProperties) {
+    return (
+        <section className="flex flex-col gap-1">
+            <h3 className="text-sm leading-5 font-semibold text-gray-700 sm:text-base sm:leading-6">
+                {title}
+            </h3>
+            {children}
+        </section>
+    );
+}
+
+function AdminDelegateDetailsCard({ children }: { children: React.ReactNode }) {
+    return (
+        <dl className="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 sm:rounded-xl sm:px-6 sm:py-4">
+            {children}
+        </dl>
+    );
+}
+
+function AdminDelegateDetailsField({
+    label,
+    children,
+}: AdminDelegateDetailsFieldProperties) {
+    return (
+        <DelegateCardField
+            label={label}
+            className="gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            labelClassName="font-medium whitespace-nowrap sm:text-sm sm:leading-5 sm:font-normal"
+            valueClassName="min-w-0 items-center text-sm leading-5 font-semibold whitespace-nowrap text-gray-900"
+        >
+            {children}
+        </DelegateCardField>
+    );
+}
+
+function NotAvailable() {
+    return <span className="text-gray-500">N/A</span>;
+}

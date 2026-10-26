@@ -10,10 +10,12 @@ import type { AdminDelegate } from '@/types';
 
 type AdminDelegateTableRowProperties = {
     delegate: AdminDelegate;
+    onView?: (delegate: AdminDelegate) => void;
 };
 
 export function AdminDelegateTableRow({
     delegate,
+    onView,
 }: AdminDelegateTableRowProperties) {
     return (
         <tr className="group relative isolate">
@@ -60,7 +62,10 @@ export function AdminDelegateTableRow({
                 </span>
             </td>
             <td className="py-3 pr-6 text-right">
-                <DelegateViewButton username={delegate.username} />
+                <DelegateViewButton
+                    username={delegate.username}
+                    onClick={onView && (() => onView(delegate))}
+                />
             </td>
         </tr>
     );
