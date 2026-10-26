@@ -1,9 +1,15 @@
 import { Link } from '@inertiajs/react';
 import dashIcon from '@/../images/icons/dash.svg';
 import doubleCheckIcon from '@/../images/icons/double-check.svg';
-import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
-import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
-import { cn, formatNumber } from '@/lib/utils';
+import { DelegateActionButton } from '@/components/delegates/delegate-action-button';
+import { DelegateCard } from '@/components/delegates/delegate-card';
+import { DelegateCardField } from '@/components/delegates/delegate-card-field';
+import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
+import { cn, formatNumber, formatRank } from '@/lib/utils';
 import type {
     AwaitingConfirmation,
     AwaitingConfirmationDelegate,
@@ -22,10 +28,9 @@ type DelegatesAwaitingConfirmationCardProperties = {
     delegate: AwaitingConfirmationDelegate;
 };
 
-type DelegatesAwaitingConfirmationFieldProperties = {
-    label: string;
-    children: React.ReactNode;
-};
+type DelegatesAwaitingConfirmationFieldProperties = React.ComponentProps<
+    typeof DelegateCardField
+>;
 
 type DelegatesAwaitingConfirmationFooterProperties = {
     total: number;
@@ -43,9 +48,6 @@ type NotificationBadgeProperties = {
 type ViewButtonProperties = {
     username: string;
 };
-
-const dashedLineClassName =
-    'h-px bg-[repeating-linear-gradient(to_right,var(--color-gray-300)_0_2px,transparent_2px_4px)]';
 
 export function DelegatesAwaitingConfirmation({
     awaitingConfirmation,
@@ -66,43 +68,38 @@ export function DelegatesAwaitingConfirmation({
             </h2>
 
             <div className="flex flex-col gap-3 md:gap-0">
-                <table className="w-full table-fixed border-collapse text-sm leading-5 font-semibold max-md:hidden">
-                    <thead className="bg-gray-100 text-left text-gray-700">
-                        <tr className="border-t border-gray-300">
-                            <th scope="col" className="w-20.5 py-2 pl-6">
-                                Rank
-                            </th>
-                            <th scope="col" className="py-2 md-lg:w-48.75">
-                                Delegate
-                            </th>
-                            <th scope="col" className="w-29 py-2 md-lg:w-auto">
-                                Status
-                            </th>
-                            <th scope="col" className="w-17 py-2 md-lg:w-auto">
-                                Claim
-                            </th>
-                            <th scope="col" className="w-18 py-2 md-lg:w-auto">
-                                <span
-                                    aria-hidden="true"
-                                    className="md-lg:hidden"
-                                >
-                                    Confirm.
-                                </span>
-                                <span className="max-md-lg:sr-only">
-                                    Confirmation
-                                </span>
-                            </th>
-                            <th scope="col" className="w-26 py-2 md-lg:w-auto">
-                                Notification
-                            </th>
-                            <th
-                                scope="col"
-                                className="w-20 py-2 pr-6 text-right md-lg:w-24"
-                            >
-                                Action
-                            </th>
-                        </tr>
-                    </thead>
+                <DelegateTable className="max-md:hidden">
+                    <DelegateTableHead>
+                        <th scope="col" className="w-20.5 py-2 pl-6">
+                            Rank
+                        </th>
+                        <th scope="col" className="py-2 md-lg:w-48.75">
+                            Delegate
+                        </th>
+                        <th scope="col" className="w-29 py-2 md-lg:w-auto">
+                            Status
+                        </th>
+                        <th scope="col" className="w-17 py-2 md-lg:w-auto">
+                            Claim
+                        </th>
+                        <th scope="col" className="w-18 py-2 md-lg:w-auto">
+                            <span aria-hidden="true" className="md-lg:hidden">
+                                Confirm.
+                            </span>
+                            <span className="max-md-lg:sr-only">
+                                Confirmation
+                            </span>
+                        </th>
+                        <th scope="col" className="w-26 py-2 md-lg:w-auto">
+                            Notification
+                        </th>
+                        <th
+                            scope="col"
+                            className="w-20 py-2 pr-6 text-right md-lg:w-24"
+                        >
+                            Action
+                        </th>
+                    </DelegateTableHead>
                     <tbody>
                         {isEmpty && (
                             <tr>
@@ -121,7 +118,7 @@ export function DelegatesAwaitingConfirmation({
                             />
                         ))}
                     </tbody>
-                </table>
+                </DelegateTable>
 
                 {isEmpty && (
                     <p className="text-center text-sm leading-5 font-semibold text-gray-900 md:hidden">
@@ -138,10 +135,7 @@ export function DelegatesAwaitingConfirmation({
                     ))}
                 </ul>
 
-                <span
-                    aria-hidden="true"
-                    className={cn(dashedLineClassName, 'sm:hidden')}
-                />
+                <DelegateRowSeparator className="sm:hidden" />
 
                 <DelegatesAwaitingConfirmationFooter
                     total={total}
@@ -158,13 +152,7 @@ function DelegatesAwaitingConfirmationRow({
     return (
         <tr className="group relative">
             <td className="py-3 pl-6 text-gray-700">
-                <span
-                    aria-hidden="true"
-                    className={cn(
-                        dashedLineClassName,
-                        'absolute inset-x-6 bottom-0 group-last:hidden',
-                    )}
-                />
+                <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
                 {formatRank(delegate.rank)}
             </td>
             <td className="truncate py-3 pr-4 text-gray-900">
@@ -207,8 +195,10 @@ function DelegatesAwaitingConfirmationCard({
     delegate,
 }: DelegatesAwaitingConfirmationCardProperties) {
     return (
-        <li className="overflow-hidden rounded-md border border-gray-300 bg-white sm:rounded">
-            <div className="flex items-center justify-between gap-2 bg-gray-100 px-4 py-3 text-sm leading-5 font-semibold">
+        <DelegateCard
+            className="rounded-md bg-white sm:rounded"
+            headerClassName="py-3"
+            title={
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="shrink-0 text-gray-700">
                         #{formatRank(delegate.rank)}
@@ -221,8 +211,9 @@ function DelegatesAwaitingConfirmationCard({
                         {delegate.username}
                     </span>
                 </span>
-                <ViewButton username={delegate.username} />
-            </div>
+            }
+            action={<ViewButton username={delegate.username} />}
+        >
             <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[1fr_11.375rem_6rem] sm:gap-0">
                 <DelegatesAwaitingConfirmationField label="Status">
                     <DelegateStatusBadge status={delegate.status} />
@@ -235,21 +226,15 @@ function DelegatesAwaitingConfirmationCard({
                     <NotificationBadge isNotified={delegate.is_notified} />
                 </DelegatesAwaitingConfirmationField>
             </dl>
-        </li>
+        </DelegateCard>
     );
 }
 
-function DelegatesAwaitingConfirmationField({
-    label,
-    children,
-}: DelegatesAwaitingConfirmationFieldProperties) {
+function DelegatesAwaitingConfirmationField(
+    properties: DelegatesAwaitingConfirmationFieldProperties,
+) {
     return (
-        <div className="flex flex-col gap-1">
-            <dt className="text-sm leading-5 font-semibold text-gray-700">
-                {label}
-            </dt>
-            <dd className="flex gap-2">{children}</dd>
-        </div>
+        <DelegateCardField labelClassName="text-sm leading-5" {...properties} />
     );
 }
 
@@ -342,16 +327,11 @@ function NotificationBadge({ isNotified }: NotificationBadgeProperties) {
 
 function ViewButton({ username }: ViewButtonProperties) {
     return (
-        <button
-            type="button"
+        <DelegateActionButton
             aria-label={`View ${username}`}
-            className="-mx-2 -my-0.5 cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+            className="-mx-2 -my-0.5"
         >
             View
-        </button>
+        </DelegateActionButton>
     );
-}
-
-function formatRank(rank: number | null): string {
-    return rank === null ? '-' : formatNumber(rank);
 }
