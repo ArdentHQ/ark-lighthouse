@@ -14,7 +14,10 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, logout } from '@/routes';
-import { delegates as adminDelegates } from '@/routes/admin';
+import {
+    delegates as adminDelegates,
+    overview as adminOverview,
+} from '@/routes/admin';
 
 type NavigationItem = {
     title: string;
@@ -31,7 +34,7 @@ const guestNavigationItems: NavigationItem[] = [
 ];
 
 const adminNavigationItems: NavigationItem[] = [
-    { title: 'Overview', href: null },
+    { title: 'Overview', href: adminOverview() },
     { title: 'Delegates', href: adminDelegates() },
     { title: 'Releases', href: null },
 ];
