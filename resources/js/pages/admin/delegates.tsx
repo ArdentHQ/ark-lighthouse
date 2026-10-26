@@ -1,13 +1,32 @@
 import { Head } from '@inertiajs/react';
+import { AdminDelegatesTable } from '@/components/admin/admin-delegates-table';
 import { DelegateStats } from '@/components/admin/delegate-stats';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { DelegateStats as DelegateStatsData } from '@/types';
+import type {
+    AdminDelegate,
+    DelegateFilter,
+    DelegateStats as DelegateStatsData,
+    DelegateStatus,
+    DelegateStatusCounts,
+    PaginatedResource,
+    SortDirection,
+} from '@/types';
 
 type AdminDelegatesProperties = {
     stats: DelegateStatsData;
+    statusCounts: DelegateStatusCounts;
+    delegates: PaginatedResource<AdminDelegate>;
+    perPageOptions: number[];
+    direction: SortDirection;
+    search: string;
+    status: DelegateStatus | null;
+    filters: DelegateFilter[];
 };
 
-export default function AdminDelegates({ stats }: AdminDelegatesProperties) {
+export default function AdminDelegates({
+    stats,
+    ...tableProperties
+}: AdminDelegatesProperties) {
     return (
         <>
             <Head title="Delegates" />
@@ -24,6 +43,7 @@ export default function AdminDelegates({ stats }: AdminDelegatesProperties) {
                     </p>
                 </section>
                 <DelegateStats stats={stats} />
+                <AdminDelegatesTable {...tableProperties} />
             </div>
         </>
     );
