@@ -66,6 +66,20 @@ it('returns to the claim of the delegate the user claimed last after verifying',
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
+it('answers json verification requests without redirecting', function () {
+    $user = User::factory()->unverified()->create();
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1($user->email)],
+    );
+
+    $this->actingAs($user)->getJson($verificationUrl)->assertNoContent();
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
 it('email is not verified with invalid hash', function () {
     $user = User::factory()->unverified()->create();
 
