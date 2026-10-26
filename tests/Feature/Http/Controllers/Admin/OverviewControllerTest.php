@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -18,14 +19,21 @@ it('should forbid users without admin access', function () {
         ->assertForbidden();
 });
 
-it('should show admins the adoption overview', function () {
+it('should show admins the empty state while no release is published', function () {
+    Release::factory()->create();
+    Delegate::factory()->create();
+
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('admin/overview'));
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/overview')
+            ->where('awaitingConfirmation', null),
+        );
 });
 
 it('should preview the top ranked active delegates awaiting confirmation', function () {
+    Release::factory()->published()->create();
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
 
     foreach ([5, 3, 4, 2, 6] as $rank) {
@@ -51,6 +59,7 @@ it('should preview the top ranked active delegates awaiting confirmation', funct
 });
 
 it('should show no delegates awaiting confirmation before the active set is synced', function () {
+    Release::factory()->published()->create();
     Delegate::factory()->count(3)->create();
 
     $this->actingAs(User::factory()->admin()->create())

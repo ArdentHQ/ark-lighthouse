@@ -5,7 +5,7 @@ import { HighlightedText } from '@/components/highlighted-text';
 import type { AwaitingConfirmation } from '@/types';
 
 type AdminOverviewProperties = {
-    awaitingConfirmation: AwaitingConfirmation;
+    awaitingConfirmation: AwaitingConfirmation | null;
 };
 
 export default function AdminOverview({
@@ -26,10 +26,13 @@ export default function AdminOverview({
                         Track delegate update adoption and outreach progress.
                     </p>
                 </section>
-                <AdoptionEmptyState />
-                <DelegatesAwaitingConfirmation
-                    awaitingConfirmation={awaitingConfirmation}
-                />
+                {awaitingConfirmation === null ? (
+                    <AdoptionEmptyState />
+                ) : (
+                    <DelegatesAwaitingConfirmation
+                        awaitingConfirmation={awaitingConfirmation}
+                    />
+                )}
             </div>
         </>
     );
