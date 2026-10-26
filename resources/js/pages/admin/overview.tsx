@@ -1,8 +1,19 @@
 import { Head } from '@inertiajs/react';
+import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
+import { ObservedOnChain } from '@/components/admin/observed-on-chain';
 import { HighlightedText } from '@/components/highlighted-text';
+import type { ActiveSetConfirmations, ObservedVersions } from '@/types';
 
-export default function AdminOverview() {
+type AdminOverviewProperties = {
+    activeSet: ActiveSetConfirmations;
+    observedVersions: ObservedVersions;
+};
+
+export default function AdminOverview({
+    activeSet,
+    observedVersions,
+}: AdminOverviewProperties) {
     return (
         <>
             <Head title="Overview" />
@@ -18,6 +29,10 @@ export default function AdminOverview() {
                         Track delegate update adoption and outreach progress.
                     </p>
                 </section>
+                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
+                    <ActiveSetConfirmed confirmations={activeSet} />
+                    <ObservedOnChain observed={observedVersions} />
+                </div>
                 <AdoptionEmptyState />
             </div>
         </>
