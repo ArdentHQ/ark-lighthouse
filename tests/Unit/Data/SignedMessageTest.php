@@ -98,3 +98,18 @@ it('rejects a signature when the public key is not on the curve', function () {
 
     expect(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE, '02'.str_pad('5', 64, '0', STR_PAD_LEFT)))->toBeFalse();
 });
+
+it('verifies a schnorr signature produced the way ARK Vault signs messages', function () {
+    $publicKey = '02a9e9ffca444eb13c0c544db53b90ee69bb4d14d5708c26ee11ff46149bded83c';
+    $signature = '6d692a28909b59d7b28a52ff6a64f5854e4749ef120781e541553377be9fbf761634f03c58c7f942c2a79104e3a9eb33c025de0c56d7549680d8314a4dfdb517';
+
+    $vaultResponse = json_encode([
+        'message' => CLAIM_MESSAGE,
+        'signatory' => $publicKey,
+        'signature' => $signature,
+    ], JSON_THROW_ON_ERROR);
+
+    expect(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE, $publicKey))->toBeTrue()
+        ->and(SignedMessage::fromInput($vaultResponse)->verify(CLAIM_MESSAGE, $publicKey))->toBeTrue()
+        ->and(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE.'0', $publicKey))->toBeFalse();
+});

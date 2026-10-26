@@ -11,9 +11,9 @@ use InvalidArgumentException;
 /**
  * A signature pasted by the user, either as the bare hex value or as the full
  * JSON that ARK Vault produces (`{"message", "signatory", "signature"}`).
- * Signatures are ECDSA (secp256k1) over the SHA-256 hash of the message,
- * matching ARK Core's `Crypto.Message.sign`, and are checked with the ARK
- * crypto package.
+ * The signature is over the SHA-256 hash of the message and is either Schnorr
+ * (64 bytes, what ARK Vault produces) or DER encoded ECDSA (ARK Core's
+ * `Crypto.Message.sign`), both checked with the ARK crypto package.
  */
 readonly class SignedMessage
 {
@@ -58,7 +58,7 @@ readonly class SignedMessage
         }
 
         try {
-            return PublicKey::fromHex($publicKey)->verify(Hash::sha256($message), $this->signature);
+            return PublicKey::fromHex($publicKey)->verifySchnorrOrECDSA(Hash::sha256($message), $this->signature);
         } catch (InvalidArgumentException) {
             return false;
         }

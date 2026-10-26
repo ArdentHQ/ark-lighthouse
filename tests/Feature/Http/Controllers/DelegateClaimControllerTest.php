@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -107,6 +108,23 @@ describe('verify', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertInertia(fn (Assert $page) => $page->where('challenge.isVerified', true));
+    });
+
+    it('accepts a schnorr signature as produced by ARK Vault', function () {
+        $this->travelTo(CarbonImmutable::createFromTimestamp(1798761600));
+        $delegate = claimableDelegate();
+        $this->get(route('delegates.claim.show', $delegate));
+        $signature = 'd8bfadc5f4bf50e7eb34b4d5ae20d44c173d5e65965b6a1da15c2405a8da5724fe6ab049372c5d4c6c35404464dc7dc007f2337415f966e2da661a70d5b6d46d';
+
+        $this->post(route('delegates.claim.verify', $delegate), [
+            'signature' => json_encode([
+                'message' => pendingClaimMessage($delegate),
+                'signatory' => $delegate->public_key,
+                'signature' => $signature,
+            ]),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($signature, session('claim.challenges.'.$delegate->id.'.signature'));
     });
 
     it('accepts the full JSON response from ARK Vault', function () {
