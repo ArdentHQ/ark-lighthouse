@@ -3,6 +3,7 @@ import dashIcon from '@/../images/icons/dash.svg';
 import doubleCheckIcon from '@/../images/icons/double-check.svg';
 import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
+import { MiddleTruncation } from '@/components/middle-truncation';
 import { cn, formatNumber } from '@/lib/utils';
 import { delegates as adminDelegates } from '@/routes/admin';
 import type {
@@ -56,7 +57,7 @@ export function DelegatesAwaitingConfirmation({
     return (
         <section
             aria-labelledby="awaiting-confirmation-heading"
-            className="flex flex-col gap-3 sm:rounded-lg sm:border sm:border-gray-300 sm:bg-white sm:px-4 sm:pt-3 sm:pb-4 md:px-0"
+            className="flex flex-col gap-3 sm:rounded-md sm:border sm:border-gray-300 sm:bg-white sm:px-4 sm:pt-3 sm:pb-4 md:px-0"
         >
             <h2
                 id="awaiting-confirmation-heading"
@@ -167,8 +168,8 @@ function DelegatesAwaitingConfirmationRow({
                 />
                 {formatRank(delegate.rank)}
             </td>
-            <td className="truncate py-3 pr-4 text-gray-900">
-                {delegate.username}
+            <td className="py-3 pr-4 text-gray-900">
+                <MiddleTruncation>{delegate.username}</MiddleTruncation>
             </td>
             <td className="py-3">
                 <span className="flex">
@@ -207,18 +208,18 @@ function DelegatesAwaitingConfirmationCard({
     delegate,
 }: DelegatesAwaitingConfirmationCardProperties) {
     return (
-        <li className="overflow-hidden rounded-lg border border-gray-300 bg-white sm:rounded">
+        <li className="overflow-hidden rounded-md border border-gray-300 bg-white sm:rounded">
             <div className="flex items-center justify-between gap-2 bg-gray-100 px-4 py-3 text-sm leading-5 font-semibold">
-                <span className="flex min-w-0 items-center gap-3">
-                    <span className="text-gray-700">
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="shrink-0 text-gray-700">
                         #{formatRank(delegate.rank)}
                     </span>
                     <span
                         aria-hidden="true"
-                        className="h-4.25 w-px bg-gray-300"
+                        className="h-4.25 w-px shrink-0 bg-gray-300"
                     />
-                    <span className="truncate text-gray-900">
-                        {delegate.username}
+                    <span className="min-w-0 flex-1 text-gray-900">
+                        <MiddleTruncation>{delegate.username}</MiddleTruncation>
                     </span>
                 </span>
                 <ViewButton username={delegate.username} />
@@ -345,7 +346,7 @@ function ViewButton({ username }: ViewButtonProperties) {
         <button
             type="button"
             aria-label={`View ${username}`}
-            className="-mx-2 cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+            className="-mx-2 -my-0.5 cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
         >
             View
         </button>
