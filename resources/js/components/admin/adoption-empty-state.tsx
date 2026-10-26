@@ -16,12 +16,7 @@ export function AdoptionEmptyState() {
                     </p>
                 </div>
             </div>
-            <Button
-                disabled
-                className="h-auto rounded bg-blue-600 px-3 py-2 leading-5 font-semibold text-white shadow-none disabled:pointer-events-auto disabled:cursor-not-allowed"
-            >
-                Go to Releases
-            </Button>
+            <Button disabled>Go to Releases</Button>
         </section>
     );
 }
