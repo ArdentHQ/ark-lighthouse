@@ -7,7 +7,7 @@ import CopyIcon from '@/../images/icons/copy.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import { FieldErrorHint } from '@/components/auth/field-error-hint';
-import { HighlightedText } from '@/components/highlighted-text';
+import { ClaimStep } from '@/components/claim/claim-step';
 import {
     Collapsible,
     CollapsibleContent,
@@ -16,12 +16,12 @@ import {
 import { useCopyFeedback } from '@/hooks/use-copy-feedback';
 import { formatCountdown, useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
-import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 import {
     challenge as regenerateChallenge,
     verify,
 } from '@/routes/delegates/claim';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
     delegate: Delegate;
@@ -58,27 +58,12 @@ export function VerifyOwnershipStep({
     const secondsRemaining = useCountdown(challenge.expiresAt);
 
     return (
-        <section
-            aria-labelledby="verify-ownership-heading"
-            className="flex flex-col items-center gap-4 border-t border-gray-300 bg-white px-6 pt-4 pb-6 max-md:-mx-6 md:rounded-xl md:border md:px-2 md:pb-2 lg:px-6 lg:pb-6"
+        <ClaimStep
+            number={1}
+            title="Verify ownership"
+            description="Sign a one-time message in ARK Vault to prove you control the address that registered this delegate."
         >
-            <div className="flex w-full flex-col gap-1 md:px-4 lg:max-w-180 lg:px-0">
-                <h2
-                    id="verify-ownership-heading"
-                    className="flex flex-wrap items-center gap-x-2 text-base leading-6 font-semibold text-gray-900 md:text-xl md:leading-8"
-                >
-                    <HighlightedText compact className="px-2">
-                        Step 1
-                    </HighlightedText>
-                    Verify ownership
-                </h2>
-                <p className="text-sm leading-5 text-gray-700">
-                    Sign a one-time message in ARK Vault to prove you control
-                    the address that registered this delegate.
-                </p>
-            </div>
-
-            <div className="flex w-full flex-col gap-3 sm:gap-2 lg:max-w-188">
+            <div className="flex flex-col gap-3 sm:gap-2">
                 <ClaimMessage
                     delegate={delegate}
                     message={challenge.message}
@@ -89,7 +74,7 @@ export function VerifyOwnershipStep({
                     isExpired={secondsRemaining === 0}
                 />
             </div>
-        </section>
+        </ClaimStep>
     );
 }
 

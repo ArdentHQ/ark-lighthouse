@@ -1,21 +1,26 @@
-import { Head, Link, setLayoutProps } from '@inertiajs/react';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
+import { CreateAccountStep } from '@/components/claim/create-account-step';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type DelegateClaimProperties = {
     delegate: Delegate;
     challenge: ClaimChallenge;
+    isClaimedByUser: boolean;
 };
 
 export default function DelegateClaim({
     delegate,
     challenge,
+    isClaimedByUser,
 }: DelegateClaimProperties) {
+    const { auth } = usePage().props;
+
     setLayoutProps({ compactTop: true, flushBottomOnMobile: true });
 
     return (
@@ -59,20 +64,48 @@ export default function DelegateClaim({
                     className="mx-auto h-4 w-px bg-gray-300 max-md:hidden"
                 />
 
-                {challenge.isVerified ? (
-                    <ClaimStepBar
-                        number={1}
-                        title="Ownership verified"
-                        isCompleted
-                    />
+                {isClaimedByUser ? (
+                    <>
+                        <ClaimStepBar
+                            number={1}
+                            title="Ownership verified"
+                            isCompleted
+                        />
+                        <ClaimStepBar
+                            number={2}
+                            title="Account created"
+                            isCompleted
+                        />
+                    </>
+                ) : challenge.isVerified ? (
+                    <>
+                        <ClaimStepBar
+                            number={1}
+                            title="Ownership verified"
+                            isCompleted
+                        />
+                        {auth.user ? (
+                            <ClaimStepBar
+                                number={2}
+                                title="Create your account"
+                            />
+                        ) : (
+                            <CreateAccountStep
+                                delegate={delegate}
+                                expiresAt={challenge.expiresAt}
+                            />
+                        )}
+                    </>
                 ) : (
-                    <VerifyOwnershipStep
-                        key={challenge.message}
-                        delegate={delegate}
-                        challenge={challenge}
-                    />
+                    <>
+                        <VerifyOwnershipStep
+                            key={challenge.message}
+                            delegate={delegate}
+                            challenge={challenge}
+                        />
+                        <ClaimStepBar number={2} title="Create your account" />
+                    </>
                 )}
-                <ClaimStepBar number={2} title="Create your account" />
                 <ClaimStepBar number={3} title="Verify your email" />
             </div>
         </>
