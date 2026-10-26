@@ -49,7 +49,7 @@ const SERVER_ERROR_MESSAGE =
     'Signature could not be verified. Check the value and try again.';
 
 const secondaryButtonClassName =
-    'flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-100 px-3 py-2 text-sm leading-5 font-semibold text-blue-600 outline-none hover:bg-blue-200/60 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:w-full';
+    'flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-100 px-3 py-2 text-sm leading-5 font-semibold text-blue-600 outline-none hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:w-full';
 
 export function VerifyOwnershipStep({
     delegate,
@@ -217,7 +217,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                             <button
                                 type="submit"
                                 disabled={processing || isExpired}
-                                className="flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-600 px-3 py-2 text-sm leading-5 font-semibold text-white outline-none hover:bg-blue-600/90 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 max-sm:w-full"
+                                className="flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-600 px-3 py-2 text-sm leading-5 font-semibold text-white outline-none hover:bg-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 max-sm:w-full"
                             >
                                 {processing && (
                                     <img
@@ -243,7 +243,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                         </span>
                         <Link
                             href={home()}
-                            className="rounded text-blue-600 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                            className="rounded text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50"
                         >
                             Find another
                         </Link>
