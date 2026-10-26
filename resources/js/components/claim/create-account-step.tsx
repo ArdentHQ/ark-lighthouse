@@ -10,8 +10,8 @@ import { ClaimStep } from '@/components/claim/claim-step';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import type { Delegate } from '@/types';
 import { account } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type CreateAccountStepProperties = {
     delegate: Delegate;

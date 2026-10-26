@@ -1,0 +1,19 @@
+<svg width="226" height="102" viewBox="0 0 226 102" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#DBDEE5"/></pattern>
+<linearGradient id="dots-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="dots-mask"><rect x="0" y="40" width="226" height="62" fill="url(#dots-fade)"/></mask>
+<linearGradient id="flap" x1="182" y1="30" x2="110" y2="95" gradientUnits="userSpaceOnUse"><stop stop-color="#BAD6F0"/><stop offset="0.6" stop-color="#BAD6F0" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x="0" y="40" width="226" height="62" fill="url(#dots)" mask="url(#dots-mask)"/>
+<rect x="57.5" y="62.5" width="121" height="32" rx="16" fill="#EEF3F5" stroke="#99C7EE" stroke-width="2"/>
+<rect x="94" y="81.5" width="36" height="14" fill="#C3DBF1"/>
+<path d="M109 4L181 30L158 94H76L109 4Z" fill="#fff"/>
+<path d="M181 30L158 94H120L181 30Z" fill="url(#flap)"/>
+<path d="M109 4L181 30L158 94H76L109 4Z" stroke="#007DFF" stroke-width="2" stroke-linejoin="round"/>
+<path d="M109 4L137 72L181 30" stroke="#007DFF" stroke-width="2" stroke-linejoin="round"/>
+<path d="M76 94L118 64M158 94L140 76" stroke="#007DFF" stroke-width="2" stroke-linecap="round"/>
+<circle cx="111" cy="62" r="9" fill="#fff" stroke="#007DFF" stroke-width="2"/>
+<circle cx="111" cy="62" r="4" stroke="#007DFF" stroke-width="2"/>
+<path d="M115 62v2a3 3 0 0 0 6 0v-2" stroke="#007DFF" stroke-width="2" stroke-linecap="round"/>
+</svg>

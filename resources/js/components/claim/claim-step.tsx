@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 type ClaimStepProperties = {
     number: number;
     title: string;
-    description: string;
+    description?: string;
     /** Scroll to and fade in the step when the user just advanced to it. */
     isRevealed?: boolean;
     children: ReactNode;
@@ -64,7 +64,11 @@ export function ClaimStep({
                     </HighlightedText>
                     {title}
                 </h2>
-                <p className="text-sm leading-5 text-gray-700">{description}</p>
+                {description && (
+                    <p className="text-sm leading-5 text-gray-700">
+                        {description}
+                    </p>
+                )}
             </div>
 
             <div className="w-full md-lg:max-w-188">{children}</div>
