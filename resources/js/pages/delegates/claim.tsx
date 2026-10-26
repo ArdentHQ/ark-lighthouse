@@ -1,4 +1,5 @@
 import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
 import { CreateAccountStep } from '@/components/claim/create-account-step';
@@ -20,6 +21,7 @@ export default function DelegateClaim({
     isClaimedByUser,
 }: DelegateClaimProperties) {
     const { auth } = usePage().props;
+    const [wasVerifiedOnLoad] = useState(challenge.isVerified);
 
     setLayoutProps({ compactTop: true, flushBottomOnMobile: true });
 
@@ -93,6 +95,7 @@ export default function DelegateClaim({
                             <CreateAccountStep
                                 delegate={delegate}
                                 expiresAt={challenge.expiresAt}
+                                isRevealed={!wasVerifiedOnLoad}
                             />
                         )}
                     </>

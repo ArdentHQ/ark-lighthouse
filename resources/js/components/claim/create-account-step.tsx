@@ -16,6 +16,7 @@ import { account } from '@/routes/delegates/claim';
 type CreateAccountStepProperties = {
     delegate: Delegate;
     expiresAt: string;
+    isRevealed: boolean;
 };
 
 type CreateAccountFieldProperties = {
@@ -30,6 +31,7 @@ const EXPIRED_MESSAGE =
 export function CreateAccountStep({
     delegate,
     expiresAt,
+    isRevealed,
 }: CreateAccountStepProperties) {
     const secondsRemaining = useCountdown(expiresAt);
     const isExpired = secondsRemaining === 0;
@@ -58,6 +60,7 @@ export function CreateAccountStep({
             number={2}
             title="Create your account"
             description="One account can manage multiple delegates."
+            isRevealed={isRevealed}
         >
             <Form
                 {...account.form(delegate.username)}
