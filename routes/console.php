@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\SyncDelegates;
+use App\Jobs\SyncMilestones;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -10,6 +11,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::job(new SyncDelegates)->hourly();
+
+Schedule::job(new SyncMilestones)->daily();
 
 Schedule::command('horizon:snapshot')
     ->everyFiveMinutes()
