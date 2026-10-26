@@ -15,6 +15,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'welcome':
             case name === 'auth/login':
+            case name === 'auth/forgot-password':
+            case name === 'auth/reset-password':
             case name.startsWith('admin/'):
                 return PublicLayout;
             case name.startsWith('auth/'):

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import slideIllustrationCompact from '@/../images/login/slide-illustration-compact.svg';
 import slideIllustration from '@/../images/login/slide-illustration.svg';
+import { HighlightedText } from '@/components/highlighted-text';
 import { cn } from '@/lib/utils';
 
 type SlideLine = {
@@ -60,7 +61,7 @@ const SLIDES: Slide[] = [
 
 const AUTOPLAY_INTERVAL_MS = 6000;
 
-export function LoginSlider() {
+export function AuthSlider() {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
@@ -95,7 +96,7 @@ export function LoginSlider() {
                 />
             ))}
 
-            <div className="absolute bottom-5.5 left-5.5 flex gap-2 lg:left-4.5 xl:bottom-5.75 xl:left-11.75">
+            <div className="absolute bottom-6 left-6 flex gap-2 lg:left-5 xl:left-12">
                 {SLIDES.map((slide, index) => (
                     <button
                         key={slide.lines[0].text}
@@ -142,21 +143,27 @@ function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
                 alt=""
                 width={226.766}
                 height={237.774}
-                className="absolute top-0.5 right-0 max-w-none lg:hidden"
+                className="absolute top-1 right-0 max-w-none lg:hidden"
             />
             <img
                 src={slide.image}
                 alt=""
                 width={313}
                 height={535.715}
-                className="absolute top-3.25 right-[-1.5px] hidden max-w-none lg:block"
+                className="absolute top-4 right-[-1.5px] hidden max-w-none lg:block"
             />
 
-            <div className="absolute top-5.75 left-5.75 flex flex-col gap-0.5 lg:top-1/2 lg:left-4.5 lg:-translate-y-1/2 xl:top-30.75 xl:left-11.75 xl:translate-y-0">
+            <div className="absolute top-6 left-6 flex flex-col gap-0.5 lg:top-1/2 lg:left-5 lg:-translate-y-1/2 xl:top-31 xl:left-12 xl:translate-y-0">
                 <h2 className="flex flex-col items-start font-bold">
                     {slide.lines.map((line) =>
                         line.isHighlighted ? (
-                            <HighlightedLine key={line.text} text={line.text} />
+                            <HighlightedText
+                                key={line.text}
+                                markerClassName="bg-blue-300"
+                                className="pr-3 pl-2 text-4xl leading-13 [--highlight-height:0.6875em] xl:pl-2.5 xl:text-5xl xl:leading-17"
+                            >
+                                {line.text}
+                            </HighlightedText>
                         ) : (
                             <span
                                 key={line.text}
@@ -172,29 +179,5 @@ function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
                 </p>
             </div>
         </div>
-    );
-}
-
-function HighlightedLine({ text }: { text: string }) {
-    return (
-        <span className="relative isolate inline-block pr-3 pl-2 text-4xl leading-13 text-blue-800 xl:pl-2.5 xl:text-5xl xl:leading-17">
-            <span
-                aria-hidden="true"
-                className="absolute top-4.25 right-1 left-1 -z-10 h-6.25 bg-blue-300 xl:top-5.25 xl:h-8.25"
-            />
-            <span
-                aria-hidden="true"
-                className="absolute top-4.25 left-0.75 h-6.25 w-0.5 rounded-full bg-blue-600 xl:top-5.25 xl:h-8.25"
-            >
-                <span className="absolute -bottom-1.25 left-1/2 size-2 -translate-x-1/2 rounded-full bg-blue-600" />
-            </span>
-            <span
-                aria-hidden="true"
-                className="absolute top-3.75 right-0.75 h-6.75 w-0.5 rounded-full bg-blue-600 xl:top-4.75 xl:h-8.75"
-            >
-                <span className="absolute -top-1.25 left-1/2 size-2 -translate-x-1/2 rounded-full bg-blue-600 xl:-top-0.75" />
-            </span>
-            {text}
-        </span>
     );
 }
