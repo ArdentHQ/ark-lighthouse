@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn, formatNumber } from '@/lib/utils';
+import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { NextActivation, ReleaseStats as ReleaseStatsData } from '@/types';
 
 type ReleaseStatsProperties = {
@@ -23,6 +23,19 @@ type ReleaseStatValueProperties = {
 
 type ReleaseStatDividerProperties = {
     className?: string;
+};
+
+type LatestReleaseStatProperties = {
+    latestVersion: string | null;
+    activeCount: number;
+};
+
+type AdoptionStatProperties = LatestReleaseStatProperties & {
+    upgraded: number;
+};
+
+type NotUpgradedStatProperties = LatestReleaseStatProperties & {
+    notUpgraded: number;
 };
 
 type NextActivationStatProperties = {
@@ -49,9 +62,7 @@ function formatActivationDate(activatesAt: string): string {
 }
 
 function adoptionPercentage(upgraded: number, activeCount: number): string {
-    const percentage = activeCount === 0 ? 0 : (upgraded / activeCount) * 100;
-
-    return formatNumber(Math.round(percentage * 10) / 10);
+    return formatPercentage(Math.min(upgraded / activeCount, 1)).slice(0, -1);
 }
 
 function ReleaseStatDivider({ className }: ReleaseStatDividerProperties) {
@@ -102,6 +113,53 @@ function EmptyReleaseStat({ label }: EmptyReleaseStatProperties) {
     );
 }
 
+function AdoptionStat({
+    latestVersion,
+    activeCount,
+    upgraded,
+}: AdoptionStatProperties) {
+    if (latestVersion === null || activeCount === 0) {
+        return <EmptyReleaseStat label="Latest release adoption" />;
+    }
+
+    return (
+        <ReleaseStat
+            label="Latest release adoption"
+            value={
+                <ReleaseStatValue
+                    value={adoptionPercentage(upgraded, activeCount)}
+                    suffix="%"
+                />
+            }
+            footer={
+                <span className="flex items-center gap-2">
+                    Core {latestVersion}
+                    <ReleaseStatDivider />
+                    {formatNumber(upgraded)} of {formatNumber(activeCount)}
+                </span>
+            }
+        />
+    );
+}
+
+function NotUpgradedStat({
+    latestVersion,
+    activeCount,
+    notUpgraded,
+}: NotUpgradedStatProperties) {
+    if (latestVersion === null || activeCount === 0) {
+        return <EmptyReleaseStat label="Not yet upgraded" />;
+    }
+
+    return (
+        <ReleaseStat
+            label="Not yet upgraded"
+            value={formatNumber(notUpgraded)}
+            footer={`active delegates on ${latestVersion}`}
+        />
+    );
+}
+
 function NextActivationStat({ nextActivation }: NextActivationStatProperties) {
     if (nextActivation === null) {
         return <EmptyReleaseStat label="Next activation" />;
@@ -128,42 +186,28 @@ function NextActivationStat({ nextActivation }: NextActivationStatProperties) {
 }
 
 export function ReleaseStats({ stats }: ReleaseStatsProperties) {
-    const { latestVersion, activeCount, upgraded, notUpgraded, claimed } =
-        stats;
+    const {
+        latestVersion,
+        activeCount,
+        upgraded,
+        notUpgraded,
+        claimed,
+        nextActivation,
+    } = stats;
 
     return (
         <dl className="grid gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 sm:grid-cols-2 sm:rounded-xl md-lg:grid-cols-4">
-            {latestVersion === null ? (
-                <EmptyReleaseStat label="Latest release adoption" />
-            ) : (
-                <ReleaseStat
-                    label="Latest release adoption"
-                    value={
-                        <ReleaseStatValue
-                            value={adoptionPercentage(upgraded, activeCount)}
-                            suffix="%"
-                        />
-                    }
-                    footer={
-                        <span className="flex items-center gap-2">
-                            Core {latestVersion}
-                            <ReleaseStatDivider />
-                            {formatNumber(upgraded)} of{' '}
-                            {formatNumber(activeCount)}
-                        </span>
-                    }
-                />
-            )}
-            <NextActivationStat nextActivation={stats.nextActivation} />
-            {latestVersion === null ? (
-                <EmptyReleaseStat label="Not yet upgraded" />
-            ) : (
-                <ReleaseStat
-                    label="Not yet upgraded"
-                    value={formatNumber(notUpgraded)}
-                    footer={`active delegates on ${latestVersion}`}
-                />
-            )}
+            <AdoptionStat
+                latestVersion={latestVersion}
+                activeCount={activeCount}
+                upgraded={upgraded}
+            />
+            <NextActivationStat nextActivation={nextActivation} />
+            <NotUpgradedStat
+                latestVersion={latestVersion}
+                activeCount={activeCount}
+                notUpgraded={notUpgraded}
+            />
             <ReleaseStat
                 label="Claimed delegates"
                 value={

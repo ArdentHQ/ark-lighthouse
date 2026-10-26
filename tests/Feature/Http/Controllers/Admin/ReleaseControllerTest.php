@@ -36,3 +36,13 @@ it('should show admins the release stats for the active set without a release', 
             ]),
         );
 });
+
+it('should report an empty active set before delegates are synced', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('stats.activeCount', 0)
+            ->where('stats.notUpgraded', 0),
+        );
+});

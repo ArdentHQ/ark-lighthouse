@@ -45,7 +45,7 @@ readonly class ReleaseStats implements JsonSerializable
             'latestVersion' => $this->latestVersion,
             'activeCount' => $this->activeCount,
             'upgraded' => $this->upgraded,
-            'notUpgraded' => $this->activeCount - $this->upgraded,
+            'notUpgraded' => max(0, $this->activeCount - $this->upgraded),
             'claimed' => $this->claimed,
             'nextActivation' => $this->nextActivation,
         ];
