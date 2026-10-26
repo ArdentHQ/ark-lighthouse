@@ -14,6 +14,8 @@ readonly class ReleaseStats implements JsonSerializable
         private int $activeCount,
         private int $upgraded,
         private int $claimed,
+        /** @var array{height: int, activatesAt: string}|null */
+        private ?array $nextActivation,
     ) {}
 
     /**
@@ -29,6 +31,7 @@ readonly class ReleaseStats implements JsonSerializable
             activeCount: Delegate::activeCount(),
             upgraded: 0,
             claimed: 0,
+            nextActivation: null,
         );
     }
 
@@ -50,7 +53,7 @@ readonly class ReleaseStats implements JsonSerializable
             'upgraded' => $this->upgraded,
             'notUpgraded' => $this->activeCount - $this->upgraded,
             'claimed' => $this->claimed,
-            'nextActivation' => null,
+            'nextActivation' => $this->nextActivation,
         ];
     }
 }
