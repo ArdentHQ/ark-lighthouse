@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Data\ClaimChallenge;
 use App\Data\SignedMessage;
 use App\Http\Requests\StoreDelegateClaimAccountRequest;
+use App\Http\Requests\UpdateDelegateClaimEmailRequest;
 use App\Http\Requests\VerifyDelegateClaimRequest;
 use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
@@ -114,6 +115,27 @@ class DelegateClaimController extends Controller
         ClaimChallenge::forget($request->session(), $delegate);
         Auth::login($user);
         $request->session()->regenerate();
+
+        return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Move the claiming account to a new email address and send the verification link there.
+     * The link already sent stops working because it is signed for the previous address.
+     */
+    public function updateEmail(UpdateDelegateClaimEmailRequest $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+
+        $user->forceFill([
+            'email' => $request->string('email')->toString(),
+            'email_verified_at' => null,
+        ])->save();
+
+        $user->sendEmailVerificationNotification();
 
         return to_route('delegates.claim.show', $delegate);
     }

@@ -310,3 +310,81 @@ describe('storeAccount', function () {
         expect($delegate->users()->exists())->toBeFalse();
     });
 });
+
+describe('updateEmail', function () {
+    it('moves the account to the new email and sends a fresh verification link there', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertRedirect(route('delegates.claim.show', $delegate))
+            ->assertSessionHasNoErrors();
+
+        expect($user->fresh()->email)->toBe('new@arkvalidator.io');
+        Notification::assertSentTo($user, VerifyEmail::class);
+    });
+
+    it('marks the email as unverified again', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io']);
+
+        expect($user->fresh()->email_verified_at)->toBeNull();
+    });
+
+    it('rejects the email the account already uses', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'ops@arkvalidator.io'])
+            ->assertSessionHasErrors(['email' => 'Enter a different email address']);
+    });
+
+    it('rejects an email that belongs to another account', function () {
+        User::factory()->create(['email' => 'taken@arkvalidator.io']);
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'taken@arkvalidator.io'])
+            ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+    });
+
+    it('rejects an invalid email address', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'not-an-email'])
+            ->assertSessionHasErrors(['email' => 'Enter a valid email address']);
+    });
+
+    it('forbids users who did not claim the delegate', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertForbidden();
+
+        expect($user->fresh()->email)->toBe('ops@arkvalidator.io');
+    });
+
+    it('requires a logged in user', function () {
+        $delegate = claimableDelegate();
+
+        $this->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertRedirect(route('login'));
+    });
+});
