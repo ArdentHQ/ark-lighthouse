@@ -18,6 +18,7 @@
 
     --breakpoint-md-lg: 60rem;
 
+    --color-gray-50: #fcfdfd;
     --color-gray-100: #f7fafb;
     --color-gray-200: #eef3f5;
     --color-gray-300: #dbdee5;
@@ -39,12 +40,18 @@
 
     --color-blue-gray-300: #c2c9d8;
 
+    --color-green-50: #f0fdf4;
     --color-green-100: #e2f0e6;
     --color-green-200: #b0dbbc;
     --color-green-700: #307845;
 
+    --color-red-50: #fff5f2;
+    --color-red-100: #ffe0da;
     --color-red-400: #de5846;
     --color-red-600: #b01e20;
+    --color-red-700: #881a1b;
+
+    --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

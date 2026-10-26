@@ -18,6 +18,8 @@ const buttonVariants = cva(
           "bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white",
         ghost: "text-gray-700 hover:bg-gray-100 hover:text-gray-900",
         link: "text-blue-600 hover:bg-blue-200 hover:text-blue-700",
+        primary:
+          "cursor-pointer rounded bg-blue-600 font-semibold text-white shadow-none transition-default hover:bg-blue-700 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100",
       },
       size: {
         default: "h-9 px-3 py-2",

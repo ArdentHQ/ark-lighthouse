@@ -4,13 +4,19 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\FailedPasswordResetLinkResponse;
+use App\Http\Responses\PasswordUpdatedResponse;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\PasswordResetResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -21,7 +27,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, FailedPasswordResetLinkResponse::class);
+        $this->app->bind(PasswordResetResponse::class, PasswordUpdatedResponse::class);
     }
 
     /**
@@ -57,6 +64,8 @@ class FortifyServiceProvider extends ServiceProvider
             'email' => $request->email,
             'token' => $request->route('token'),
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'status' => $request->session()->get('status'),
+            'isLinkValid' => $this->isResetLinkValid($request),
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
@@ -79,6 +88,18 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Configure rate limiting.
      */
+    /**
+     * Whether the reset link's token still exists and has not expired for its email.
+     */
+    private function isResetLinkValid(Request $request): bool
+    {
+        $broker = PasswordBroker::broker(config('fortify.passwords'));
+        $user = $request->filled('email') ? $broker->getUser(['email' => $request->string('email')->toString()]) : null;
+
+        return $user instanceof CanResetPassword
+            && $broker->tokenExists($user, (string) $request->route('token'));
+    }
+
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {
