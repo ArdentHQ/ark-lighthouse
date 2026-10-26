@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import noPublishedReleaseIllustration from '@/../images/no-published-release.svg';
 import { Button } from '@/components/ui/button';
 
@@ -16,7 +17,9 @@ export function AdoptionEmptyState() {
                     </p>
                 </div>
             </div>
-            <Button disabled>Go to Releases</Button>
+            <Button asChild>
+                <Link href="/admin/releases">Go to Releases</Link>
+            </Button>
         </section>
     );
 }
