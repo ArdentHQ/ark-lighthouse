@@ -20,6 +20,9 @@ readonly class DelegateTableQuery
 
     private const int MAX_SEARCH_LENGTH = 100;
 
+    /**
+     * @param  'asc'|'desc'  $direction
+     */
     private function __construct(
         public int $perPage,
         public string $direction,
