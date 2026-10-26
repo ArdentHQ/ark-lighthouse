@@ -1,8 +1,16 @@
 import { Head } from '@inertiajs/react';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
+import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
 import { HighlightedText } from '@/components/highlighted-text';
+import type { AwaitingConfirmation } from '@/types';
 
-export default function AdminOverview() {
+type AdminOverviewProperties = {
+    awaitingConfirmation: AwaitingConfirmation;
+};
+
+export default function AdminOverview({
+    awaitingConfirmation,
+}: AdminOverviewProperties) {
     return (
         <>
             <Head title="Overview" />
@@ -19,6 +27,9 @@ export default function AdminOverview() {
                     </p>
                 </section>
                 <AdoptionEmptyState />
+                <DelegatesAwaitingConfirmation
+                    awaitingConfirmation={awaitingConfirmation}
+                />
             </div>
         </>
     );

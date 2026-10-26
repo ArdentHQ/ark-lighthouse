@@ -60,6 +60,20 @@ class Delegate extends Model
     }
 
     /**
+     * Match delegates that are actively forging: ranked within the active set
+     * and not resigned.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->where('is_resigned', false)
+            ->whereNotNull('rank')
+            ->where('rank', '<=', self::activeCount());
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

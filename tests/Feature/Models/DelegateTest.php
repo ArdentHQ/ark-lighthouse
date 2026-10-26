@@ -38,3 +38,15 @@ it('should be on standby when the active delegate count has not been synced', fu
 
     expect($delegate->status())->toBe(DelegateStatus::Standby);
 });
+
+it('should only match ranked delegates within the active set as active', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+
+    Delegate::factory()->create(['username' => 'first', 'rank' => 1]);
+    Delegate::factory()->create(['username' => 'second', 'rank' => 2]);
+    Delegate::factory()->create(['username' => 'standby', 'rank' => 3]);
+    Delegate::factory()->resigned()->create(['username' => 'resigned']);
+
+    expect(Delegate::query()->active()->orderBy('rank')->pluck('username')->all())
+        ->toBe(['first', 'second']);
+});
