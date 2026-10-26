@@ -10,9 +10,9 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
+import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
 import { send } from '@/routes/verification';
-import type { Delegate } from '@/types';
 
 type VerifyEmailStepProperties = {
     delegate: Delegate;
