@@ -8,6 +8,8 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\Rules\Unique;
 
 class StoreDelegateClaimAccountRequest extends FormRequest
 {
@@ -16,7 +18,7 @@ class StoreDelegateClaimAccountRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, array<int, ValidationRule|Password|Unique|array<mixed>|string>>
      */
     public function rules(): array
     {
