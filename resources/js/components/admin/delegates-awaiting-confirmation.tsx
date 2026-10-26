@@ -3,7 +3,6 @@ import dashIcon from '@/../images/icons/dash.svg';
 import doubleCheckIcon from '@/../images/icons/double-check.svg';
 import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
-import { MiddleTruncation } from '@/components/middle-truncation';
 import { cn, formatNumber } from '@/lib/utils';
 import { delegates as adminDelegates } from '@/routes/admin';
 import type {
@@ -168,8 +167,8 @@ function DelegatesAwaitingConfirmationRow({
                 />
                 {formatRank(delegate.rank)}
             </td>
-            <td className="py-3 pr-4 text-gray-900">
-                <MiddleTruncation>{delegate.username}</MiddleTruncation>
+            <td className="truncate py-3 pr-4 text-gray-900">
+                {delegate.username}
             </td>
             <td className="py-3">
                 <span className="flex">
@@ -218,8 +217,8 @@ function DelegatesAwaitingConfirmationCard({
                         aria-hidden="true"
                         className="h-4.25 w-px shrink-0 bg-gray-300"
                     />
-                    <span className="min-w-0 flex-1 text-gray-900">
-                        <MiddleTruncation>{delegate.username}</MiddleTruncation>
+                    <span className="truncate text-gray-900">
+                        {delegate.username}
                     </span>
                 </span>
                 <ViewButton username={delegate.username} />
