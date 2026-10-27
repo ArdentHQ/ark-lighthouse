@@ -29,7 +29,8 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
     ->group(function () {
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
-        Route::get('releases', AdminReleaseController::class)->name('releases');
+        Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
+        Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
     });
 
 require __DIR__.'/settings.php';

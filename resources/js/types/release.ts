@@ -11,3 +11,5 @@ export type ReleaseStats = {
     claimed: number;
     nextActivation: NextActivation | null;
 };
+
+export type ReleaseType = 'regular' | 'network_upgrade';
