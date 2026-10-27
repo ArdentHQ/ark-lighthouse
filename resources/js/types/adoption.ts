@@ -15,6 +15,14 @@ export type ObservedVersions = {
     versionUnavailable: number;
 };
 
+export type NetworkStats = {
+    activeTotal: number;
+    claimedActive: number;
+    peers: number;
+    peersOnLatestVersion: number;
+    latestVersion: string;
+};
+
 export type ConfirmationDay = {
     date: string;
     confirmed: number;

@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import { Stat } from '@/components/stat';
+import { StatEmpty } from '@/components/stat-empty';
+import { StatList } from '@/components/stat-list';
+import { StatValue } from '@/components/stat-value';
 import {
     cn,
     formatActivationDate,
@@ -9,21 +12,6 @@ import type { NextActivation, ReleaseStats as ReleaseStatsData } from '@/types';
 
 type ReleaseStatsProperties = {
     stats: ReleaseStatsData;
-};
-
-type ReleaseStatProperties = {
-    label: ReactNode;
-    value: ReactNode;
-    footer: ReactNode;
-};
-
-type EmptyReleaseStatProperties = {
-    label: string;
-};
-
-type ReleaseStatValueProperties = {
-    value: string;
-    suffix?: string;
 };
 
 type ReleaseStatDividerProperties = {
@@ -60,59 +48,20 @@ function ReleaseStatDivider({ className }: ReleaseStatDividerProperties) {
     );
 }
 
-function ReleaseStatValue({ value, suffix }: ReleaseStatValueProperties) {
-    return (
-        <>
-            {value}
-            {suffix && (
-                <span className="relative -top-[0.5em] text-[0.56em] text-gray-700">
-                    {suffix}
-                </span>
-            )}
-        </>
-    );
-}
-
-function ReleaseStat({ label, value, footer }: ReleaseStatProperties) {
-    return (
-        <div className="flex flex-col bg-white">
-            <dt className="px-4 pt-3 text-xs leading-4 font-medium text-gray-700 sm:px-6 sm:text-sm sm:leading-5 sm:font-semibold">
-                {label}
-            </dt>
-            <dd className="flex-1 px-4 pt-1 pb-2 text-lg leading-7.5 font-semibold whitespace-nowrap text-gray-900 sm:px-6 md:text-2xl md:leading-9">
-                {value}
-            </dd>
-            <dd className="bg-gray-100 px-4 py-1.5 text-xs leading-4 font-medium text-gray-700 sm:px-6 sm:text-sm sm:leading-5 sm:font-semibold">
-                {footer}
-            </dd>
-        </div>
-    );
-}
-
-function EmptyReleaseStat({ label }: EmptyReleaseStatProperties) {
-    return (
-        <ReleaseStat
-            label={label}
-            value="-"
-            footer={<span className="text-gray-500">N/A</span>}
-        />
-    );
-}
-
 function AdoptionStat({
     latestVersion,
     activeCount,
     upgraded,
 }: AdoptionStatProperties) {
     if (latestVersion === null || activeCount === 0) {
-        return <EmptyReleaseStat label="Latest release adoption" />;
+        return <StatEmpty label="Latest release adoption" />;
     }
 
     return (
-        <ReleaseStat
+        <Stat
             label="Latest release adoption"
             value={
-                <ReleaseStatValue
+                <StatValue
                     value={adoptionPercentage(upgraded, activeCount)}
                     suffix="%"
                 />
@@ -134,11 +83,11 @@ function NotUpgradedStat({
     notUpgraded,
 }: NotUpgradedStatProperties) {
     if (latestVersion === null || activeCount === 0) {
-        return <EmptyReleaseStat label="Not yet upgraded" />;
+        return <StatEmpty label="Not yet upgraded" />;
     }
 
     return (
-        <ReleaseStat
+        <Stat
             label="Not yet upgraded"
             value={formatNumber(notUpgraded)}
             footer={`active delegates on ${latestVersion}`}
@@ -148,11 +97,11 @@ function NotUpgradedStat({
 
 function NextActivationStat({ nextActivation }: NextActivationStatProperties) {
     if (nextActivation === null) {
-        return <EmptyReleaseStat label="Next activation" />;
+        return <StatEmpty label="Next activation" />;
     }
 
     return (
-        <ReleaseStat
+        <Stat
             label={
                 <span className="flex items-center gap-2">
                     Next activation
@@ -182,7 +131,7 @@ export function ReleaseStats({ stats }: ReleaseStatsProperties) {
     } = stats;
 
     return (
-        <dl className="grid gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 sm:grid-cols-2 sm:rounded-xl md-lg:grid-cols-4">
+        <StatList className="sm:grid-cols-2 md-lg:grid-cols-4">
             <AdoptionStat
                 latestVersion={latestVersion}
                 activeCount={activeCount}
@@ -194,16 +143,16 @@ export function ReleaseStats({ stats }: ReleaseStatsProperties) {
                 activeCount={activeCount}
                 notUpgraded={notUpgraded}
             />
-            <ReleaseStat
+            <Stat
                 label="Claimed delegates"
                 value={
-                    <ReleaseStatValue
+                    <StatValue
                         value={formatNumber(claimed)}
                         suffix={` / ${formatNumber(activeCount)}`}
                     />
                 }
                 footer="in the active set"
             />
-        </dl>
+        </StatList>
     );
 }
