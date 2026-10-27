@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Data\ActiveSetConfirmations;
 use App\Data\AwaitingConfirmation;
+use App\Data\ObservedVersions;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
 use Inertia\Inertia;
@@ -20,13 +21,12 @@ class OverviewController extends Controller
      */
     public function __invoke(): Response
     {
-        $latestVersion = Release::query()->published()->latest('published_at')->value('version');
-        $hasPublishedRelease = $latestVersion !== null;
+        $release = Release::latestPublished();
 
         return Inertia::render('admin/overview', [
-            'latestVersion' => $latestVersion,
-            'activeSet' => $hasPublishedRelease ? ActiveSetConfirmations::current() : null,
-            'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
+            'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
+            'observedVersions' => $release ? ObservedVersions::current($release) : null,
+            'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
         ]);
     }
 }
