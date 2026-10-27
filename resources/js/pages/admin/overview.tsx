@@ -1,19 +1,31 @@
 import { Head } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
+import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { ActiveSetConfirmations, ObservedVersions } from '@/types';
+import type {
+    ActiveSetConfirmations,
+    AwaitingConfirmation,
+    ObservedVersions,
+} from '@/types';
 
 type AdminOverviewProperties = {
-    activeSet: ActiveSetConfirmations;
-    observedVersions: ObservedVersions;
+    activeSet: ActiveSetConfirmations | null;
+    observedVersions: ObservedVersions | null;
+    awaitingConfirmation: AwaitingConfirmation | null;
 };
 
 export default function AdminOverview({
     activeSet,
     observedVersions,
+    awaitingConfirmation,
 }: AdminOverviewProperties) {
+    const hasPublishedRelease =
+        activeSet !== null &&
+        observedVersions !== null &&
+        awaitingConfirmation !== null;
+
     return (
         <>
             <Head title="Overview" />
@@ -29,11 +41,20 @@ export default function AdminOverview({
                         Track delegate update adoption and outreach progress.
                     </p>
                 </section>
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <ActiveSetConfirmed confirmations={activeSet} />
-                    <ObservedOnChain observed={observedVersions} />
-                </div>
-                <AdoptionEmptyState />
+                {hasPublishedRelease ? (
+                    <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
+                        <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
+                            <ActiveSetConfirmed confirmations={activeSet} />
+                            <ObservedOnChain observed={observedVersions} />
+                        </div>
+                        <hr className="-mx-6 border-gray-300 sm:hidden" />
+                        <DelegatesAwaitingConfirmation
+                            awaitingConfirmation={awaitingConfirmation}
+                        />
+                    </div>
+                ) : (
+                    <AdoptionEmptyState />
+                )}
             </div>
         </>
     );

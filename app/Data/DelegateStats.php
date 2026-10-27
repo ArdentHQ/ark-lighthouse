@@ -17,14 +17,13 @@ readonly class DelegateStats implements JsonSerializable
 
     /**
      * Count the registered delegates by claim and confirmation state.
-     * Claims and release confirmations are not stored yet, so every
-     * delegate counts as unclaimed.
+     * Release confirmations are not stored yet, so none are pending.
      */
     public static function current(): self
     {
         return new self(
             total: Delegate::query()->count(),
-            claimed: 0,
+            claimed: Delegate::query()->whereNotNull('user_id')->count(),
             pendingConfirmation: 0,
         );
     }

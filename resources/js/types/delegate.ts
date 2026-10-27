@@ -9,6 +9,16 @@ export type Delegate = {
     is_claimed: boolean;
 };
 
+export type AwaitingConfirmationDelegate = Delegate & {
+    is_notified: boolean;
+};
+
+export type AwaitingConfirmation = {
+    delegates: AwaitingConfirmationDelegate[];
+    total: number;
+    unclaimed: number;
+};
+
 export type DelegateStats = {
     total: number;
     claimed: number;
@@ -32,4 +42,10 @@ export type PaginatedResource<T> = {
         per_page: number;
         total: number;
     };
+};
+
+export type ClaimChallenge = {
+    message: string;
+    expiresAt: string;
+    isVerified: boolean;
 };

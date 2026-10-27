@@ -48,7 +48,7 @@ export function DelegateStatusBadge({ status }: DelegateStatusBadgeProperties) {
             </span>
             <span
                 className={cn(
-                    'rounded-r border-y border-r px-1.5 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap',
+                    'rounded-r border-y border-r bg-gray-50 px-1.5 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap',
                     style.label,
                 )}
             >

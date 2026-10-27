@@ -36,3 +36,7 @@ export function formatNumber(value: number): string {
 export function formatPercentage(ratio: number): string {
     return percentageFormatter.format(ratio);
 }
+
+export function formatRank(rank: number | null): string {
+    return rank === null ? '-' : formatNumber(rank);
+}

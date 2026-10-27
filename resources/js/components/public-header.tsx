@@ -17,6 +17,7 @@ import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
     overview as adminOverview,
+    releases as adminReleases,
 } from '@/routes/admin';
 
 type NavigationItem = {
@@ -36,7 +37,7 @@ const guestNavigationItems: NavigationItem[] = [
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
     { title: 'Delegates', href: adminDelegates() },
-    { title: 'Releases', href: null },
+    { title: 'Releases', href: adminReleases() },
 ];
 
 function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {

@@ -18,17 +18,14 @@ readonly class ActiveSetConfirmations implements JsonSerializable
     /**
      * Count the actively forging delegates against the confirmations of the latest release.
      *
-     * Confirmations and claims are not stored yet, so nothing has confirmed and
-     * every active delegate counts as unclaimed.
+     * Release confirmations are not stored yet, so nothing has confirmed.
      */
     public static function current(): self
     {
-        $activeTotal = Delegate::activeCount();
-
         return new self(
-            activeTotal: $activeTotal,
+            activeTotal: Delegate::activeCount(),
             confirmed: 0,
-            unclaimed: $activeTotal,
+            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
         );
     }
 
