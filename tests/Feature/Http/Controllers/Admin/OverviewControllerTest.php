@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\DelegateUpgrade;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -28,6 +29,7 @@ it('should show admins the empty state while no release is published', function 
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/overview')
+            ->where('activeSet', null)
             ->where('awaitingConfirmation', null)
             ->where('targetVersion', null),
         );
@@ -79,5 +81,51 @@ it('should show no delegates awaiting confirmation before the active set is sync
             ->has('awaitingConfirmation.delegates', 0)
             ->where('awaitingConfirmation.total', 0)
             ->where('awaitingConfirmation.unclaimed', 0),
+        );
+});
+
+it('should report the active set upgrades for the latest release', function () {
+    Release::factory()->create(['version' => '3.7.0']);
+    Release::factory()->published()->create(['version' => '3.5.0', 'published_at' => now()->subMonth()]);
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
+
+    $upgraded = fn (array $attributes) => Delegate::factory()->claimed()->has(DelegateUpgrade::factory()->for($release, 'release'), 'upgrades')->create($attributes);
+    $upgraded(['rank' => 1]);
+    $upgraded(['rank' => 2]);
+    $upgraded(['rank' => 3]);
+    Delegate::factory()->create(['rank' => 4]);
+    Delegate::factory()->claimed()->create(['rank' => 5]);
+    $upgraded(['rank' => 6]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('activeSet', [
+                'activeTotal' => 5,
+                'confirmed' => 3,
+                'majorityThreshold' => 3,
+                'aboveMajority' => 0,
+                'notConfirmed' => 2,
+                'unclaimed' => 1,
+            ])
+            ->where('awaitingConfirmation.total', 2)
+            ->where('awaitingConfirmation.unclaimed', 1)
+            ->where('awaitingConfirmation.delegates.0.rank', 4),
+        );
+});
+
+it('should report an empty active set before the active delegate count is synced', function () {
+    Release::factory()->published()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('activeSet.activeTotal', 0)
+            ->where('activeSet.majorityThreshold', 0)
+            ->where('activeSet.notConfirmed', 0)
+            ->where('activeSet.unclaimed', 0),
         );
 });
