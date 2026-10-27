@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Models\Delegate;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -26,6 +27,26 @@ class DelegateFactory extends Factory
             'rank' => fake()->unique()->numberBetween(1, 2000),
             'is_resigned' => false,
         ];
+    }
+
+    /**
+     * Indicate that the delegate has been claimed by an account.
+     */
+    public function claimed(?User $user = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'user_id' => $user ?? User::factory(),
+        ]);
+    }
+
+    /**
+     * Indicate that the delegate has been notified about the latest release.
+     */
+    public function notified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'notified_at' => now(),
+        ]);
     }
 
     /**

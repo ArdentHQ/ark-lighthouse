@@ -39,6 +39,7 @@
     --color-blue-900: #173e85;
 
     --color-blue-gray-300: #c2c9d8;
+    --color-blue-gray-700: #4b5770;
 
     --color-green-50: #f0fdf4;
     --color-green-100: #e2f0e6;
@@ -53,6 +54,7 @@
 
     --color-yellow-50: #fff8eb;
     --color-yellow-100: #ffe6b8;
+    --color-yellow-200: #ffd486;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);

@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Models\Delegate;
+use App\Models\Release;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('should redirect guests to the login page', function () {
@@ -16,9 +19,65 @@ it('should forbid users without admin access', function () {
         ->assertForbidden();
 });
 
-it('should show admins the adoption overview', function () {
+it('should show admins the empty state while no release is published', function () {
+    Release::factory()->create();
+    Delegate::factory()->create();
+
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('admin/overview'));
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/overview')
+            ->where('awaitingConfirmation', null)
+            ->where('targetVersion', null),
+        );
+});
+
+it('should target the latest published release version', function () {
+    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
+    Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->subDay()]);
+    Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page->where('targetVersion', '3.6.2'));
+});
+
+it('should preview the top ranked active delegates awaiting confirmation', function () {
+    Release::factory()->published()->create();
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
+
+    foreach ([5, 3, 4, 2, 6] as $rank) {
+        Delegate::factory()->create(['username' => "rank_{$rank}", 'rank' => $rank]);
+    }
+    Delegate::factory()->claimed()->notified()->create(['username' => 'rank_1', 'rank' => 1]);
+    Delegate::factory()->resigned()->claimed()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('awaitingConfirmation.delegates', 4)
+            ->where('awaitingConfirmation.delegates.0.username', 'rank_1')
+            ->where('awaitingConfirmation.delegates.0.status', 'active')
+            ->where('awaitingConfirmation.delegates.0.is_claimed', true)
+            ->where('awaitingConfirmation.delegates.0.is_notified', true)
+            ->where('awaitingConfirmation.delegates.1.is_claimed', false)
+            ->where('awaitingConfirmation.delegates.1.is_notified', false)
+            ->where('awaitingConfirmation.delegates.3.username', 'rank_4')
+            ->where('awaitingConfirmation.total', 5)
+            ->where('awaitingConfirmation.unclaimed', 4),
+        );
+});
+
+it('should show no delegates awaiting confirmation before the active set is synced', function () {
+    Release::factory()->published()->create();
+    Delegate::factory()->count(3)->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('awaitingConfirmation.delegates', 0)
+            ->where('awaitingConfirmation.total', 0)
+            ->where('awaitingConfirmation.unclaimed', 0),
+        );
 });
