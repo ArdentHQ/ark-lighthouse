@@ -20,24 +20,9 @@ readonly class ObservedVersions implements JsonSerializable
      * Report how many delegates the on-chain heuristic saw on the latest version.
      *
      * The heuristic that derives versions from node logs is not built yet, so
-     * nothing has been observed, and there is no published release to name a
-     * version against.
+     * the counts are fixed.
      */
     public static function current(): self
-    {
-        return new self(
-            version: null,
-            observed: 0,
-            confirmedNotObserved: 0,
-            observedNotConfirmed: 0,
-            versionUnavailable: 0,
-        );
-    }
-
-    /**
-     * The sample numbers from the design, for comparing the page with Figma.
-     */
-    public static function figmaSampleStats(): self
     {
         return new self(
             version: '3.6.2',

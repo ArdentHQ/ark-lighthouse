@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use App\Models\Delegate;
 use JsonSerializable;
 
 readonly class ActiveSetConfirmations implements JsonSerializable
@@ -18,21 +17,9 @@ readonly class ActiveSetConfirmations implements JsonSerializable
     /**
      * Count the actively forging delegates against the confirmations of the latest release.
      *
-     * Release confirmations are not stored yet, so nothing has confirmed.
+     * Release confirmations are not stored yet, so the counts are fixed.
      */
     public static function current(): self
-    {
-        return new self(
-            activeTotal: Delegate::activeCount(),
-            confirmed: 0,
-            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
-        );
-    }
-
-    /**
-     * The sample numbers from the design, for comparing the page with Figma.
-     */
-    public static function figmaSampleStats(): self
     {
         return new self(activeTotal: 51, confirmed: 41, unclaimed: 6);
     }

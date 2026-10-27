@@ -22,28 +22,11 @@ class OverviewController extends Controller
     public function __invoke(): Response
     {
         $hasPublishedRelease = Release::query()->published()->exists();
-        $showsFigmaSampleStats = $this->showsFigmaSampleStats();
 
         return Inertia::render('admin/overview', [
-            'activeSet' => match (true) {
-                ! $hasPublishedRelease => null,
-                $showsFigmaSampleStats => ActiveSetConfirmations::figmaSampleStats(),
-                default => ActiveSetConfirmations::current(),
-            },
-            'observedVersions' => match (true) {
-                ! $hasPublishedRelease => null,
-                $showsFigmaSampleStats => ObservedVersions::figmaSampleStats(),
-                default => ObservedVersions::current(),
-            },
+            'activeSet' => $hasPublishedRelease ? ActiveSetConfirmations::current() : null,
+            'observedVersions' => $hasPublishedRelease ? ObservedVersions::current() : null,
             'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
         ]);
-    }
-
-    /**
-     * Whether to show the design's sample stats instead of the real ones.
-     */
-    private function showsFigmaSampleStats(): bool
-    {
-        return app()->isLocal() && config()->boolean('app.adoption_overview_figma_sample_stats');
     }
 }

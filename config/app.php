@@ -43,19 +43,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Adoption Overview Figma Sample Stats
-    |--------------------------------------------------------------------------
-    |
-    | Fill the admin overview stats with the design's sample numbers, so the
-    | page can be compared with Figma before confirmations and observed
-    | versions exist. Only honoured in the local environment.
-    |
-    */
-
-    'adoption_overview_figma_sample_stats' => (bool) env('ADOPTION_OVERVIEW_FIGMA_SAMPLE_STATS', false),
-
-    /*
-    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

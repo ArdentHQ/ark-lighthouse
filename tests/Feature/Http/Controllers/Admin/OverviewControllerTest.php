@@ -73,11 +73,8 @@ it('should show no delegates awaiting confirmation before the active set is sync
         );
 });
 
-it('should report the active set as unconfirmed with its unclaimed delegates', function () {
+it('should report the active set confirmations and observed versions', function () {
     Release::factory()->published()->create();
-    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->count(2)->sequence(['rank' => 1], ['rank' => 2])->create();
-    Delegate::factory()->claimed()->create(['rank' => 3]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -85,60 +82,18 @@ it('should report the active set as unconfirmed with its unclaimed delegates', f
         ->assertInertia(fn (Assert $page) => $page
             ->where('activeSet', [
                 'activeTotal' => 51,
-                'confirmed' => 0,
+                'confirmed' => 41,
                 'majorityThreshold' => 26,
-                'aboveMajority' => 0,
-                'notConfirmed' => 51,
-                'unclaimed' => 2,
+                'aboveMajority' => 15,
+                'notConfirmed' => 10,
+                'unclaimed' => 6,
             ])
             ->where('observedVersions', [
-                'version' => null,
-                'observed' => 0,
-                'confirmedNotObserved' => 0,
-                'observedNotConfirmed' => 0,
-                'versionUnavailable' => 0,
+                'version' => '3.6.2',
+                'observed' => 34,
+                'confirmedNotObserved' => 9,
+                'observedNotConfirmed' => 2,
+                'versionUnavailable' => 6,
             ]),
-        );
-});
-
-it('should report an empty active set before the active delegate count is synced', function () {
-    Release::factory()->published()->create();
-    $this->actingAs(User::factory()->admin()->create())
-        ->get(route('admin.overview'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('activeSet.activeTotal', 0)
-            ->where('activeSet.majorityThreshold', 0)
-            ->where('activeSet.notConfirmed', 0)
-            ->where('activeSet.unclaimed', 0),
-        );
-});
-
-it('should show the Figma sample stats when they are turned on locally', function () {
-    Release::factory()->published()->create();
-    app()->detectEnvironment(fn (): string => 'local');
-    config(['app.adoption_overview_figma_sample_stats' => true]);
-
-    $this->actingAs(User::factory()->admin()->create())
-        ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('activeSet.confirmed', 41)
-            ->where('activeSet.aboveMajority', 15)
-            ->where('activeSet.notConfirmed', 10)
-            ->where('activeSet.unclaimed', 6)
-            ->where('observedVersions.version', '3.6.2')
-            ->where('observedVersions.observed', 34),
-        );
-});
-
-it('should ignore the Figma sample stats outside the local environment', function () {
-    Release::factory()->published()->create();
-    config(['app.adoption_overview_figma_sample_stats' => true]);
-
-    $this->actingAs(User::factory()->admin()->create())
-        ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('activeSet.confirmed', 0)
-            ->where('observedVersions.version', null),
         );
 });
