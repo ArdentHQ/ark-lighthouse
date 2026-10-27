@@ -9,7 +9,7 @@ export type AuthInputProperties = ComponentPropsWithoutRef<'input'> & {
 };
 
 export const authInputClassName =
-    'h-9 w-full rounded border border-gray-400 bg-white pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 sm:h-11 sm:text-base sm:leading-6';
+    'h-9 w-full rounded border border-gray-400 bg-white pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-700 disabled:ring-0 sm:h-11 sm:text-base sm:leading-6';
 
 /**
  * Tracks focus on an auth field so its error hint can stay visible while the

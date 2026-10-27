@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use App\Http\Resources\AwaitingConfirmationDelegateResource;
+use App\Http\Resources\AdminDelegateResource;
 use App\Models\Delegate;
+use App\Models\Release;
 use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
@@ -23,16 +24,17 @@ readonly class AwaitingConfirmation implements JsonSerializable
     ) {}
 
     /**
-     * Preview the top ranked active delegates that have not confirmed the
-     * latest release. Release confirmations are not stored yet, so every
-     * active delegate is awaiting confirmation.
+     * Preview the top ranked active delegates that have not confirmed
+     * upgrading to the release.
      */
-    public static function current(): self
+    public static function current(Release $release): self
     {
+        $awaiting = fn () => Delegate::query()->active()->notUpgradedTo($release);
+
         return new self(
-            delegates: Delegate::query()->active()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
-            total: Delegate::query()->active()->count(),
-            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
+            delegates: $awaiting()->with('users')->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
+            total: $awaiting()->count(),
+            unclaimed: $awaiting()->unclaimed()->count(),
         );
     }
 
@@ -42,7 +44,7 @@ readonly class AwaitingConfirmation implements JsonSerializable
     public function jsonSerialize(): array
     {
         return [
-            'delegates' => AwaitingConfirmationDelegateResource::collection($this->delegates)->resolve(),
+            'delegates' => AdminDelegateResource::collection($this->delegates)->resolve(),
             'total' => $this->total,
             'unclaimed' => $this->unclaimed,
         ];

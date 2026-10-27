@@ -1,7 +1,5 @@
-import { toast } from 'sonner';
-import CopyIcon from '@/../images/icons/copy.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
-import { useClipboard } from '@/hooks/use-clipboard';
+import { CopyButton } from '@/components/copy-button';
 import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
@@ -17,30 +15,18 @@ export function DelegateAddress({
     delegate,
     className,
 }: DelegateAddressProperties) {
-    const [, copy] = useClipboard();
-
-    const handleCopy = async () => {
-        if (await copy(delegate.address)) {
-            toast.success('Address copied');
-        }
-    };
-
     return (
         <span className={cn('flex items-center gap-2', className)}>
             <span title={delegate.address}>
                 {truncateMiddle(delegate.address, 5)}
             </span>
             <span className="flex items-center gap-2">
-                <button
-                    type="button"
-                    onClick={handleCopy}
+                <CopyButton
+                    value={delegate.address}
+                    successMessage="Address copied"
                     aria-label={`Copy address of ${delegate.username}`}
                     className={iconButtonClassName}
-                >
-                    <span className="flex size-4 items-center justify-center">
-                        <CopyIcon aria-hidden="true" className="-scale-x-100" />
-                    </span>
-                </button>
+                />
                 <a
                     href={delegate.explorer_url}
                     target="_blank"

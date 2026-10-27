@@ -1,3 +1,5 @@
+import type { QueryParams, RouteQueryOptions } from '@/wayfinder';
+
 export type DelegateStatus = 'active' | 'standby' | 'resigned';
 
 export type Delegate = {
@@ -9,12 +11,15 @@ export type Delegate = {
     is_claimed: boolean;
 };
 
-export type AwaitingConfirmationDelegate = Delegate & {
+export type AdminDelegate = Delegate & {
     is_notified: boolean;
+    email: string | null;
+    last_seen: string | null;
+    last_contacted: string | null;
 };
 
 export type AwaitingConfirmation = {
-    delegates: AwaitingConfirmationDelegate[];
+    delegates: AdminDelegate[];
     total: number;
     unclaimed: number;
 };
@@ -26,7 +31,17 @@ export type DelegateStats = {
     unclaimed: number;
 };
 
+export type DelegateStatusCounts = Record<DelegateStatus | 'all', number>;
+
+export type DelegateFilter = 'standby' | 'not_confirmed' | 'unclaimed';
+
 export type SortDirection = 'asc' | 'desc';
+
+export type DelegatesRoute = {
+    url: (options?: RouteQueryOptions) => string;
+};
+
+export type DelegatesQuery = QueryParams;
 
 export type PaginatedResource<T> = {
     data: T[];

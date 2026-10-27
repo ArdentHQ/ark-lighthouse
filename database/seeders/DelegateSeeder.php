@@ -31,7 +31,7 @@ class DelegateSeeder extends Seeder
             $this->seedDelegates();
         }
 
-        if (! Delegate::query()->whereNotNull('user_id')->exists()) {
+        if (! Delegate::query()->claimed()->exists()) {
             $this->seedClaims();
         }
     }
@@ -51,9 +51,9 @@ class DelegateSeeder extends Seeder
     }
 
     /**
-     * Claim 7 in every 10 active delegates for the seeded regular user, and
-     * mark every other claimed delegate as notified. The unclaimed ones are
-     * spread out so the top ranks show a mix of both.
+     * Claim all but 1 in every 9 active delegates for the seeded regular
+     * user, and mark every other claimed delegate as notified. The unclaimed
+     * ones are spread out so the top ranks show a mix of both.
      */
     private function seedClaims(): void
     {
@@ -64,10 +64,10 @@ class DelegateSeeder extends Seeder
             ->active()
             ->orderBy('rank')
             ->get()
-            ->filter(fn (Delegate $delegate, int $index): bool => ! in_array($index % 10, [2, 5, 8], true))
+            ->filter(fn (Delegate $delegate, int $index): bool => $index % 9 !== 2)
             ->values();
 
-        Delegate::query()->whereKey($claimed->modelKeys())->update(['user_id' => $user->id]);
+        $user->delegates()->attach($claimed);
 
         Delegate::query()
             ->whereKey($claimed->filter(fn (Delegate $delegate, int $index): bool => $index % 2 === 0)->modelKeys())

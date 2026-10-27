@@ -9,14 +9,18 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { Delegate, PaginatedResource, SortDirection } from '@/types';
-import { home } from '@/routes';
+import type {
+    Delegate,
+    DelegatesQuery,
+    DelegatesRoute,
+    PaginatedResource,
+} from '@/types';
 
 type DelegatesPaginationProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
-    direction: SortDirection;
-    search: string;
+    route: DelegatesRoute;
+    query: DelegatesQuery;
 };
 
 type DelegatesPaginationLinkProperties = {
@@ -29,8 +33,8 @@ type DelegatesPaginationLinkProperties = {
 export function DelegatesPagination({
     delegates,
     perPageOptions,
-    direction,
-    search,
+    route,
+    query,
 }: DelegatesPaginationProperties) {
     const { current_page: currentPage, last_page: lastPage } = delegates.meta;
 
@@ -41,13 +45,7 @@ export function DelegatesPagination({
 
     const handlePerPageChange = (value: string) => {
         router.get(
-            home.url({
-                query: {
-                    per_page: value,
-                    direction,
-                    search: search || undefined,
-                },
-            }),
+            route.url({ query: { ...query, per_page: value } }),
             {},
             { preserveScroll: true },
         );

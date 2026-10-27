@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Data\ActiveSetConfirmations;
 use App\Data\AwaitingConfirmation;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
@@ -19,10 +20,12 @@ class OverviewController extends Controller
      */
     public function __invoke(): Response
     {
-        $hasPublishedRelease = Release::query()->published()->exists();
+        $release = Release::latestPublished();
 
         return Inertia::render('admin/overview', [
-            'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
+            'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
+            'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
+            'targetVersion' => $release?->version,
         ]);
     }
 }
