@@ -35,7 +35,7 @@ export function ClaimStatusCard({
                     alt=""
                     width={226}
                     height={102}
-                    className="-mr-4 -mb-4 self-end sm:absolute sm:right-0 sm:bottom-0 sm:m-0"
+                    className="-mr-4 -mb-4 self-end max-sm:h-19.5 max-sm:w-42.5 sm:absolute sm:right-0 sm:bottom-0 sm:m-0"
                 />
             </div>
 
