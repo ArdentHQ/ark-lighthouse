@@ -10,11 +10,12 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 readonly class BlockRate
 {
     /**
-     * About a day of blocks at the 8 second Core block time. Measuring the
+     * About a day of blocks at the 8-second Core block time. Measuring the
      * rate over a full day accounts for missed blocks.
      */
     private const int SAMPLE_BLOCKS = 10_800;
@@ -58,7 +59,9 @@ readonly class BlockRate
             $timestamp = self::client()->get("blocks/{$height}")->json('data.timestamp.unix');
             /** @var int $sampleTimestamp */
             $sampleTimestamp = self::client()->get('blocks/'.($height - self::SAMPLE_BLOCKS))->json('data.timestamp.unix');
-        } catch (ConnectionException|RequestException) {
+        } catch (ConnectionException $exception) {
+            Log::warning('Block rate lookup failed', ['error' => $exception->getMessage()]);
+
             return null;
         }
 
