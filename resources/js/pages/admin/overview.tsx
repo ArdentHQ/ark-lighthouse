@@ -14,12 +14,14 @@ type AdminOverviewProperties = {
     activeSet: ActiveSetConfirmations | null;
     observedVersions: ObservedVersions | null;
     awaitingConfirmation: AwaitingConfirmation | null;
+    targetVersion: string | null;
 };
 
 export default function AdminOverview({
     activeSet,
     observedVersions,
     awaitingConfirmation,
+    targetVersion,
 }: AdminOverviewProperties) {
     const hasPublishedRelease =
         activeSet !== null &&
@@ -50,6 +52,7 @@ export default function AdminOverview({
                         <hr className="-mx-6 border-gray-300 sm:hidden" />
                         <DelegatesAwaitingConfirmation
                             awaitingConfirmation={awaitingConfirmation}
+                            targetVersion={targetVersion}
                         />
                     </div>
                 ) : (

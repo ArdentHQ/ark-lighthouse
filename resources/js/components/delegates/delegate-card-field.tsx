@@ -3,11 +3,13 @@ import { cn } from '@/lib/utils';
 type DelegateCardFieldProperties = React.ComponentPropsWithoutRef<'div'> & {
     label: string;
     labelClassName?: string;
+    valueClassName?: string;
 };
 
 export function DelegateCardField({
     label,
     labelClassName,
+    valueClassName,
     className,
     children,
     ...properties
@@ -22,7 +24,7 @@ export function DelegateCardField({
             >
                 {label}
             </dt>
-            <dd className="flex gap-2">{children}</dd>
+            <dd className={cn('flex gap-2', valueClassName)}>{children}</dd>
         </div>
     );
 }

@@ -27,6 +27,7 @@ class OverviewController extends Controller
             'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
             'observedVersions' => $release ? ObservedVersions::current($release) : null,
             'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
+            'targetVersion' => $release?->version,
         ]);
     }
 }

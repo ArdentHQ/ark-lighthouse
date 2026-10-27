@@ -26,6 +26,22 @@ class Release extends Model
     use HasFactory;
 
     /**
+     * The most recently published release, the one delegates are asked to upgrade to.
+     */
+    public static function latestPublished(): ?self
+    {
+        return self::query()->published()->latest('published_at')->first();
+    }
+
+    /**
+     * The version of the most recently published release, if any.
+     */
+    public static function latestPublishedVersion(): ?string
+    {
+        return self::query()->published()->latest('published_at')->value('version');
+    }
+
+    /**
      * Match releases that have been published. Unpublished releases are drafts.
      *
      * @param  Builder<self>  $query
@@ -34,14 +50,6 @@ class Release extends Model
     protected function published(Builder $query): void
     {
         $query->whereNotNull('published_at');
-    }
-
-    /**
-     * The most recently published release, the one delegates are asked to upgrade to.
-     */
-    public static function latestPublished(): ?self
-    {
-        return self::query()->published()->latest('published_at')->first();
     }
 
     /**
