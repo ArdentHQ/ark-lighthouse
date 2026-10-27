@@ -48,8 +48,7 @@ function fakeGitHubRelease(string $tag, ?string $name = null, string $body = '')
 function fakeBlockRate(int $height = 30_000_000, int $forgedAt = 1_800_000_000, float $secondsPerBlock = 8.0): void
 {
     Http::fake([
-        'api.ark.io/api/blockchain' => Http::response(['data' => ['block' => ['height' => $height]]]),
-        "api.ark.io/api/blocks/{$height}" => Http::response(['data' => ['timestamp' => ['unix' => $forgedAt]]]),
+        'api.ark.io/api/blocks/last' => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
         'api.ark.io/api/blocks/'.($height - 10_800) => Http::response([
             'data' => ['timestamp' => ['unix' => $forgedAt - (int) round(10_800 * $secondsPerBlock)]],
         ]),

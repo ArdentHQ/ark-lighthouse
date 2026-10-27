@@ -53,13 +53,14 @@ readonly class BlockRate
     private static function fetch(): ?array
     {
         try {
+            $lastBlock = self::client()->get('blocks/last');
             /** @var int $height */
-            $height = self::client()->get('blockchain')->json('data.block.height');
+            $height = $lastBlock->json('data.height');
             /** @var int $timestamp */
-            $timestamp = self::client()->get("blocks/{$height}")->json('data.timestamp.unix');
+            $timestamp = $lastBlock->json('data.timestamp.unix');
             /** @var int $sampleTimestamp */
             $sampleTimestamp = self::client()->get('blocks/'.($height - self::SAMPLE_BLOCKS))->json('data.timestamp.unix');
-        } catch (ConnectionException $exception) {
+        } catch (ConnectionException|RequestException $exception) {
             Log::warning('Block rate lookup failed', ['error' => $exception->getMessage()]);
 
             return null;
