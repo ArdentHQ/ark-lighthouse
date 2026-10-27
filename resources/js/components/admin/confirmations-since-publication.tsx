@@ -14,7 +14,8 @@ import {
 import ArrowRightSmallIcon from '@/../images/icons/arrow-right-small.svg?react';
 import LineMarkerIcon from '@/../images/icons/line-marker.svg?react';
 import { useElementWidth } from '@/hooks/use-element-width';
-import { cn, formatActivationDate, formatNumber } from '@/lib/utils';
+import { formatActivationDate } from '@/lib/dates';
+import { cn, formatNumber } from '@/lib/utils';
 import type { ConfirmationHistory } from '@/types';
 
 type ConfirmationsSincePublicationProperties = {

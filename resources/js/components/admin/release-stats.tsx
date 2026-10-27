@@ -2,13 +2,12 @@ import { Stat } from '@/components/stat';
 import { StatEmpty } from '@/components/stat-empty';
 import { StatList } from '@/components/stat-list';
 import { StatValue } from '@/components/stat-value';
-import {
-    cn,
-    formatActivationDate,
-    formatNumber,
-    formatPercentage,
-} from '@/lib/utils';
-import type { NextActivation, ReleaseStats as ReleaseStatsData } from '@/types';
+import { formatActivationDate } from '@/lib/dates';
+import { cn, formatNumber, formatPercentage } from '@/lib/utils';
+import type {
+    MilestoneActivation,
+    ReleaseStats as ReleaseStatsData,
+} from '@/types';
 
 type ReleaseStatsProperties = {
     stats: ReleaseStatsData;
@@ -32,7 +31,7 @@ type NotUpgradedStatProperties = LatestReleaseStatProperties & {
 };
 
 type NextActivationStatProperties = {
-    nextActivation: NextActivation | null;
+    nextActivation: MilestoneActivation | null;
 };
 
 function adoptionPercentage(upgraded: number, activeCount: number): string {

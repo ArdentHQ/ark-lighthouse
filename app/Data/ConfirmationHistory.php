@@ -48,8 +48,31 @@ readonly class ConfirmationHistory implements JsonSerializable
             today: $today,
             confirmedAt: $confirmedAt,
             allConfirmed: $activeTotal > 0 && $confirmedAt->count() >= $activeTotal,
-            estimatedActivation: null,
+            estimatedActivation: self::estimateActivation($release)?->toIso8601String(),
         );
+    }
+
+    /**
+     * Estimate when the release's next linked milestone activates. The chain
+     * is only asked for its block rate when such a milestone exists.
+     */
+    private static function estimateActivation(Release $release): ?CarbonImmutable
+    {
+        $heights = $release->milestones()->pluck('height');
+
+        if ($heights->isEmpty()) {
+            return null;
+        }
+
+        $blockRate = BlockRate::current();
+
+        if ($blockRate === null) {
+            return null;
+        }
+
+        $nextHeight = $heights->filter(fn (int $height): bool => $height > $blockRate->height)->min();
+
+        return $nextHeight === null ? null : $blockRate->estimateTimeOfHeight($nextHeight);
     }
 
     /**

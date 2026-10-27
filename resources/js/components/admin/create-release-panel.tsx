@@ -1,0 +1,434 @@
+import { useForm } from '@inertiajs/react';
+import type { ReactNode, SubmitEvent } from 'react';
+import { useId } from 'react';
+import { toast } from 'sonner';
+import CloseIcon from '@/../images/icons/close.svg?react';
+import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
+import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { ReleaseMilestoneField } from '@/components/admin/release-milestone-field';
+import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
+import { AuthInput } from '@/components/auth/auth-input';
+import { FieldHint } from '@/components/auth/field-hint';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import { Spinner } from '@/components/ui/spinner';
+import {
+    useGitHubReleaseCheck,
+    versionFromReleaseUrl,
+} from '@/hooks/use-github-release-check';
+import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
+import { cn } from '@/lib/utils';
+import type { MilestoneActivation, ReleaseType } from '@/types';
+import { store } from '@/routes/admin/releases';
+
+type CreateReleasePanelProperties = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    verifiedDelegateCount: number;
+    availableMilestones: MilestoneActivation[];
+};
+
+type ReleaseFormData = {
+    github_url: string;
+    version: string;
+    title: string;
+    type: ReleaseType;
+    milestone_heights: number[];
+    notes: string;
+    notify_delegates: boolean;
+};
+
+type ReleaseFieldProperties = {
+    label: string;
+    htmlFor?: string;
+    children: ReactNode;
+};
+
+type ReleaseTypeOptionProperties = {
+    value: ReleaseType;
+    label: string;
+    checked: boolean;
+    onSelect: (value: ReleaseType) => void;
+};
+
+type ReleaseFieldHintProperties = {
+    children: ReactNode;
+};
+
+type ReleaseUrlStatusProperties = {
+    check: GitHubReleaseCheck;
+};
+
+const releaseTypeHints: Record<ReleaseType, string> = {
+    regular: 'Standard release with no protocol activation requirement.',
+    network_upgrade:
+        'Protocol upgrade that delegates must install before the activation height.',
+};
+
+function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
+    return (
+        <div className="flex flex-col gap-1">
+            <label
+                htmlFor={htmlFor}
+                className="text-sm leading-5 font-medium text-gray-700"
+            >
+                {label}
+            </label>
+            {children}
+        </div>
+    );
+}
+
+function ReleaseTypeOption({
+    value,
+    label,
+    checked,
+    onSelect,
+}: ReleaseTypeOptionProperties) {
+    return (
+        <label
+            className={cn(
+                'flex h-9 flex-1 cursor-pointer items-center gap-2 rounded border py-2 pr-3 pl-2 text-sm leading-5 font-semibold transition-default has-focus-visible:ring-3 has-focus-visible:ring-blue-600/50',
+                checked
+                    ? 'border-blue-200 bg-gray-200 text-gray-900'
+                    : 'border-blue-gray-300 bg-white text-blue-gray-700 hover:bg-gray-100',
+            )}
+        >
+            <input
+                type="radio"
+                name="type"
+                value={value}
+                checked={checked}
+                onChange={() => onSelect(value)}
+                className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-gray-300 bg-white outline-none checked:border-6 checked:border-blue-600"
+            />
+            {label}
+        </label>
+    );
+}
+
+function ReleaseUrlStatus({ check }: ReleaseUrlStatusProperties) {
+    if (check.status === 'checking') {
+        return (
+            <Spinner
+                aria-label="Checking release on GitHub"
+                className="size-4 text-gray-500"
+            />
+        );
+    }
+
+    if (check.status === 'found') {
+        return (
+            <FieldHint
+                message="Release data fetched"
+                icon={<FileTextCheckIcon />}
+                className="text-green-700"
+                contentClassName="px-2"
+            />
+        );
+    }
+
+    return null;
+}
+
+function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
+    return (
+        <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-gray-500">
+            <StatusWarningIcon
+                aria-hidden="true"
+                className="shrink-0 rotate-180"
+            />
+            {children}
+        </p>
+    );
+}
+
+export function CreateReleasePanel({
+    open,
+    onOpenChange,
+    verifiedDelegateCount,
+    availableMilestones,
+}: CreateReleasePanelProperties) {
+    const fieldId = useId();
+    const form = useForm<ReleaseFormData>({
+        github_url: '',
+        version: '',
+        title: '',
+        type: 'regular',
+        milestone_heights: availableMilestones
+            .slice(0, 1)
+            .map((milestone) => milestone.height),
+        notes: '',
+        notify_delegates: true,
+    });
+
+    const releaseCheck = useGitHubReleaseCheck(form.data.github_url);
+    const releaseUrlError =
+        form.errors.github_url ??
+        (releaseCheck.status === 'failed' ? releaseCheck.message : undefined);
+    const releaseVersionMismatch =
+        releaseCheck.status === 'found' &&
+        form.data.version !== '' &&
+        form.data.version !== releaseCheck.release.version
+            ? `Version does not match the GitHub release (${releaseCheck.release.version})`
+            : undefined;
+
+    const milestoneError = Object.entries(form.errors).find(([field]) =>
+        field.startsWith('milestone_heights'),
+    )?.[1];
+
+    const isComplete = [
+        form.data.github_url,
+        form.data.version,
+        form.data.title,
+        form.data.notes,
+    ].every((value) => value.trim() !== '');
+    const canPublish =
+        isComplete &&
+        releaseCheck.status === 'found' &&
+        releaseVersionMismatch === undefined &&
+        !form.processing;
+
+    function handleReleaseUrlChange(url: string): void {
+        const isVersionFollowingUrl =
+            form.data.version === versionFromReleaseUrl(form.data.github_url);
+
+        form.setData((data) => ({
+            ...data,
+            github_url: url,
+            version: isVersionFollowingUrl
+                ? versionFromReleaseUrl(url)
+                : data.version,
+        }));
+    }
+
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
+        event.preventDefault();
+
+        form.submit(store(), {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                onOpenChange(false);
+                toast.success('Release published');
+            },
+        });
+    }
+
+    return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetContent
+                showCloseButton={false}
+                overlayClassName="bg-gray-900/10 backdrop-blur-md"
+                className="w-full gap-0 border-l-0 bg-white sm:max-w-150"
+            >
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
+                        <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
+                            Create release
+                        </SheetTitle>
+                        <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                            <span className="flex size-4 items-center justify-center">
+                                <CloseIcon />
+                            </span>
+                            <span className="sr-only">Close</span>
+                        </SheetClose>
+                    </header>
+                    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-6">
+                        <SheetDescription className="px-6 text-sm leading-5 text-gray-700">
+                            Add release details, choose the release type, and
+                            configure notifications.
+                        </SheetDescription>
+                        <div className="flex flex-col gap-4">
+                            <div className="flex flex-col gap-3 px-6">
+                                <ReleaseField
+                                    label="GitHub release URL"
+                                    htmlFor={`${fieldId}-github-url`}
+                                >
+                                    <AuthInput
+                                        id={`${fieldId}-github-url`}
+                                        type="url"
+                                        value={form.data.github_url}
+                                        onChange={(event) =>
+                                            handleReleaseUrlChange(
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="https://github.com/org/repo/releases/tag/x.x.x"
+                                        error={releaseUrlError}
+                                        status={
+                                            <ReleaseUrlStatus
+                                                check={releaseCheck}
+                                            />
+                                        }
+                                    />
+                                </ReleaseField>
+                                <ReleaseField
+                                    label="Version"
+                                    htmlFor={`${fieldId}-version`}
+                                >
+                                    <AuthInput
+                                        id={`${fieldId}-version`}
+                                        value={form.data.version}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'version',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="Enter version"
+                                        error={
+                                            form.errors.version ??
+                                            releaseVersionMismatch
+                                        }
+                                    />
+                                </ReleaseField>
+                                <ReleaseField
+                                    label="Title"
+                                    htmlFor={`${fieldId}-title`}
+                                >
+                                    <AuthInput
+                                        id={`${fieldId}-title`}
+                                        value={form.data.title}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'title',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="Core release v X.Y.Z"
+                                        error={form.errors.title}
+                                    />
+                                </ReleaseField>
+                                <fieldset className="flex flex-col gap-1.5">
+                                    <div className="flex flex-col gap-1">
+                                        <legend className="text-sm leading-5 font-medium text-gray-700">
+                                            Release type
+                                        </legend>
+                                        <div className="flex flex-col gap-2 sm:flex-row">
+                                            <ReleaseTypeOption
+                                                value="regular"
+                                                label="Regular release"
+                                                checked={
+                                                    form.data.type === 'regular'
+                                                }
+                                                onSelect={(type) =>
+                                                    form.setData('type', type)
+                                                }
+                                            />
+                                            <ReleaseTypeOption
+                                                value="network_upgrade"
+                                                label="Network upgrade"
+                                                checked={
+                                                    form.data.type ===
+                                                    'network_upgrade'
+                                                }
+                                                onSelect={(type) =>
+                                                    form.setData('type', type)
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    <ReleaseFieldHint>
+                                        {releaseTypeHints[form.data.type]}
+                                    </ReleaseFieldHint>
+                                    <InputError message={form.errors.type} />
+                                </fieldset>
+                                <div className="flex flex-col gap-1.5">
+                                    <ReleaseField
+                                        label="Team notes"
+                                        htmlFor={`${fieldId}-notes`}
+                                    >
+                                        <ReleaseNotesEditor
+                                            id={`${fieldId}-notes`}
+                                            value={form.data.notes}
+                                            onChange={(notes) =>
+                                                form.setData('notes', notes)
+                                            }
+                                            placeholder="Write a message to delegates..."
+                                            aria-invalid={
+                                                form.errors.notes
+                                                    ? true
+                                                    : undefined
+                                            }
+                                        />
+                                    </ReleaseField>
+                                    <ReleaseFieldHint>
+                                        Markdown supported. Shown above the
+                                        release notes.
+                                    </ReleaseFieldHint>
+                                    <InputError message={form.errors.notes} />
+                                </div>
+                            </div>
+                            <hr className="border-gray-300" />
+                            <div className="flex flex-col gap-3 px-6">
+                                {availableMilestones.length > 0 && (
+                                    <ReleaseMilestoneField
+                                        milestones={availableMilestones}
+                                        value={form.data.milestone_heights}
+                                        onChange={(heights) =>
+                                            form.setData(
+                                                'milestone_heights',
+                                                heights,
+                                            )
+                                        }
+                                        error={milestoneError}
+                                    />
+                                )}
+                                <label
+                                    htmlFor={`${fieldId}-notify`}
+                                    className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl"
+                                >
+                                    <span className="flex flex-col gap-0.5">
+                                        <span className="text-sm leading-5 font-medium text-gray-900">
+                                            Email verified delegates when
+                                            published
+                                        </span>
+                                        <span className="text-xs leading-4 text-gray-700">
+                                            {verifiedDelegateCount === 1
+                                                ? '1 verified delegate will receive this release.'
+                                                : `${verifiedDelegateCount} verified delegates will receive this release.`}
+                                        </span>
+                                    </span>
+                                    <Checkbox
+                                        id={`${fieldId}-notify`}
+                                        checked={form.data.notify_delegates}
+                                        onCheckedChange={(checked) =>
+                                            form.setData(
+                                                'notify_delegates',
+                                                checked === true,
+                                            )
+                                        }
+                                    />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
+                        <SheetClose asChild>
+                            <Button type="button" variant="secondary">
+                                Cancel
+                            </Button>
+                        </SheetClose>
+                        <Button type="submit" disabled={!canPublish}>
+                            {form.data.notify_delegates
+                                ? 'Publish & send'
+                                : 'Publish'}
+                        </Button>
+                    </footer>
+                </form>
+            </SheetContent>
+        </Sheet>
+    );
+}

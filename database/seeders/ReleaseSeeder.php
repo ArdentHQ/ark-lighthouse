@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Enums\ReleaseType;
 use App\Models\Release;
 use Illuminate\Database\Seeder;
 
@@ -24,6 +25,13 @@ class ReleaseSeeder extends Seeder
             return;
         }
 
-        Release::query()->updateOrCreate(['version' => self::VERSION], ['published_at' => now()->subDays(self::PUBLISHED_DAYS_AGO)]);
+        Release::query()->updateOrCreate(['version' => self::VERSION], [
+            'title' => 'Core release v'.self::VERSION,
+            'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/'.self::VERSION,
+            'type' => ReleaseType::Regular,
+            'notes' => 'Local development release.',
+            'changelog' => '',
+            'published_at' => now()->subDays(self::PUBLISHED_DAYS_AGO),
+        ]);
     }
 }

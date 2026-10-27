@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
+use App\Models\Milestone;
 use App\Models\Peer;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('should redirect guests to the login page', function () {
@@ -218,5 +220,34 @@ it('should end the confirmation history on the day the whole active set confirme
                 ['date' => '2026-09-02', 'confirmed' => 1],
                 ['date' => '2026-09-03', 'confirmed' => 2],
             ]),
+        );
+});
+
+it('should estimate when the next milestone linked to the release activates', function () {
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    Milestone::factory()->create(['height' => 29_000_000]);
+    Milestone::factory()->create(['height' => 30_000_450]);
+    Milestone::factory()->create(['height' => 31_000_000]);
+
+    $release = Release::factory()->published()->create();
+    $release->milestones()->attach([29_000_000, 30_000_450, 31_000_000]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.estimatedActivation', '2027-01-15T09:00:00+00:00'),
+        );
+});
+
+it('should not estimate the activation while the network cannot be reached', function () {
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Milestone::factory()->create(['height' => 31_000_000]);
+
+    Release::factory()->published()->create()->milestones()->attach(31_000_000);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.estimatedActivation', null),
         );
 });
