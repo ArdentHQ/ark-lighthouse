@@ -21,8 +21,8 @@ export function ClaimStatusCard({
 }: ClaimStatusCardProperties) {
     return (
         <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300 bg-white">
-            <div className="relative flex flex-col gap-4 p-4 sm:min-h-31.5">
-                <div className="flex flex-col gap-1 sm:mr-52 md-lg:max-w-115">
+            <div className="relative isolate flex flex-col gap-4 p-4 sm:min-h-31.5">
+                <div className="relative z-10 flex flex-col gap-1 sm:max-w-90 md-lg:max-w-115">
                     <h3 className="text-lg leading-7.5 font-semibold text-gray-900">
                         {title}
                     </h3>
