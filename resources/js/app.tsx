@@ -23,6 +23,8 @@ void createInertiaApp({
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
+            case name === 'delegates/claim':
+                return PublicLayout;
             default:
                 return AppLayout;
         }

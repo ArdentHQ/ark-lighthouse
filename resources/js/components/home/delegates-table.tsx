@@ -1,5 +1,6 @@
+import { Link } from '@inertiajs/react';
 import InfoIcon from '@/../images/icons/info.svg?react';
-import { DelegateActionButton } from '@/components/delegates/delegate-action-button';
+import { delegateActionClassName } from '@/components/delegates/delegate-action-button';
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
@@ -19,6 +20,7 @@ import {
 import { formatNumber, formatRank } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
+import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
@@ -42,6 +44,10 @@ type DelegatesTableRowProperties = {
 };
 
 type DelegatesTableCardProperties = {
+    delegate: Delegate;
+};
+
+type DelegateClaimButtonProperties = {
     delegate: Delegate;
 };
 
@@ -210,7 +216,7 @@ function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
                 <DelegateClaimBadge isClaimed={delegate.is_claimed} />
             </td>
             <td className="py-3 pr-6 text-right align-top">
-                <DelegateActionButton>Claim</DelegateActionButton>
+                <DelegateClaimButton delegate={delegate} />
             </td>
         </tr>
     );
@@ -231,7 +237,7 @@ function DelegatesTableCard({ delegate }: DelegatesTableCardProperties) {
                     {delegate.username}
                 </span>
             }
-            action={<DelegateActionButton>Claim</DelegateActionButton>}
+            action={<DelegateClaimButton delegate={delegate} />}
         >
             <dl className="flex flex-col gap-2 px-4 pt-2 pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <DelegateCardField label="Address">
@@ -263,5 +269,17 @@ function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
                 </p>
             )}
         </div>
+    );
+}
+
+function DelegateClaimButton({ delegate }: DelegateClaimButtonProperties) {
+    return (
+        <Link
+            href={showDelegateClaim(delegate.username)}
+            aria-label={`Claim ${delegate.username}`}
+            className={delegateActionClassName}
+        >
+            Claim
+        </Link>
     );
 }
