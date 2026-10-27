@@ -174,6 +174,8 @@ export function CreateReleasePanel({
     const releaseUrlError =
         form.errors.github_url ??
         (releaseCheck.status === 'failed' ? releaseCheck.message : undefined);
+    const hasReleaseUrlStatus =
+        releaseCheck.status === 'checking' || releaseCheck.status === 'found';
     const releaseVersionMismatch =
         releaseCheck.status === 'found' &&
         form.data.version !== '' &&
@@ -268,9 +270,11 @@ export function CreateReleasePanel({
                                         placeholder="https://github.com/org/repo/releases/tag/x.x.x"
                                         error={releaseUrlError}
                                         status={
-                                            <ReleaseUrlStatus
-                                                check={releaseCheck}
-                                            />
+                                            hasReleaseUrlStatus ? (
+                                                <ReleaseUrlStatus
+                                                    check={releaseCheck}
+                                                />
+                                            ) : undefined
                                         }
                                     />
                                 </ReleaseField>
