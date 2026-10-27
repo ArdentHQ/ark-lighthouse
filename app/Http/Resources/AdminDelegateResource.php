@@ -11,7 +11,7 @@ class AdminDelegateResource extends DelegateResource
     /**
      * Transform the resource into an array.
      *
-     * @return array{username: string, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool, is_notified: bool, email: string|null, last_seen: string|null, last_contacted: string|null}
+     * @return array{username: string, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool, is_notified: bool, email: string|null, last_seen: string|null, last_contacted: string|null, observed_version: string|null}
      */
     public function toArray(Request $request): array
     {
@@ -23,6 +23,7 @@ class AdminDelegateResource extends DelegateResource
             'email' => $firstClaimer?->email,
             'last_seen' => $firstClaimer?->last_login_at?->diffForHumans(),
             'last_contacted' => $this->notified_at?->diffForHumans(),
+            'observed_version' => $this->observed_version,
         ];
     }
 }

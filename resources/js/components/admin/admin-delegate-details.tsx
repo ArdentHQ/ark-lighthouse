@@ -66,6 +66,7 @@ export function AdminDelegateDetails({
                         {targetVersion !== null && (
                             <AdminDelegateDetailsSection title="Current release">
                                 <AdminDelegateDetailsRelease
+                                    observedVersion={delegate.observed_version}
                                     targetVersion={targetVersion}
                                 />
                             </AdminDelegateDetailsSection>
@@ -182,8 +183,10 @@ function AdminDelegateDetailsIdentity({
 }
 
 function AdminDelegateDetailsRelease({
+    observedVersion,
     targetVersion,
 }: {
+    observedVersion: string | null;
     targetVersion: string;
 }) {
     return (
@@ -197,7 +200,7 @@ function AdminDelegateDetailsRelease({
                         <DelegateConfirmationBadge className="w-auto text-gray-700" />
                     </AdminDelegateDetailsField>
                     <AdminDelegateDetailsField label="Running version">
-                        <NotAvailable />
+                        {observedVersion ?? <NotAvailable />}
                     </AdminDelegateDetailsField>
                     <AdminDelegateDetailsField label="Target version">
                         {targetVersion}
