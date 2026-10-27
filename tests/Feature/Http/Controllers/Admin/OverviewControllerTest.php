@@ -73,8 +73,20 @@ it('should show no delegates awaiting confirmation before the active set is sync
         );
 });
 
-it('should report the active set confirmations and observed versions', function () {
-    Release::factory()->published()->create();
+it('should report the active set confirmations and observed versions of the latest release', function () {
+    Release::factory()->published()->create(['version' => '3.6.2']);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+    Delegate::factory()->count(2)->sequence(['rank' => 1], ['rank' => 2])->create();
+    Delegate::factory()->claimed()->create(['rank' => 3]);
+    config([
+        'adoption.confirmed' => 41,
+        'adoption.observed' => [
+            'on_latest_version' => 34,
+            'confirmed_not_observed' => 9,
+            'observed_not_confirmed' => 2,
+            'version_unavailable' => 6,
+        ],
+    ]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -86,7 +98,7 @@ it('should report the active set confirmations and observed versions', function 
                 'majorityThreshold' => 26,
                 'aboveMajority' => 15,
                 'notConfirmed' => 10,
-                'unclaimed' => 6,
+                'unclaimed' => 2,
             ])
             ->where('observedVersions', [
                 'version' => '3.6.2',
@@ -95,5 +107,20 @@ it('should report the active set confirmations and observed versions', function 
                 'observedNotConfirmed' => 2,
                 'versionUnavailable' => 6,
             ]),
+        );
+});
+
+it('should report an empty active set before the active delegate count is synced', function () {
+    Release::factory()->published()->create();
+    config(['adoption.confirmed' => 0]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('activeSet.activeTotal', 0)
+            ->where('activeSet.majorityThreshold', 0)
+            ->where('activeSet.notConfirmed', 0)
+            ->where('activeSet.unclaimed', 0),
         );
 });
