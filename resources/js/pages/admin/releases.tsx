@@ -27,20 +27,20 @@ export default function AdminReleases({
         <>
             <Head title="Releases" />
             <div className="flex flex-col gap-6">
-                <div className="flex items-end justify-between gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                     <section className="flex flex-col gap-0.5">
-                        <h1 className="text-4xl leading-13 font-semibold">
-                            <HighlightedText className="px-3">
+                        <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
+                            <HighlightedText className="px-2.5 md:px-3">
                                 Releases
                             </HighlightedText>
                         </h1>
-                        <p className="text-sm leading-5 font-medium text-gray-700">
+                        <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
                             Publish upgrade notices for Core releases and track
                             which delegates have confirmed.
                         </p>
                     </section>
                     <Button
-                        className="shrink-0"
+                        className="w-full shrink-0 sm:w-auto"
                         onClick={() => setIsCreatePanelOpen(true)}
                     >
                         <span className="flex size-4 items-center justify-center">

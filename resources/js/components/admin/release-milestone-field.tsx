@@ -132,7 +132,7 @@ function MilestoneSelect({
             <SelectTrigger
                 id={id}
                 aria-invalid={error ? true : undefined}
-                className="h-11 w-full cursor-pointer rounded border-gray-400 bg-white pr-3 pl-4 text-base leading-6 text-gray-900 shadow-none transition-default hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-200 aria-invalid:border-red-400 data-[placeholder]:text-gray-500 data-[size=default]:h-11 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                className="h-11 w-full cursor-pointer rounded border-gray-400 bg-white pr-3 pl-4 text-sm leading-5 text-gray-900 shadow-none transition-default hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-200 aria-invalid:border-red-400 data-[placeholder]:text-gray-500 data-[size=default]:h-11 sm:text-base sm:leading-6 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
             >
                 <SelectValue placeholder={placeholder}>
                     {value === null ? placeholder : milestoneLabel(value)}
@@ -169,12 +169,15 @@ function ActivationEstimate({ milestone }: ActivationEstimateProperties) {
     const [renderedAt] = useState(() => Date.now());
 
     return (
-        <dl className="flex items-center justify-between gap-4 text-sm leading-5">
-            <dt className="text-gray-700">Estimated activation</dt>
+        <dl className="flex items-center justify-between gap-4 text-xs leading-4 font-medium sm:text-sm sm:leading-5 sm:font-normal">
+            <dt className="text-gray-700">
+                <span className="sm:hidden">Activation</span>
+                <span className="hidden sm:inline">Estimated activation</span>
+            </dt>
             {milestone === undefined ? (
-                <dd className="font-medium text-gray-500">N/A</dd>
+                <dd className="text-gray-500 sm:font-medium">N/A</dd>
             ) : (
-                <dd className="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+                <dd className="flex items-center gap-2 whitespace-nowrap text-gray-900 sm:font-semibold">
                     {formatActivationDate(milestone.activatesAt)} UTC
                     <span aria-hidden="true" className="h-3 w-px bg-gray-300" />
                     {formatTimeUntil(milestone.activatesAt, renderedAt)}
@@ -194,7 +197,7 @@ function LinkButton({
             type="button"
             onClick={onClick}
             disabled={disabled}
-            className="flex cursor-pointer items-center gap-2 self-end rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent"
+            className="flex cursor-pointer items-center gap-1.5 self-end rounded px-2 py-0.5 text-xs leading-4 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent sm:gap-2 sm:text-sm sm:leading-5"
         >
             {children}
         </button>
@@ -206,7 +209,7 @@ function LinkAnotherMilestoneButton({
 }: LinkAnotherMilestoneButtonProperties) {
     return (
         <LinkButton onClick={onClick}>
-            <span className="flex size-4 items-center justify-center">
+            <span className="flex size-3 items-center justify-center sm:size-4 [&_svg]:size-2.5 sm:[&_svg]:size-auto">
                 <AddIcon aria-hidden="true" />
             </span>
             Link another milestone
@@ -309,7 +312,7 @@ export function ReleaseMilestoneField({
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col gap-2 rounded-t-xl border-x border-t border-gray-300 bg-white pt-2">
+            <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-gray-300 bg-white pt-2 sm:rounded-t-xl">
                 <p className="px-4 text-sm leading-5 font-semibold text-gray-700">
                     Milestones{' '}
                     <span className="text-gray-500">{linked.length}</span>
@@ -391,7 +394,7 @@ export function ReleaseMilestoneField({
                     </div>
                 )}
             </div>
-            <p className="flex items-start gap-2 rounded-b-xl border-x border-b border-gray-300 bg-gray-100 px-4 pt-2 pb-3 text-xs leading-4 font-medium text-gray-700">
+            <p className="flex items-start gap-2 rounded-b-lg border-x border-b border-gray-300 bg-gray-100 px-4 pt-2 pb-3 text-xs leading-4 font-medium text-gray-700 sm:rounded-b-xl">
                 <span className="flex shrink-0 pt-0.5">
                     <StatusWarningIcon
                         aria-hidden="true"

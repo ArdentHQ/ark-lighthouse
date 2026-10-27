@@ -93,7 +93,7 @@ export function ReleaseNotesEditor({
             <div
                 role="toolbar"
                 aria-label="Formatting"
-                className="flex gap-2 rounded-t border-x border-t border-gray-400 bg-gray-100 px-4 py-1"
+                className="flex gap-2 rounded-t border-x border-t border-gray-400 bg-gray-100 px-3 py-1"
             >
                 {formatActions.map((action) => (
                     <FormatButton
@@ -109,7 +109,7 @@ export function ReleaseNotesEditor({
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 className={cn(
-                    'min-h-[91px] w-full resize-y rounded-b border border-gray-400 bg-white px-4 py-2.5 text-base leading-6 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 aria-invalid:border-red-400',
+                    'min-h-[91px] w-full resize-y rounded-b border border-gray-400 bg-white px-4 py-2 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 aria-invalid:border-red-400 sm:py-2.5 sm:text-base sm:leading-6',
                     className,
                 )}
                 {...props}

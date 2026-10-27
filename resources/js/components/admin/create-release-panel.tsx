@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 import { useId } from 'react';
 import { toast } from 'sonner';
 import CloseIcon from '@/../images/icons/close.svg?react';
@@ -26,8 +26,8 @@ import {
 } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { cn } from '@/lib/utils';
-import type { MilestoneActivation, ReleaseType } from '@/types';
 import { store } from '@/routes/admin/releases';
+import type { MilestoneActivation, ReleaseType } from '@/types';
 
 type CreateReleasePanelProperties = {
     open: boolean;
@@ -210,7 +210,7 @@ export function CreateReleasePanel({
         }));
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
 
         form.submit(store(), {
@@ -388,7 +388,7 @@ export function CreateReleasePanel({
                                 )}
                                 <label
                                     htmlFor={`${fieldId}-notify`}
-                                    className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3"
+                                    className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl"
                                 >
                                     <span className="flex flex-col gap-0.5">
                                         <span className="text-sm leading-5 font-medium text-gray-900">
