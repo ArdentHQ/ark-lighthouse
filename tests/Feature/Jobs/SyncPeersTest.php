@@ -111,6 +111,16 @@ it('should leave the stored peers untouched when every node fails', function () 
     expect(Peer::query()->count())->toBe(1);
 });
 
+it('should leave the stored peers untouched when no node is configured', function () {
+    config()->set('services.ark.peer_sources', []);
+    $peer = Peer::factory()->create();
+
+    SyncPeers::dispatchSync();
+
+    $this->assertModelExists($peer);
+    expect(Peer::query()->count())->toBe(1);
+});
+
 it('should be scheduled to run every fifteen minutes', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => $event->description === SyncPeers::class);
