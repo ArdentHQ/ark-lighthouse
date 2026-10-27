@@ -14,6 +14,7 @@ import {
 import { cn, formatNumber } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
+import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
@@ -37,6 +38,10 @@ type DelegatesTableRowProperties = {
 };
 
 type DelegateCardProperties = {
+    delegate: Delegate;
+};
+
+type DelegateClaimButtonProperties = {
     delegate: Delegate;
 };
 
@@ -251,7 +256,7 @@ function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
                 <DelegateClaimBadge isClaimed={delegate.is_claimed} />
             </td>
             <td className="py-3 pr-6 text-right align-top">
-                <DelegateClaimButton />
+                <DelegateClaimButton delegate={delegate} />
             </td>
         </tr>
     );
@@ -271,7 +276,7 @@ function DelegateCard({ delegate }: DelegateCardProperties) {
                     )}
                     {delegate.username}
                 </span>
-                <DelegateClaimButton />
+                <DelegateClaimButton delegate={delegate} />
             </div>
             <dl className="flex flex-col gap-2 px-4 pt-2 pb-4 sm:flex-row sm:items-start sm:justify-between">
                 <DelegateCardField label="Address">
@@ -325,13 +330,14 @@ function DelegateCardField({
     );
 }
 
-function DelegateClaimButton() {
+function DelegateClaimButton({ delegate }: DelegateClaimButtonProperties) {
     return (
-        <button
-            type="button"
+        <Link
+            href={showDelegateClaim(delegate.username)}
+            aria-label={`Claim ${delegate.username}`}
             className="cursor-pointer rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
         >
             Claim
-        </button>
+        </Link>
     );
 }
