@@ -28,16 +28,6 @@ class DelegateUpgrade extends Model
     use HasFactory;
 
     /**
-     * The delegate that upgraded.
-     *
-     * @return BelongsTo<Delegate, $this>
-     */
-    public function delegate(): BelongsTo
-    {
-        return $this->belongsTo(Delegate::class);
-    }
-
-    /**
      * The release the delegate upgraded to.
      *
      * @return BelongsTo<Release, $this>
