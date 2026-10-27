@@ -29,7 +29,7 @@ const percentageFormatter = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 1,
 });
 
-const activationDateFormatter = new Intl.DateTimeFormat('en-GB', {
+const activationDateFormatter = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

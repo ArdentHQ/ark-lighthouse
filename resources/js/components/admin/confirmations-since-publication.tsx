@@ -71,7 +71,7 @@ const MIN_TICK_SPACING = 60;
 const MIN_DOT_SPACING = 12;
 const DAY_IN_MILLISECONDS = 86_400_000;
 
-const dayFormatter = new Intl.DateTimeFormat('en-GB', {
+const dayFormatter = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
     month: 'short',
     timeZone: 'UTC',
@@ -102,12 +102,22 @@ function daysBetween(from: string, to: string): number {
     return Math.round((parseDay(to) - parseDay(from)) / DAY_IN_MILLISECONDS);
 }
 
+function formatDayMonth(timestamp: number): string {
+    const parts = Object.fromEntries(
+        dayFormatter
+            .formatToParts(timestamp)
+            .map((part) => [part.type, part.value]),
+    );
+
+    return `${parts.day} ${parts.month}`;
+}
+
 function formatDay(date: string): string {
-    return dayFormatter.format(parseDay(date));
+    return formatDayMonth(parseDay(date));
 }
 
 function formatDayAfter(date: string, days: number): string {
-    return dayFormatter.format(parseDay(date) + days * DAY_IN_MILLISECONDS);
+    return formatDayMonth(parseDay(date) + days * DAY_IN_MILLISECONDS);
 }
 
 function quarterTicks(maximum: number): number[] {
