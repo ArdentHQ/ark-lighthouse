@@ -10,22 +10,28 @@ import type {
     ObservedVersions,
 } from '@/types';
 
+// TODO: Remove these hardcoded counts once the versions observed on-chain are stored.
+const OBSERVED_COUNTS: Omit<ObservedVersions, 'version'> = {
+    observed: 34,
+    confirmedNotObserved: 9,
+    observedNotConfirmed: 2,
+    versionUnavailable: 6,
+};
+
 type AdminOverviewProperties = {
     activeSet: ActiveSetConfirmations | null;
-    observedVersions: ObservedVersions | null;
     awaitingConfirmation: AwaitingConfirmation | null;
     targetVersion: string | null;
 };
 
 export default function AdminOverview({
     activeSet,
-    observedVersions,
     awaitingConfirmation,
     targetVersion,
 }: AdminOverviewProperties) {
     const hasPublishedRelease =
+        targetVersion !== null &&
         activeSet !== null &&
-        observedVersions !== null &&
         awaitingConfirmation !== null;
 
     return (
@@ -47,7 +53,12 @@ export default function AdminOverview({
                     <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
                         <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
                             <ActiveSetConfirmed confirmations={activeSet} />
-                            <ObservedOnChain observed={observedVersions} />
+                            <ObservedOnChain
+                                observed={{
+                                    version: targetVersion,
+                                    ...OBSERVED_COUNTS,
+                                }}
+                            />
                         </div>
                         <hr className="-mx-6 border-gray-300 sm:hidden" />
                         <DelegatesAwaitingConfirmation

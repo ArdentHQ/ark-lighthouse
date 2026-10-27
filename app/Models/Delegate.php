@@ -26,8 +26,6 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_resigned
  * @property int|null $user_id
  * @property Carbon|null $notified_at
- * @property string|null $observed_version
- * @property Carbon|null $observed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -181,7 +179,6 @@ class Delegate extends Model
             'rank' => 'integer',
             'is_resigned' => 'boolean',
             'notified_at' => 'datetime',
-            'observed_at' => 'datetime',
         ];
     }
 

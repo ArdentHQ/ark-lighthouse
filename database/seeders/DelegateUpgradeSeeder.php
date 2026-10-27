@@ -7,20 +7,16 @@ namespace Database\Seeders;
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
 use App\Models\Release;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 
 class DelegateUpgradeSeeder extends Seeder
 {
     private const int UPGRADED_COUNT = 41;
 
-    private const string PREVIOUS_VERSION = '3.5.0';
-
     /**
      * Confirm the latest published release for the top claimed active
-     * delegates and set the versions observed on-chain across the active set.
-     * Run after DelegateSeeder and ReleaseSeeder. Skipped once any upgrade is
-     * confirmed, so it never mixes with real confirmations.
+     * delegates. Run after DelegateSeeder and ReleaseSeeder. Skipped once any
+     * upgrade is confirmed, so it never mixes with real confirmations.
      */
     public function run(): void
     {
@@ -30,35 +26,10 @@ class DelegateUpgradeSeeder extends Seeder
             return;
         }
 
-        $active = Delegate::query()->active()->orderBy('rank')->get();
-        $upgraded = $active->whereNotNull('user_id')->take(self::UPGRADED_COUNT)->values();
-        $notUpgraded = $active->diff($upgraded)->values();
+        $upgraded = Delegate::query()->active()->claimed()->orderBy('rank')->limit(self::UPGRADED_COUNT)->get();
 
         foreach ($upgraded as $delegate) {
             $delegate->upgrades()->create(['release_id' => $release->id]);
-        }
-
-        $this->observe($upgraded, [$release->version => 32, self::PREVIOUS_VERSION => 6]);
-        $this->observe($notUpgraded, [$release->version => 2, self::PREVIOUS_VERSION => 5]);
-    }
-
-    /**
-     * Give the delegates, in order, the number of each observed version, and
-     * leave the rest without one.
-     *
-     * @param  Collection<int, Delegate>  $delegates
-     * @param  array<string, int>  $countsByVersion
-     */
-    private function observe(Collection $delegates, array $countsByVersion): void
-    {
-        $remaining = $delegates;
-
-        foreach ($countsByVersion as $version => $count) {
-            Delegate::query()
-                ->whereKey($remaining->take($count)->modelKeys())
-                ->update(['observed_version' => (string) $version, 'observed_at' => now()]);
-
-            $remaining = $remaining->skip($count)->values();
         }
     }
 }

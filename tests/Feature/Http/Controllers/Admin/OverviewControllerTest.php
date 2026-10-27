@@ -30,7 +30,6 @@ it('should show admins the empty state while no release is published', function 
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/overview')
             ->where('activeSet', null)
-            ->where('observedVersions', null)
             ->where('awaitingConfirmation', null)
             ->where('targetVersion', null),
         );
@@ -85,19 +84,19 @@ it('should show no delegates awaiting confirmation before the active set is sync
         );
 });
 
-it('should report the active set upgrades and observed versions for the latest release', function () {
+it('should report the active set upgrades for the latest release', function () {
     Release::factory()->create(['version' => '3.7.0']);
     Release::factory()->published()->create(['version' => '3.5.0', 'published_at' => now()->subMonth()]);
     $release = Release::factory()->published()->create(['version' => '3.6.2']);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
 
     $upgraded = fn (array $attributes) => Delegate::factory()->claimed()->has(DelegateUpgrade::factory()->for($release, 'release'), 'upgrades')->create($attributes);
-    $upgraded(['rank' => 1, 'observed_version' => '3.6.2']);
-    $upgraded(['rank' => 2, 'observed_version' => '3.5.0']);
-    $upgraded(['rank' => 3, 'observed_version' => null]);
-    Delegate::factory()->create(['rank' => 4, 'observed_version' => '3.6.2']);
-    Delegate::factory()->claimed()->create(['rank' => 5, 'observed_version' => null]);
-    $upgraded(['rank' => 6, 'observed_version' => '3.6.2']);
+    $upgraded(['rank' => 1]);
+    $upgraded(['rank' => 2]);
+    $upgraded(['rank' => 3]);
+    Delegate::factory()->create(['rank' => 4]);
+    Delegate::factory()->claimed()->create(['rank' => 5]);
+    $upgraded(['rank' => 6]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -110,13 +109,6 @@ it('should report the active set upgrades and observed versions for the latest r
                 'aboveMajority' => 0,
                 'notConfirmed' => 2,
                 'unclaimed' => 1,
-            ])
-            ->where('observedVersions', [
-                'version' => '3.6.2',
-                'observed' => 2,
-                'confirmedNotObserved' => 2,
-                'observedNotConfirmed' => 1,
-                'versionUnavailable' => 2,
             ])
             ->where('awaitingConfirmation.total', 2)
             ->where('awaitingConfirmation.unclaimed', 1)

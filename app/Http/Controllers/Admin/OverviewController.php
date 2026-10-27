@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Data\ActiveSetConfirmations;
 use App\Data\AwaitingConfirmation;
-use App\Data\ObservedVersions;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
 use Inertia\Inertia;
@@ -25,7 +24,6 @@ class OverviewController extends Controller
 
         return Inertia::render('admin/overview', [
             'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
-            'observedVersions' => $release ? ObservedVersions::current($release) : null,
             'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
             'targetVersion' => $release?->version,
         ]);
