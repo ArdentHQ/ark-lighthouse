@@ -14,3 +14,11 @@ export type ObservedVersions = {
     observedNotConfirmed: number;
     versionUnavailable: number;
 };
+
+export type NetworkStats = {
+    activeTotal: number;
+    claimedActive: number;
+    peers: number;
+    peersOnLatestVersion: number;
+    latestVersion: string;
+};

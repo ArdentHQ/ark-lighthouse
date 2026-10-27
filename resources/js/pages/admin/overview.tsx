@@ -2,11 +2,13 @@ import { Head } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
 import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
+import { NetworkStats } from '@/components/admin/network-stats';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
 import { HighlightedText } from '@/components/highlighted-text';
 import type {
     ActiveSetConfirmations,
     AwaitingConfirmation,
+    NetworkStats as NetworkStatsData,
     ObservedVersions,
 } from '@/types';
 
@@ -14,6 +16,7 @@ type AdminOverviewProperties = {
     activeSet: ActiveSetConfirmations | null;
     observedVersions: ObservedVersions | null;
     awaitingConfirmation: AwaitingConfirmation | null;
+    networkStats: NetworkStatsData | null;
     targetVersion: string | null;
 };
 
@@ -21,12 +24,14 @@ export default function AdminOverview({
     activeSet,
     observedVersions,
     awaitingConfirmation,
+    networkStats,
     targetVersion,
 }: AdminOverviewProperties) {
     const hasPublishedRelease =
         activeSet !== null &&
         observedVersions !== null &&
-        awaitingConfirmation !== null;
+        awaitingConfirmation !== null &&
+        networkStats !== null;
 
     return (
         <>
@@ -44,16 +49,20 @@ export default function AdminOverview({
                     </p>
                 </section>
                 {hasPublishedRelease ? (
-                    <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
-                        <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                            <ActiveSetConfirmed confirmations={activeSet} />
-                            <ObservedOnChain observed={observedVersions} />
+                    <div className="flex flex-col gap-4 md:gap-6">
+                        <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
+                            <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
+                                <ActiveSetConfirmed confirmations={activeSet} />
+                                <ObservedOnChain observed={observedVersions} />
+                            </div>
+                            <hr className="-mx-6 border-gray-300 sm:hidden" />
+                            <DelegatesAwaitingConfirmation
+                                awaitingConfirmation={awaitingConfirmation}
+                                targetVersion={targetVersion}
+                            />
                         </div>
                         <hr className="-mx-6 border-gray-300 sm:hidden" />
-                        <DelegatesAwaitingConfirmation
-                            awaitingConfirmation={awaitingConfirmation}
-                            targetVersion={targetVersion}
-                        />
+                        <NetworkStats stats={networkStats} />
                     </div>
                 ) : (
                     <AdoptionEmptyState />
