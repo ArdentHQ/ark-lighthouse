@@ -43,7 +43,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Adoption Overview Mock
+    | Adoption Overview Figma Sample Stats
     |--------------------------------------------------------------------------
     |
     | Fill the admin overview stats with the design's sample numbers, so the
@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'adoption_overview_mock' => (bool) env('ADOPTION_OVERVIEW_MOCK', false),
+    'adoption_overview_figma_sample_stats' => (bool) env('ADOPTION_OVERVIEW_FIGMA_SAMPLE_STATS', false),
 
     /*
     |--------------------------------------------------------------------------

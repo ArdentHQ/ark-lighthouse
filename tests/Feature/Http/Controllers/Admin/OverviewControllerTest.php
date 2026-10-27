@@ -114,10 +114,10 @@ it('should report an empty active set before the active delegate count is synced
         );
 });
 
-it('should show the design sample stats when the mock is on locally', function () {
+it('should show the Figma sample stats when they are turned on locally', function () {
     Release::factory()->published()->create();
     app()->detectEnvironment(fn (): string => 'local');
-    config(['app.adoption_overview_mock' => true]);
+    config(['app.adoption_overview_figma_sample_stats' => true]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -131,9 +131,9 @@ it('should show the design sample stats when the mock is on locally', function (
         );
 });
 
-it('should ignore the mock outside the local environment', function () {
+it('should ignore the Figma sample stats outside the local environment', function () {
     Release::factory()->published()->create();
-    config(['app.adoption_overview_mock' => true]);
+    config(['app.adoption_overview_figma_sample_stats' => true]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))

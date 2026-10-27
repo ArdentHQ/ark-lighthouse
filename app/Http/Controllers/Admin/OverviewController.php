@@ -22,17 +22,17 @@ class OverviewController extends Controller
     public function __invoke(): Response
     {
         $hasPublishedRelease = Release::query()->published()->exists();
-        $usesMock = $this->usesMock();
+        $showsFigmaSampleStats = $this->showsFigmaSampleStats();
 
         return Inertia::render('admin/overview', [
             'activeSet' => match (true) {
                 ! $hasPublishedRelease => null,
-                $usesMock => ActiveSetConfirmations::mock(),
+                $showsFigmaSampleStats => ActiveSetConfirmations::figmaSampleStats(),
                 default => ActiveSetConfirmations::current(),
             },
             'observedVersions' => match (true) {
                 ! $hasPublishedRelease => null,
-                $usesMock => ObservedVersions::mock(),
+                $showsFigmaSampleStats => ObservedVersions::figmaSampleStats(),
                 default => ObservedVersions::current(),
             },
             'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
@@ -42,8 +42,8 @@ class OverviewController extends Controller
     /**
      * Whether to show the design's sample stats instead of the real ones.
      */
-    private function usesMock(): bool
+    private function showsFigmaSampleStats(): bool
     {
-        return app()->isLocal() && config()->boolean('app.adoption_overview_mock');
+        return app()->isLocal() && config()->boolean('app.adoption_overview_figma_sample_stats');
     }
 }

@@ -37,7 +37,7 @@ readonly class ObservedVersions implements JsonSerializable
     /**
      * The sample numbers from the design, for comparing the page with Figma.
      */
-    public static function mock(): self
+    public static function figmaSampleStats(): self
     {
         return new self(
             version: '3.6.2',
