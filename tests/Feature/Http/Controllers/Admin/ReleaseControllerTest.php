@@ -50,13 +50,12 @@ it('should report an empty active set before delegates are synced', function () 
         );
 });
 
-it('should count verified delegates who would be emailed about a release', function () {
+it('should report no verified delegates to email until claims are stored', function () {
     User::factory()->count(2)->create();
-    User::factory()->unverified()->create();
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.releases'))
-        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 2));
+        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 0));
 });
 
 /**
