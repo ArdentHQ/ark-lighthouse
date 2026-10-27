@@ -74,7 +74,7 @@ const activationDayFormatter = new Intl.DateTimeFormat('en-GB', {
 });
 
 const itemClassName =
-    'cursor-pointer rounded px-3 py-2 font-medium text-gray-700 transition-default focus:bg-gray-100 data-[disabled]:bg-gray-100 data-[disabled]:opacity-100 data-[state=checked]:bg-blue-100 *:[span]:last:flex-col *:[span]:last:items-start [&>span:first-child]:hidden';
+    'cursor-pointer rounded-lg px-3 py-2 font-medium text-gray-700 transition-default focus:bg-gray-100 data-[disabled]:bg-gray-100 data-[disabled]:opacity-100 data-[state=checked]:bg-blue-100 *:[span]:last:flex-col *:[span]:last:items-start [&>span:first-child]:hidden';
 
 function milestoneLabel(height: number): string {
     return `Height: ${formatNumber(height)}`;
@@ -85,7 +85,7 @@ function MilestoneOption({ milestone, isLinked }: MilestoneOptionProperties) {
         <SelectItem
             value={String(milestone.height)}
             disabled={isLinked}
-            className={`${itemClassName} *:[span]:last:gap-0`}
+            className={`${itemClassName} *:[span]:last:gap-1`}
         >
             <span
                 className={
@@ -100,7 +100,7 @@ function MilestoneOption({ milestone, isLinked }: MilestoneOptionProperties) {
                 {activationDayFormatter.format(new Date(milestone.activatesAt))}
             </span>
             {isLinked && (
-                <span className="absolute top-2 right-3 text-sm leading-5 text-gray-500">
+                <span className="absolute top-2 right-3 hidden text-sm leading-5 text-gray-500 sm:inline">
                     Already added
                 </span>
             )}
@@ -217,6 +217,14 @@ function LinkAnotherMilestoneButton({
     );
 }
 
+function PrimaryBadge() {
+    return (
+        <span className="rounded border border-blue-200 bg-blue-100 px-1.5 py-0.5 text-xs leading-4 font-semibold text-blue-600">
+            Primary
+        </span>
+    );
+}
+
 function LinkedMilestoneRow({
     milestone,
     position,
@@ -235,15 +243,13 @@ function LinkedMilestoneRow({
                 </div>
                 <div className="flex items-center gap-3">
                     {position === 1 && (
-                        <>
-                            <span className="rounded border border-blue-200 bg-blue-100 px-1.5 py-0.5 text-xs leading-4 font-semibold text-blue-600">
-                                Primary
-                            </span>
+                        <span className="hidden items-center gap-3 sm:flex">
+                            <PrimaryBadge />
                             <span
                                 aria-hidden="true"
                                 className="h-4 w-px bg-gray-300"
                             />
-                        </>
+                        </span>
                     )}
                     <DropdownMenu>
                         <DropdownMenuTrigger className="flex size-6 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
@@ -266,9 +272,20 @@ function LinkedMilestoneRow({
                     </DropdownMenu>
                 </div>
             </div>
-            <p className="text-xs leading-4 font-medium text-gray-700">
-                {formatActivationDate(milestone.activatesAt)} UTC
-            </p>
+            <div className="flex items-center gap-2">
+                <p className="text-xs leading-4 font-medium text-gray-700">
+                    {formatActivationDate(milestone.activatesAt)} UTC
+                </p>
+                {position === 1 && (
+                    <span className="flex items-center gap-2 sm:hidden">
+                        <span
+                            aria-hidden="true"
+                            className="h-3 w-px bg-gray-300"
+                        />
+                        <PrimaryBadge />
+                    </span>
+                )}
+            </div>
         </li>
     );
 }
@@ -352,7 +369,7 @@ export function ReleaseMilestoneField({
                             onClick={handleLink}
                             disabled={pending === undefined}
                         >
-                            Link milestone
+                            Save
                         </LinkButton>
                     </div>
                 ) : isListed ? (
