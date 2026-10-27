@@ -145,7 +145,7 @@ export function ActiveSetConfirmed({
             aria-labelledby="active-set-confirmed-heading"
             className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
         >
-            <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
+            <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4">
                 <h2
                     id="active-set-confirmed-heading"
                     className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"

@@ -36,7 +36,7 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
             aria-labelledby="observed-on-chain-heading"
             className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
         >
-            <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
+            <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
                 <h2
                     id="observed-on-chain-heading"
                     className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
