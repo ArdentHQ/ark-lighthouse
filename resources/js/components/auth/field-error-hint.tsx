@@ -1,7 +1,5 @@
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { useState } from 'react';
-import HintArrowIcon from '@/../images/icons/hint-arrow.svg?react';
 import WarningIcon from '@/../images/icons/warning.svg?react';
+import { FieldHint } from '@/components/auth/field-hint';
 
 type FieldErrorHintProperties = {
     message: string;
@@ -12,35 +10,12 @@ export function FieldErrorHint({
     message,
     isFieldFocused,
 }: FieldErrorHintProperties) {
-    const [isHovered, setIsHovered] = useState(false);
-
     return (
-        <TooltipPrimitive.Root
-            open={isHovered || isFieldFocused}
-            onOpenChange={setIsHovered}
-        >
-            <TooltipPrimitive.Trigger asChild>
-                <span
-                    aria-hidden="true"
-                    className="flex size-4 items-center justify-center text-yellow-900"
-                >
-                    <WarningIcon />
-                </span>
-            </TooltipPrimitive.Trigger>
-            <TooltipPrimitive.Portal>
-                <TooltipPrimitive.Content
-                    side="top"
-                    sideOffset={4}
-                    className="z-50 max-w-64 animate-in rounded-[5px] bg-gray-900 px-3 py-1 text-xs leading-4 wrap-anywhere text-gray-50 fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
-                >
-                    {message}
-                    <TooltipPrimitive.Arrow asChild width={10} height={6}>
-                        <span className="-mt-px flex text-gray-900">
-                            <HintArrowIcon />
-                        </span>
-                    </TooltipPrimitive.Arrow>
-                </TooltipPrimitive.Content>
-            </TooltipPrimitive.Portal>
-        </TooltipPrimitive.Root>
+        <FieldHint
+            message={message}
+            icon={<WarningIcon />}
+            isFieldFocused={isFieldFocused}
+            className="text-yellow-900"
+        />
     );
 }

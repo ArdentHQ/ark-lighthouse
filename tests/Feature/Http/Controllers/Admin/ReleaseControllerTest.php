@@ -5,10 +5,14 @@ declare(strict_types=1);
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
 use App\Models\Delegate;
+use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(fn () => fakeBlockRate(height: 30_000_000));
 
 it('should redirect guests to the login page', function () {
     $this->get(route('admin.releases'))
@@ -77,6 +81,7 @@ function releasePayload(array $overrides = []): array
 
 it('should publish a release', function () {
     $this->freezeSecond();
+    fakeGitHubRelease('3.6.2', body: '## Changes');
 
     $this->actingAs(User::factory()->admin()->create())
         ->post(route('admin.releases.store'), releasePayload(['type' => ReleaseType::NetworkUpgrade->value]))
@@ -93,6 +98,7 @@ it('should publish a release', function () {
         ->notes->toBe('Please update before the weekend.')
         ->notify_delegates->toBeTrue()
         ->status->toBe(ReleaseStatus::Published)
+        ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });
 
@@ -105,6 +111,8 @@ it('should forbid users without admin access from publishing releases', function
 });
 
 it('should reject invalid release details', function (array $overrides, string $field) {
+    Http::preventStrayRequests();
+
     $this->actingAs(User::factory()->admin()->create())
         ->post(route('admin.releases.store'), releasePayload($overrides))
         ->assertSessionHasErrors($field);
@@ -129,4 +137,83 @@ it('should reject a version that was already released', function () {
         ->assertSessionHasErrors('version');
 
     expect(Release::count())->toBe(1);
+});
+
+it('should reject a release that cannot be found on GitHub', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.github.com/*' => Http::response(['message' => 'Not Found'], 404)]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload())
+        ->assertSessionHasErrors('github_url');
+
+    expect(Release::count())->toBe(0);
+});
+
+it('should reject a version that does not match the GitHub release', function () {
+    fakeGitHubRelease('3.6.1');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload())
+        ->assertSessionHasErrors(['version' => 'Version does not match the GitHub release (3.6.1)']);
+
+    expect(Release::count())->toBe(0);
+});
+
+it('should offer upcoming milestones that no release has claimed', function () {
+    Milestone::factory()->create(['height' => 29_000_000]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->create(['height' => 31_000_000]);
+    Release::factory()->create(['milestone_height' => 31_000_000]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('availableMilestones', 1)
+            ->where('availableMilestones.0.height', 30_000_800)
+            ->where('availableMilestones.0.activatesAt', '2027-01-15T09:46:40+00:00'),
+        );
+});
+
+it('should link the chosen milestone to the release', function () {
+    Milestone::factory()->create(['height' => 30_000_800]);
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 30_000_800]))
+        ->assertSessionHasNoErrors();
+
+    expect(Release::sole()->milestone_height)->toBe(30_000_800);
+});
+
+it('should publish a release without a milestone', function () {
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => null]))
+        ->assertSessionHasNoErrors();
+
+    expect(Release::sole()->milestone_height)->toBeNull();
+});
+
+it('should reject a milestone that is not available', function (Closure $setUp) {
+    $setUp();
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 29_000_000]))
+        ->assertSessionHasErrors(['milestone_height' => 'This milestone is no longer available']);
+})->with([
+    'unknown milestone' => [fn () => null],
+    'already activated' => [fn () => Milestone::factory()->create(['height' => 29_000_000])],
+]);
+
+it('should reject a milestone already linked to another release', function () {
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Release::factory()->create(['milestone_height' => 30_000_800]);
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 30_000_800]))
+        ->assertSessionHasErrors(['milestone_height' => 'This milestone is no longer available']);
 });

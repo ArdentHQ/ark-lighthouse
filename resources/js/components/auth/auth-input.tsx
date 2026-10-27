@@ -1,10 +1,11 @@
-import type { ComponentPropsWithoutRef, FocusEvent } from 'react';
+import type { ComponentPropsWithoutRef, FocusEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { FieldErrorHint } from '@/components/auth/field-error-hint';
 import { cn } from '@/lib/utils';
 
 export type AuthInputProperties = ComponentPropsWithoutRef<'input'> & {
     error?: string;
+    status?: ReactNode;
 };
 
 export const authInputClassName =
@@ -39,6 +40,7 @@ export function useFieldFocus({
 
 export function AuthInput({
     error,
+    status,
     className,
     onFocus,
     onBlur,
@@ -59,11 +61,16 @@ export function AuthInput({
                 onBlur={handleBlur}
                 className={cn(
                     authInputClassName,
-                    error ? 'pr-9 sm:pr-10' : 'pr-1.5 sm:pr-2.5',
+                    error || status ? 'pr-9 sm:pr-10' : 'pr-1.5 sm:pr-2.5',
                     className,
                 )}
                 {...props}
             />
+            {!error && status && (
+                <span className="absolute top-1/2 right-2.5 flex -translate-y-1/2 sm:right-3">
+                    {status}
+                </span>
+            )}
             {error && (
                 <>
                     <span id={errorId} className="sr-only">

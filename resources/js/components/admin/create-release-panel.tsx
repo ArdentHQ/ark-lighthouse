@@ -2,10 +2,13 @@ import { useForm } from '@inertiajs/react';
 import type { FormEvent, ReactNode } from 'react';
 import { useId } from 'react';
 import { toast } from 'sonner';
-import RemoveIcon from '@/../images/icons/remove.svg?react';
+import CloseIcon from '@/../images/icons/close.svg?react';
+import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { ReleaseMilestoneField } from '@/components/admin/release-milestone-field';
 import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
 import { AuthInput } from '@/components/auth/auth-input';
+import { FieldHint } from '@/components/auth/field-hint';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,14 +19,21 @@ import {
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { Spinner } from '@/components/ui/spinner';
+import {
+    useGitHubReleaseCheck,
+    versionFromReleaseUrl,
+} from '@/hooks/use-github-release-check';
+import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/admin/releases';
-import type { ReleaseType } from '@/types';
+import type { MilestoneActivation, ReleaseType } from '@/types';
 
 type CreateReleasePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     verifiedDelegateCount: number;
+    availableMilestones: MilestoneActivation[];
 };
 
 type ReleaseFormData = {
@@ -31,6 +41,7 @@ type ReleaseFormData = {
     version: string;
     title: string;
     type: ReleaseType;
+    milestone_height: number | null;
     notes: string;
     notify_delegates: boolean;
 };
@@ -48,8 +59,12 @@ type ReleaseTypeOptionProperties = {
     onSelect: (value: ReleaseType) => void;
 };
 
-type FieldHintProperties = {
+type ReleaseFieldHintProperties = {
     children: ReactNode;
+};
+
+type ReleaseUrlStatusProperties = {
+    check: GitHubReleaseCheck;
 };
 
 const releaseTypeHints: Record<ReleaseType, string> = {
@@ -100,7 +115,31 @@ function ReleaseTypeOption({
     );
 }
 
-function FieldHint({ children }: FieldHintProperties) {
+function ReleaseUrlStatus({ check }: ReleaseUrlStatusProperties) {
+    if (check.status === 'checking') {
+        return (
+            <Spinner
+                aria-label="Checking release on GitHub"
+                className="size-4 text-gray-500"
+            />
+        );
+    }
+
+    if (check.status === 'found') {
+        return (
+            <FieldHint
+                message="Release data fetched"
+                icon={<FileTextCheckIcon />}
+                className="text-green-700"
+                contentClassName="px-2"
+            />
+        );
+    }
+
+    return null;
+}
+
+function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
     return (
         <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-gray-500">
             <StatusWarningIcon
@@ -116,6 +155,7 @@ export function CreateReleasePanel({
     open,
     onOpenChange,
     verifiedDelegateCount,
+    availableMilestones,
 }: CreateReleasePanelProperties) {
     const fieldId = useId();
     const form = useForm<ReleaseFormData>({
@@ -123,9 +163,21 @@ export function CreateReleasePanel({
         version: '',
         title: '',
         type: 'regular',
+        milestone_height: availableMilestones[0]?.height ?? null,
         notes: '',
         notify_delegates: true,
     });
+
+    const releaseCheck = useGitHubReleaseCheck(form.data.github_url);
+    const releaseUrlError =
+        form.errors.github_url ??
+        (releaseCheck.status === 'failed' ? releaseCheck.message : undefined);
+    const releaseVersionMismatch =
+        releaseCheck.status === 'found' &&
+        form.data.version !== '' &&
+        form.data.version !== releaseCheck.release.version
+            ? `Version does not match the GitHub release (${releaseCheck.release.version})`
+            : undefined;
 
     const isComplete = [
         form.data.github_url,
@@ -133,6 +185,24 @@ export function CreateReleasePanel({
         form.data.title,
         form.data.notes,
     ].every((value) => value.trim() !== '');
+    const canPublish =
+        isComplete &&
+        releaseCheck.status === 'found' &&
+        releaseVersionMismatch === undefined &&
+        !form.processing;
+
+    function handleReleaseUrlChange(url: string): void {
+        const isVersionFollowingUrl =
+            form.data.version === versionFromReleaseUrl(form.data.github_url);
+
+        form.setData((data) => ({
+            ...data,
+            github_url: url,
+            version: isVersionFollowingUrl
+                ? versionFromReleaseUrl(url)
+                : data.version,
+        }));
+    }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
@@ -164,7 +234,7 @@ export function CreateReleasePanel({
                         </SheetTitle>
                         <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
                             <span className="flex size-4 items-center justify-center">
-                                <RemoveIcon />
+                                <CloseIcon />
                             </span>
                             <span className="sr-only">Close</span>
                         </SheetClose>
@@ -185,13 +255,17 @@ export function CreateReleasePanel({
                                         type="url"
                                         value={form.data.github_url}
                                         onChange={(event) =>
-                                            form.setData(
-                                                'github_url',
+                                            handleReleaseUrlChange(
                                                 event.target.value,
                                             )
                                         }
                                         placeholder="https://github.com/org/repo/releases/tag/x.x.x"
-                                        error={form.errors.github_url}
+                                        error={releaseUrlError}
+                                        status={
+                                            <ReleaseUrlStatus
+                                                check={releaseCheck}
+                                            />
+                                        }
                                     />
                                 </ReleaseField>
                                 <ReleaseField
@@ -208,7 +282,10 @@ export function CreateReleasePanel({
                                             )
                                         }
                                         placeholder="Enter version"
-                                        error={form.errors.version}
+                                        error={
+                                            form.errors.version ??
+                                            releaseVersionMismatch
+                                        }
                                     />
                                 </ReleaseField>
                                 <ReleaseField
@@ -257,9 +334,9 @@ export function CreateReleasePanel({
                                             />
                                         </div>
                                     </div>
-                                    <FieldHint>
+                                    <ReleaseFieldHint>
                                         {releaseTypeHints[form.data.type]}
-                                    </FieldHint>
+                                    </ReleaseFieldHint>
                                     <InputError message={form.errors.type} />
                                 </fieldset>
                                 <div className="flex flex-col gap-1.5">
@@ -281,15 +358,28 @@ export function CreateReleasePanel({
                                             }
                                         />
                                     </ReleaseField>
-                                    <FieldHint>
+                                    <ReleaseFieldHint>
                                         Markdown supported. Shown above the
                                         release notes.
-                                    </FieldHint>
+                                    </ReleaseFieldHint>
                                     <InputError message={form.errors.notes} />
                                 </div>
                             </div>
                             <hr className="border-gray-300" />
-                            <div className="px-6">
+                            <div className="flex flex-col gap-3 px-6">
+                                {availableMilestones.length > 0 && (
+                                    <ReleaseMilestoneField
+                                        milestones={availableMilestones}
+                                        value={form.data.milestone_height}
+                                        onChange={(height) =>
+                                            form.setData(
+                                                'milestone_height',
+                                                height,
+                                            )
+                                        }
+                                        error={form.errors.milestone_height}
+                                    />
+                                )}
                                 <label
                                     htmlFor={`${fieldId}-notify`}
                                     className="flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3"
@@ -325,10 +415,7 @@ export function CreateReleasePanel({
                                 Cancel
                             </Button>
                         </SheetClose>
-                        <Button
-                            type="submit"
-                            disabled={!isComplete || form.processing}
-                        >
+                        <Button type="submit" disabled={!canPublish}>
                             {form.data.notify_delegates
                                 ? 'Publish & send'
                                 : 'Publish'}

@@ -5,16 +5,21 @@ import { CreateReleasePanel } from '@/components/admin/create-release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
-import type { ReleaseStats as ReleaseStatsData } from '@/types';
+import type {
+    MilestoneActivation,
+    ReleaseStats as ReleaseStatsData,
+} from '@/types';
 
 type AdminReleasesProperties = {
     stats: ReleaseStatsData;
     verifiedDelegateCount: number;
+    availableMilestones: MilestoneActivation[];
 };
 
 export default function AdminReleases({
     stats,
     verifiedDelegateCount,
+    availableMilestones,
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
 
@@ -46,10 +51,14 @@ export default function AdminReleases({
                 </div>
                 <ReleaseStats stats={stats} />
             </div>
+            {/* Remounting when the next milestone changes re-selects the new
+                nearest milestone after one is claimed by a published release. */}
             <CreateReleasePanel
+                key={availableMilestones[0]?.height ?? 'none'}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
                 verifiedDelegateCount={verifiedDelegateCount}
+                availableMilestones={availableMilestones}
             />
         </>
     );

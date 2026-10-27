@@ -1,4 +1,4 @@
-export type NextActivation = {
+export type MilestoneActivation = {
     height: number;
     activatesAt: string;
 };
@@ -9,7 +9,7 @@ export type ReleaseStats = {
     upgraded: number;
     notUpgraded: number;
     claimed: number;
-    nextActivation: NextActivation | null;
+    nextActivation: MilestoneActivation | null;
 };
 
 export type ReleaseType = 'regular' | 'network_upgrade';

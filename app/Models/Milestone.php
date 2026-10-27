@@ -6,6 +6,8 @@ namespace App\Models;
 
 use Database\Factories\MilestoneFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -22,6 +24,19 @@ class Milestone extends Model
 {
     /** @use HasFactory<MilestoneFactory> */
     use HasFactory;
+
+    /**
+     * Milestones above the given chain height that no release has claimed yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function availableAbove(Builder $query, int $height): void
+    {
+        $query->where('height', '>', $height)
+            ->whereNotIn('height', Release::query()->whereNotNull('milestone_height')->select('milestone_height'))
+            ->orderBy('height');
+    }
 
     /**
      * Get the attributes that should be cast.
