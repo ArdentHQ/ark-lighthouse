@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Actions\Delegates\UnclaimResignedDelegates;
 use App\Models\Delegate;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,8 +33,10 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
      * leaves the existing delegates untouched. Results are keyed by address
      * because ranks can shift between page requests, returning a delegate on
      * more than one page, which a single upsert statement cannot handle.
+     * Delegates that resigned since the last sync are then removed from the
+     * accounts that claimed them.
      */
-    public function handle(): void
+    public function handle(UnclaimResignedDelegates $unclaimResignedDelegates): void
     {
         /** @var int $activeCount */
         $activeCount = $this->client()->get('node/configuration')->json('data.constants.activeDelegates');
@@ -70,6 +73,8 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
         });
 
         Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, $activeCount);
+
+        $unclaimResignedDelegates->handle();
     }
 
     private function client(): PendingRequest
