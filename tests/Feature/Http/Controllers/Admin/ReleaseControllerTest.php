@@ -7,6 +7,7 @@ use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -172,6 +173,17 @@ it('should offer upcoming milestones that no release has claimed', function () {
             ->where('availableMilestones.0.height', 30_000_800)
             ->where('availableMilestones.0.activatesAt', '2027-01-15T09:46:40+00:00'),
         );
+});
+
+it('should offer no milestones when the network cannot be reached', function () {
+    Http::swap(new Factory);
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('availableMilestones', []));
 });
 
 it('should link the chosen milestones to the release', function () {
