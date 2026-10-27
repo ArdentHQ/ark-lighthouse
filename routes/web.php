@@ -17,6 +17,7 @@ Route::controller(DelegateClaimController::class)
         Route::get('/', 'show')->name('show');
         Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
         Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
+        Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {

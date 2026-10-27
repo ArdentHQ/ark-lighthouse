@@ -24,7 +24,7 @@ readonly class ActiveSetConfirmations implements JsonSerializable
         return new self(
             activeTotal: Delegate::activeCount(),
             confirmed: Delegate::query()->active()->upgradedTo($release)->count(),
-            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
+            unclaimed: Delegate::query()->active()->unclaimed()->count(),
         );
     }
 

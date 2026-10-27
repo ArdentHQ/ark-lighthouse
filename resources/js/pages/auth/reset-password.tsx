@@ -2,12 +2,10 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { AuthCard } from '@/components/auth/auth-card';
-import { AuthNotification } from '@/components/auth/auth-notification';
 import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import {
-    PasswordRequirements,
-    meetsPasswordRequirements,
-} from '@/components/auth/password-requirements';
+import { meetsPasswordRequirements } from '@/components/auth/password-requirements';
+import { PasswordWithRequirements } from '@/components/auth/password-with-requirements';
+import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
@@ -55,10 +53,10 @@ export default function ResetPassword({
             >
                 {status ? (
                     <>
-                        <AuthNotification title="Password updated">
+                        <Notification title="Password updated">
                             Your password has been changed successfully. You can
                             now log in with your new password.
-                        </AuthNotification>
+                        </Notification>
 
                         <Button asChild variant="primary" className="w-full">
                             <Link href={login()}>Back to Log In</Link>
@@ -66,10 +64,10 @@ export default function ResetPassword({
                     </>
                 ) : !isLinkValid ? (
                     <>
-                        <AuthNotification title="Link expired" variant="error">
+                        <Notification title="Link expired" variant="error">
                             This link has expired or has already been used.
                             Request a new password reset link to continue.
-                        </AuthNotification>
+                        </Notification>
 
                         <div className="flex flex-col gap-2">
                             <Button
@@ -105,29 +103,21 @@ export default function ResetPassword({
                                         >
                                             New password
                                         </label>
-                                        <div className="flex flex-col gap-2 rounded bg-gray-200 pb-2 ring-1 ring-transparent ring-inset has-[input:not(:placeholder-shown)]:ring-gray-400">
-                                            <AuthPasswordInput
-                                                id="password"
-                                                name="password"
-                                                required
-                                                autoFocus
-                                                autoComplete="new-password"
-                                                placeholder="Enter new password"
-                                                passwordrules={passwordRules}
-                                                value={password}
-                                                onChange={(event) =>
-                                                    setPassword(
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                error={errors.password}
-                                                className="rounded-b-none"
-                                            />
-                                            <PasswordRequirements
-                                                password={password}
-                                                className="px-4"
-                                            />
-                                        </div>
+                                        <PasswordWithRequirements
+                                            id="password"
+                                            name="password"
+                                            required
+                                            autoFocus
+                                            autoComplete="new-password"
+                                            placeholder="Enter new password"
+                                            passwordrules={passwordRules}
+                                            value={password}
+                                            onChange={(event) =>
+                                                setPassword(event.target.value)
+                                            }
+                                            error={errors.password}
+                                            containerClassName="ring-transparent has-[input:not(:placeholder-shown)]:ring-gray-400"
+                                        />
                                     </div>
 
                                     <div className="flex flex-col gap-1">

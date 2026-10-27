@@ -86,6 +86,14 @@ readonly class ClaimChallenge
         return new self($this->message, $this->expiresAt, $signature);
     }
 
+    /**
+     * Drop the delegate's challenge so its signature can't be used again.
+     */
+    public static function forget(Session $session, Delegate $delegate): void
+    {
+        $session->forget(self::sessionKey($delegate));
+    }
+
     public function isVerified(): bool
     {
         return $this->signature !== null;

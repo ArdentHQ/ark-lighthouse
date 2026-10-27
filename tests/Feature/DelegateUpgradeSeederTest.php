@@ -22,7 +22,7 @@ it('should seed upgrades for the latest release', function () {
         'notConfirmed' => 10,
         'unclaimed' => 6,
     ])
-        ->and(Delegate::query()->whereNull('user_id')->upgradedTo($release)->exists())->toBeFalse();
+        ->and(Delegate::query()->unclaimed()->upgradedTo($release)->exists())->toBeFalse();
 });
 
 it('should not seed upgrades without a published release', function () {

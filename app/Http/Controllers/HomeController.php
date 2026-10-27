@@ -22,7 +22,7 @@ class HomeController extends Controller
         $table = DelegateTableQuery::fromRequest($request);
 
         return Inertia::render('welcome', [
-            'delegates' => DelegateResource::collection($table->paginate(Delegate::query())),
+            'delegates' => DelegateResource::collection($table->paginate(Delegate::query()->withExists('users'))),
             'perPageOptions' => DelegateTableQuery::PER_PAGE_OPTIONS,
             'direction' => $table->direction,
             'search' => $table->search,

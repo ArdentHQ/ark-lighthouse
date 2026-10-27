@@ -20,12 +20,12 @@ it('should claim all but 1 in 9 active delegates for the regular user and notify
 
     $user = User::query()->firstWhere('email', 'user@example.com');
 
-    expect(Delegate::query()->whereBelongsTo($user)->count())->toBe(45)
-        ->and(Delegate::query()->whereNotNull('user_id')->count())->toBe(45)
+    expect($user->delegates()->count())->toBe(45)
+        ->and(Delegate::query()->claimed()->count())->toBe(45)
         ->and(Delegate::query()->whereNotNull('notified_at')->count())->toBe(23)
-        ->and(Delegate::query()->whereNull('user_id')->whereNotNull('notified_at')->exists())->toBeFalse()
-        ->and(Delegate::query()->where('rank', 1)->value('user_id'))->toBe($user->id)
-        ->and(Delegate::query()->where('rank', 3)->value('user_id'))->toBeNull();
+        ->and(Delegate::query()->unclaimed()->whereNotNull('notified_at')->exists())->toBeFalse()
+        ->and(Delegate::query()->firstWhere('rank', 1)->users->modelKeys())->toBe([$user->id])
+        ->and(Delegate::query()->firstWhere('rank', 3)->isClaimed())->toBeFalse();
 });
 
 it('should only mock claims on existing delegates', function () {
@@ -37,7 +37,7 @@ it('should only mock claims on existing delegates', function () {
     $this->seed(DelegateSeeder::class);
 
     expect(Delegate::query()->count())->toBe(3)
-        ->and(Delegate::query()->whereNotNull('user_id')->pluck('rank')->sort()->values()->all())->toBe([1, 2]);
+        ->and(Delegate::query()->claimed()->pluck('rank')->sort()->values()->all())->toBe([1, 2]);
 });
 
 it('should not mock claims once a delegate is claimed', function () {
@@ -47,6 +47,6 @@ it('should not mock claims once a delegate is claimed', function () {
 
     $this->seed(DelegateSeeder::class);
 
-    expect(Delegate::query()->whereNotNull('user_id')->count())->toBe(1)
+    expect(Delegate::query()->claimed()->count())->toBe(1)
         ->and(Delegate::query()->whereNotNull('notified_at')->exists())->toBeFalse();
 });

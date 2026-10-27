@@ -126,6 +126,18 @@ it('should expose the contact and activity details needed by the delegate panel'
         );
 });
 
+it('should contact the account that claimed the delegate first', function () {
+    $delegate = Delegate::factory()->create();
+    $delegate->users()->attach(User::factory()->create(['email' => 'second@example.com']), ['created_at' => now()]);
+    $delegate->users()->attach(User::factory()->create(['email' => 'first@example.com']), ['created_at' => now()->subDay()]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.email', 'first@example.com'),
+        );
+});
+
 it('should not show when a claimed delegate was last seen before its owner logs in', function () {
     Delegate::factory()->claimed()->create();
 

@@ -15,11 +15,13 @@ class AdminDelegateResource extends DelegateResource
      */
     public function toArray(Request $request): array
     {
+        $firstClaimer = $this->firstClaimer();
+
         return [
             ...parent::toArray($request),
             'is_notified' => $this->isNotified(),
-            'email' => $this->user?->email,
-            'last_seen' => $this->user?->last_login_at?->diffForHumans(),
+            'email' => $firstClaimer?->email,
+            'last_seen' => $firstClaimer?->last_login_at?->diffForHumans(),
             'last_contacted' => $this->notified_at?->diffForHumans(),
         ];
     }
