@@ -41,7 +41,7 @@ type ReleaseFormData = {
     version: string;
     title: string;
     type: ReleaseType;
-    milestone_height: number | null;
+    milestone_heights: number[];
     notes: string;
     notify_delegates: boolean;
 };
@@ -163,7 +163,9 @@ export function CreateReleasePanel({
         version: '',
         title: '',
         type: 'regular',
-        milestone_height: availableMilestones[0]?.height ?? null,
+        milestone_heights: availableMilestones
+            .slice(0, 1)
+            .map((milestone) => milestone.height),
         notes: '',
         notify_delegates: true,
     });
@@ -178,6 +180,10 @@ export function CreateReleasePanel({
         form.data.version !== releaseCheck.release.version
             ? `Version does not match the GitHub release (${releaseCheck.release.version})`
             : undefined;
+
+    const milestoneError = Object.entries(form.errors).find(([field]) =>
+        field.startsWith('milestone_heights'),
+    )?.[1];
 
     const isComplete = [
         form.data.github_url,
@@ -370,14 +376,14 @@ export function CreateReleasePanel({
                                 {availableMilestones.length > 0 && (
                                     <ReleaseMilestoneField
                                         milestones={availableMilestones}
-                                        value={form.data.milestone_height}
-                                        onChange={(height) =>
+                                        value={form.data.milestone_heights}
+                                        onChange={(heights) =>
                                             form.setData(
-                                                'milestone_height',
-                                                height,
+                                                'milestone_heights',
+                                                heights,
                                             )
                                         }
-                                        error={form.errors.milestone_height}
+                                        error={milestoneError}
                                     />
                                 )}
                                 <label

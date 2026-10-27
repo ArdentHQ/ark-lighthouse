@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -34,7 +35,7 @@ class Milestone extends Model
     protected function availableAbove(Builder $query, int $height): void
     {
         $query->where('height', '>', $height)
-            ->whereNotIn('height', Release::query()->whereNotNull('milestone_height')->select('milestone_height'))
+            ->whereNotIn('height', DB::table('milestone_release')->select('milestone_height'))
             ->orderBy('height');
     }
 

@@ -1,6 +1,15 @@
 import { useId, useState } from 'react';
+import type { ReactNode } from 'react';
+import AddIcon from '@/../images/icons/add.svg?react';
+import OptionsIcon from '@/../images/icons/options.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import InputError from '@/components/input-error';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     Select,
     SelectContent,
@@ -14,13 +23,45 @@ import type { MilestoneActivation } from '@/types';
 
 type ReleaseMilestoneFieldProperties = {
     milestones: MilestoneActivation[];
+    value: number[];
+    onChange: (heights: number[]) => void;
+    error?: string;
+};
+
+type MilestoneSelectProperties = {
+    id: string;
+    milestones: MilestoneActivation[];
     value: number | null;
+    linkedHeights: number[];
+    placeholder: string;
+    allowNone?: boolean;
     onChange: (height: number | null) => void;
     error?: string;
 };
 
 type MilestoneOptionProperties = {
     milestone: MilestoneActivation;
+    isLinked: boolean;
+};
+
+type ActivationEstimateProperties = {
+    milestone: MilestoneActivation | undefined;
+};
+
+type LinkedMilestoneRowProperties = {
+    milestone: MilestoneActivation;
+    position: number;
+    onRemove: (height: number) => void;
+};
+
+type LinkAnotherMilestoneButtonProperties = {
+    onClick: () => void;
+};
+
+type LinkButtonProperties = {
+    onClick: () => void;
+    disabled?: boolean;
+    children: ReactNode;
 };
 
 const noMilestone = 'none';
@@ -32,23 +73,200 @@ const activationDayFormatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 });
 
+const itemClassName =
+    'cursor-pointer rounded px-3 py-2 font-medium text-gray-700 transition-default focus:bg-gray-100 data-[disabled]:bg-gray-100 data-[disabled]:opacity-100 data-[state=checked]:bg-blue-100 *:[span]:last:flex-col *:[span]:last:items-start [&>span:first-child]:hidden';
+
 function milestoneLabel(height: number): string {
     return `Height: ${formatNumber(height)}`;
 }
 
-function MilestoneOption({ milestone }: MilestoneOptionProperties) {
+function MilestoneOption({ milestone, isLinked }: MilestoneOptionProperties) {
     return (
         <SelectItem
             value={String(milestone.height)}
-            className="cursor-pointer rounded px-3 py-2 text-gray-900 transition-default focus:bg-gray-100 focus:text-gray-900 data-[state=checked]:bg-blue-100 *:[span]:last:flex-col *:[span]:last:items-start *:[span]:last:gap-0 [&>span:first-child]:hidden"
+            disabled={isLinked}
+            className={`${itemClassName} *:[span]:last:gap-0`}
         >
-            <span className="text-sm leading-5 font-medium">
+            <span
+                className={
+                    isLinked
+                        ? 'text-sm leading-5 text-gray-500'
+                        : 'text-sm leading-5 text-gray-900'
+                }
+            >
                 {milestoneLabel(milestone.height)}
             </span>
-            <span className="text-xs leading-4 text-gray-700">
+            <span className="text-xs leading-4 text-gray-500">
                 {activationDayFormatter.format(new Date(milestone.activatesAt))}
             </span>
+            {isLinked && (
+                <span className="absolute top-2 right-3 text-sm leading-5 text-gray-500">
+                    Already added
+                </span>
+            )}
         </SelectItem>
+    );
+}
+
+function MilestoneSelect({
+    id,
+    milestones,
+    value,
+    linkedHeights,
+    placeholder,
+    allowNone = false,
+    onChange,
+    error,
+}: MilestoneSelectProperties) {
+    function handleValueChange(selectedValue: string): void {
+        onChange(selectedValue === noMilestone ? null : Number(selectedValue));
+    }
+
+    return (
+        <Select
+            value={
+                value === null ? (allowNone ? noMilestone : '') : String(value)
+            }
+            onValueChange={handleValueChange}
+        >
+            <SelectTrigger
+                id={id}
+                aria-invalid={error ? true : undefined}
+                className="h-11 w-full cursor-pointer rounded border-gray-400 bg-white pr-3 pl-4 text-base leading-6 text-gray-900 shadow-none transition-default hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-200 aria-invalid:border-red-400 data-[placeholder]:text-gray-500 data-[size=default]:h-11 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+            >
+                <SelectValue placeholder={placeholder}>
+                    {value === null ? placeholder : milestoneLabel(value)}
+                </SelectValue>
+            </SelectTrigger>
+            <SelectContent className="rounded-lg border-gray-300 bg-white">
+                {milestones.map((milestone) => (
+                    <MilestoneOption
+                        key={milestone.height}
+                        milestone={milestone}
+                        isLinked={
+                            milestone.height !== value &&
+                            linkedHeights.includes(milestone.height)
+                        }
+                    />
+                ))}
+                {allowNone && (
+                    <SelectItem
+                        value={noMilestone}
+                        className={`${itemClassName} *:[span]:last:gap-1`}
+                    >
+                        <span className="text-sm leading-5">No milestone</span>
+                        <span className="text-xs leading-4">
+                            Don't link a milestone to this release
+                        </span>
+                    </SelectItem>
+                )}
+            </SelectContent>
+        </Select>
+    );
+}
+
+function ActivationEstimate({ milestone }: ActivationEstimateProperties) {
+    const [renderedAt] = useState(() => Date.now());
+
+    return (
+        <dl className="flex items-center justify-between gap-4 text-sm leading-5">
+            <dt className="text-gray-700">Estimated activation</dt>
+            {milestone === undefined ? (
+                <dd className="font-medium text-gray-500">N/A</dd>
+            ) : (
+                <dd className="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
+                    {formatActivationDate(milestone.activatesAt)} UTC
+                    <span aria-hidden="true" className="h-3 w-px bg-gray-300" />
+                    {formatTimeUntil(milestone.activatesAt, renderedAt)}
+                </dd>
+            )}
+        </dl>
+    );
+}
+
+function LinkButton({
+    onClick,
+    disabled = false,
+    children,
+}: LinkButtonProperties) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            className="flex cursor-pointer items-center gap-2 self-end rounded px-2 py-0.5 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent"
+        >
+            {children}
+        </button>
+    );
+}
+
+function LinkAnotherMilestoneButton({
+    onClick,
+}: LinkAnotherMilestoneButtonProperties) {
+    return (
+        <LinkButton onClick={onClick}>
+            <span className="flex size-4 items-center justify-center">
+                <AddIcon aria-hidden="true" />
+            </span>
+            Link another milestone
+        </LinkButton>
+    );
+}
+
+function LinkedMilestoneRow({
+    milestone,
+    position,
+    onRemove,
+}: LinkedMilestoneRowProperties) {
+    return (
+        <li className="flex flex-col gap-1.75 border-t border-gray-300 px-4 py-3">
+            <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                    <span className="flex min-w-5.5 justify-center rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 text-xs leading-4 font-semibold text-gray-700">
+                        {position}
+                    </span>
+                    <span className="text-sm leading-5 font-medium text-gray-900">
+                        {milestoneLabel(milestone.height)}
+                    </span>
+                </div>
+                <div className="flex items-center gap-3">
+                    {position === 1 && (
+                        <>
+                            <span className="rounded border border-blue-200 bg-blue-100 px-1.5 py-0.5 text-xs leading-4 font-semibold text-blue-600">
+                                Primary
+                            </span>
+                            <span
+                                aria-hidden="true"
+                                className="h-4 w-px bg-gray-300"
+                            />
+                        </>
+                    )}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger className="flex size-6 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                            <OptionsIcon aria-hidden="true" />
+                            <span className="sr-only">
+                                Options for {milestoneLabel(milestone.height)}
+                            </span>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="end"
+                            className="rounded-lg border-gray-300 bg-white"
+                        >
+                            <DropdownMenuItem
+                                onSelect={() => onRemove(milestone.height)}
+                                className="cursor-pointer rounded px-3 py-2 text-sm leading-5 font-medium text-gray-900 focus:bg-gray-100 focus:text-gray-900"
+                            >
+                                Remove
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+            <p className="text-xs leading-4 font-medium text-gray-700">
+                {formatActivationDate(milestone.activatesAt)} UTC
+            </p>
+        </li>
     );
 }
 
@@ -59,11 +277,34 @@ export function ReleaseMilestoneField({
     error,
 }: ReleaseMilestoneFieldProperties) {
     const fieldId = useId();
-    const [renderedAt] = useState(() => Date.now());
-    const selected = milestones.find((milestone) => milestone.height === value);
+    const [isLinking, setIsLinking] = useState(false);
+    const [pendingHeight, setPendingHeight] = useState<number | null>(null);
 
-    function handleValueChange(selectedValue: string): void {
-        onChange(selectedValue === noMilestone ? null : Number(selectedValue));
+    const linked = milestones.filter((milestone) =>
+        value.includes(milestone.height),
+    );
+    const hasUnlinked = linked.length < milestones.length;
+    const isListed = linked.length > 1 || isLinking;
+    const pending = milestones.find(
+        (milestone) => milestone.height === pendingHeight,
+    );
+
+    function handleSingleChange(height: number | null): void {
+        onChange(height === null ? [] : [height]);
+    }
+
+    function handleRemove(height: number): void {
+        onChange(value.filter((linkedHeight) => linkedHeight !== height));
+    }
+
+    function handleLink(): void {
+        if (pendingHeight === null) {
+            return;
+        }
+
+        onChange([...value, pendingHeight].sort((a, b) => a - b));
+        setPendingHeight(null);
+        setIsLinking(false);
     }
 
     return (
@@ -71,73 +312,84 @@ export function ReleaseMilestoneField({
             <div className="flex flex-col gap-2 rounded-t-xl border-x border-t border-gray-300 bg-white pt-2">
                 <p className="px-4 text-sm leading-5 font-semibold text-gray-700">
                     Milestones{' '}
-                    <span className="text-gray-500">
-                        {selected === undefined ? 0 : 1}
-                    </span>
+                    <span className="text-gray-500">{linked.length}</span>
                 </p>
-                <div className="flex flex-col gap-3 border-t border-gray-300 px-4 pt-3 pb-3">
-                    <div className="flex flex-col gap-1">
-                        <label
-                            htmlFor={fieldId}
-                            className="text-sm leading-5 font-medium text-gray-700"
-                        >
-                            Add milestone
-                        </label>
-                        <Select
-                            value={
-                                selected === undefined
-                                    ? noMilestone
-                                    : String(selected.height)
-                            }
-                            onValueChange={handleValueChange}
-                        >
-                            <SelectTrigger
-                                id={fieldId}
-                                aria-invalid={error ? true : undefined}
-                                className="h-11 w-full cursor-pointer rounded border-gray-400 bg-white pr-3 pl-4 text-base leading-6 text-gray-900 shadow-none transition-default hover:border-blue-400 focus-visible:border-blue-600 focus-visible:ring-3 focus-visible:ring-blue-200 aria-invalid:border-red-400 data-[size=default]:h-11 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                {isListed && (
+                    <ol>
+                        {linked.map((milestone, index) => (
+                            <LinkedMilestoneRow
+                                key={milestone.height}
+                                milestone={milestone}
+                                position={index + 1}
+                                onRemove={handleRemove}
+                            />
+                        ))}
+                    </ol>
+                )}
+                {isLinking ? (
+                    <div className="flex flex-col gap-3 border-t border-gray-300 px-4 py-3">
+                        <div className="flex flex-col gap-1">
+                            <label
+                                htmlFor={fieldId}
+                                className="text-sm leading-5 font-medium text-gray-700"
                             >
-                                <SelectValue>
-                                    {selected === undefined
-                                        ? 'No milestone'
-                                        : milestoneLabel(selected.height)}
-                                </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent className="rounded-lg border-gray-300 bg-white">
-                                <SelectItem
-                                    value={noMilestone}
-                                    className="cursor-pointer rounded px-3 py-2 text-sm text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-900 data-[state=checked]:bg-blue-100 [&>span:first-child]:hidden"
-                                >
-                                    No milestone
-                                </SelectItem>
-                                {milestones.map((milestone) => (
-                                    <MilestoneOption
-                                        key={milestone.height}
-                                        milestone={milestone}
-                                    />
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        <InputError message={error} />
+                                Add milestone
+                            </label>
+                            <MilestoneSelect
+                                id={fieldId}
+                                milestones={milestones}
+                                value={pendingHeight}
+                                linkedHeights={value}
+                                placeholder="Select milestone"
+                                onChange={setPendingHeight}
+                            />
+                        </div>
+                        <ActivationEstimate milestone={pending} />
+                        <LinkButton
+                            onClick={handleLink}
+                            disabled={pending === undefined}
+                        >
+                            Link milestone
+                        </LinkButton>
                     </div>
-                    {selected !== undefined && (
-                        <dl className="flex items-center justify-between gap-4 text-sm leading-5">
-                            <dt className="text-gray-700">
-                                Estimated activation
-                            </dt>
-                            <dd className="flex items-center gap-2 font-semibold whitespace-nowrap text-gray-900">
-                                {formatActivationDate(selected.activatesAt)} UTC
-                                <span
-                                    aria-hidden="true"
-                                    className="h-3 w-px bg-gray-300"
-                                />
-                                {formatTimeUntil(
-                                    selected.activatesAt,
-                                    renderedAt,
-                                )}
-                            </dd>
-                        </dl>
-                    )}
-                </div>
+                ) : isListed ? (
+                    hasUnlinked && (
+                        <div className="flex flex-col border-t border-gray-300 px-4 py-3">
+                            <LinkAnotherMilestoneButton
+                                onClick={() => setIsLinking(true)}
+                            />
+                        </div>
+                    )
+                ) : (
+                    <div className="flex flex-col gap-3 border-t border-gray-300 px-4 py-3">
+                        <div className="flex flex-col gap-1">
+                            <label
+                                htmlFor={fieldId}
+                                className="text-sm leading-5 font-medium text-gray-700"
+                            >
+                                Add milestone
+                            </label>
+                            <MilestoneSelect
+                                id={fieldId}
+                                milestones={milestones}
+                                value={linked[0]?.height ?? null}
+                                linkedHeights={value}
+                                placeholder="No milestone"
+                                allowNone
+                                onChange={handleSingleChange}
+                                error={error}
+                            />
+                        </div>
+                        {linked[0] !== undefined && (
+                            <ActivationEstimate milestone={linked[0]} />
+                        )}
+                        {linked[0] !== undefined && hasUnlinked && (
+                            <LinkAnotherMilestoneButton
+                                onClick={() => setIsLinking(true)}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
             <p className="flex items-start gap-2 rounded-b-xl border-x border-b border-gray-300 bg-gray-100 px-4 pt-2 pb-3 text-xs leading-4 font-medium text-gray-700">
                 <span className="flex shrink-0 pt-0.5">
@@ -146,9 +398,11 @@ export function ReleaseMilestoneField({
                         className="rotate-180"
                     />
                 </span>
-                The latest available milestone was selected automatically. You
-                can change it if needed.
+                {isListed
+                    ? 'The first upcoming milestone is shown on the delegate dashboard. After it activates, the next milestone becomes primary.'
+                    : 'The latest available milestone was selected automatically. You can change it if needed.'}
             </p>
+            <InputError message={error} className="mt-1" />
         </div>
     );
 }

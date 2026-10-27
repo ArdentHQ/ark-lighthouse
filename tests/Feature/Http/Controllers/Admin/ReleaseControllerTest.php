@@ -75,6 +75,7 @@ function releasePayload(array $overrides = []): array
         'type' => ReleaseType::Regular->value,
         'notes' => 'Please update before the weekend.',
         'notify_delegates' => true,
+        'milestone_heights' => [],
         ...$overrides,
     ];
 }
@@ -164,7 +165,7 @@ it('should offer upcoming milestones that no release has claimed', function () {
     Milestone::factory()->create(['height' => 29_000_000]);
     Milestone::factory()->create(['height' => 30_000_800]);
     Milestone::factory()->create(['height' => 31_000_000]);
-    Release::factory()->create(['milestone_height' => 31_000_000]);
+    Release::factory()->create()->milestones()->attach(31_000_000);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.releases'))
@@ -175,25 +176,26 @@ it('should offer upcoming milestones that no release has claimed', function () {
         );
 });
 
-it('should link the chosen milestone to the release', function () {
+it('should link the chosen milestones to the release', function () {
     Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->create(['height' => 31_000_000]);
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 30_000_800]))
+        ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [31_000_000, 30_000_800]]))
         ->assertSessionHasNoErrors();
 
-    expect(Release::sole()->milestone_height)->toBe(30_000_800);
+    expect(Release::sole()->milestones()->orderBy('height')->pluck('height')->all())->toBe([30_000_800, 31_000_000]);
 });
 
-it('should publish a release without a milestone', function () {
+it('should publish a release without milestones', function () {
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => null]))
+        ->post(route('admin.releases.store'), releasePayload())
         ->assertSessionHasNoErrors();
 
-    expect(Release::sole()->milestone_height)->toBeNull();
+    expect(Release::sole()->milestones()->exists())->toBeFalse();
 });
 
 it('should reject a milestone that is not available', function (Closure $setUp) {
@@ -201,19 +203,24 @@ it('should reject a milestone that is not available', function (Closure $setUp) 
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 29_000_000]))
-        ->assertSessionHasErrors(['milestone_height' => 'This milestone is no longer available']);
+        ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [29_000_000]]))
+        ->assertSessionHasErrors(['milestone_heights.0' => 'This milestone is no longer available']);
+
+    expect(Release::query()->where('version', '3.6.2')->exists())->toBeFalse();
 })->with([
     'unknown milestone' => [fn () => null],
     'already activated' => [fn () => Milestone::factory()->create(['height' => 29_000_000])],
+    'linked to another release' => [function () {
+        Milestone::factory()->create(['height' => 29_000_000]);
+        Release::factory()->create()->milestones()->attach(29_000_000);
+    }],
 ]);
 
-it('should reject a milestone already linked to another release', function () {
+it('should reject the same milestone twice', function () {
     Milestone::factory()->create(['height' => 30_000_800]);
-    Release::factory()->create(['milestone_height' => 30_000_800]);
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post(route('admin.releases.store'), releasePayload(['milestone_height' => 30_000_800]))
-        ->assertSessionHasErrors(['milestone_height' => 'This milestone is no longer available']);
+        ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [30_000_800, 30_000_800]]))
+        ->assertSessionHasErrors('milestone_heights.1');
 });

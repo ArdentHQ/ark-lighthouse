@@ -31,7 +31,8 @@ class StoreReleaseRequest extends FormRequest
             'version' => ['required', 'string', 'max:50', 'regex:/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/', Rule::unique('releases', 'version')],
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(ReleaseType::class)],
-            'milestone_height' => ['nullable', 'integer', $this->availableMilestone(...)],
+            'milestone_heights' => ['present', 'array'],
+            'milestone_heights.*' => ['integer', 'distinct', $this->availableMilestone(...)],
             'notes' => ['required', 'string', 'max:10000'],
             'notify_delegates' => ['required', 'boolean'],
         ];

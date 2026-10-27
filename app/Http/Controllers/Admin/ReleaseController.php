@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\StoreReleaseRequest;
 use App\Models\Milestone;
 use App\Models\Release;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,12 +29,16 @@ class ReleaseController extends Controller
 
     public function store(StoreReleaseRequest $request): RedirectResponse
     {
-        Release::create([
-            ...$request->validated(),
-            'changelog' => $request->gitHubRelease()->changelog,
-            'status' => ReleaseStatus::Published,
-            'published_at' => now(),
-        ]);
+        DB::transaction(function () use ($request): void {
+            $release = Release::create([
+                ...$request->safe()->except('milestone_heights'),
+                'changelog' => $request->gitHubRelease()->changelog,
+                'status' => ReleaseStatus::Published,
+                'published_at' => now(),
+            ]);
+
+            $release->milestones()->attach($request->validated('milestone_heights'));
+        });
 
         return to_route('admin.releases');
     }

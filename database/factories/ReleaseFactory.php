@@ -28,7 +28,6 @@ class ReleaseFactory extends Factory
             'title' => "Core release v{$version}",
             'github_url' => "https://github.com/ArkEcosystem/core/releases/tag/{$version}",
             'type' => ReleaseType::Regular,
-            'milestone_height' => null,
             'notes' => fake()->paragraph(),
             'changelog' => fake()->paragraph(),
             'notify_delegates' => true,

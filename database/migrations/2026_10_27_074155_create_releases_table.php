@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('title');
             $table->string('github_url');
             $table->string('type');
-            $table->unsignedBigInteger('milestone_height')->nullable()->unique();
             $table->text('notes');
             $table->text('changelog');
             $table->boolean('notify_delegates')->default(true);
