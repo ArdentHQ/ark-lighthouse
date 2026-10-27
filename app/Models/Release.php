@@ -37,6 +37,14 @@ class Release extends Model
     }
 
     /**
+     * The most recently published release, the one delegates are asked to upgrade to.
+     */
+    public static function latestPublished(): ?self
+    {
+        return self::query()->published()->latest('published_at')->first();
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

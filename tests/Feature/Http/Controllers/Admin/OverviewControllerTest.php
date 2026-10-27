@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\DelegateUpgrade;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -73,46 +74,47 @@ it('should show no delegates awaiting confirmation before the active set is sync
         );
 });
 
-it('should report the active set confirmations and observed versions of the latest release', function () {
-    Release::factory()->published()->create(['version' => '3.6.2']);
-    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->count(2)->sequence(['rank' => 1], ['rank' => 2])->create();
-    Delegate::factory()->claimed()->create(['rank' => 3]);
-    config([
-        'adoption.confirmed' => 41,
-        'adoption.observed' => [
-            'on_latest_version' => 34,
-            'confirmed_not_observed' => 9,
-            'observed_not_confirmed' => 2,
-            'version_unavailable' => 6,
-        ],
-    ]);
+it('should report the active set upgrades and observed versions for the latest release', function () {
+    Release::factory()->create(['version' => '3.7.0']);
+    Release::factory()->published()->create(['version' => '3.5.0', 'published_at' => now()->subMonth()]);
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
+
+    $upgraded = fn (array $attributes) => Delegate::factory()->claimed()->has(DelegateUpgrade::factory()->for($release, 'release'), 'upgrades')->create($attributes);
+    $upgraded(['rank' => 1, 'observed_version' => '3.6.2']);
+    $upgraded(['rank' => 2, 'observed_version' => '3.5.0']);
+    $upgraded(['rank' => 3, 'observed_version' => null]);
+    Delegate::factory()->create(['rank' => 4, 'observed_version' => '3.6.2']);
+    Delegate::factory()->claimed()->create(['rank' => 5, 'observed_version' => null]);
+    $upgraded(['rank' => 6, 'observed_version' => '3.6.2']);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('activeSet', [
-                'activeTotal' => 51,
-                'confirmed' => 41,
-                'majorityThreshold' => 26,
-                'aboveMajority' => 15,
-                'notConfirmed' => 10,
-                'unclaimed' => 2,
+                'activeTotal' => 5,
+                'confirmed' => 3,
+                'majorityThreshold' => 3,
+                'aboveMajority' => 0,
+                'notConfirmed' => 2,
+                'unclaimed' => 1,
             ])
             ->where('observedVersions', [
                 'version' => '3.6.2',
-                'observed' => 34,
-                'confirmedNotObserved' => 9,
-                'observedNotConfirmed' => 2,
-                'versionUnavailable' => 6,
-            ]),
+                'observed' => 2,
+                'confirmedNotObserved' => 2,
+                'observedNotConfirmed' => 1,
+                'versionUnavailable' => 2,
+            ])
+            ->where('awaitingConfirmation.total', 2)
+            ->where('awaitingConfirmation.unclaimed', 1)
+            ->where('awaitingConfirmation.delegates.0.rank', 4),
         );
 });
 
 it('should report an empty active set before the active delegate count is synced', function () {
     Release::factory()->published()->create();
-    config(['adoption.confirmed' => 0]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))

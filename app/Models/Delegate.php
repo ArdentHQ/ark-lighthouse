@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_resigned
  * @property int|null $user_id
  * @property Carbon|null $notified_at
+ * @property string|null $observed_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -98,6 +100,38 @@ class Delegate extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The releases the delegate has confirmed upgrading to.
+     *
+     * @return HasMany<DelegateUpgrade, $this>
+     */
+    public function upgrades(): HasMany
+    {
+        return $this->hasMany(DelegateUpgrade::class);
+    }
+
+    /**
+     * Match delegates that have confirmed upgrading to the release.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function upgradedTo(Builder $query, Release $release): void
+    {
+        $query->whereHas('upgrades', fn (Builder $query) => $query->whereBelongsTo($release));
+    }
+
+    /**
+     * Match delegates that have not confirmed upgrading to the release.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notUpgradedTo(Builder $query, Release $release): void
+    {
+        $query->whereDoesntHave('upgrades', fn (Builder $query) => $query->whereBelongsTo($release));
     }
 
     /**

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Models\Delegate;
 use App\Models\Release;
+use Illuminate\Database\Eloquent\Builder;
 use JsonSerializable;
 
 readonly class ObservedVersions implements JsonSerializable
@@ -18,19 +20,23 @@ readonly class ObservedVersions implements JsonSerializable
     ) {}
 
     /**
-     * Report how many delegates the on-chain heuristic saw on the latest version.
-     *
-     * The heuristic that derives versions from node logs is not built yet, so
-     * the counts come from config.
+     * Compare the versions observed on-chain for the active delegates with the
+     * release and with their upgrade confirmations for it.
      */
-    public static function current(): self
+    public static function current(Release $release): self
     {
+        $version = $release->version;
+
         return new self(
-            version: Release::query()->published()->latest('published_at')->value('version'),
-            observed: config()->integer('adoption.observed.on_latest_version'),
-            confirmedNotObserved: config()->integer('adoption.observed.confirmed_not_observed'),
-            observedNotConfirmed: config()->integer('adoption.observed.observed_not_confirmed'),
-            versionUnavailable: config()->integer('adoption.observed.version_unavailable'),
+            version: $version,
+            observed: Delegate::query()->active()->where('observed_version', $version)->count(),
+            confirmedNotObserved: Delegate::query()
+                ->active()
+                ->upgradedTo($release)
+                ->where(fn (Builder $query) => $query->whereNull('observed_version')->orWhere('observed_version', '!=', $version))
+                ->count(),
+            observedNotConfirmed: Delegate::query()->active()->notUpgradedTo($release)->where('observed_version', $version)->count(),
+            versionUnavailable: Delegate::query()->active()->whereNull('observed_version')->count(),
         );
     }
 

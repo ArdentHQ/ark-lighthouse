@@ -21,12 +21,12 @@ class OverviewController extends Controller
      */
     public function __invoke(): Response
     {
-        $hasPublishedRelease = Release::query()->published()->exists();
+        $release = Release::latestPublished();
 
         return Inertia::render('admin/overview', [
-            'activeSet' => $hasPublishedRelease ? ActiveSetConfirmations::current() : null,
-            'observedVersions' => $hasPublishedRelease ? ObservedVersions::current() : null,
-            'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
+            'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
+            'observedVersions' => $release ? ObservedVersions::current($release) : null,
+            'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
         ]);
     }
 }

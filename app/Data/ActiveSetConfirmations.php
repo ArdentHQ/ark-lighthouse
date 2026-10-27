@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Models\Delegate;
+use App\Models\Release;
 use JsonSerializable;
 
 readonly class ActiveSetConfirmations implements JsonSerializable
@@ -16,16 +17,13 @@ readonly class ActiveSetConfirmations implements JsonSerializable
     ) {}
 
     /**
-     * Count the actively forging delegates against the confirmations of the latest release.
-     *
-     * Release confirmations are not stored yet, so the confirmed count comes
-     * from config.
+     * Count the actively forging delegates against their upgrade confirmations for the release.
      */
-    public static function current(): self
+    public static function current(Release $release): self
     {
         return new self(
             activeTotal: Delegate::activeCount(),
-            confirmed: config()->integer('adoption.confirmed'),
+            confirmed: Delegate::query()->active()->upgradedTo($release)->count(),
             unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
         );
     }
