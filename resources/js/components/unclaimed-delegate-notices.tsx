@@ -1,8 +1,8 @@
 import { router, usePage } from '@inertiajs/react';
 import RemoveIcon from '@/../images/icons/remove.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
-import { destroy } from '@/routes/unclaimed-delegate-notices';
 import type { UnclaimedDelegateNotice } from '@/types';
+import { destroy } from '@/routes/unclaimed-delegate-notices';
 
 type UnclaimedDelegateNoticeBannerProperties = {
     notice: UnclaimedDelegateNotice;
