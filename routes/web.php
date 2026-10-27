@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\HomeController;
+use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -14,10 +15,12 @@ Route::controller(DelegateClaimController::class)
     ->prefix('delegates/{delegate:username}/claim')
     ->name('delegates.claim.')
     ->group(function () {
-        Route::get('/', 'show')->name('show');
-        Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
-        Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
-        Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
+        Route::middleware(EnsureDelegateIsClaimable::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
+            Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
+            Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
+        });
     });
 
 Route::middleware(['auth', 'verified'])->group(function () {
