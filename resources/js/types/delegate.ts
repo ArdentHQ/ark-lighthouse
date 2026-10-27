@@ -43,3 +43,9 @@ export type PaginatedResource<T> = {
         total: number;
     };
 };
+
+export type ClaimChallenge = {
+    message: string;
+    expiresAt: string;
+    isVerified: boolean;
+};
