@@ -31,7 +31,7 @@ class DelegateSeeder extends Seeder
             $this->seedDelegates();
         }
 
-        if (! Delegate::query()->whereNotNull('user_id')->exists()) {
+        if (! Delegate::query()->claimed()->exists()) {
             $this->seedClaims();
         }
     }
@@ -67,7 +67,7 @@ class DelegateSeeder extends Seeder
             ->filter(fn (Delegate $delegate, int $index): bool => ! in_array($index % 10, [2, 5, 8], true))
             ->values();
 
-        Delegate::query()->whereKey($claimed->modelKeys())->update(['user_id' => $user->id]);
+        $user->delegates()->attach($claimed);
 
         Delegate::query()
             ->whereKey($claimed->filter(fn (Delegate $delegate, int $index): bool => $index % 2 === 0)->modelKeys())

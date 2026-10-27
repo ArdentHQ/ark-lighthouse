@@ -232,7 +232,9 @@ describe('storeAccount', function () {
         Notification::assertSentTo($user, VerifyEmail::class);
 
         $this->get(route('delegates.claim.show', $delegate))
-            ->assertInertia(fn (Assert $page) => $page->where('isClaimedByUser', true));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('isClaimedByUser', true)
+                ->where('delegate.is_claimed', true));
     });
 
     it('requires the ownership to be verified first', function () {

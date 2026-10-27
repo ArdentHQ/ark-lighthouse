@@ -30,7 +30,7 @@ readonly class AwaitingConfirmation implements JsonSerializable
     public static function current(): self
     {
         return new self(
-            delegates: Delegate::query()->with('user')->active()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
+            delegates: Delegate::query()->with('users')->active()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
             total: Delegate::query()->active()->count(),
             unclaimed: Delegate::query()->active()->unclaimed()->count(),
         );

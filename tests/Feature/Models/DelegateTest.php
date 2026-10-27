@@ -54,7 +54,7 @@ it('should only match ranked delegates within the active set as active', functio
 it('should release its claim when the claiming user is deleted', function () {
     $delegate = Delegate::factory()->claimed()->create();
 
-    $delegate->user->delete();
+    $delegate->users()->sole()->delete();
 
     expect($delegate->fresh()->isClaimed())->toBeFalse();
 });

@@ -34,9 +34,7 @@ class DelegateFactory extends Factory
      */
     public function claimed(?User $user = null): static
     {
-        return $this->state(fn (array $attributes) => [
-            'user_id' => $user ?? User::factory(),
-        ]);
+        return $this->hasAttached($user ?? User::factory(), relationship: 'users');
     }
 
     /**
