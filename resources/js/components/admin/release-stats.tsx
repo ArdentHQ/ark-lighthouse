@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
-import { cn, formatNumber, formatPercentage } from '@/lib/utils';
+import {
+    cn,
+    formatActivationDate,
+    formatNumber,
+    formatPercentage,
+} from '@/lib/utils';
 import type { NextActivation, ReleaseStats as ReleaseStatsData } from '@/types';
 
 type ReleaseStatsProperties = {
@@ -41,25 +46,6 @@ type NotUpgradedStatProperties = LatestReleaseStatProperties & {
 type NextActivationStatProperties = {
     nextActivation: NextActivation | null;
 };
-
-const activationDateFormatter = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZone: 'UTC',
-});
-
-function formatActivationDate(activatesAt: string): string {
-    const parts = Object.fromEntries(
-        activationDateFormatter
-            .formatToParts(new Date(activatesAt))
-            .map((part) => [part.type, part.value]),
-    );
-
-    return `${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
-}
 
 function adoptionPercentage(upgraded: number, activeCount: number): string {
     return formatPercentage(Math.min(upgraded / activeCount, 1)).slice(0, -1);

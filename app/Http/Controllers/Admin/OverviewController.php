@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Data\ActiveSetConfirmations;
 use App\Data\AwaitingConfirmation;
+use App\Data\ConfirmationHistory;
 use App\Data\ObservedVersions;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
@@ -27,6 +28,7 @@ class OverviewController extends Controller
             'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
             'observedVersions' => $release ? ObservedVersions::current($release) : null,
             'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
+            'confirmationHistory' => $release ? ConfirmationHistory::current($release) : null,
         ]);
     }
 }

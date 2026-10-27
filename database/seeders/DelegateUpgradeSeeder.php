@@ -18,7 +18,8 @@ class DelegateUpgradeSeeder extends Seeder
 
     /**
      * Confirm the latest published release for the top claimed active
-     * delegates and set the versions observed on-chain across the active set.
+     * delegates, spread evenly from the day after it was published until now,
+     * and set the versions observed on-chain across the active set.
      * Run after DelegateSeeder and ReleaseSeeder. Skipped once any upgrade is
      * confirmed, so it never mixes with real confirmations.
      */
@@ -34,8 +35,15 @@ class DelegateUpgradeSeeder extends Seeder
         $upgraded = $active->whereNotNull('user_id')->take(self::UPGRADED_COUNT)->values();
         $notUpgraded = $active->diff($upgraded)->values();
 
-        foreach ($upgraded as $delegate) {
-            $delegate->upgrades()->create(['release_id' => $release->id]);
+        $firstConfirmationDay = ($release->published_at ?? now())->copy()->addDay()->startOfDay()->min(now());
+        $secondsToConfirm = (int) $firstConfirmationDay->diffInSeconds(now());
+
+        foreach ($upgraded as $index => $delegate) {
+            $confirmedAt = $firstConfirmationDay->copy()->addSeconds(intdiv($secondsToConfirm * ($index + 1), $upgraded->count()));
+
+            $delegate->upgrades()->make(['release_id' => $release->id])
+                ->forceFill(['created_at' => $confirmedAt, 'updated_at' => $confirmedAt])
+                ->save();
         }
 
         $this->observe($upgraded, [$release->version => 32, self::PREVIOUS_VERSION => 6]);

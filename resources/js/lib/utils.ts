@@ -29,6 +29,25 @@ const percentageFormatter = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 1,
 });
 
+const activationDateFormatter = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+});
+
+export function formatActivationDate(activatesAt: string): string {
+    const parts = Object.fromEntries(
+        activationDateFormatter
+            .formatToParts(new Date(activatesAt))
+            .map((part) => [part.type, part.value]),
+    );
+
+    return `${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
+}
+
 export function formatNumber(value: number): string {
     return numberFormatter.format(value);
 }

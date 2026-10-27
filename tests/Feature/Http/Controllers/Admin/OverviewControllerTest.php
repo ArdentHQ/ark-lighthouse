@@ -31,7 +31,8 @@ it('should show admins the empty state while no release is published', function 
             ->component('admin/overview')
             ->where('activeSet', null)
             ->where('observedVersions', null)
-            ->where('awaitingConfirmation', null),
+            ->where('awaitingConfirmation', null)
+            ->where('confirmationHistory', null),
         );
 });
 
@@ -124,5 +125,54 @@ it('should report an empty active set before the active delegate count is synced
             ->where('activeSet.majorityThreshold', 0)
             ->where('activeSet.notConfirmed', 0)
             ->where('activeSet.unclaimed', 0),
+        );
+});
+
+it('should report the running total of active set confirmations for each day since publication', function () {
+    $this->travelTo(now()->setDate(2026, 9, 5)->setTime(12, 0));
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
+
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->setDate(2026, 9, 2)->setTime(18, 0)]);
+    $confirmedAt = fn (string $createdAt) => DelegateUpgrade::factory()->for($release, 'release')->state(['created_at' => $createdAt]);
+
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 01:00:00'), 'upgrades')->create(['rank' => 1]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 23:59:59'), 'upgrades')->create(['rank' => 2]);
+    Delegate::factory()->claimed()->create(['rank' => 3]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 10:00:00'), 'upgrades')->create(['rank' => 4]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory', [
+                'version' => '3.6.2',
+                'today' => '2026-09-05',
+                'days' => [
+                    ['date' => '2026-09-02', 'confirmed' => 0],
+                    ['date' => '2026-09-03', 'confirmed' => 2],
+                    ['date' => '2026-09-04', 'confirmed' => 2],
+                    ['date' => '2026-09-05', 'confirmed' => 2],
+                ],
+                'estimatedActivation' => null,
+            ]),
+        );
+});
+
+it('should end the confirmation history on the day the whole active set confirmed', function () {
+    $this->travelTo(now()->setDate(2026, 9, 10)->setTime(12, 0));
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+
+    $release = Release::factory()->published()->create(['published_at' => now()->setDate(2026, 9, 2)->setTime(9, 0)]);
+    $confirmedAt = fn (string $createdAt) => DelegateUpgrade::factory()->for($release, 'release')->state(['created_at' => $createdAt]);
+
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-02 10:00:00'), 'upgrades')->create(['rank' => 1]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 10:00:00'), 'upgrades')->create(['rank' => 2]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.days', [
+                ['date' => '2026-09-02', 'confirmed' => 1],
+                ['date' => '2026-09-03', 'confirmed' => 2],
+            ]),
         );
 });

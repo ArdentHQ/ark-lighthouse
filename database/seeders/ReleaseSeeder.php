@@ -11,6 +11,8 @@ class ReleaseSeeder extends Seeder
 {
     private const string VERSION = '3.6.2';
 
+    private const int PUBLISHED_DAYS_AGO = 10;
+
     /**
      * Seed a published release for local development, so the admin overview
      * shows the adoption data instead of the "no published release" state.
@@ -22,6 +24,6 @@ class ReleaseSeeder extends Seeder
             return;
         }
 
-        Release::query()->updateOrCreate(['version' => self::VERSION], ['published_at' => now()]);
+        Release::query()->updateOrCreate(['version' => self::VERSION], ['published_at' => now()->subDays(self::PUBLISHED_DAYS_AGO)]);
     }
 }
