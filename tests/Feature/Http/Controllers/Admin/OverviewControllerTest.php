@@ -31,6 +31,7 @@ it('should show admins the empty state while no release is published', function 
             ->component('admin/overview')
             ->where('activeSet', null)
             ->where('awaitingConfirmation', null)
+            ->where('observed', null)
             ->where('targetVersion', null),
         );
 });
@@ -127,5 +128,33 @@ it('should report an empty active set before the active delegate count is synced
             ->where('activeSet.majorityThreshold', 0)
             ->where('activeSet.notConfirmed', 0)
             ->where('activeSet.unclaimed', 0),
+        );
+});
+
+it('should compare the versions observed on-chain for the active set against their upgrades', function () {
+    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subMonth()]);
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 6);
+
+    $upgraded = DelegateUpgrade::factory()->for($release, 'release');
+    Delegate::factory()->observedOn('3.6.2')->has($upgraded, 'upgrades')->create(['rank' => 1]);
+    Delegate::factory()->observedOn('3.6.2')->create(['rank' => 2]);
+    Delegate::factory()->observedOn('3.6.1')->has($upgraded, 'upgrades')->create(['rank' => 3]);
+    Delegate::factory()->has($upgraded, 'upgrades')->create(['rank' => 4]);
+    Delegate::factory()->create(['rank' => 5]);
+    Delegate::factory()->observedOn('3.6.1')->create(['rank' => 6]);
+    Delegate::factory()->observedOn('3.6.2')->create(['rank' => 7]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('observed', [
+                'version' => '3.6.2',
+                'observed' => 2,
+                'confirmedNotObserved' => 1,
+                'observedNotConfirmed' => 1,
+                'versionUnavailable' => 2,
+            ]),
         );
 });
