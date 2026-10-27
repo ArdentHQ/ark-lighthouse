@@ -1,19 +1,277 @@
 <svg width="226" height="102" viewBox="0 0 226 102" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip)">
+<circle cx="4.48242" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="4.48242" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="10.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="10.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="70.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="76.6433" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="70.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="76.6433" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="70.6433" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="76.6433" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="82.7238" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="88.7238" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="82.7238" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="82.7238" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="88.7238" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="47" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="53" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="59" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="65" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="71" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="77" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="83" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="41" r="1" fill="url(#dot)"/>
+<circle cx="10.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="10.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="10.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="16.5629" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="22.5629" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="28.5629" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="34.5629" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="40.5629" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="70.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="76.6433" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="58.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="64.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="70.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="76.6433" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="46.6433" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="52.6433" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="82.7238" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="88.7238" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="94.7238" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="100.724" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="106.724" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="112.724" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="82.7238" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="88.7238" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="94.7238" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="100.724" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="106.724" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="112.724" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="118.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="124.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="130.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="136.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="142.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="148.804" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="118.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="124.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="130.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="136.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="142.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="148.804" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="154.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="160.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="166.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="172.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="154.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="160.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="166.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="172.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="178.885" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="184.885" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="94.5562" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="100.556" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="106.556" r="1" fill="url(#dot)"/>
+<circle cx="190.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="196.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="202.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="208.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="214.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="220.965" cy="88.5562" r="1" fill="url(#dot)"/>
+<circle cx="46.5" cy="71" r="1" fill="#99C7EE"/>
+<circle cx="34.5" cy="59" r="1" fill="#99C7EE"/>
+<circle cx="46.5" cy="94.5" r="1" fill="#99C7EE"/>
+<circle cx="10.5" cy="77" r="1" fill="#99C7EE"/>
+<circle cx="34.5" cy="83" r="1" fill="#99C7EE"/>
+<circle cx="53" cy="65" r="1" fill="#99C7EE"/>
+<circle cx="52.5" cy="83" r="1" fill="#99C7EE"/>
+<circle cx="52.5" cy="53" r="1" fill="#99C7EE"/>
+<circle cx="185" cy="59" r="1" fill="#99C7EE"/>
+<circle cx="209" cy="106.5" r="1" fill="#99C7EE"/>
+<circle cx="197" cy="71" r="1" fill="#99C7EE"/>
+<circle cx="215" cy="53" r="1" fill="#99C7EE"/>
+<circle cx="215" cy="77" r="1" fill="#99C7EE"/>
+<circle cx="185" cy="94.5" r="1" fill="#99C7EE"/>
+<circle cx="191" cy="83" r="1" fill="#99C7EE"/>
+<circle cx="203" cy="59" r="1" fill="#99C7EE"/>
+<path d="M56.5 78.4453C56.5 87.8342 64.1112 95.4453 73.5 95.4453H75L87.5 61.4453H73.5C64.1112 61.4453 56.5 69.0565 56.5 78.4453Z" fill="#EEF3F5"/>
+<path d="M162.5 95.4453C171.889 95.4453 179.5 87.8342 179.5 78.4453C179.5 71.7484 175.628 65.956 170 63.1849L157.5 95.4453H162.5Z" fill="#EEF3F5"/>
+<path d="M94 94.9474C102.055 91.5341 117.044 85.1905 125.5 81.4688L130 94.447V95.501H95L94 94.9474Z" fill="#C3DBF1"/>
+<path d="M130 79.4453C137.5 75.9453 139 68.4453 136 61.9453C135.645 61.1763 135.017 59.7913 134.185 57.9453L181.863 29.9453C182.071 30.4626 182.143 31.0155 182 31.4453C181.6 32.6453 165.667 73.9453 158 94.4453L157.5 95.499H130V94.4453L125.5 81.4671C127.367 80.6455 128.915 79.9517 130 79.4453Z" fill="url(#flap-right)"/>
+<path d="M110 3.94703C109.759 3.46521 109.518 3.09946 109.277 3.01758C132.518 11.3273 179.3 28.0466 180.5 28.4466C181.07 28.6367 181.586 29.2603 181.863 29.9466L134.185 57.9466C127.984 44.1899 110.441 4.82872 110 3.94703Z" fill="url(#flap-top)"/>
+<path d="M109.277 3.01724C109.018 2.92918 108.759 3.16943 108.5 3.9467C108.315 4.50139 103.494 17.6126 97.2751 34.5M94 94.9467C102.055 91.5334 117.044 85.1899 125.5 81.4681C127.367 80.6465 128.915 79.9526 130 79.4463C137.5 75.9463 139 68.4463 136 61.9463C135.645 61.1772 135.017 59.7923 134.185 57.9463C127.984 44.1896 110.441 4.82838 110 3.9467C109.759 3.46487 109.518 3.09912 109.277 3.01724M181.863 29.9463C181.586 29.26 181.07 28.6364 180.5 28.4463C179.792 28.2104 163.234 22.2997 145 15.7851C140.029 14.009 134.933 12.1881 130 10.425C122.343 7.68823 115.077 5.09089 109.277 3.01724M158 94.4463C165.667 73.9463 181.6 32.6463 182 31.4463C182.143 31.0165 182.071 30.4636 181.863 29.9463M181.863 29.9463L159.5 43.0794M134.185 57.9463L143 52.7695M125.5 81.4681L130 94.4463M145 15.7851L130 10.425M75 94.9467C79.0662 83.9186 84.6493 68.7728 90.0922 54" stroke-width="2" stroke-linecap="round" stroke="#007DFF"/>
+<path d="M113.492 56.8208C116.003 58.2705 116.863 61.4814 115.414 63.9924C113.964 66.5035 110.753 67.3638 108.242 65.9141C105.731 64.4643 104.871 61.2535 106.32 58.7424C107.77 56.2314 110.981 55.371 113.492 56.8208Z" stroke-width="2" stroke-linecap="round" stroke="#007DFF"/>
+<path d="M113.492 56.8209L115.44 57.9459C116.875 58.7744 118.71 58.2827 119.538 56.8479C120.367 55.413 119.875 53.5782 118.44 52.7498L116.492 51.6248C111.974 49.0165 106.255 49.8569 102.678 53.6549C99.1018 57.4528 98.6058 63.2114 101.48 67.565C104.355 71.9186 109.845 73.7246 114.743 71.9274C119.641 70.1301 122.66 65.2014 122.036 60.0219" stroke-width="2" stroke-linecap="round" stroke="#007DFF"/>
+<path d="M73.5 61.4453C64.1112 61.4453 56.5 69.0565 56.5 78.4453C56.5 87.8342 64.1112 95.4453 73.5 95.4453H162.5C171.889 95.4453 179.5 87.8342 179.5 78.4453C179.5 73.5305 177.414 69.1028 174.08 65.999M77.25 61.4453H80" stroke-width="2" stroke-linecap="round" stroke="#99C7EE"/>
+</g>
 <defs>
-<pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#DBDEE5"/></pattern>
-<linearGradient id="dots-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.35" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
-<mask id="dots-mask"><rect x="0" y="40" width="226" height="62" fill="url(#dots-fade)"/></mask>
-<linearGradient id="flap" x1="182" y1="30" x2="110" y2="95" gradientUnits="userSpaceOnUse"><stop stop-color="#BAD6F0"/><stop offset="0.6" stop-color="#BAD6F0" stop-opacity="0"/></linearGradient>
+<linearGradient id="dot" x1="22.0002" y1="127.5" x2="76.0002" y2="-25" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EEF3F5"/>
+<stop offset="1" stop-color="#DBDEE5"/>
+</linearGradient>
+<linearGradient id="flap-right" x1="135" y1="58.999" x2="167.5" y2="77.499" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BAD6F0"/>
+<stop offset="1" stop-color="#BAD6F0" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="flap-top" x1="111.5" y1="52.5" x2="152.401" y2="37.4498" gradientUnits="userSpaceOnUse">
+<stop stop-color="#BAD6F0"/>
+<stop offset="1" stop-color="#BAD6F0" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip">
+<rect width="226" height="102" fill="white"/>
+</clipPath>
 </defs>
-<rect x="0" y="40" width="226" height="62" fill="url(#dots)" mask="url(#dots-mask)"/>
-<rect x="57.5" y="62.5" width="121" height="32" rx="16" fill="#EEF3F5" stroke="#99C7EE" stroke-width="2"/>
-<rect x="94" y="81.5" width="36" height="14" fill="#C3DBF1"/>
-<path d="M109 4L181 30L158 94H76L109 4Z" fill="#fff"/>
-<path d="M181 30L158 94H120L181 30Z" fill="url(#flap)"/>
-<path d="M109 4L181 30L158 94H76L109 4Z" stroke="#007DFF" stroke-width="2" stroke-linejoin="round"/>
-<path d="M109 4L137 72L181 30" stroke="#007DFF" stroke-width="2" stroke-linejoin="round"/>
-<path d="M76 94L118 64M158 94L140 76" stroke="#007DFF" stroke-width="2" stroke-linecap="round"/>
-<circle cx="111" cy="62" r="9" fill="#fff" stroke="#007DFF" stroke-width="2"/>
-<circle cx="111" cy="62" r="4" stroke="#007DFF" stroke-width="2"/>
-<path d="M115 62v2a3 3 0 0 0 6 0v-2" stroke="#007DFF" stroke-width="2" stroke-linecap="round"/>
 </svg>
