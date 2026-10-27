@@ -27,8 +27,6 @@ class Milestone extends Model
     use HasFactory;
 
     /**
-     * Milestones above the given chain height that no release has claimed yet.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]

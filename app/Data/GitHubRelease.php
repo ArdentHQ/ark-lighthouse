@@ -19,9 +19,8 @@ readonly class GitHubRelease
     ) {}
 
     /**
-     * Look up a release by its GitHub release page URL. Only successful
-     * lookups are cached, so a release published after a failed lookup is
-     * picked up on the next attempt.
+     * Only successful lookups are cached, so a release published after a
+     * failed lookup is picked up on the next attempt.
      */
     public static function fromUrl(string $url): ?self
     {

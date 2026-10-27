@@ -39,8 +39,6 @@ class StoreReleaseRequest extends FormRequest
     }
 
     /**
-     * Confirm the release exists on GitHub and matches the entered version.
-     *
      * @return array<int, callable(Validator): void>
      */
     public function after(): array
@@ -70,9 +68,6 @@ class StoreReleaseRequest extends FormRequest
         ];
     }
 
-    /**
-     * The milestone must still be upcoming and not linked to another release.
-     */
     private function availableMilestone(string $attribute, mixed $height, Closure $fail): void
     {
         $blockRate = BlockRate::current();

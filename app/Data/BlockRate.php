@@ -25,10 +25,6 @@ readonly class BlockRate
         public float $secondsPerBlock,
     ) {}
 
-    /**
-     * The current chain height and the average block time over the past day,
-     * or null when the network cannot be reached.
-     */
     public static function current(): ?self
     {
         /** @var array{height: int, timestamp: int, seconds_per_block: float}|null $rate */
