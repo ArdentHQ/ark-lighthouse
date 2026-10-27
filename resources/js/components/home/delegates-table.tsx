@@ -1,23 +1,23 @@
 import { Link } from '@inertiajs/react';
-import arrowDownIcon from '@/../images/icons/arrow-down.svg';
-import infoIcon from '@/../images/icons/info.svg';
+import InfoIcon from '@/../images/icons/info.svg?react';
 import { delegateActionClassName } from '@/components/delegates/delegate-action-button';
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
+import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
 import { DelegateAddress } from '@/components/home/delegate-address';
-import { DelegatesPagination } from '@/components/home/delegates-pagination';
 import { DelegatesSearch } from '@/components/home/delegates-search';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { cn, formatNumber, formatRank } from '@/lib/utils';
+import { formatNumber, formatRank } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
@@ -124,8 +124,8 @@ export function DelegatesTable({
                     <DelegatesPagination
                         delegates={delegates}
                         perPageOptions={perPageOptions}
-                        direction={direction}
-                        search={search}
+                        route={home}
+                        query={{ direction, search: search || undefined }}
                     />
                 </div>
             </div>
@@ -138,39 +138,14 @@ function DelegatesTableHeader({
     direction,
     search,
 }: DelegatesTableHeaderProperties) {
-    const nextDirection: SortDirection = direction === 'asc' ? 'desc' : 'asc';
-
     return (
         <DelegateTableHead rowClassName="border-b">
-            <th
-                scope="col"
-                aria-sort={direction === 'asc' ? 'ascending' : 'descending'}
-                className="w-25.5 py-2 pl-6 font-semibold"
-            >
-                <Link
-                    href={home({
-                        query: {
-                            per_page: perPage,
-                            direction: nextDirection,
-                            search: search || undefined,
-                        },
-                    })}
-                    preserveScroll
-                    aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
-                    className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                >
-                    Rank
-                    <span className="flex shrink-0 p-1">
-                        <img
-                            src={arrowDownIcon}
-                            alt=""
-                            width={12}
-                            height={12}
-                            className={cn(direction === 'asc' && 'rotate-180')}
-                        />
-                    </span>
-                </Link>
-            </th>
+            <DelegateRankHeader
+                direction={direction}
+                route={home}
+                query={{ per_page: perPage, search: search || undefined }}
+                className="w-25.5"
+            />
             <th scope="col" className="py-2 font-semibold lg:w-44">
                 Delegate
             </th>
@@ -191,7 +166,7 @@ function DelegatesTableHeader({
                             aria-label="About claim status"
                             className="flex cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
                         >
-                            <img src={infoIcon} alt="" width={20} height={20} />
+                            <InfoIcon aria-hidden="true" />
                         </TooltipTrigger>
                         <TooltipContent>
                             Claimed delegates have proven ownership in ARK

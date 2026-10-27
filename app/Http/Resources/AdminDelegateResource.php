@@ -6,7 +6,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 
-class AwaitingConfirmationDelegateResource extends DelegateResource
+class AdminDelegateResource extends DelegateResource
 {
     /**
      * Transform the resource into an array.
