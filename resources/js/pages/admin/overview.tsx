@@ -6,10 +6,12 @@ import type { AwaitingConfirmation } from '@/types';
 
 type AdminOverviewProperties = {
     awaitingConfirmation: AwaitingConfirmation | null;
+    targetVersion: string | null;
 };
 
 export default function AdminOverview({
     awaitingConfirmation,
+    targetVersion,
 }: AdminOverviewProperties) {
     return (
         <>
@@ -31,6 +33,7 @@ export default function AdminOverview({
                 ) : (
                     <DelegatesAwaitingConfirmation
                         awaitingConfirmation={awaitingConfirmation}
+                        targetVersion={targetVersion}
                     />
                 )}
             </div>

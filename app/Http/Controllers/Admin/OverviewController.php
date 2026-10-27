@@ -19,10 +19,11 @@ class OverviewController extends Controller
      */
     public function __invoke(): Response
     {
-        $hasPublishedRelease = Release::query()->published()->exists();
+        $targetVersion = Release::latestPublishedVersion();
 
         return Inertia::render('admin/overview', [
-            'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
+            'awaitingConfirmation' => $targetVersion !== null ? AwaitingConfirmation::current() : null,
+            'targetVersion' => $targetVersion,
         ]);
     }
 }

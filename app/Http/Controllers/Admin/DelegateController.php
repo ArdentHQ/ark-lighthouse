@@ -45,7 +45,7 @@ class DelegateController extends Controller
             'search' => $table->search,
             'status' => $status,
             'filters' => $filters,
-            'targetVersion' => Release::query()->published()->latest('published_at')->value('version'),
+            'targetVersion' => Release::latestPublishedVersion(),
         ]);
     }
 }
