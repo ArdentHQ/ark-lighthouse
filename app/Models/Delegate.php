@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -24,10 +24,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string $public_key
  * @property int|null $rank
  * @property bool $is_resigned
- * @property int|null $user_id
  * @property Carbon|null $notified_at
- * @property string|null $observed_version
- * @property Carbon|null $observed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -45,6 +42,24 @@ class Delegate extends Model
     public static function activeCount(): int
     {
         return (int) Cache::memo()->get(self::ACTIVE_COUNT_CACHE_KEY, 0);
+    }
+
+    /**
+     * The accounts that claimed the delegate.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    /**
+     * The account that claimed the delegate first, the one admins contact.
+     */
+    public function firstClaimer(): ?User
+    {
+        return $this->users->sortBy('pivot.created_at')->first();
     }
 
     /**
@@ -118,7 +133,7 @@ class Delegate extends Model
     #[Scope]
     protected function claimed(Builder $query): void
     {
-        $query->whereNotNull('user_id');
+        $query->has('users');
     }
 
     /**
@@ -129,7 +144,7 @@ class Delegate extends Model
     #[Scope]
     protected function unclaimed(Builder $query): void
     {
-        $query->whereNull('user_id');
+        $query->doesntHave('users');
     }
 
     /**
@@ -181,18 +196,7 @@ class Delegate extends Model
             'rank' => 'integer',
             'is_resigned' => 'boolean',
             'notified_at' => 'datetime',
-            'observed_at' => 'datetime',
         ];
-    }
-
-    /**
-     * The account that claimed the delegate, if any.
-     *
-     * @return BelongsTo<User, $this>
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
     }
 
     /**
@@ -232,7 +236,13 @@ class Delegate extends Model
      */
     public function isClaimed(): bool
     {
-        return $this->user_id !== null;
+        if ($this->relationLoaded('users')) {
+            return $this->users->isNotEmpty();
+        }
+
+        $usersExist = $this->getAttribute('users_exists');
+
+        return is_bool($usersExist) ? $usersExist : $this->users()->exists();
     }
 
     /**

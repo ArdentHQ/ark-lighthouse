@@ -1,4 +1,9 @@
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { formatNumber } from '@/lib/utils';
 import type { ObservedVersions } from '@/types';
 
@@ -74,10 +79,21 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
             </div>
             <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
                 Estimated from recent block activity
-                <InfoOutlineIcon
-                    aria-label="How the observed versions are estimated"
-                    className="size-3 shrink-0 text-gray-500"
-                />
+                <Tooltip>
+                    <TooltipTrigger
+                        aria-label="How the observed versions are estimated"
+                        className="flex shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <InfoOutlineIcon
+                            aria-hidden="true"
+                            className="size-3 text-gray-500"
+                        />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        Version data is estimated from recent block activity and
+                        may not be available for every delegate.
+                    </TooltipContent>
+                </Tooltip>
             </p>
         </section>
     );

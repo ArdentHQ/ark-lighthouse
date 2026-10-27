@@ -2,7 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { AuthInput } from '@/components/auth/auth-input';
-import { AuthNotification } from '@/components/auth/auth-notification';
+import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
@@ -27,11 +27,11 @@ export default function ForgotPassword({ status }: ForgotPasswordProperties) {
             >
                 {status ? (
                     <>
-                        <AuthNotification title="Check your inbox">
+                        <Notification title="Check your inbox">
                             If an account exists for this email, we've sent a
                             password reset link
                             {email ? ` to ${email}` : ''}.
-                        </AuthNotification>
+                        </Notification>
 
                         <Button asChild variant="primary" className="w-full">
                             <Link href={login()}>Back to Log In</Link>
