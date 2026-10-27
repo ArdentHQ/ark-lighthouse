@@ -60,6 +60,7 @@ type ConfirmationsRangeProperties = {
 };
 
 const CHART_HEIGHT = 210;
+const MIN_LAYOUT_WIDTH = 480;
 const CHART_TOP = 26;
 const Y_AXIS_WIDTH = 40;
 const X_AXIS_HEIGHT = 24;
@@ -394,10 +395,10 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
     const hasActivation = estimatedActivation !== null;
 
     return (
-        <div className="flex items-center text-xs leading-4 font-semibold whitespace-nowrap text-gray-700">
+        <div className="flex items-stretch text-xs leading-4 font-semibold text-gray-700">
             <span
                 className={cn(
-                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px]',
+                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px] whitespace-nowrap',
                     hasActivation ? 'rounded-l' : 'rounded',
                 )}
             >
@@ -415,7 +416,7 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
                 )}
             </span>
             {hasActivation && (
-                <span className="rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px]">
+                <span className="flex items-center rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px]">
                     Estimated activation{' '}
                     {formatActivationDate(estimatedActivation)} UTC
                 </span>
@@ -432,6 +433,8 @@ export function ConfirmationsSincePublication({
     const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
     const { version, days } = history;
     const confirmed = days[days.length - 1].confirmed;
+    const layoutWidth = Math.max(chartWidth, MIN_LAYOUT_WIDTH);
+    const scale = chartWidth > 0 ? chartWidth / layoutWidth : 1;
 
     return (
         <section
@@ -454,19 +457,28 @@ export function ConfirmationsSincePublication({
                     ref={chartReference}
                     role="img"
                     aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active delegates confirmed Core ${version} since ${formatDay(days[0].date)}.`}
-                    className="h-[210px] text-gray-700"
+                    className="text-gray-700"
+                    style={{ height: CHART_HEIGHT * scale }}
                 >
                     {chartWidth > 0 && (
-                        <ConfirmationsChart
-                            history={history}
-                            activeTotal={activeTotal}
-                            majorityThreshold={majorityThreshold}
-                            width={chartWidth}
-                        />
+                        <div
+                            className="origin-top-left"
+                            style={{
+                                width: layoutWidth,
+                                transform: `scale(${scale})`,
+                            }}
+                        >
+                            <ConfirmationsChart
+                                history={history}
+                                activeTotal={activeTotal}
+                                majorityThreshold={majorityThreshold}
+                                width={layoutWidth}
+                            />
+                        </div>
                     )}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="flex items-center gap-2 text-sm leading-5 font-medium">
+                    <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
                         <LineMarkerIcon
                             aria-hidden="true"
                             className="size-5 text-blue-600"
