@@ -21,6 +21,7 @@ type AdminDelegatesProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    targetVersion: string | null;
 };
 
 export default function AdminDelegates({

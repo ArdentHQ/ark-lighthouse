@@ -12,6 +12,7 @@ use App\Enums\DelegateStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\AdminDelegateResource;
 use App\Models\Delegate;
+use App\Models\Release;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,6 +32,7 @@ class DelegateController extends Controller
         $filters = DelegateFilter::fromValues($request->array('filters'));
 
         $query = Delegate::query()
+            ->with('user')
             ->when($status, fn (Builder $query, DelegateStatus $status) => $query->withStatus($status))
             ->filteredBy($filters);
 
@@ -43,6 +45,7 @@ class DelegateController extends Controller
             'search' => $table->search,
             'status' => $status,
             'filters' => $filters,
+            'targetVersion' => Release::latestPublishedVersion(),
         ]);
     }
 }

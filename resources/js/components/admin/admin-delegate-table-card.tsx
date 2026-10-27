@@ -10,6 +10,7 @@ import type { AdminDelegate } from '@/types';
 
 type AdminDelegateTableCardProperties = {
     delegate: AdminDelegate;
+    onView?: (delegate: AdminDelegate) => void;
 };
 
 type AdminDelegateTableCardFieldProperties = React.ComponentProps<
@@ -18,6 +19,7 @@ type AdminDelegateTableCardFieldProperties = React.ComponentProps<
 
 export function AdminDelegateTableCard({
     delegate,
+    onView,
 }: AdminDelegateTableCardProperties) {
     return (
         <DelegateCard
@@ -37,7 +39,12 @@ export function AdminDelegateTableCard({
                     </span>
                 </span>
             }
-            action={<DelegateViewButton username={delegate.username} />}
+            action={
+                <DelegateViewButton
+                    username={delegate.username}
+                    onClick={onView && (() => onView(delegate))}
+                />
+            }
         >
             <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[1fr_11.375rem_6rem] sm:gap-0">
                 <AdminDelegateTableCardField label="Status">

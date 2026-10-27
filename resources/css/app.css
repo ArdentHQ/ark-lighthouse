@@ -52,6 +52,8 @@
     --color-red-600: #b01e20;
     --color-red-700: #881a1b;
 
+    --color-yellow-50: #fff8eb;
+    --color-yellow-200: #ffd486;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);

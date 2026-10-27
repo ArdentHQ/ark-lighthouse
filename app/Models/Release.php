@@ -26,6 +26,14 @@ class Release extends Model
     use HasFactory;
 
     /**
+     * The version of the most recently published release, if any.
+     */
+    public static function latestPublishedVersion(): ?string
+    {
+        return self::query()->published()->latest('published_at')->value('version');
+    }
+
+    /**
      * Match releases that have been published. Unpublished releases are drafts.
      *
      * @param  Builder<self>  $query

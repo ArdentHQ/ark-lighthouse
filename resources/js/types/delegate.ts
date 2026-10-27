@@ -13,6 +13,9 @@ export type Delegate = {
 
 export type AdminDelegate = Delegate & {
     is_notified: boolean;
+    email: string | null;
+    last_seen: string | null;
+    last_contacted: string | null;
 };
 
 export type AwaitingConfirmation = {

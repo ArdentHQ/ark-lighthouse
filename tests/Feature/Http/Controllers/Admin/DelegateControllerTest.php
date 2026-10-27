@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\Release;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Support\Facades\Cache;
@@ -100,6 +101,58 @@ it('should expose the claim and notification details needed by the table', funct
             ->where('delegates.data.1.is_claimed', false)
             ->where('delegates.data.1.is_notified', false),
         );
+});
+
+it('should expose the contact and activity details needed by the delegate panel', function () {
+    $this->freezeTime();
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+
+    $owner = User::factory()->create([
+        'email' => 'owner@example.com',
+        'last_login_at' => now()->subDays(3),
+    ]);
+    Delegate::factory()->claimed($owner)->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
+    Delegate::factory()->create(['rank' => 2]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.email', 'owner@example.com')
+            ->where('delegates.data.0.last_seen', '3 days ago')
+            ->where('delegates.data.0.last_contacted', '2 days ago')
+            ->where('delegates.data.1.email', null)
+            ->where('delegates.data.1.last_seen', null)
+            ->where('delegates.data.1.last_contacted', null),
+        );
+});
+
+it('should not show when a claimed delegate was last seen before its owner logs in', function () {
+    Delegate::factory()->claimed()->create();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_claimed', true)
+            ->where('delegates.data.0.last_seen', null),
+        );
+});
+
+it('should target the latest published release version', function () {
+    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
+    Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->subDay()]);
+    Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page->where('targetVersion', '3.6.2'));
+});
+
+it('should have no target version before a release is published', function () {
+    Release::factory()->create(['version' => '3.6.2']);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page->where('targetVersion', null));
 });
 
 it('should only list delegates with the requested status', function (string $status, array $usernames) {

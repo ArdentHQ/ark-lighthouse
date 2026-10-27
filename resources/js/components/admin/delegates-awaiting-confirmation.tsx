@@ -1,15 +1,18 @@
 import { Link } from '@inertiajs/react';
+import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
 import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
 import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
 import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateTable } from '@/components/delegates/delegate-table';
+import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { formatNumber } from '@/lib/utils';
 import type { AwaitingConfirmation } from '@/types';
 import { delegates as adminDelegates } from '@/routes/admin';
 
 type DelegatesAwaitingConfirmationProperties = {
     awaitingConfirmation: AwaitingConfirmation;
+    targetVersion: string | null;
 };
 
 type DelegatesAwaitingConfirmationFooterProperties = {
@@ -19,8 +22,10 @@ type DelegatesAwaitingConfirmationFooterProperties = {
 
 export function DelegatesAwaitingConfirmation({
     awaitingConfirmation,
+    targetVersion,
 }: DelegatesAwaitingConfirmationProperties) {
     const { delegates, total, unclaimed } = awaitingConfirmation;
+    const details = useAdminDelegateDetails(delegates);
     const isEmpty = delegates.length === 0;
 
     return (
@@ -53,6 +58,7 @@ export function DelegatesAwaitingConfirmation({
                             <AdminDelegateTableRow
                                 key={delegate.address}
                                 delegate={delegate}
+                                onView={details.handleView}
                             />
                         ))}
                     </tbody>
@@ -69,6 +75,7 @@ export function DelegatesAwaitingConfirmation({
                         <AdminDelegateTableCard
                             key={delegate.address}
                             delegate={delegate}
+                            onView={details.handleView}
                         />
                     ))}
                 </ul>
@@ -80,6 +87,13 @@ export function DelegatesAwaitingConfirmation({
                     unclaimed={unclaimed}
                 />
             </div>
+
+            <AdminDelegateDetails
+                delegate={details.selectedDelegate}
+                targetVersion={targetVersion}
+                open={details.isOpen}
+                onOpenChange={details.setIsOpen}
+            />
         </section>
     );
 }
