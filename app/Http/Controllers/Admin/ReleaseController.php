@@ -8,6 +8,7 @@ use App\Data\BlockRate;
 use App\Data\ReleaseStats;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
+use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class ReleaseController extends Controller
     {
         return Inertia::render('admin/releases', [
             'stats' => ReleaseStats::current(),
-            'verifiedDelegateCount' => 0,
+            'verifiedDelegateCount' => Delegate::query()->claimed()->where('is_resigned', false)->count(),
             'availableMilestones' => $this->availableMilestones(),
         ]);
     }

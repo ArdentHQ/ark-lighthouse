@@ -54,12 +54,25 @@ it('should report an empty active set before delegates are synced', function () 
         );
 });
 
-it('should report no verified delegates to email until claims are stored', function () {
-    User::factory()->count(2)->create();
+it('should count the claimed delegates in the active set', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+    Delegate::factory()->claimed()->create(['rank' => 1]);
+    Delegate::factory()->create(['rank' => 2]);
+    Delegate::factory()->claimed()->create(['rank' => 3]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.releases'))
-        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('stats.claimed', 1));
+});
+
+it('should offer to email claimed delegates that have not resigned', function () {
+    Delegate::factory()->count(2)->claimed()->create();
+    Delegate::factory()->resigned()->claimed()->create();
+    Delegate::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 2));
 });
 
 /**
