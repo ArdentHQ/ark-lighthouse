@@ -15,14 +15,14 @@ it('should seed ranked and resigned delegates with an active set', function () {
         ->and(Delegate::query()->active()->count())->toBe(51);
 });
 
-it('should claim all but 1 in 9 active delegates for the regular user and notify half of them', function () {
+it('should claim 7 in 10 active delegates for the regular user and notify half of them', function () {
     $this->seed(DelegateSeeder::class);
 
     $user = User::query()->firstWhere('email', 'user@example.com');
 
-    expect(Delegate::query()->whereBelongsTo($user)->count())->toBe(45)
-        ->and(Delegate::query()->whereNotNull('user_id')->count())->toBe(45)
-        ->and(Delegate::query()->whereNotNull('notified_at')->count())->toBe(23)
+    expect(Delegate::query()->whereBelongsTo($user)->count())->toBe(36)
+        ->and(Delegate::query()->whereNotNull('user_id')->count())->toBe(36)
+        ->and(Delegate::query()->whereNotNull('notified_at')->count())->toBe(18)
         ->and(Delegate::query()->whereNull('user_id')->whereNotNull('notified_at')->exists())->toBeFalse()
         ->and(Delegate::query()->where('rank', 1)->value('user_id'))->toBe($user->id)
         ->and(Delegate::query()->where('rank', 3)->value('user_id'))->toBeNull();

@@ -5,49 +5,34 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Models\Delegate;
-use App\Models\Release;
 use JsonSerializable;
 
 readonly class ActiveSetConfirmations implements JsonSerializable
 {
     private function __construct(
         private int $activeTotal,
-        private int $confirmed,
         private int $unclaimed,
     ) {}
 
     /**
-     * Count the actively forging delegates against their upgrade confirmations for the release.
+     * Count the actively forging delegates and how many of them are unclaimed.
      */
-    public static function current(Release $release): self
+    public static function current(): self
     {
         return new self(
             activeTotal: Delegate::activeCount(),
-            confirmed: Delegate::query()->active()->upgradedTo($release)->count(),
             unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
         );
     }
 
     /**
-     * @return array{
-     *     activeTotal: int,
-     *     confirmed: int,
-     *     majorityThreshold: int,
-     *     aboveMajority: int,
-     *     notConfirmed: int,
-     *     unclaimed: int,
-     * }
+     * @return array{activeTotal: int, majorityThreshold: int, unclaimed: int}
      */
     public function jsonSerialize(): array
     {
-        $majorityThreshold = $this->majorityThreshold();
-
         return [
             'activeTotal' => $this->activeTotal,
-            'confirmed' => $this->confirmed,
-            'majorityThreshold' => $majorityThreshold,
-            'aboveMajority' => max(0, $this->confirmed - $majorityThreshold),
-            'notConfirmed' => max(0, $this->activeTotal - $this->confirmed),
+            'majorityThreshold' => $this->majorityThreshold(),
             'unclaimed' => $this->unclaimed,
         ];
     }

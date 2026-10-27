@@ -6,7 +6,6 @@ namespace App\Data;
 
 use App\Http\Resources\AwaitingConfirmationDelegateResource;
 use App\Models\Delegate;
-use App\Models\Release;
 use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
@@ -24,17 +23,16 @@ readonly class AwaitingConfirmation implements JsonSerializable
     ) {}
 
     /**
-     * Preview the top ranked active delegates that have not confirmed
-     * upgrading to the release.
+     * Preview the top ranked active delegates that have not confirmed the
+     * latest release. Release confirmations are not stored yet, so every
+     * active delegate is awaiting confirmation.
      */
-    public static function current(Release $release): self
+    public static function current(): self
     {
-        $awaiting = fn () => Delegate::query()->active()->notUpgradedTo($release);
-
         return new self(
-            delegates: $awaiting()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
-            total: $awaiting()->count(),
-            unclaimed: $awaiting()->whereNull('user_id')->count(),
+            delegates: Delegate::query()->active()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
+            total: Delegate::query()->active()->count(),
+            unclaimed: Delegate::query()->active()->whereNull('user_id')->count(),
         );
     }
 

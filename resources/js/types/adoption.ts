@@ -1,3 +1,9 @@
+export type ActiveSet = {
+    activeTotal: number;
+    majorityThreshold: number;
+    unclaimed: number;
+};
+
 export type ActiveSetConfirmations = {
     activeTotal: number;
     confirmed: number;
