@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ObserveDelegateVersions;
 use App\Jobs\SyncDelegates;
 use App\Jobs\SyncMilestones;
 use Illuminate\Foundation\Inspiring;
@@ -13,6 +14,8 @@ Artisan::command('inspire', function () {
 Schedule::job(new SyncDelegates)->hourly();
 
 Schedule::job(new SyncMilestones)->daily();
+
+Schedule::job(new ObserveDelegateVersions)->dailyAt('08:00');
 
 Schedule::command('horizon:snapshot')
     ->everyFiveMinutes()
