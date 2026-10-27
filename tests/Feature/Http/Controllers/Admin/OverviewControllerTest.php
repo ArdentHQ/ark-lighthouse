@@ -113,3 +113,32 @@ it('should report an empty active set before the active delegate count is synced
             ->where('activeSet.unclaimed', 0),
         );
 });
+
+it('should show the design sample stats when the mock is on locally', function () {
+    Release::factory()->published()->create();
+    app()->detectEnvironment(fn (): string => 'local');
+    config(['app.adoption_overview_mock' => true]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('activeSet.confirmed', 41)
+            ->where('activeSet.aboveMajority', 15)
+            ->where('activeSet.notConfirmed', 10)
+            ->where('activeSet.unclaimed', 6)
+            ->where('observedVersions.version', '3.6.2')
+            ->where('observedVersions.observed', 34),
+        );
+});
+
+it('should ignore the mock outside the local environment', function () {
+    Release::factory()->published()->create();
+    config(['app.adoption_overview_mock' => true]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('activeSet.confirmed', 0)
+            ->where('observedVersions.version', null),
+        );
+});

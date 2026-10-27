@@ -30,6 +30,14 @@ readonly class ActiveSetConfirmations implements JsonSerializable
     }
 
     /**
+     * The sample numbers from the design, for comparing the page with Figma.
+     */
+    public static function mock(): self
+    {
+        return new self(activeTotal: 51, confirmed: 41, unclaimed: 6);
+    }
+
+    /**
      * @return array{
      *     activeTotal: int,
      *     confirmed: int,

@@ -22,11 +22,28 @@ class OverviewController extends Controller
     public function __invoke(): Response
     {
         $hasPublishedRelease = Release::query()->published()->exists();
+        $usesMock = $this->usesMock();
 
         return Inertia::render('admin/overview', [
-            'activeSet' => $hasPublishedRelease ? ActiveSetConfirmations::current() : null,
-            'observedVersions' => $hasPublishedRelease ? ObservedVersions::current() : null,
+            'activeSet' => match (true) {
+                ! $hasPublishedRelease => null,
+                $usesMock => ActiveSetConfirmations::mock(),
+                default => ActiveSetConfirmations::current(),
+            },
+            'observedVersions' => match (true) {
+                ! $hasPublishedRelease => null,
+                $usesMock => ObservedVersions::mock(),
+                default => ObservedVersions::current(),
+            },
             'awaitingConfirmation' => $hasPublishedRelease ? AwaitingConfirmation::current() : null,
         ]);
+    }
+
+    /**
+     * Whether to show the design's sample stats instead of the real ones.
+     */
+    private function usesMock(): bool
+    {
+        return app()->isLocal() && config()->boolean('app.adoption_overview_mock');
     }
 }

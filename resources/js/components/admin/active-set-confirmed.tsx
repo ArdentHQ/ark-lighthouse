@@ -1,4 +1,5 @@
-import { cn, formatNumber } from '@/lib/utils';
+import type { CSSProperties } from 'react';
+import { formatNumber } from '@/lib/utils';
 import type { ActiveSetConfirmations } from '@/types';
 
 type ActiveSetConfirmedProperties = {
@@ -38,13 +39,13 @@ function ConfirmedCount({
 }: ConfirmedCountProperties) {
     return (
         <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-4 py-2">
-            <p className="text-[32px] leading-11.5 font-semibold text-gray-900">
+            <p className="text-2xl leading-9 font-medium text-gray-900 sm:text-[32px] sm:leading-11.5 sm:font-semibold">
                 {formatNumber(confirmed)}
-                <span className="text-xl leading-7 font-medium text-gray-500">
+                <span className="align-top text-base leading-7 text-gray-500 sm:text-xl sm:leading-9">
                     /{formatNumber(activeTotal)}
                 </span>
             </p>
-            <p className="text-sm leading-5 font-medium text-gray-700">
+            <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
                 {allConfirmed
                     ? 'All active delegates confirmed'
                     : 'Active delegates confirmed'}
@@ -58,44 +59,22 @@ function MajorityStatus({
     majorityThreshold,
     allConfirmed,
 }: MajorityStatusProperties) {
-    const isAboveMajority = allConfirmed || aboveMajority > 0;
-
     return (
-        <div
-            className={cn(
-                'flex flex-col gap-0.5 rounded px-4 py-2',
-                isAboveMajority ? 'bg-green-100' : 'bg-gray-200',
-            )}
-        >
-            {allConfirmed ? (
-                <p className="text-[32px] leading-11.5 font-semibold text-green-700">
-                    All confirmed
-                </p>
-            ) : (
-                <p
-                    className={cn(
-                        'text-[32px] leading-11.5 font-semibold',
-                        isAboveMajority ? 'text-green-700' : 'text-gray-900',
-                    )}
-                >
-                    +{formatNumber(aboveMajority)}
-                    <span
-                        className={cn(
-                            'text-2xl leading-9',
-                            !isAboveMajority && 'text-gray-500',
-                        )}
-                    >
-                        {' '}
-                        above majority
-                    </span>
-                </p>
-            )}
-            <p
-                className={cn(
-                    'text-sm leading-5 font-medium',
-                    isAboveMajority ? 'text-green-700' : 'text-gray-700',
+        <div className="flex flex-col gap-0.5 rounded bg-green-100 px-4 py-2">
+            <p className="text-2xl leading-9 font-medium text-green-700 sm:text-[32px] sm:leading-11.5 sm:font-semibold">
+                {allConfirmed ? (
+                    'All confirmed'
+                ) : (
+                    <>
+                        +{formatNumber(aboveMajority)}
+                        <span className="align-top text-base leading-7 sm:text-xl sm:leading-9">
+                            {' '}
+                            above majority
+                        </span>
+                    </>
                 )}
-            >
+            </p>
+            <p className="text-xs leading-4 font-medium text-green-800 sm:text-sm sm:leading-5">
                 {formatNumber(majorityThreshold)} needed for majority
             </p>
         </div>
@@ -111,38 +90,38 @@ function ConfirmationProgress({
     const majorityShare = shareOfActiveSet(majorityThreshold, activeTotal);
 
     return (
-        <div className="flex flex-col gap-1 rounded bg-gray-200 p-2">
+        <div
+            className="flex flex-col gap-1 rounded bg-gray-200 p-2"
+            style={{ '--majority-share': `${majorityShare}%` } as CSSProperties}
+        >
             <div
                 aria-hidden="true"
-                className="relative h-4 overflow-hidden rounded-sm bg-gray-100"
+                className="relative h-4 overflow-hidden rounded-xs bg-gray-100"
             >
                 <div
-                    className="absolute inset-y-0 left-0 rounded-sm bg-gradient-to-r from-blue-200 to-blue-600"
+                    className="absolute inset-y-0 left-0 rounded-xs bg-gradient-to-r from-blue-200 to-blue-600"
                     style={{ width: `${confirmedShare}%` }}
                 />
                 {confirmed > 0 && (
                     <span
-                        className="absolute inset-y-0 w-1.5 rounded-full bg-blue-600"
+                        className="absolute inset-y-0 w-1.5 rounded-xs bg-blue-600"
                         style={{ left: `calc(${confirmedShare}% + 2px)` }}
                     />
                 )}
-                <span
-                    className="absolute inset-y-0.5 w-1 -translate-x-1/2 rounded-full bg-blue-200"
-                    style={{ left: `${majorityShare}%` }}
-                />
+                <span className="absolute inset-y-0.5 left-(--majority-share) w-1 rounded-[1px] bg-blue-200" />
             </div>
-            <div className="flex items-center text-sm leading-5">
-                <span className="text-gray-700">{formatNumber(0)}</span>
-                <span className="flex flex-1 items-center justify-center gap-2">
-                    <span className="font-semibold text-gray-900">
+            <div className="relative flex items-center text-xs leading-4 font-medium text-gray-700">
+                <span>{formatNumber(0)}</span>
+                <span className="flex flex-1 items-center justify-center gap-2 sm:absolute sm:inset-y-0 sm:left-(--majority-share) sm:gap-0">
+                    <span className="sm:absolute sm:right-full sm:pr-2">
                         {formatNumber(majorityThreshold)}
                     </span>
                     <span className="h-3 w-px bg-gray-300" />
-                    <span className="text-gray-700">majority threshold</span>
+                    <span className="font-semibold sm:pl-2">
+                        majority threshold
+                    </span>
                 </span>
-                <span className="text-gray-700">
-                    {formatNumber(activeTotal)}
-                </span>
+                <span className="ml-auto">{formatNumber(activeTotal)}</span>
             </div>
         </div>
     );
@@ -169,7 +148,7 @@ export function ActiveSetConfirmed({
             <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
                 <h2
                     id="active-set-confirmed-heading"
-                    className="text-lg leading-7.5 font-semibold text-gray-900"
+                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
                 >
                     Active set confirmed
                 </h2>
@@ -191,7 +170,7 @@ export function ActiveSetConfirmed({
                     majorityThreshold={majorityThreshold}
                 />
             </div>
-            <p className="border-t border-gray-300 bg-gray-100 px-4 py-3 text-sm leading-5 text-gray-700">
+            <p className="border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
                 {formatNumber(notConfirmed)} active delegates haven't confirmed;{' '}
                 {formatNumber(unclaimed)} are unclaimed.
             </p>

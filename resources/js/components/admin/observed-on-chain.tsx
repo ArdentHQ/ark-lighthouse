@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import { formatNumber } from '@/lib/utils';
 import type { ObservedVersions } from '@/types';
 
@@ -13,9 +13,9 @@ type ObservedCountProperties = {
 
 function ObservedCount({ label, value }: ObservedCountProperties) {
     return (
-        <div className="flex items-center justify-between gap-2 rounded-sm bg-gray-200 px-3 py-1">
-            <span className="text-sm leading-5 text-gray-700">{label}</span>
-            <span className="text-sm leading-5 font-semibold text-gray-900">
+        <div className="flex items-center justify-between gap-2 rounded-xs bg-gray-200 px-3 py-1 text-xs leading-4 sm:text-sm sm:leading-5">
+            <span className="text-gray-700">{label}</span>
+            <span className="font-medium text-gray-900 sm:font-semibold">
                 {formatNumber(value)}
             </span>
         </div>
@@ -39,21 +39,21 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
             <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
                 <h2
                     id="observed-on-chain-heading"
-                    className="text-lg leading-7.5 font-semibold text-gray-900"
+                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
                 >
                     Observed on-chain
                 </h2>
-                <p className="rounded-lg border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-2xl leading-9">
-                    <span className="font-semibold text-gray-900">
+                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-lg sm:text-2xl sm:leading-9">
+                    <span className="text-gray-900">
                         {formatNumber(observedCount)}
                     </span>
-                    <span className="font-medium text-gray-500">
+                    <span className="text-gray-500">
                         {' '}
                         observed
                         {version ? ` on ${version}` : ''}
                     </span>
                 </p>
-                <div className="grid gap-0.5 md-lg:grid-cols-3 lg:grid-cols-1">
+                <div className="grid gap-0.5 overflow-hidden rounded-lg md-lg:grid-cols-3 lg:grid-cols-1">
                     <ObservedCount
                         label="Confirmed, version not observed"
                         value={confirmedNotObserved}
@@ -72,11 +72,11 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                     />
                 </div>
             </div>
-            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-3 text-sm leading-5 text-gray-700">
+            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
                 Estimated from recent block activity
-                <Info
+                <InfoOutlineIcon
                     aria-label="How the observed versions are estimated"
-                    className="size-4 shrink-0 text-gray-500"
+                    className="size-3 shrink-0 text-gray-500"
                 />
             </p>
         </section>

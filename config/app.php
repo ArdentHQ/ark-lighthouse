@@ -43,6 +43,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Adoption Overview Mock
+    |--------------------------------------------------------------------------
+    |
+    | Fill the admin overview stats with the design's sample numbers, so the
+    | page can be compared with Figma before confirmations and observed
+    | versions exist. Only honoured in the local environment.
+    |
+    */
+
+    'adoption_overview_mock' => (bool) env('ADOPTION_OVERVIEW_MOCK', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |
