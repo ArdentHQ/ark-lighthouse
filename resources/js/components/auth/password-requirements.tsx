@@ -39,11 +39,13 @@ export function meetsPasswordRequirements(password: string): boolean {
 
 type PasswordRequirementsProperties = {
     password: string;
+    hasError?: boolean;
     className?: string;
 };
 
 export function PasswordRequirements({
     password,
+    hasError = false,
     className,
 }: PasswordRequirementsProperties) {
     return (
@@ -59,6 +61,7 @@ export function PasswordRequirements({
                     key={requirement.label}
                     label={requirement.label}
                     isMet={requirement.isMetBy(password)}
+                    hasError={hasError}
                 />
             ))}
         </ul>
@@ -68,11 +71,13 @@ export function PasswordRequirements({
 type PasswordRequirementItemProperties = {
     label: string;
     isMet: boolean;
+    hasError: boolean;
 };
 
 function PasswordRequirementItem({
     label,
     isMet,
+    hasError,
 }: PasswordRequirementItemProperties) {
     return (
         <li className="flex items-center gap-2 text-xs leading-4 font-medium text-gray-700">
@@ -88,7 +93,14 @@ function PasswordRequirementItem({
                     <RulePendingIcon aria-hidden="true" />
                 )}
             </span>
-            <span className={cn(isMet && 'line-through')}>{label}</span>
+            <span
+                className={cn(
+                    isMet && 'line-through',
+                    !isMet && hasError && 'text-red-400',
+                )}
+            >
+                {label}
+            </span>
             <span className="sr-only">{isMet ? '(met)' : '(not met)'}</span>
         </li>
     );

@@ -6,11 +6,16 @@ namespace App\Http\Controllers;
 
 use App\Data\ClaimChallenge;
 use App\Data\SignedMessage;
+use App\Http\Requests\StoreDelegateClaimAccountRequest;
 use App\Http\Requests\VerifyDelegateClaimRequest;
 use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -32,6 +37,7 @@ class DelegateClaimController extends Controller
                 'expiresAt' => $challenge->expiresAt->toIso8601String(),
                 'isVerified' => $challenge->isVerified(),
             ],
+            'isClaimedByUser' => $request->user()?->delegates()->whereKey($delegate)->exists() ?? false,
         ]);
     }
 
@@ -69,6 +75,45 @@ class DelegateClaimController extends Controller
         }
 
         $challenge->markAsVerified($request->session(), $delegate, $signedMessage->signature);
+
+        return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Create the account that claims the delegate, verifying the signature from the previous step again.
+     */
+    public function storeAccount(StoreDelegateClaimAccountRequest $request, Delegate $delegate): RedirectResponse
+    {
+        $challenge = ClaimChallenge::find($request->session(), $delegate);
+
+        if (
+            $challenge === null
+            || $challenge->signature === null
+            || $challenge->isExpired()
+            || ! SignedMessage::fromInput($challenge->signature)->verify($challenge->message, $delegate->public_key)
+        ) {
+            throw ValidationException::withMessages([
+                'challenge' => __('Your ownership verification expired. Sign a new message to continue.'),
+            ]);
+        }
+
+        $user = DB::transaction(function () use ($request, $delegate): User {
+            $user = User::create([
+                'name' => $delegate->username,
+                'email' => $request->string('email')->toString(),
+                'password' => $request->string('password')->toString(),
+            ]);
+
+            $user->delegates()->attach($delegate);
+
+            return $user;
+        });
+
+        event(new Registered($user));
+
+        ClaimChallenge::forget($request->session(), $delegate);
+        Auth::login($user);
+        $request->session()->regenerate();
 
         return to_route('delegates.claim.show', $delegate);
     }

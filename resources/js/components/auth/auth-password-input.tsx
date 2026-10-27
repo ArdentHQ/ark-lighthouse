@@ -14,6 +14,7 @@ type AuthPasswordInputProperties = Omit<AuthInputProperties, 'type'>;
 export function AuthPasswordInput({
     error,
     className,
+    disabled,
     onFocus,
     onBlur,
     ...props
@@ -31,11 +32,12 @@ export function AuthPasswordInput({
                 type={isVisible ? 'text' : 'password'}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
+                disabled={disabled}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 className={cn(
                     authInputClassName,
-                    'group-hover/password:not-focus:border-blue-400 group-hover/password:not-focus:ring-3 group-hover/password:not-focus:ring-gray-200 aria-invalid:group-hover/password:not-focus:border-red-400 aria-invalid:group-hover/password:not-focus:ring-red-100',
+                    'group-hover/password:not-focus:ring-gray-200 group-hover/password:not-focus:enabled:border-blue-400 group-hover/password:not-focus:enabled:ring-3 aria-invalid:group-hover/password:not-focus:border-red-400 aria-invalid:group-hover/password:not-focus:ring-red-100',
                     error ? 'pr-15' : 'pr-11',
                     className,
                 )}
@@ -55,10 +57,11 @@ export function AuthPasswordInput({
                 )}
                 <button
                     type="button"
+                    disabled={disabled}
                     onClick={() => setIsVisible((visible) => !visible)}
                     aria-label="Show password"
                     aria-pressed={isVisible}
-                    className="flex cursor-pointer rounded p-1 text-blue-gray-300 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    className="flex cursor-pointer rounded p-1 text-blue-gray-300 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-blue-gray-300"
                 >
                     <span className="flex size-4 items-center justify-center">
                         {isVisible ? (

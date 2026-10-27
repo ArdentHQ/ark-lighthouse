@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 function claimableDelegate(): Delegate
@@ -20,6 +23,27 @@ function claimableDelegate(): Delegate
 function pendingClaimMessage(Delegate $delegate): string
 {
     return session('claim.challenges.'.$delegate->id.'.message');
+}
+
+function verifyClaimOwnership(Delegate $delegate): void
+{
+    test()->get(route('delegates.claim.show', $delegate));
+    test()->post(route('delegates.claim.verify', $delegate), [
+        'signature' => signArkMessage(pendingClaimMessage($delegate))['signature'],
+    ]);
+}
+
+/**
+ * @return array{email: string, password: string, password_confirmation: string}
+ */
+function claimAccountInput(array $overrides = []): array
+{
+    return [
+        'email' => 'ops@arkvalidator.io',
+        'password' => 'correct-horse-battery-staple',
+        'password_confirmation' => 'correct-horse-battery-staple',
+        ...$overrides,
+    ];
 }
 
 describe('show', function () {
@@ -186,5 +210,103 @@ describe('verify', function () {
         ])->assertSessionHasErrors([
             'signature' => 'This message has expired. Generate a new message and sign it again.',
         ]);
+    });
+});
+
+describe('storeAccount', function () {
+    it('creates a logged in account that owns the delegate and sends the verification email', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertRedirect(route('delegates.claim.show', $delegate))
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('claim.challenges.'.$delegate->id);
+
+        $user = User::query()->sole();
+        expect($user->email)->toBe('ops@arkvalidator.io')
+            ->and($user->email_verified_at)->toBeNull()
+            ->and($user->delegates->modelKeys())->toBe([$delegate->id]);
+        $this->assertAuthenticatedAs($user);
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('isClaimedByUser', true)
+                ->where('delegate.is_claimed', true));
+    });
+
+    it('requires the ownership to be verified first', function () {
+        $delegate = claimableDelegate();
+        $this->get(route('delegates.claim.show', $delegate));
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasErrors([
+                'challenge' => 'Your ownership verification expired. Sign a new message to continue.',
+            ]);
+
+        $this->assertDatabaseEmpty('users');
+        $this->assertGuest();
+    });
+
+    it('rejects the account once the signed message expired', function () {
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+
+        $this->travel(31)->minutes();
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasErrors([
+                'challenge' => 'Your ownership verification expired. Sign a new message to continue.',
+            ]);
+
+        $this->assertDatabaseEmpty('users');
+    });
+
+    it('rejects a verified signature that belongs to another delegate', function () {
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+        $delegate->update(['public_key' => signArkMessage('', privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2')['publicKey']]);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasErrors('challenge');
+
+        $this->assertDatabaseEmpty('users');
+    });
+
+    it('rejects an invalid email address', function () {
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput(['email' => 'not-an-email']))
+            ->assertSessionHasErrors(['email' => 'Enter a valid email address']);
+    });
+
+    it('rejects an email that already has an account', function () {
+        User::factory()->create(['email' => 'ops@arkvalidator.io']);
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+    });
+
+    it('rejects passwords that do not match', function () {
+        $delegate = claimableDelegate();
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput(['password_confirmation' => 'something-else-entirely']))
+            ->assertSessionHasErrors(['password' => 'Passwords do not match.']);
+    });
+
+    it('is not available to a logged in user', function () {
+        $delegate = claimableDelegate();
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertRedirect();
+
+        expect($delegate->users()->exists())->toBeFalse();
     });
 });

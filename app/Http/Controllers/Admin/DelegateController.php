@@ -32,7 +32,7 @@ class DelegateController extends Controller
         $filters = DelegateFilter::fromValues($request->array('filters'));
 
         $query = Delegate::query()
-            ->with('user')
+            ->with('users')
             ->when($status, fn (Builder $query, DelegateStatus $status) => $query->withStatus($status))
             ->filteredBy($filters);
 
