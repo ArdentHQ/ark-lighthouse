@@ -1,8 +1,8 @@
 import { toast } from 'sonner';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
-import { DelegateClaimBadge } from '@/components/home/delegate-claim-badge';
-import { DelegateStatusBadge } from '@/components/home/delegate-status-badge';
+import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';

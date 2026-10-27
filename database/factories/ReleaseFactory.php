@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
 use App\Models\Release;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +20,7 @@ class ReleaseFactory extends Factory
      */
     public function definition(): array
     {
-        $version = fake()->unique()->numerify('#.#.#');
+        $version = fake()->unique()->semver();
 
         return [
             'version' => $version,
@@ -31,8 +30,17 @@ class ReleaseFactory extends Factory
             'notes' => fake()->paragraph(),
             'changelog' => fake()->paragraph(),
             'notify_delegates' => true,
-            'status' => ReleaseStatus::Published,
-            'published_at' => now(),
+            'published_at' => null,
         ];
+    }
+
+    /**
+     * Indicate that the release has been published.
+     */
+    public function published(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'published_at' => now(),
+        ]);
     }
 }

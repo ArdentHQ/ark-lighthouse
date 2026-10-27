@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
 use App\Models\Delegate;
 use App\Models\Milestone;
@@ -98,7 +97,6 @@ it('should publish a release', function () {
         ->type->toBe(ReleaseType::NetworkUpgrade)
         ->notes->toBe('Please update before the weekend.')
         ->notify_delegates->toBeTrue()
-        ->status->toBe(ReleaseStatus::Published)
         ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });

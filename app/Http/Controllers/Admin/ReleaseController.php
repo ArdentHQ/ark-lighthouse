@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Data\BlockRate;
 use App\Data\ReleaseStats;
-use App\Enums\ReleaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
 use App\Models\Milestone;
@@ -33,7 +32,6 @@ class ReleaseController extends Controller
             $release = Release::create([
                 ...$request->safe()->except('milestone_heights'),
                 'changelog' => $request->gitHubRelease()->changelog,
-                'status' => ReleaseStatus::Published,
                 'published_at' => now(),
             ]);
 

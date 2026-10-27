@@ -17,8 +17,9 @@ it('should forbid users without admin access', function () {
         ->assertForbidden();
 });
 
-it('should show admins the delegate stats with every delegate unclaimed', function () {
-    Delegate::factory()->count(3)->create();
+it('should show admins the delegate stats with claimed delegates counted', function () {
+    Delegate::factory()->count(2)->create();
+    Delegate::factory()->claimed()->create();
     Delegate::factory()->resigned()->create();
 
     $this->actingAs(User::factory()->admin()->create())
@@ -28,9 +29,9 @@ it('should show admins the delegate stats with every delegate unclaimed', functi
             ->component('admin/delegates')
             ->where('stats', [
                 'total' => 4,
-                'claimed' => 0,
+                'claimed' => 1,
                 'pendingConfirmation' => 0,
-                'unclaimed' => 4,
+                'unclaimed' => 3,
             ]),
         );
 });
