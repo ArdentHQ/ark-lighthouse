@@ -7,19 +7,21 @@ import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type DelegateClaimProperties = {
     delegate: Delegate;
     challenge: ClaimChallenge;
     isClaimedByUser: boolean;
+    resendAvailableAt: string | null;
 };
 
 export default function DelegateClaim({
     delegate,
     challenge,
     isClaimedByUser,
+    resendAvailableAt,
 }: DelegateClaimProperties) {
     const { auth } = usePage().props;
     const [wasVerifiedOnLoad] = useState(challenge.isVerified);
@@ -85,6 +87,7 @@ export default function DelegateClaim({
                             email={auth.user.email}
                             isVerified={auth.user.email_verified_at !== null}
                             isRevealed={!wasClaimedOnLoad}
+                            resendAvailableAt={resendAvailableAt}
                         />
                     </>
                 ) : challenge.isVerified ? (

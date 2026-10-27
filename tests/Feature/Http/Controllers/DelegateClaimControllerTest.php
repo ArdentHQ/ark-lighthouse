@@ -327,6 +327,20 @@ describe('updateEmail', function () {
         Notification::assertSentTo($user, VerifyEmail::class);
     });
 
+    it('waits a minute before the link can be resent', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io']);
+
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
+    });
+
     it('marks the email as unverified again', function () {
         Notification::fake();
         $delegate = claimableDelegate();
@@ -386,5 +400,64 @@ describe('updateEmail', function () {
 
         $this->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
             ->assertRedirect(route('login'));
+    });
+});
+
+describe('resendVerification', function () {
+    it('sends another verification link and waits a minute before the next one', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', null));
+
+        $this->post(route('delegates.claim.verification', $delegate))
+            ->assertRedirect(route('delegates.claim.show', $delegate));
+
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
+    });
+
+    it('refuses to resend before the minute is over', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)->post(route('delegates.claim.verification', $delegate));
+        $this->travel(59)->seconds();
+
+        $this->post(route('delegates.claim.verification', $delegate))->assertTooManyRequests();
+
+        $this->travel(2)->seconds();
+
+        $this->post(route('delegates.claim.verification', $delegate))->assertRedirect();
+        Notification::assertSentToTimes($user, VerifyEmail::class, 2);
+    });
+
+    it('does not send a link to an already verified email', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->post(route('delegates.claim.verification', $delegate))
+            ->assertRedirect(route('delegates.claim.show', $delegate));
+
+        Notification::assertNothingSent();
+    });
+
+    it('forbids users who did not claim the delegate', function () {
+        $delegate = claimableDelegate();
+
+        $this->actingAs(User::factory()->unverified()->create())
+            ->post(route('delegates.claim.verification', $delegate))
+            ->assertForbidden();
     });
 });

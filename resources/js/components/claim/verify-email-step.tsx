@@ -10,23 +10,24 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
-import { send } from '@/routes/verification';
+import { verification } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type VerifyEmailStepProperties = {
     delegate: Delegate;
     email: string;
     isVerified: boolean;
     isRevealed: boolean;
+    /** When another verification email can be sent, null when it already can. */
+    resendAvailableAt: string | null;
 };
 
 type CheckInboxCardProperties = {
     delegate: Delegate;
     email: string;
+    resendAvailableAt: string | null;
 };
-
-const RESEND_COOLDOWN_SECONDS = 60;
 
 const linkClassName =
     'cursor-pointer rounded text-sm leading-5 font-medium text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
@@ -36,6 +37,7 @@ export function VerifyEmailStep({
     email,
     isVerified,
     isRevealed,
+    resendAvailableAt,
 }: VerifyEmailStepProperties) {
     return (
         <ClaimStep
@@ -61,29 +63,29 @@ export function VerifyEmailStep({
                     }
                 />
             ) : (
-                <CheckInboxCard delegate={delegate} email={email} />
+                <CheckInboxCard
+                    key={resendAvailableAt}
+                    delegate={delegate}
+                    email={email}
+                    resendAvailableAt={resendAvailableAt}
+                />
             )}
         </ClaimStep>
     );
 }
 
-function CheckInboxCard({ delegate, email }: CheckInboxCardProperties) {
+function CheckInboxCard({
+    delegate,
+    email,
+    resendAvailableAt,
+}: CheckInboxCardProperties) {
     const [isChangingEmail, setIsChangingEmail] = useState(false);
     const [hasResendFailed, setHasResendFailed] = useState(false);
-    const [cooldownEndsAt, setCooldownEndsAt] = useState(() =>
-        new Date().toISOString(),
+    const secondsUntilResend = useCountdown(
+        resendAvailableAt ?? new Date(0).toISOString(),
     );
-    const secondsUntilResend = useCountdown(cooldownEndsAt);
-
-    const startCooldown = () => {
-        setCooldownEndsAt(
-            new Date(Date.now() + RESEND_COOLDOWN_SECONDS * 1000).toISOString(),
-        );
-    };
 
     const handleEmailUpdated = (newEmail: string) => {
-        setHasResendFailed(false);
-        startCooldown();
         showNotificationToast({
             variant: 'success',
             title: 'Email address updated',
@@ -94,11 +96,10 @@ function CheckInboxCard({ delegate, email }: CheckInboxCardProperties) {
     return (
         <>
             <Form
-                {...send.form()}
+                {...verification.form(delegate.username)}
                 options={{ preserveScroll: true }}
                 onStart={() => setHasResendFailed(false)}
                 onSuccess={() => {
-                    startCooldown();
                     showNotificationToast({
                         title: 'Verification email sent',
                         message: `We've sent a new verification email to ${email}`,

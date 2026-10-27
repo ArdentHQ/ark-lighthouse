@@ -12,6 +12,7 @@ use App\Http\Requests\VerifyDelegateClaimRequest;
 use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,13 @@ use Inertia\Response;
 
 class DelegateClaimController extends Controller
 {
+    /**
+     * Seconds the user waits before another verification email can be sent.
+     */
+    private const int RESEND_COOLDOWN_SECONDS = 60;
+
+    private const string VERIFICATION_SENT_AT_KEY = 'claim.verification_sent_at';
+
     /**
      * Show the claim flow for the delegate with its pending challenge.
      */
@@ -39,6 +47,7 @@ class DelegateClaimController extends Controller
                 'isVerified' => $challenge->isVerified(),
             ],
             'isClaimedByUser' => $request->user()?->delegates()->whereKey($delegate)->exists() ?? false,
+            'resendAvailableAt' => $this->resendAvailableAt($request)?->toIso8601String(),
         ]);
     }
 
@@ -135,8 +144,52 @@ class DelegateClaimController extends Controller
             'email_verified_at' => null,
         ])->save();
 
-        $user->sendEmailVerificationNotification();
+        $this->sendVerificationEmail($request, $user);
 
         return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Send the claiming account another verification link, at most once per cooldown.
+     */
+    public function resendVerification(Request $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+        abort_if($this->resendAvailableAt($request) !== null, 429);
+
+        if (! $user->hasVerifiedEmail()) {
+            $this->sendVerificationEmail($request, $user);
+        }
+
+        return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Send the verification link and start the resend cooldown.
+     */
+    private function sendVerificationEmail(Request $request, User $user): void
+    {
+        $user->sendEmailVerificationNotification();
+
+        $request->session()->put(self::VERIFICATION_SENT_AT_KEY, now()->getTimestamp());
+    }
+
+    /**
+     * When another verification email can be sent, or null when it already can.
+     */
+    private function resendAvailableAt(Request $request): ?CarbonImmutable
+    {
+        $sentAt = $request->session()->get(self::VERIFICATION_SENT_AT_KEY);
+
+        if (! is_int($sentAt)) {
+            return null;
+        }
+
+        $availableAt = CarbonImmutable::createFromTimestamp($sentAt)->addSeconds(self::RESEND_COOLDOWN_SECONDS);
+
+        return $availableAt->isFuture() ? $availableAt : null;
     }
 }
