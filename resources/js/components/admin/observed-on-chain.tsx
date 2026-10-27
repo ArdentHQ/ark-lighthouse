@@ -34,7 +34,7 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
     return (
         <section
             aria-labelledby="observed-on-chain-heading"
-            className="flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-white"
+            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
         >
             <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
                 <h2
@@ -43,7 +43,7 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                 >
                     Observed on-chain
                 </h2>
-                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-lg sm:text-2xl sm:leading-9">
+                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9">
                     <span className="text-gray-900">
                         {formatNumber(observedCount)}
                     </span>
@@ -53,7 +53,7 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                         {version ? ` on ${version}` : ''}
                     </span>
                 </p>
-                <div className="grid gap-0.5 overflow-hidden rounded-lg md-lg:grid-cols-3 lg:grid-cols-1">
+                <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-3 lg:grid-cols-1">
                     <ObservedCount
                         label="Confirmed, version not observed"
                         value={confirmedNotObserved}

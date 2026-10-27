@@ -143,7 +143,7 @@ export function ActiveSetConfirmed({
     return (
         <section
             aria-labelledby="active-set-confirmed-heading"
-            className="flex flex-col overflow-hidden rounded-xl border border-gray-300 bg-white"
+            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
         >
             <div className="flex flex-col gap-2 px-4 pt-3 pb-4">
                 <h2
