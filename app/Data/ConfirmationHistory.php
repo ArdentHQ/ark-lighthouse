@@ -9,7 +9,6 @@ use App\Models\DelegateUpgrade;
 use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use JsonSerializable;
 
@@ -35,7 +34,7 @@ readonly class ConfirmationHistory implements JsonSerializable
         $activeTotal = Delegate::activeCount();
         $confirmedAt = DelegateUpgrade::query()
             ->whereBelongsTo($release)
-            ->whereHas('delegate', fn (Builder $query) => $query->active())
+            ->whereIn('delegate_id', Delegate::query()->active()->select('id'))
             ->pluck('created_at')
             ->map(fn (mixed $createdAt): CarbonImmutable => CarbonImmutable::parse($createdAt))
             ->sort()

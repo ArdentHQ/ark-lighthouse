@@ -32,8 +32,19 @@ it('should show admins the empty state while no release is published', function 
             ->where('activeSet', null)
             ->where('observedVersions', null)
             ->where('awaitingConfirmation', null)
+            ->where('targetVersion', null)
             ->where('confirmationHistory', null),
         );
+});
+
+it('should target the latest published release version', function () {
+    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
+    Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->subDay()]);
+    Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page->where('targetVersion', '3.6.2'));
 });
 
 it('should preview the top ranked active delegates awaiting confirmation', function () {

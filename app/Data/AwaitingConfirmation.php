@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use App\Http\Resources\AwaitingConfirmationDelegateResource;
+use App\Http\Resources\AdminDelegateResource;
 use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,9 +32,9 @@ readonly class AwaitingConfirmation implements JsonSerializable
         $awaiting = fn () => Delegate::query()->active()->notUpgradedTo($release);
 
         return new self(
-            delegates: $awaiting()->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
+            delegates: $awaiting()->with('user')->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
             total: $awaiting()->count(),
-            unclaimed: $awaiting()->whereNull('user_id')->count(),
+            unclaimed: $awaiting()->unclaimed()->count(),
         );
     }
 
@@ -44,7 +44,7 @@ readonly class AwaitingConfirmation implements JsonSerializable
     public function jsonSerialize(): array
     {
         return [
-            'delegates' => AwaitingConfirmationDelegateResource::collection($this->delegates)->resolve(),
+            'delegates' => AdminDelegateResource::collection($this->delegates)->resolve(),
             'total' => $this->total,
             'unclaimed' => $this->unclaimed,
         ];
