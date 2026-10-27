@@ -11,6 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::create('delegate_upgrades', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('delegate_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('release_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['delegate_id', 'release_id']);
+        });
+
         Schema::table('delegates', function (Blueprint $table) {
             $table->string('observed_version')->nullable()->after('notified_at');
             $table->timestamp('observed_at')->nullable()->after('observed_version');
@@ -25,5 +34,7 @@ return new class extends Migration
         Schema::table('delegates', function (Blueprint $table) {
             $table->dropColumn(['observed_version', 'observed_at']);
         });
+
+        Schema::dropIfExists('delegate_upgrades');
     }
 };
