@@ -1,5 +1,5 @@
 import { useForm, useHttp } from '@inertiajs/react';
-import type { ReactNode, SubmitEvent } from 'react';
+import type { ComponentProps, ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import CloseIcon from '@/../images/icons/close.svg?react';
@@ -37,6 +37,11 @@ type CreateReleasePanelProperties = {
     onPublished: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
+};
+
+type PreviewedRelease = {
+    release: ComponentProps<typeof ReleasePreviewDialog>['release'];
+    content: ReleasePreview;
 };
 
 type ReleaseFormData = {
@@ -185,7 +190,8 @@ export function CreateReleasePanel({
     const [milestones, setMilestones] = useState(availableMilestones);
     const [publishError, setPublishError] = useState<string>();
     const previewRequest = useHttp<Record<string, never>, ReleasePreview>();
-    const [releasePreview, setReleasePreview] = useState<ReleasePreview>();
+    const [previewedRelease, setPreviewedRelease] =
+        useState<PreviewedRelease>();
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     if (availableMilestones.length > 0 && availableMilestones !== milestones) {
@@ -237,6 +243,12 @@ export function CreateReleasePanel({
 
     function handlePreview(): void {
         let failureMessage = previewFailureMessage;
+        const release = {
+            version: form.data.version,
+            title: form.data.title,
+            type: form.data.type,
+            githubUrl: form.data.github_url,
+        };
 
         previewRequest.transform(() => form.data);
         previewRequest
@@ -253,7 +265,7 @@ export function CreateReleasePanel({
                     return;
                 }
 
-                setReleasePreview(result);
+                setPreviewedRelease({ release, content: result });
                 setIsPreviewOpen(true);
             })
             .catch(() => toast.error(failureMessage));
@@ -515,17 +527,12 @@ export function CreateReleasePanel({
                     </footer>
                 </form>
             </SheetContent>
-            {releasePreview !== undefined && (
+            {previewedRelease !== undefined && (
                 <ReleasePreviewDialog
                     open={isPreviewOpen}
                     onOpenChange={setIsPreviewOpen}
-                    release={{
-                        version: form.data.version,
-                        title: form.data.title,
-                        type: form.data.type,
-                        githubUrl: form.data.github_url,
-                    }}
-                    preview={releasePreview}
+                    release={previewedRelease.release}
+                    preview={previewedRelease.content}
                 />
             )}
         </Sheet>

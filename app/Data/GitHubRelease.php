@@ -51,6 +51,7 @@ readonly class GitHubRelease
         $patterns = [
             '/^#+\s*What\'s Changed\s*$/mi',
             '/^\*\*Full Changelog\*\*:?\s*\S*\s*$/mi',
+            '/^#+\s*New Contributors\s*$(\R+[*-] .*$)*/mi',
         ];
 
         return trim(preg_replace($patterns, '', $body) ?? $body);

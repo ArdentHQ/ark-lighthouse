@@ -124,3 +124,12 @@ it('should not look up the release on GitHub when the details are invalid', func
 
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.github.com'));
 });
+
+it('should accept milestone heights sent as strings', function () {
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.preview'), previewPayload(['milestone_heights' => ['30000800']]))
+        ->assertOk()
+        ->assertJsonPath('activation.height', 30_000_800);
+});

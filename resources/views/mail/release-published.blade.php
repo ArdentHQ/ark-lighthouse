@@ -102,12 +102,12 @@
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="button-table">
                             <tr>
                                 <td align="center" class="button-cell">
-                                    <a href="{{ $reviewUrl }}" class="button">{{ __('Review update') }}</a>
+                                    <a href="{{ $reviewUrl }}" target="_blank" class="button">{{ __('Review update') }}</a>
                                 </td>
                             </tr>
                         </table>
                         <p class="secondary-link">
-                            <a href="{{ $release->github_url }}">{{ __('View full release notes') }}&nbsp;<img src="{{ asset('images/mail/external-link.png') }}" width="12" height="12" alt=""></a>
+                            <a href="{{ $release->github_url }}" target="_blank">{{ __('View full release notes') }}&nbsp;<img src="{{ asset('images/mail/external-link.png') }}" width="12" height="12" alt=""></a>
                         </p>
                     </td>
                 </tr>
@@ -123,7 +123,7 @@
                     <td class="footer">
                         <p>
                             {{ __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) }}<br>
-                            <a href="{{ route('profile.edit') }}">{{ __('Manage notification preferences') }}</a>
+                            <a href="{{ route('profile.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
                         </p>
                     </td>
                 </tr>

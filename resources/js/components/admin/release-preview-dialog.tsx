@@ -144,7 +144,7 @@ function EmailPreview({ html }: EmailPreviewProperties) {
         <iframe
             title="Release email"
             srcDoc={html}
-            sandbox="allow-same-origin"
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             onLoad={handleLoad}
             style={{ height }}
             className="block min-h-96 w-full"
