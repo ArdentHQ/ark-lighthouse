@@ -3,6 +3,7 @@ import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
+import { releaseTypeLabels } from '@/lib/releases';
 import { cn } from '@/lib/utils';
 import type {
     MilestoneActivation,
@@ -61,7 +62,7 @@ function ReleaseTypeBadge({ type }: ReleaseTypeBadgeProperties) {
     if (type === 'regular') {
         return (
             <span className="rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold text-gray-700">
-                Regular release
+                {releaseTypeLabels.regular}
             </span>
         );
     }
@@ -72,7 +73,7 @@ function ReleaseTypeBadge({ type }: ReleaseTypeBadgeProperties) {
                 <StatusWarningIcon aria-hidden="true" className="size-3" />
             </span>
             <span className="rounded-r border-y border-r border-yellow-200 bg-gray-50 px-2 py-0.5">
-                Network upgrade
+                {releaseTypeLabels.network_upgrade}
             </span>
         </span>
     );

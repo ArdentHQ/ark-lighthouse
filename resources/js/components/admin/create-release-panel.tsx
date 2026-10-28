@@ -27,6 +27,7 @@ import {
     versionFromReleaseUrl,
 } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
+import { releaseTypeLabels } from '@/lib/releases';
 import { cn } from '@/lib/utils';
 import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 import { preview, store } from '@/routes/admin/releases';
@@ -395,7 +396,9 @@ export function CreateReleasePanel({
                                         <div className="flex flex-col gap-2 sm:flex-row">
                                             <ReleaseTypeOption
                                                 value="regular"
-                                                label="Regular release"
+                                                label={
+                                                    releaseTypeLabels.regular
+                                                }
                                                 checked={
                                                     form.data.type === 'regular'
                                                 }
@@ -405,7 +408,9 @@ export function CreateReleasePanel({
                                             />
                                             <ReleaseTypeOption
                                                 value="network_upgrade"
-                                                label="Network upgrade"
+                                                label={
+                                                    releaseTypeLabels.network_upgrade
+                                                }
                                                 checked={
                                                     form.data.type ===
                                                     'network_upgrade'
