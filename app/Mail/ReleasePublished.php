@@ -39,8 +39,8 @@ class ReleasePublished extends Mailable
     }
 
     /**
-     * Many email clients ignore stylesheets, so the HTML version is sent with
-     * its styles inlined. Only the mobile media queries stay in a <style> tag.
+     * Media queries can't be inlined and are dropped from the stylesheet, so
+     * they live in the template's <style> tag instead.
      */
     public function content(): Content
     {
