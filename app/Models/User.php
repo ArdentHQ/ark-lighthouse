@@ -25,6 +25,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $password
  * @property UserRole $role
  * @property Carbon|null $last_login_at
+ * @property bool $notify_milestone_reminders
+ * @property bool $notify_releases
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -46,6 +48,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'role' => UserRole::User->value,
+        'notify_milestone_reminders' => true,
+        'notify_releases' => true,
     ];
 
     /**
@@ -86,6 +90,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'role' => UserRole::class,
             'last_login_at' => 'datetime',
+            'notify_milestone_reminders' => 'boolean',
+            'notify_releases' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
