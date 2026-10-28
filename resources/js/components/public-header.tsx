@@ -19,6 +19,8 @@ import {
     overview as adminOverview,
     releases as adminReleases,
 } from '@/routes/admin';
+import { index as delegatesIndex } from '@/routes/delegates';
+import { edit as editProfile } from '@/routes/profile';
 
 type NavigationItem = {
     title: string;
@@ -34,13 +36,30 @@ const guestNavigationItems: NavigationItem[] = [
     { title: 'Delegates', href: home() },
 ];
 
+const userNavigationItems: NavigationItem[] = [
+    { title: 'Dashboard', href: dashboard() },
+    { title: 'Delegates', href: delegatesIndex() },
+    { title: 'Settings', href: editProfile() },
+];
+
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
     { title: 'Delegates', href: adminDelegates() },
     { title: 'Releases', href: adminReleases() },
 ];
 
-function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {
+function navigationItemsFor(
+    isAdmin: boolean,
+    isLoggedIn: boolean,
+): NavigationItem[] {
+    if (isAdmin) {
+        return adminNavigationItems;
+    }
+
+    return isLoggedIn ? userNavigationItems : guestNavigationItems;
+}
+
+function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
     const className =
         'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
 
@@ -101,9 +120,9 @@ export function PublicHeader() {
     const { isCurrentUrl } = useCurrentUrl();
 
     const isAdmin = auth.permissions.canAccessAdmin;
-    const navigationItems = isAdmin
-        ? adminNavigationItems
-        : guestNavigationItems;
+    const isLoggedIn = Boolean(auth.user);
+
+    const navigationItems = navigationItemsFor(isAdmin, isLoggedIn);
 
     const isOnDelegates = isCurrentUrl(home());
     const isOnLogin = isCurrentUrl(login());
@@ -128,10 +147,10 @@ export function PublicHeader() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden md:block">
-                    {isAdmin ? (
+                    {isLoggedIn ? (
                         <div className="flex items-center gap-2">
                             {navigationItems.map((item) => (
-                                <AdminNavigationItem
+                                <AccountNavigationItem
                                     key={item.title}
                                     item={item}
                                     isActive={isActive(item)}
@@ -190,7 +209,7 @@ export function PublicHeader() {
             </div>
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
-                {isAdmin ? (
+                {isLoggedIn ? (
                     <Link
                         href={logout()}
                         as="button"
@@ -212,16 +231,12 @@ export function PublicHeader() {
                                 'bg-gray-200 text-gray-500 hover:bg-gray-200',
                         )}
                     >
-                        {auth.user ? (
-                            <Link href={dashboard()}>Dashboard</Link>
-                        ) : (
-                            <Link
-                                href={login()}
-                                aria-current={isOnLogin ? 'page' : undefined}
-                            >
-                                Log In
-                            </Link>
-                        )}
+                        <Link
+                            href={login()}
+                            aria-current={isOnLogin ? 'page' : undefined}
+                        >
+                            Log In
+                        </Link>
                     </Button>
                 )}
             </div>
