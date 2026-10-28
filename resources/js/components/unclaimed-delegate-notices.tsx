@@ -41,12 +41,12 @@ function UnclaimedDelegateNoticeBanner({
     return (
         <div
             role="status"
-            className="flex items-center justify-between gap-2 bg-yellow-100 px-6 py-1.5 text-sm leading-5 font-medium text-yellow-900"
+            className="flex items-start justify-between gap-2 bg-yellow-100 px-6 py-1.5 text-sm leading-5 font-medium text-yellow-900"
         >
-            <p className="flex items-center gap-2">
+            <p className="flex items-start gap-2">
                 <StatusWarningIcon
                     aria-hidden="true"
-                    className="size-4 shrink-0"
+                    className="mt-0.5 size-4 shrink-0"
                 />
                 <span>
                     You resigned your delegate{' '}
@@ -58,7 +58,7 @@ function UnclaimedDelegateNoticeBanner({
                 type="button"
                 onClick={handleDismiss}
                 aria-label="Dismiss"
-                className="flex shrink-0 cursor-pointer rounded p-1 outline-none transition-default hover:bg-yellow-200 focus-visible:ring-3 focus-visible:ring-yellow-900/50"
+                className="-my-0.5 flex shrink-0 cursor-pointer rounded p-1 outline-none transition-default hover:bg-yellow-200 focus-visible:ring-3 focus-visible:ring-yellow-900/50"
             >
                 <DismissIcon aria-hidden="true" className="size-4" />
             </button>
