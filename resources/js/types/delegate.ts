@@ -11,6 +11,10 @@ export type Delegate = {
     is_claimed: boolean;
 };
 
+export type UserDelegate = Delegate & {
+    is_claimed_by_user: boolean;
+};
+
 export type AdminDelegate = Delegate & {
     is_notified: boolean;
     email: string | null;

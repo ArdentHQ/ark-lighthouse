@@ -1,0 +1,175 @@
+import { DelegateClaimAction } from '@/components/delegates/delegate-claim-action';
+import { DelegateClaimTableCard } from '@/components/delegates/delegate-claim-table-card';
+import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-table-head';
+import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
+import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
+import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegatesEmptyState } from '@/components/delegates/delegates-empty-state';
+import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
+import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
+import type { DelegatesQuickFilterOption } from '@/components/delegates/delegates-quick-filters';
+import { useDelegatesSearch } from '@/hooks/use-delegates-search';
+import { formatNumber } from '@/lib/utils';
+import type {
+    DelegateFilter,
+    DelegateStatus,
+    DelegateStatusCounts,
+    DelegatesQuery,
+    PaginatedResource,
+    SortDirection,
+    UserDelegate,
+} from '@/types';
+import { index as delegatesIndex } from '@/routes/delegates';
+
+type UserDelegatesTableProperties = {
+    delegates: PaginatedResource<UserDelegate>;
+    statusCounts: DelegateStatusCounts;
+    perPageOptions: number[];
+    direction: SortDirection;
+    search: string;
+    status: DelegateStatus | null;
+    filters: DelegateFilter[];
+};
+
+const filterOptions: DelegatesQuickFilterOption[] = [
+    { value: 'standby', label: 'Not forging' },
+    { value: 'unclaimed', label: 'Unclaimed' },
+];
+
+export function UserDelegatesTable({
+    delegates,
+    statusCounts,
+    perPageOptions,
+    direction,
+    search,
+    status,
+    filters,
+}: UserDelegatesTableProperties) {
+    const query: DelegatesQuery = {
+        per_page: delegates.meta.per_page,
+        direction,
+        search: search || undefined,
+        status: status ?? undefined,
+        filters: filters.length > 0 ? filters : undefined,
+    };
+
+    const searchState = useDelegatesSearch({
+        route: delegatesIndex,
+        query,
+        search,
+    });
+
+    const total = delegates.meta.total;
+    const isEmpty = delegates.data.length === 0;
+    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const hasFilters = status !== null || filters.length > 0;
+    const clearFiltersHref = delegatesIndex.url({
+        query: { ...query, status: undefined, filters: undefined },
+    });
+
+    const emptyState = (
+        <DelegatesEmptyState
+            search={search}
+            hasFilters={hasFilters}
+            clearFiltersHref={clearFiltersHref}
+            onClearSearch={searchState.handleClear}
+        />
+    );
+
+    return (
+        <div className="flex flex-col gap-4 md:gap-3">
+            <DelegatesFilterPanel
+                searchId="user-delegates-search"
+                searchState={searchState}
+                status={status}
+                statusCounts={statusCounts}
+                filterOptions={filterOptions}
+                filters={filters}
+                route={delegatesIndex}
+                query={query}
+            />
+
+            <section
+                aria-labelledby="user-delegates-heading"
+                className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white"
+            >
+                <h2
+                    id="user-delegates-heading"
+                    className="text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
+                >
+                    {search === '' && !hasFilters
+                        ? `All ${formatNumber(total)} ${delegatesLabel}`
+                        : `${formatNumber(total)} ${delegatesLabel} found`}
+                </h2>
+
+                <DelegateTable className="max-md:hidden">
+                    <DelegateClaimTableHead
+                        rankHeader={
+                            <DelegateRankHeader
+                                direction={direction}
+                                route={delegatesIndex}
+                                query={query}
+                                className="w-25.5"
+                            />
+                        }
+                    />
+                    <tbody>
+                        {isEmpty && (
+                            <tr>
+                                <td colSpan={6} className="px-6 py-6">
+                                    {emptyState}
+                                </td>
+                            </tr>
+                        )}
+                        {delegates.data.map((delegate) => (
+                            <DelegateClaimTableRow
+                                key={delegate.address}
+                                delegate={delegate}
+                                action={
+                                    <DelegateClaimAction
+                                        delegate={delegate}
+                                        isClaimedByUser={
+                                            delegate.is_claimed_by_user
+                                        }
+                                    />
+                                }
+                            />
+                        ))}
+                    </tbody>
+                </DelegateTable>
+
+                {isEmpty && (
+                    <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:hidden">
+                        {emptyState}
+                    </div>
+                )}
+
+                <ul className="flex flex-col gap-3 md:hidden">
+                    {delegates.data.map((delegate) => (
+                        <DelegateClaimTableCard
+                            key={delegate.address}
+                            delegate={delegate}
+                            action={
+                                <DelegateClaimAction
+                                    delegate={delegate}
+                                    isClaimedByUser={
+                                        delegate.is_claimed_by_user
+                                    }
+                                />
+                            }
+                        />
+                    ))}
+                </ul>
+
+                <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
+                    <DelegatesPagination
+                        delegates={delegates}
+                        perPageOptions={perPageOptions}
+                        route={delegatesIndex}
+                        query={query}
+                    />
+                </div>
+            </section>
+        </div>
+    );
+}
