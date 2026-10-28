@@ -25,7 +25,7 @@ class PreviewReleaseRequest extends FormRequest
     {
         return [
             'github_url' => ['required', 'url', 'max:255', 'regex:'.GitHubRelease::URL_PATTERN],
-            'version' => ['required', 'string', 'max:50'],
+            'version' => ['required', 'string', 'max:50', 'regex:/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/'],
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(ReleaseType::class)],
             'milestone_heights' => ['present', 'array'],
@@ -39,23 +39,47 @@ class PreviewReleaseRequest extends FormRequest
      */
     public function after(): array
     {
-        return [
-            function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                $this->gitHubRelease = GitHubRelease::fromUrl($this->string('github_url')->value());
-
-                if ($this->gitHubRelease === null) {
-                    $validator->errors()->add('github_url', __('This release could not be found on GitHub'));
-                }
-            },
-        ];
+        return [$this->validateGitHubRelease(...)];
     }
 
     public function gitHubRelease(): GitHubRelease
     {
         return $this->gitHubRelease ?? throw new LogicException('The GitHub release is only available after validation.');
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'github_url.regex' => __('Enter a GitHub release URL, e.g. https://github.com/org/repo/releases/tag/1.0.0'),
+            'version.regex' => __('Enter a version in the format X.Y.Z'),
+        ];
+    }
+
+    private function validateGitHubRelease(Validator $validator): void
+    {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+
+        $release = GitHubRelease::fromUrl($this->string('github_url')->value());
+
+        if ($release === null) {
+            $validator->errors()->add('github_url', __('This release could not be found on GitHub'));
+
+            return;
+        }
+
+        if ($release->version !== $this->string('version')->value()) {
+            $validator->errors()->add('version', __('Version does not match the GitHub release (:version)', ['version' => $release->version]));
+
+            return;
+        }
+
+        $this->gitHubRelease = $release;
     }
 }
