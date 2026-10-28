@@ -13,3 +13,16 @@ export type ReleaseStats = {
 };
 
 export type ReleaseType = 'regular' | 'network_upgrade';
+
+export type UpgradeDelegate = {
+    username: string;
+    rank: number | null;
+};
+
+export type ReleasePreview = {
+    notes: string;
+    changelog: string;
+    activation: MilestoneActivation | null;
+    delegates: UpgradeDelegate[];
+    email: string;
+};

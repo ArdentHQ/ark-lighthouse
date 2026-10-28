@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, useHttp } from '@inertiajs/react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -7,6 +7,7 @@ import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { ReleaseMilestoneField } from '@/components/admin/release-milestone-field';
 import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
+import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
 import { AuthInput } from '@/components/auth/auth-input';
 import { FieldHint } from '@/components/auth/field-hint';
 import InputError from '@/components/input-error';
@@ -27,8 +28,8 @@ import {
 } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { cn } from '@/lib/utils';
-import type { MilestoneActivation, ReleaseType } from '@/types';
-import { store } from '@/routes/admin/releases';
+import { preview, store } from '@/routes/admin/releases';
+import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 
 type CreateReleasePanelProperties = {
     open: boolean;
@@ -71,6 +72,9 @@ type ReleaseUrlStatusProperties = {
 
 const genericPublishError =
     'Something went wrong while publishing this release. Please try again.';
+
+const previewFailureMessage =
+    'The preview could not be loaded. Please try again.';
 
 const releaseTypeHints: Record<ReleaseType, string> = {
     regular: 'Standard release with no protocol activation requirement.',
@@ -180,6 +184,9 @@ export function CreateReleasePanel({
     // keep the last loaded ones to leave the selection visible.
     const [milestones, setMilestones] = useState(availableMilestones);
     const [publishError, setPublishError] = useState<string>();
+    const previewRequest = useHttp<Record<string, never>, ReleasePreview>();
+    const [releasePreview, setReleasePreview] = useState<ReleasePreview>();
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     if (availableMilestones.length > 0 && availableMilestones !== milestones) {
         setMilestones(availableMilestones);
@@ -208,11 +215,12 @@ export function CreateReleasePanel({
         form.data.title,
         form.data.notes,
     ].every((value) => value.trim() !== '');
-    const canPublish =
+    const isReadyToSend =
         isComplete &&
         releaseCheck.status === 'found' &&
-        releaseVersionMismatch === undefined &&
-        !form.processing;
+        releaseVersionMismatch === undefined;
+    const canPublish = isReadyToSend && !form.processing;
+    const canPreview = isReadyToSend && !previewRequest.processing;
 
     function handleReleaseUrlChange(url: string): void {
         const isVersionFollowingUrl =
@@ -225,6 +233,30 @@ export function CreateReleasePanel({
                 ? versionFromReleaseUrl(url)
                 : data.version,
         }));
+    }
+
+    function handlePreview(): void {
+        let failureMessage = previewFailureMessage;
+
+        previewRequest.transform(() => form.data);
+        previewRequest
+            .submit(preview(), {
+                onError: (errors) => {
+                    failureMessage =
+                        Object.values(errors)[0] ?? previewFailureMessage;
+                },
+            })
+            .then((result: ReleasePreview | undefined) => {
+                if (result === undefined) {
+                    toast.error(failureMessage);
+
+                    return;
+                }
+
+                setReleasePreview(result);
+                setIsPreviewOpen(true);
+            })
+            .catch(() => toast.error(failureMessage));
     }
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
@@ -459,20 +491,43 @@ export function CreateReleasePanel({
                             </div>
                         </div>
                     </div>
-                    <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
-                        <SheetClose asChild>
-                            <Button type="button" variant="secondary">
-                                Cancel
-                            </Button>
-                        </SheetClose>
-                        <Button type="submit" disabled={!canPublish}>
-                            {form.data.notify_delegates
-                                ? 'Publish & send'
-                                : 'Publish'}
+                    <footer className="flex h-17 shrink-0 items-center justify-between gap-2 border-t border-gray-300 px-6 py-4">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={!canPreview}
+                            onClick={handlePreview}
+                        >
+                            Preview
                         </Button>
+                        <div className="flex gap-2">
+                            <SheetClose asChild>
+                                <Button type="button" variant="secondary">
+                                    Cancel
+                                </Button>
+                            </SheetClose>
+                            <Button type="submit" disabled={!canPublish}>
+                                {form.data.notify_delegates
+                                    ? 'Publish & send'
+                                    : 'Publish'}
+                            </Button>
+                        </div>
                     </footer>
                 </form>
             </SheetContent>
+            {releasePreview !== undefined && (
+                <ReleasePreviewDialog
+                    open={isPreviewOpen}
+                    onOpenChange={setIsPreviewOpen}
+                    release={{
+                        version: form.data.version,
+                        title: form.data.title,
+                        type: form.data.type,
+                        githubUrl: form.data.github_url,
+                    }}
+                    preview={releasePreview}
+                />
+            )}
         </Sheet>
     );
 }
