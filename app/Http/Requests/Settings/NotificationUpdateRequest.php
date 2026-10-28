@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -16,9 +17,6 @@ class NotificationUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'notify_milestone_reminders' => ['required', 'boolean'],
-            'notify_releases' => ['required', 'boolean'],
-        ];
+        return array_fill_keys(User::NOTIFICATION_PREFERENCES, ['required', 'boolean']);
     }
 }

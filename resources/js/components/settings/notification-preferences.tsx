@@ -1,0 +1,194 @@
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
+import { showNotificationToast } from '@/components/notification-toast';
+import { cn } from '@/lib/utils';
+import type { NotificationPreferences } from '@/types';
+
+type NotificationPreference = keyof NotificationPreferences;
+
+type NotificationPreferencesProperties = {
+    preferences: NotificationPreferences;
+};
+
+type NotificationPreferenceRowProperties = {
+    id: string;
+    title: string;
+    description: string;
+    isEnabled: boolean;
+    isLocked?: boolean;
+    onToggle?: () => void;
+};
+
+const OPTIONAL_NOTIFICATIONS: {
+    preference: NotificationPreference;
+    title: string;
+    description: string;
+}[] = [
+    {
+        preference: 'notify_milestone_reminders',
+        title: 'Milestone Reminder',
+        description:
+            '24 hours before a milestone activates, send a reminder if any of your delegates is not on the required release yet',
+    },
+    {
+        preference: 'notify_releases',
+        title: 'Optional releases',
+        description:
+            'Patch and tooling releases you can install at your own pace.',
+    },
+    {
+        preference: 'notify_outdated_node',
+        title: 'Node falls behind the release',
+        description:
+            'One of your delegates is running an older version than the one you confirmed.',
+    },
+    {
+        preference: 'notify_missed_blocks',
+        title: 'Missed blocks',
+        description:
+            'Receive an alert when one of your validators misses a scheduled block.',
+    },
+];
+
+/**
+ * Notification switches that save as soon as they are flipped, reverting
+ * when the change can't be saved.
+ */
+export function NotificationPreferencesList({
+    preferences: savedPreferences,
+}: NotificationPreferencesProperties) {
+    const [preferences, setPreferences] = useState(savedPreferences);
+
+    const handleToggle = (preference: NotificationPreference) => {
+        const previousPreferences = preferences;
+        const nextPreferences = {
+            ...preferences,
+            [preference]: !preferences[preference],
+        };
+
+        const handleFailure = () => {
+            setPreferences(previousPreferences);
+            showNotificationToast({
+                title: "Couldn't save changes",
+                message:
+                    "Your notification settings weren't updated. Please try again.",
+                variant: 'error',
+            });
+
+            return false;
+        };
+
+        setPreferences(nextPreferences);
+
+        router.put(NotificationController.update(), nextPreferences, {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                showNotificationToast({
+                    title: 'Notification settings updated',
+                    message: 'Your notification preferences have been saved.',
+                    variant: 'success',
+                });
+            },
+            onError: handleFailure,
+            onHttpException: handleFailure,
+            onNetworkError: handleFailure,
+        });
+    };
+
+    return (
+        <div className="flex flex-col gap-1 p-2">
+            <NotificationPreferenceRow
+                id="notify_mandatory_releases"
+                title="Mandatory releases"
+                description="A new release that changes consensus or milestone behaviour."
+                isEnabled
+                isLocked
+            />
+            {OPTIONAL_NOTIFICATIONS.map(
+                ({ preference, title, description }) => (
+                    <NotificationPreferenceRow
+                        key={preference}
+                        id={preference}
+                        title={title}
+                        description={description}
+                        isEnabled={preferences[preference]}
+                        onToggle={() => handleToggle(preference)}
+                    />
+                ),
+            )}
+        </div>
+    );
+}
+
+function NotificationPreferenceRow({
+    id,
+    title,
+    description,
+    isEnabled,
+    isLocked = false,
+    onToggle,
+}: NotificationPreferenceRowProperties) {
+    return (
+        <label
+            htmlFor={id}
+            className={cn(
+                'flex items-start justify-between gap-2 rounded-lg border px-4 py-2 transition-default',
+                isEnabled
+                    ? 'border-blue-200 bg-gray-100'
+                    : 'border-gray-300 bg-white',
+                !isLocked && 'cursor-pointer',
+                !isLocked && isEnabled && 'hover:bg-blue-100',
+            )}
+        >
+            <span className="flex flex-col gap-0.5">
+                <span
+                    id={`${id}-title`}
+                    className={cn(
+                        'text-base leading-6 font-semibold',
+                        isEnabled ? 'text-blue-600' : 'text-gray-900',
+                    )}
+                >
+                    {title}
+                </span>
+                <span className="text-sm leading-5 text-gray-700">
+                    {description}
+                </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2 pt-0.5">
+                {isLocked && (
+                    <span className="text-xs leading-4 font-medium text-blue-300">
+                        Always on
+                    </span>
+                )}
+                <button
+                    id={id}
+                    type="button"
+                    role="switch"
+                    aria-checked={isEnabled}
+                    aria-labelledby={`${id}-title`}
+                    disabled={isLocked}
+                    onClick={onToggle}
+                    className={cn(
+                        'relative inline-flex h-5 w-8.5 shrink-0 cursor-pointer rounded-full outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
+                        isLocked
+                            ? 'bg-blue-200'
+                            : isEnabled
+                              ? 'bg-blue-600'
+                              : 'bg-gray-300',
+                    )}
+                >
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'absolute top-0.5 left-0.5 size-4 rounded-full transition-transform duration-200',
+                            isLocked ? 'bg-blue-100' : 'bg-white',
+                            isEnabled && 'translate-x-3.5',
+                        )}
+                    />
+                </button>
+            </span>
+        </label>
+    );
+}

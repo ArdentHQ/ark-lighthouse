@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
+
+it('redirects guests to the login page', function () {
+    $this->get(route('settings.edit'))
+        ->assertRedirect(route('login'));
+});
+
+it('enables milestone reminders and releases for new accounts', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('settings.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('settings/index')
+            ->where('notificationPreferences', [
+                'notify_releases' => true,
+                'notify_milestone_reminders' => true,
+                'notify_outdated_node' => false,
+                'notify_missed_blocks' => false,
+            ])
+            ->where('twoFactorEnabled', false),
+        );
+});
+
+it('shows whether two-factor authentication is enabled', function () {
+    $this->actingAs(User::factory()->withTwoFactor()->create())
+        ->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('twoFactorEnabled', true));
+});
+
+it('updates the optional notifications', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->from(route('settings.edit'))
+        ->put(route('notifications.update'), [
+            'notify_releases' => false,
+            'notify_milestone_reminders' => true,
+            'notify_outdated_node' => true,
+            'notify_missed_blocks' => false,
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('settings.edit'));
+
+    expect($user->refresh())
+        ->notify_releases->toBeFalse()
+        ->notify_milestone_reminders->toBeTrue()
+        ->notify_outdated_node->toBeTrue()
+        ->notify_missed_blocks->toBeFalse();
+});
+
+it('requires a choice for every optional notification', function () {
+    $this->actingAs(User::factory()->create())
+        ->put(route('notifications.update'), ['notify_releases' => 'maybe'])
+        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_outdated_node', 'notify_missed_blocks']);
+});

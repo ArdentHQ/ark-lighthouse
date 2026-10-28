@@ -16,6 +16,8 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->boolean('notify_milestone_reminders')->default(true);
             $table->boolean('notify_releases')->default(true);
+            $table->boolean('notify_outdated_node')->default(false);
+            $table->boolean('notify_missed_blocks')->default(false);
         });
     }
 
@@ -25,7 +27,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['notify_milestone_reminders', 'notify_releases']);
+            $table->dropColumn(['notify_milestone_reminders', 'notify_releases', 'notify_outdated_node', 'notify_missed_blocks']);
         });
     }
 };
