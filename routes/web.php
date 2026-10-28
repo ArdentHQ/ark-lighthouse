@@ -18,9 +18,11 @@ Route::controller(DelegateClaimController::class)
         Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
         Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
         Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
+        Route::put('email', 'updateEmail')->middleware(['auth', 'throttle:6,1'])->name('email');
+        Route::post('verification', 'resendVerification')->middleware(['auth', 'throttle:6,1'])->name('verification');
     });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware('auth')->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 });
 
