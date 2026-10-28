@@ -113,3 +113,14 @@ it('should reject a release that cannot be found on GitHub', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['github_url' => 'This release could not be found on GitHub']);
 });
+
+it('should not look up the release on GitHub when the details are invalid', function () {
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->postJson(route('admin.releases.preview'), previewPayload(['title' => '']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['title']);
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.github.com'));
+});
