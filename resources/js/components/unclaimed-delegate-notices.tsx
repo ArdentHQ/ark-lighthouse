@@ -1,8 +1,8 @@
 import { router, usePage } from '@inertiajs/react';
-import RemoveIcon from '@/../images/icons/remove.svg?react';
+import DismissIcon from '@/../images/icons/dismiss.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
-import type { UnclaimedDelegateNotice } from '@/types';
 import { destroy } from '@/routes/unclaimed-delegate-notices';
+import type { UnclaimedDelegateNotice } from '@/types';
 
 type UnclaimedDelegateNoticeBannerProperties = {
     notice: UnclaimedDelegateNotice;
@@ -60,9 +60,7 @@ function UnclaimedDelegateNoticeBanner({
                 aria-label="Dismiss"
                 className="flex shrink-0 cursor-pointer rounded p-1 outline-none transition-default hover:bg-yellow-200 focus-visible:ring-3 focus-visible:ring-yellow-900/50"
             >
-                <span className="flex size-4 items-center justify-center">
-                    <RemoveIcon aria-hidden="true" className="size-3" />
-                </span>
+                <DismissIcon aria-hidden="true" className="size-4" />
             </button>
         </div>
     );
