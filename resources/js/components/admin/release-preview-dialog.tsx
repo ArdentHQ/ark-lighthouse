@@ -71,14 +71,14 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
         <div className="flex flex-col gap-4 overflow-hidden pt-4 md:gap-6 md:p-4">
             <section
                 aria-hidden="true"
-                className="flex flex-col gap-0.5 px-6 opacity-40 md:px-0"
+                className="flex flex-col gap-0.5 px-6 md:px-0"
             >
                 <p className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                    <HighlightedText className="px-2.5 md:px-3">
+                    <HighlightedText muted className="px-2.5 md:px-3">
                         Dashboard
                     </HighlightedText>
                 </p>
-                <p className="text-sm leading-5 font-medium text-gray-700">
+                <p className="text-sm leading-5 font-medium text-gray-500">
                     Track releases, delegate updates, and upcoming milestones.
                 </p>
             </section>
@@ -195,10 +195,10 @@ export function ReleasePreviewDialog({
                             <div
                                 role="tabpanel"
                                 className={cn(
-                                    'overflow-hidden border-t border-gray-300 md:rounded-b-lg md:border',
+                                    'overflow-hidden border-gray-300 md:rounded-b-lg md:border',
                                     audience === 'email'
                                         ? 'bg-gray-100'
-                                        : 'bg-white',
+                                        : 'border-t bg-white',
                                 )}
                             >
                                 {audience === 'delegate' ? (
