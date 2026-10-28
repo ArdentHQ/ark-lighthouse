@@ -3,6 +3,7 @@
 use ArkEcosystem\Crypto\Identities\PrivateKey;
 use ArkEcosystem\Crypto\Utils\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -23,4 +24,33 @@ function signArkMessage(string $message, string $privateKey = 'c1d4e5f6a7b8c9d0e
         'publicKey' => $key->getPublicKey()->getHex(),
         'signature' => $key->sign(Hash::sha256($message))->getHex(),
     ];
+}
+
+/**
+ * Fake the GitHub API so any release tag lookup returns the given release.
+ */
+function fakeGitHubRelease(string $tag, ?string $name = null, string $body = ''): void
+{
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.github.com/repos/*/releases/tags/*' => Http::response([
+            'tag_name' => $tag,
+            'name' => $name ?? "Core {$tag}",
+            'body' => $body,
+        ]),
+    ]);
+}
+
+/**
+ * Fake the ARK API so the chain is at the given height and the past day of
+ * blocks took the given number of seconds per block.
+ */
+function fakeBlockRate(int $height = 30_000_000, int $forgedAt = 1_800_000_000, float $secondsPerBlock = 8.0): void
+{
+    Http::fake([
+        'api.ark.io/api/blocks/last' => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
+        'api.ark.io/api/blocks/'.($height - 10_800) => Http::response([
+            'data' => ['timestamp' => ['unix' => $forgedAt - (int) round(10_800 * $secondsPerBlock)]],
+        ]),
+    ]);
 }

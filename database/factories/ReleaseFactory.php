@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\ReleaseType;
 use App\Models\Release;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,8 +20,16 @@ class ReleaseFactory extends Factory
      */
     public function definition(): array
     {
+        $version = fake()->unique()->semver();
+
         return [
-            'version' => fake()->unique()->semver(),
+            'version' => $version,
+            'title' => "Core release v{$version}",
+            'github_url' => "https://github.com/ArkEcosystem/core/releases/tag/{$version}",
+            'type' => ReleaseType::Regular,
+            'notes' => fake()->paragraph(),
+            'changelog' => fake()->paragraph(),
+            'notify_delegates' => true,
             'published_at' => null,
         ];
     }

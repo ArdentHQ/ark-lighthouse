@@ -18,6 +18,14 @@ return [
         'api_url' => env('ARK_API_URL', 'https://api.ark.io/api'),
         'explorer_url' => env('ARK_EXPLORER_URL', 'https://live.arkscan.io'),
         'milestones_url' => env('ARK_MILESTONES_URL', 'https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json'),
+        'peer_sources' => array_values(array_filter(array_map(
+            trim(...),
+            explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
+        ))),
+    ],
+
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
     ],
 
     'postmark' => [

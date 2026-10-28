@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import CheckCircleIcon from '@/../images/icons/check-circle.svg?react';
 import CircleIcon from '@/../images/icons/circle.svg?react';
@@ -12,6 +13,8 @@ type NotificationProperties = {
     title: string;
     variant?: NotificationVariant;
     className?: string;
+    /** Shows a close button in the title bar. */
+    onDismiss?: () => void;
     children: ReactNode;
 };
 
@@ -55,6 +58,7 @@ export function Notification({
     title,
     variant = 'success',
     className,
+    onDismiss,
     children,
 }: NotificationProperties) {
     const classNames = VARIANT_CLASS_NAMES[variant];
@@ -77,7 +81,17 @@ export function Notification({
                 <span className="flex shrink-0 pt-0.5">
                     <NotificationIcon variant={variant} />
                 </span>
-                {title}
+                <span className="flex-1">{title}</span>
+                {onDismiss && (
+                    <button
+                        type="button"
+                        onClick={onDismiss}
+                        aria-label="Dismiss"
+                        className="flex shrink-0 cursor-pointer rounded outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:pt-0.5"
+                    >
+                        <X aria-hidden="true" className="size-4" />
+                    </button>
+                )}
             </p>
             <p className={cn('px-4 text-xs leading-4', classNames.body)}>
                 {children}
