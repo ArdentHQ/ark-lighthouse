@@ -1,7 +1,10 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import type { SyntheticEvent } from 'react';
+import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
 import CloseIcon from '@/../images/icons/close.svg?react';
+import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import UsersIcon from '@/../images/icons/users.svg?react';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import type { UpgradeBlockRelease } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
@@ -92,11 +95,15 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                 className="-mb-4 hidden h-24 gap-3 overflow-hidden text-gray-300 lg:flex"
             >
                 <div className="flex flex-1 flex-col rounded-t-xl border-x border-t border-gray-300">
-                    <p className="px-4 py-2 text-lg leading-7.5 font-semibold">
+                    <p className="flex items-center gap-2 px-4 py-2 text-lg leading-7.5 font-semibold">
+                        <UsersIcon className="size-5" />
                         My delegates
                     </p>
                     <div className="flex justify-between border-t border-gray-300 bg-gray-100 px-6 py-2 text-sm leading-5 font-semibold">
-                        <span>Rank</span>
+                        <span className="flex items-center gap-1">
+                            Rank
+                            <ArrowDownIcon className="size-3 rotate-180" />
+                        </span>
                         <span>Delegate</span>
                         <span>Status</span>
                         <span>Current version</span>
@@ -108,8 +115,12 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                         <span className="flex-1 rounded bg-white py-1">X</span>
                         <span className="flex-1 py-1">Blog</span>
                     </div>
-                    <p className="rounded-lg border border-gray-100 px-3 py-2 text-sm leading-5 font-semibold">
+                    <p className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-sm leading-5 font-semibold">
                         @arkecosystem
+                        <span className="flex items-center gap-2">
+                            Follow
+                            <ExternalLinkIcon className="size-3" />
+                        </span>
                     </p>
                 </div>
             </div>
