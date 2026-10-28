@@ -25,7 +25,8 @@ class ReleasePreviewController extends Controller
             'changelog' => $request->gitHubRelease()->changelog,
         ]);
 
-        $activation = $this->nearestActivation(array_map(intval(...), $request->validated('milestone_heights')));
+        $milestoneHeights = $request->validated('milestone_heights');
+        $activation = $this->nearestActivation($milestoneHeights);
 
         /** The admin previewing has no delegates of their own, so the top of the active set stands in. */
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();
@@ -34,6 +35,7 @@ class ReleasePreviewController extends Controller
             'notes' => $this->markdown($release->notes),
             'changelog' => $this->markdown($release->changelog),
             'activation' => $activation?->toArray(),
+            'isActivationUnavailable' => $milestoneHeights !== [] && $activation === null,
             'delegates' => $delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'rank' => $delegate->rank,
@@ -43,7 +45,7 @@ class ReleasePreviewController extends Controller
     }
 
     /**
-     * @param  array<int>  $heights
+     * @param  list<int>  $heights
      */
     private function nearestActivation(array $heights): ?MilestoneActivation
     {

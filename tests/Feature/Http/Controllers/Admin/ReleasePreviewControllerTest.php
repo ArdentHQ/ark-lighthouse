@@ -6,6 +6,7 @@ use App\Enums\ReleaseType;
 use App\Models\Delegate;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -62,7 +63,8 @@ it('should leave out the activation when no milestone is selected', function () 
     $this->actingAs(User::factory()->admin()->create())
         ->postJson(route('admin.releases.preview'), previewPayload())
         ->assertOk()
-        ->assertJsonPath('activation', null);
+        ->assertJsonPath('activation', null)
+        ->assertJsonPath('isActivationUnavailable', false);
 });
 
 it('should show the top active delegates as sample delegates', function () {
@@ -85,6 +87,18 @@ it('should show the top active delegates as sample delegates', function () {
     expect($response->json('email'))
         ->toContain('first', 'second', 'third')
         ->not->toContain('fourth');
+});
+
+it('should flag the activation as unavailable when the network cannot be reached', function () {
+    Http::swap(new Factory);
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->postJson(route('admin.releases.preview'), previewPayload(['milestone_heights' => [30_000_800]]))
+        ->assertOk()
+        ->assertJsonPath('activation', null)
+        ->assertJsonPath('isActivationUnavailable', true);
 });
 
 it('should render the release email', function () {
@@ -125,11 +139,11 @@ it('should not look up the release on GitHub when the details are invalid', func
     Http::assertNotSent(fn ($request) => str_contains($request->url(), 'api.github.com'));
 });
 
-it('should accept milestone heights sent as strings', function () {
+it('should reject milestone heights that are not integers', function () {
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post(route('admin.releases.preview'), previewPayload(['milestone_heights' => ['30000800']]))
-        ->assertOk()
-        ->assertJsonPath('activation.height', 30_000_800);
+        ->postJson(route('admin.releases.preview'), previewPayload(['milestone_heights' => ['30000800']]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['milestone_heights.0']);
 });

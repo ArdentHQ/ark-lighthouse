@@ -8,6 +8,7 @@ import UsersIcon from '@/../images/icons/users.svg?react';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import type { UpgradeBlockRelease } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
+import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -178,6 +179,17 @@ export function ReleasePreviewDialog({
                     </header>
                     <div className="min-h-0 flex-1 overflow-y-auto md:p-4">
                         <div className="mx-auto flex max-w-308.5 flex-col">
+                            {preview.isActivationUnavailable && (
+                                <Notification
+                                    variant="warning"
+                                    title="Activation not shown"
+                                    className="mx-6 mt-4 rounded-lg md:mx-0 md:mt-0 md:mb-4"
+                                >
+                                    Couldn't reach the network to estimate when
+                                    the milestone activates, so it's left out of
+                                    this preview.
+                                </Notification>
+                            )}
                             <div className="flex flex-col gap-3 px-6 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between md:rounded-t-lg md:border-x md:border-t md:border-gray-300 md:bg-gray-50 md:px-4 md:py-3">
                                 <div className="flex flex-col gap-0.5">
                                     <p className="text-base leading-6 font-semibold text-gray-900">

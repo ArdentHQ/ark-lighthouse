@@ -32,7 +32,7 @@ class StoreReleaseRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(ReleaseType::class)],
             'milestone_heights' => ['present', 'array'],
-            'milestone_heights.*' => ['integer', 'distinct', $this->availableMilestone(...)],
+            'milestone_heights.*' => ['integer:strict', 'distinct', $this->availableMilestone(...)],
             'notes' => ['required', 'string', 'max:10000'],
             'notify_delegates' => ['required', 'boolean'],
         ];

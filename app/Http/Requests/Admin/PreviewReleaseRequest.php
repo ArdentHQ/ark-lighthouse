@@ -29,7 +29,7 @@ class PreviewReleaseRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(ReleaseType::class)],
             'milestone_heights' => ['present', 'array'],
-            'milestone_heights.*' => ['integer'],
+            'milestone_heights.*' => ['integer:strict'],
             'notes' => ['required', 'string', 'max:10000'],
         ];
     }

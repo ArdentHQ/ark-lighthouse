@@ -23,6 +23,7 @@ export type ReleasePreview = {
     notes: string;
     changelog: string;
     activation: MilestoneActivation | null;
+    isActivationUnavailable: boolean;
     delegates: UpgradeDelegate[];
     email: string;
 };
