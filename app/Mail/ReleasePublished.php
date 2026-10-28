@@ -49,7 +49,7 @@ class ReleasePublished extends Mailable
         return new Content(
             text: 'mail.release-published-text',
             with: $data,
-            htmlString: (new CssToInlineStyles())->convert(
+            htmlString: (new CssToInlineStyles)->convert(
                 view('mail.release-published', $data)->render(),
                 File::get(resource_path('css/mail/release-published.css')),
             ),

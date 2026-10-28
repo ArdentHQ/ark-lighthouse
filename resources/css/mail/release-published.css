@@ -4,8 +4,18 @@ body {
     background-color: #f7fafb;
 }
 
-body, td, p, a, span {
-    font-family: Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+body,
+td,
+p,
+a,
+span {
+    font-family:
+        Inter,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Arial,
+        sans-serif;
 }
 
 p {
