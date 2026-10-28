@@ -9,20 +9,19 @@ use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-class DismissUnclaimedDelegateNoticeController extends Controller
+class DismissUnclaimedDelegatesNoticeController extends Controller
 {
     /**
-     * Hide the banner about a resigned delegate that was unclaimed from the account.
+     * Hide the banner about the resigned delegates that were unclaimed from the account.
      */
-    public function __invoke(Request $request, string $notice): RedirectResponse
+    public function __invoke(Request $request): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
 
         $user->unreadNotifications()
             ->where('type', DelegateUnclaimedAfterResigning::class)
-            ->findOrFail($notice)
-            ->markAsRead();
+            ->update(['read_at' => now()]);
 
         return back();
     }

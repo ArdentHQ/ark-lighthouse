@@ -47,14 +47,13 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'permissions' => UserPermissions::forRole($user?->role),
             ],
-            'unclaimedDelegateNotices' => fn (): array => $user === null ? [] : $user->unreadNotifications()
+            'unclaimedDelegates' => fn (): array => $user === null ? [] : $user->unreadNotifications()
                 ->where('type', DelegateUnclaimedAfterResigning::class)
                 ->oldest()
                 ->get()
-                ->map(fn (DatabaseNotification $notification): array => [
-                    'id' => $notification->id,
-                    'username' => $notification->data['username'],
-                ])
+                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'])
+                ->unique()
+                ->values()
                 ->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

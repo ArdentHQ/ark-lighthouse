@@ -1,6 +1,6 @@
 import { PublicFooter } from '@/components/public-footer';
 import { PublicHeader } from '@/components/public-header';
-import { UnclaimedDelegateNotices } from '@/components/unclaimed-delegate-notices';
+import { UnclaimedDelegatesNotice } from '@/components/unclaimed-delegates-notice';
 import { cn } from '@/lib/utils';
 
 export default function PublicLayout({
@@ -17,7 +17,7 @@ export default function PublicLayout({
     return (
         <div className="flex min-h-svh flex-col bg-white text-gray-900">
             <PublicHeader />
-            <UnclaimedDelegateNotices />
+            <UnclaimedDelegatesNotice />
             <main
                 className={cn(
                     'mx-auto w-full max-w-7xl flex-1 px-6 pb-6 md:px-10',
