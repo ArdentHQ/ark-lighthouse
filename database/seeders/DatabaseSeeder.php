@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Peer;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -19,6 +20,7 @@ class DatabaseSeeder extends Seeder
             DelegateSeeder::class,
             ReleaseSeeder::class,
             DelegateUpgradeSeeder::class,
+            PeerSeeder::class,
         ]);
     }
 }
