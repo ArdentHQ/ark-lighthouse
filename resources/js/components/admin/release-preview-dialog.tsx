@@ -1,6 +1,6 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
-import type { SyntheticEvent } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
 import CloseIcon from '@/../images/icons/close.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
@@ -42,6 +42,11 @@ type DelegatePreviewProperties = {
     preview: ReleasePreview;
 };
 
+type PreviewTabPanelProperties = {
+    isActive: boolean;
+    children: ReactNode;
+};
+
 type EmailPreviewProperties = {
     html: string;
 };
@@ -67,6 +72,18 @@ function PreviewAudienceTab({
         >
             {label}
         </button>
+    );
+}
+
+function PreviewTabPanel({ isActive, children }: PreviewTabPanelProperties) {
+    return (
+        <div
+            role="tabpanel"
+            inert={!isActive}
+            className={cn(!isActive && 'invisible absolute inset-x-0 top-0')}
+        >
+            {children}
+        </div>
     );
 }
 
@@ -219,15 +236,16 @@ export function ReleasePreviewDialog({
                                 </div>
                             </div>
                             <div
-                                role="tabpanel"
                                 className={cn(
-                                    'overflow-hidden border-gray-300 md:rounded-b-lg md:border',
+                                    'relative overflow-hidden border-gray-300 md:rounded-b-lg md:border',
                                     audience === 'email'
                                         ? 'bg-gray-100'
                                         : 'border-t bg-white',
                                 )}
                             >
-                                {audience === 'delegate' ? (
+                                <PreviewTabPanel
+                                    isActive={audience === 'delegate'}
+                                >
                                     <DelegatePreview
                                         release={{
                                             ...release,
@@ -236,9 +254,12 @@ export function ReleasePreviewDialog({
                                         }}
                                         preview={preview}
                                     />
-                                ) : (
+                                </PreviewTabPanel>
+                                <PreviewTabPanel
+                                    isActive={audience === 'email'}
+                                >
                                     <EmailPreview html={preview.email} />
-                                )}
+                                </PreviewTabPanel>
                             </div>
                         </div>
                     </div>
