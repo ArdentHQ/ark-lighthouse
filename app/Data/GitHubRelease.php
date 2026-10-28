@@ -46,11 +46,6 @@ readonly class GitHubRelease
         );
     }
 
-    /**
-     * GitHub's generated release notes open with a "What's Changed" heading
-     * and end with a "**Full Changelog**: <compare url>" line, neither of
-     * which says anything the upgrade block doesn't already show.
-     */
     private static function withoutGeneratedBoilerplate(string $body): string
     {
         $patterns = [
