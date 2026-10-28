@@ -43,9 +43,6 @@ type UpgradeBlockDelegateRowProperties = {
     delegate: UpgradeDelegate;
 };
 
-const markdownClassName =
-    'flex flex-col gap-2 [&_a]:font-semibold [&_a]:text-blue-600 [&_a]:underline [&_code]:rounded [&_code]:bg-gray-200 [&_code]:px-1 [&_h1,&_h2,&_h3,&_h4]:font-semibold [&_h1,&_h2,&_h3,&_h4]:text-gray-900 [&_li]:relative [&_li]:pl-3.5 [&_li]:before:absolute [&_li]:before:top-[7px] [&_li]:before:left-0 [&_li]:before:size-1.5 [&_li]:before:rounded-full [&_li]:before:bg-gray-500 [&_li]:before:content-[""] [&_ol]:flex [&_ol]:flex-col [&_ol]:gap-1 [&_strong]:font-semibold [&_strong]:text-gray-900 [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1';
-
 const dashedRuleClassName =
     'bg-[repeating-linear-gradient(to_right,var(--color-gray-300)_0_2px,transparent_2px_4px)] bg-size-[100%_1px] bg-top bg-no-repeat pt-2';
 
@@ -215,24 +212,21 @@ export function UpgradeBlock({
             </header>
             <div className="flex flex-col gap-0.5">
                 <ReleaseSummary release={release} activation={activation} />
-                <div className="flex flex-col gap-3 rounded-xs bg-white px-2 pt-2 pb-3 text-sm leading-5 sm:px-4">
+                <div className="flex flex-col gap-3 rounded-xs bg-white px-2 pt-2 pb-3 text-sm leading-5">
                     <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-3 py-2">
                         <p className="font-semibold text-gray-900">
                             From the core team:
                         </p>
                         <div
-                            className={cn(
-                                markdownClassName,
-                                'font-medium text-gray-700',
-                            )}
+                            className="markdown-content font-medium text-gray-700"
                             dangerouslySetInnerHTML={{
                                 __html: release.notesHtml,
                             }}
                         />
                     </div>
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-2 pl-3">
                         <div
-                            className={cn(markdownClassName, 'text-gray-700')}
+                            className="markdown-content text-gray-700"
                             dangerouslySetInnerHTML={{
                                 __html: release.changelogHtml,
                             }}
@@ -258,7 +252,7 @@ export function UpgradeBlock({
                 </div>
                 <div className="flex flex-col gap-3 rounded-t-xs rounded-b-lg bg-white px-4 py-3 sm:px-2">
                     <div className="flex flex-col gap-2">
-                        <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-2.75">
+                        <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
                             <span className="font-semibold">
                                 Mark your delegates as updated
                             </span>
