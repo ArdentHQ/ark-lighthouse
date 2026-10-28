@@ -1,10 +1,10 @@
 import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 import { edit } from '@/routes/notifications';
 
 type NotificationPreferences = {
