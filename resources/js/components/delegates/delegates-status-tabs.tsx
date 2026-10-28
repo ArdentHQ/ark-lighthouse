@@ -11,14 +11,15 @@ import type {
     DelegateStatus,
     DelegateStatusCounts,
     DelegatesQuery,
+    DelegatesRoute,
 } from '@/types';
-import { delegates as adminDelegates } from '@/routes/admin';
 
 type StatusTab = DelegateStatus | 'all';
 
-type AdminDelegatesStatusTabsProperties = {
+type DelegatesStatusTabsProperties = {
     status: DelegateStatus | null;
     statusCounts: DelegateStatusCounts;
+    route: DelegatesRoute;
     query: DelegatesQuery;
 };
 
@@ -26,6 +27,7 @@ type StatusTabLinkProperties = {
     tab: StatusTab;
     count: number;
     isActive: boolean;
+    route: DelegatesRoute;
     query: DelegatesQuery;
 };
 
@@ -38,22 +40,27 @@ const labels: Record<StatusTab, string> = {
     resigned: 'Resigned',
 };
 
-function statusUrl(tab: StatusTab, query: DelegatesQuery): string {
-    return adminDelegates.url({
+function statusUrl(
+    tab: StatusTab,
+    route: DelegatesRoute,
+    query: DelegatesQuery,
+): string {
+    return route.url({
         query: { ...query, status: tab === 'all' ? undefined : tab },
     });
 }
 
-export function AdminDelegatesStatusTabs({
+export function DelegatesStatusTabs({
     status,
     statusCounts,
+    route,
     query,
-}: AdminDelegatesStatusTabsProperties) {
+}: DelegatesStatusTabsProperties) {
     const activeTab: StatusTab = status ?? 'all';
 
     const handleValueChange = (value: string) => {
         router.get(
-            statusUrl(value as StatusTab, query),
+            statusUrl(value as StatusTab, route, query),
             {},
             { preserveState: true, preserveScroll: true },
         );
@@ -69,6 +76,7 @@ export function AdminDelegatesStatusTabs({
                                 tab={tab}
                                 count={statusCounts[tab]}
                                 isActive={tab === activeTab}
+                                route={route}
                                 query={query}
                             />
                         </li>
@@ -103,11 +111,12 @@ function StatusTabLink({
     tab,
     count,
     isActive,
+    route,
     query,
 }: StatusTabLinkProperties) {
     return (
         <Link
-            href={statusUrl(tab, query)}
+            href={statusUrl(tab, route, query)}
             preserveState
             preserveScroll
             aria-current={isActive ? 'page' : undefined}

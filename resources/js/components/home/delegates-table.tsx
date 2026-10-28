@@ -1,26 +1,14 @@
-import { Link } from '@inertiajs/react';
-import InfoIcon from '@/../images/icons/info.svg?react';
-import { delegateActionClassName } from '@/components/delegates/delegate-action-button';
-import { DelegateCard } from '@/components/delegates/delegate-card';
-import { DelegateCardField } from '@/components/delegates/delegate-card-field';
-import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateClaimAction } from '@/components/delegates/delegate-claim-action';
+import { DelegateClaimTableCard } from '@/components/delegates/delegate-claim-table-card';
+import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-table-head';
+import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
-import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
 import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
-import { DelegateAddress } from '@/components/home/delegate-address';
 import { DelegatesSearch } from '@/components/home/delegates-search';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { formatNumber, formatRank } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
-import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
@@ -29,26 +17,8 @@ type DelegatesTableProperties = {
     search: string;
 };
 
-type DelegatesTableHeaderProperties = {
-    perPage: number;
-    direction: SortDirection;
-    search: string;
-};
-
 type DelegatesEmptyStateProperties = {
     search: string;
-};
-
-type DelegatesTableRowProperties = {
-    delegate: Delegate;
-};
-
-type DelegatesTableCardProperties = {
-    delegate: Delegate;
-};
-
-type DelegateClaimButtonProperties = {
-    delegate: Delegate;
 };
 
 export function DelegatesTable({
@@ -83,10 +53,18 @@ export function DelegatesTable({
                 </h2>
 
                 <DelegateTable className="max-md:hidden">
-                    <DelegatesTableHeader
-                        perPage={delegates.meta.per_page}
-                        direction={direction}
-                        search={search}
+                    <DelegateClaimTableHead
+                        rankHeader={
+                            <DelegateRankHeader
+                                direction={direction}
+                                route={home}
+                                query={{
+                                    per_page: delegates.meta.per_page,
+                                    search: search || undefined,
+                                }}
+                                className="w-25.5"
+                            />
+                        }
                     />
                     <tbody>
                         {isEmpty && (
@@ -97,9 +75,12 @@ export function DelegatesTable({
                             </tr>
                         )}
                         {delegates.data.map((delegate) => (
-                            <DelegatesTableRow
+                            <DelegateClaimTableRow
                                 key={delegate.address}
                                 delegate={delegate}
+                                action={
+                                    <DelegateClaimAction delegate={delegate} />
+                                }
                             />
                         ))}
                     </tbody>
@@ -113,9 +94,10 @@ export function DelegatesTable({
 
                 <ul className="flex flex-col gap-3 md:hidden">
                     {delegates.data.map((delegate) => (
-                        <DelegatesTableCard
+                        <DelegateClaimTableCard
                             key={delegate.address}
                             delegate={delegate}
+                            action={<DelegateClaimAction delegate={delegate} />}
                         />
                     ))}
                 </ul>
@@ -133,132 +115,6 @@ export function DelegatesTable({
     );
 }
 
-function DelegatesTableHeader({
-    perPage,
-    direction,
-    search,
-}: DelegatesTableHeaderProperties) {
-    return (
-        <DelegateTableHead rowClassName="border-b">
-            <DelegateRankHeader
-                direction={direction}
-                route={home}
-                query={{ per_page: perPage, search: search || undefined }}
-                className="w-25.5"
-            />
-            <th scope="col" className="py-2 font-semibold lg:w-44">
-                Delegate
-            </th>
-            <th scope="col" className="w-36 py-2 font-semibold lg:w-40 xl:w-47">
-                Status
-            </th>
-            <th
-                scope="col"
-                className="w-62 py-2 font-semibold max-lg:hidden xl:w-82"
-            >
-                Address
-            </th>
-            <th scope="col" className="w-36 py-2 font-semibold lg:w-auto">
-                <span className="inline-flex items-center gap-2">
-                    Claim
-                    <Tooltip>
-                        <TooltipTrigger
-                            aria-label="About claim status"
-                            className="flex cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                        >
-                            <InfoIcon aria-hidden="true" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            Claimed delegates have proven ownership in ARK
-                            Lighthouse.
-                        </TooltipContent>
-                    </Tooltip>
-                </span>
-            </th>
-            <th
-                scope="col"
-                className="w-24 py-2 pr-6 text-right font-semibold lg:w-30"
-            >
-                Action
-            </th>
-        </DelegateTableHead>
-    );
-}
-
-function DelegatesTableRow({ delegate }: DelegatesTableRowProperties) {
-    return (
-        <tr className="group relative isolate">
-            <td className="py-3 pl-6 align-top text-gray-700">
-                <span
-                    aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100"
-                />
-                <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
-                {formatRank(delegate.rank)}
-            </td>
-            <td className="py-3 pr-4 align-top text-gray-900">
-                <span className="block truncate">{delegate.username}</span>
-                <DelegateAddress
-                    delegate={delegate}
-                    className="text-xs leading-4 text-gray-700 lg:hidden"
-                />
-            </td>
-            <td className="py-3 align-top">
-                <DelegateStatusBadge status={delegate.status} />
-            </td>
-            <td className="py-3 align-top text-gray-700 max-lg:hidden">
-                <DelegateAddress
-                    delegate={delegate}
-                    className="w-50 justify-between"
-                />
-            </td>
-            <td className="py-3 align-top">
-                <DelegateClaimBadge isClaimed={delegate.is_claimed} />
-            </td>
-            <td className="py-3 pr-6 text-right align-top">
-                <DelegateClaimButton delegate={delegate} />
-            </td>
-        </tr>
-    );
-}
-
-function DelegatesTableCard({ delegate }: DelegatesTableCardProperties) {
-    return (
-        <DelegateCard
-            title={
-                <span className="truncate text-gray-900">
-                    {delegate.rank !== null && (
-                        <>
-                            <span className="text-gray-700">
-                                {formatRank(delegate.rank)}.
-                            </span>{' '}
-                        </>
-                    )}
-                    {delegate.username}
-                </span>
-            }
-            action={<DelegateClaimButton delegate={delegate} />}
-        >
-            <dl className="flex flex-col gap-2 px-4 pt-2 pb-4 sm:flex-row sm:items-start sm:justify-between">
-                <DelegateCardField label="Address">
-                    <DelegateAddress
-                        delegate={delegate}
-                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:gap-6"
-                    />
-                </DelegateCardField>
-                <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
-                    <DelegateCardField label="Status">
-                        <DelegateStatusBadge status={delegate.status} />
-                    </DelegateCardField>
-                    <DelegateCardField label="Claim">
-                        <DelegateClaimBadge isClaimed={delegate.is_claimed} />
-                    </DelegateCardField>
-                </div>
-            </dl>
-        </DelegateCard>
-    );
-}
-
 function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
     return (
         <div className="flex flex-col items-center gap-0.5 text-center text-sm leading-5">
@@ -269,17 +125,5 @@ function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
                 </p>
             )}
         </div>
-    );
-}
-
-function DelegateClaimButton({ delegate }: DelegateClaimButtonProperties) {
-    return (
-        <Link
-            href={showDelegateClaim(delegate.username)}
-            aria-label={`Claim ${delegate.username}`}
-            className={delegateActionClassName}
-        >
-            Claim
-        </Link>
     );
 }

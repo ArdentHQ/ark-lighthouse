@@ -2,13 +2,12 @@ import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details'
 import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
 import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
 import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
-import { AdminDelegatesEmptyState } from '@/components/admin/admin-delegates-empty-state';
-import { AdminDelegatesQuickFilters } from '@/components/admin/admin-delegates-quick-filters';
-import { AdminDelegatesStatusTabs } from '@/components/admin/admin-delegates-status-tabs';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegatesEmptyState } from '@/components/delegates/delegates-empty-state';
+import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
 import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
-import { DelegatesSearchInput } from '@/components/delegates/delegates-search-input';
+import type { DelegatesQuickFilterOption } from '@/components/delegates/delegates-quick-filters';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { useDelegatesSearch } from '@/hooks/use-delegates-search';
 import { formatNumber } from '@/lib/utils';
@@ -33,6 +32,12 @@ type AdminDelegatesTableProperties = {
     filters: DelegateFilter[];
     targetVersion: string | null;
 };
+
+const filterOptions: DelegatesQuickFilterOption[] = [
+    { value: 'standby', label: 'Standby' },
+    { value: 'not_confirmed', label: 'Not confirmed' },
+    { value: 'unclaimed', label: 'Unclaimed' },
+];
 
 export function AdminDelegatesTable({
     delegates,
@@ -68,7 +73,7 @@ export function AdminDelegatesTable({
     });
 
     const emptyState = (
-        <AdminDelegatesEmptyState
+        <DelegatesEmptyState
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -78,32 +83,16 @@ export function AdminDelegatesTable({
 
     return (
         <div className="flex flex-col gap-4 md:gap-3">
-            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
-                <AdminDelegatesStatusTabs
-                    status={status}
-                    statusCounts={statusCounts}
-                    query={query}
-                />
-                <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-stretch md:gap-3 md:px-6 md:pt-3 md:pb-3 xl:flex-row xl:items-center xl:justify-between">
-                    <AdminDelegatesQuickFilters
-                        filters={filters}
-                        query={query}
-                    />
-                    <form
-                        role="search"
-                        onSubmit={searchState.handleSubmit}
-                        className="min-w-0 flex-1 xl:max-w-120"
-                    >
-                        <DelegatesSearchInput
-                            id="admin-delegates-search"
-                            searchState={searchState}
-                            placeholder="Search by delegate name or address..."
-                            className="h-9 border-gray-400"
-                            inputClassName="text-base leading-5"
-                        />
-                    </form>
-                </div>
-            </div>
+            <DelegatesFilterPanel
+                searchId="admin-delegates-search"
+                searchState={searchState}
+                status={status}
+                statusCounts={statusCounts}
+                filterOptions={filterOptions}
+                filters={filters}
+                route={adminDelegates}
+                query={query}
+            />
 
             <section
                 aria-labelledby="admin-delegates-heading"

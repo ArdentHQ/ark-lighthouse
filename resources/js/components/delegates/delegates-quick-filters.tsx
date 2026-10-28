@@ -8,16 +8,22 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { DelegateFilter, DelegatesQuery } from '@/types';
-import { delegates as adminDelegates } from '@/routes/admin';
+import type { DelegateFilter, DelegatesQuery, DelegatesRoute } from '@/types';
 
-type AdminDelegatesQuickFiltersProperties = {
+export type DelegatesQuickFilterOption = {
+    value: DelegateFilter;
+    label: string;
+};
+
+type DelegatesQuickFiltersProperties = {
+    options: DelegatesQuickFilterOption[];
     filters: DelegateFilter[];
+    route: DelegatesRoute;
     query: DelegatesQuery;
 };
 
 type QuickFilterChipProperties = {
-    filter: DelegateFilter;
+    option: DelegatesQuickFilterOption;
     isChecked: boolean;
     onToggle: (filter: DelegateFilter) => void;
 };
@@ -26,28 +32,18 @@ type QuickFilterCheckboxProperties = {
     isChecked: boolean;
 };
 
-const quickFilters: DelegateFilter[] = [
-    'standby',
-    'not_confirmed',
-    'unclaimed',
-];
-
-const labels: Record<DelegateFilter, string> = {
-    standby: 'Standby',
-    not_confirmed: 'Not confirmed',
-    unclaimed: 'Unclaimed',
-};
-
 const menuItemClassName =
     'cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:font-semibold data-[state=checked]:text-blue-600 [&>span:first-child]:hidden';
 
-export function AdminDelegatesQuickFilters({
+export function DelegatesQuickFilters({
+    options,
     filters,
+    route,
     query,
-}: AdminDelegatesQuickFiltersProperties) {
+}: DelegatesQuickFiltersProperties) {
     const visit = (nextFilters: DelegateFilter[]) => {
         router.get(
-            adminDelegates.url({
+            route.url({
                 query: {
                     ...query,
                     filters: nextFilters.length > 0 ? nextFilters : undefined,
@@ -76,11 +72,11 @@ export function AdminDelegatesQuickFilters({
                 <legend className="float-left mr-0 text-base leading-6 font-semibold whitespace-nowrap text-gray-700">
                     Quick filters:
                 </legend>
-                {quickFilters.map((filter) => (
+                {options.map((option) => (
                     <QuickFilterChip
-                        key={filter}
-                        filter={filter}
-                        isChecked={filters.includes(filter)}
+                        key={option.value}
+                        option={option}
+                        isChecked={filters.includes(option.value)}
                         onToggle={handleToggle}
                     />
                 ))}
@@ -105,18 +101,18 @@ export function AdminDelegatesQuickFilters({
                         All
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuSeparator className="-mx-1 my-1 bg-gray-300" />
-                    {quickFilters.map((filter) => (
+                    {options.map((option) => (
                         <DropdownMenuCheckboxItem
-                            key={filter}
-                            checked={filters.includes(filter)}
-                            onCheckedChange={() => handleToggle(filter)}
+                            key={option.value}
+                            checked={filters.includes(option.value)}
+                            onCheckedChange={() => handleToggle(option.value)}
                             onSelect={(event) => event.preventDefault()}
                             className={menuItemClassName}
                         >
                             <QuickFilterCheckbox
-                                isChecked={filters.includes(filter)}
+                                isChecked={filters.includes(option.value)}
                             />
-                            {labels[filter]}
+                            {option.label}
                         </DropdownMenuCheckboxItem>
                     ))}
                 </DropdownMenuContent>
@@ -126,7 +122,7 @@ export function AdminDelegatesQuickFilters({
 }
 
 function QuickFilterChip({
-    filter,
+    option,
     isChecked,
     onToggle,
 }: QuickFilterChipProperties) {
@@ -142,11 +138,11 @@ function QuickFilterChip({
             <input
                 type="checkbox"
                 checked={isChecked}
-                onChange={() => onToggle(filter)}
+                onChange={() => onToggle(option.value)}
                 className="sr-only"
             />
             <QuickFilterCheckbox isChecked={isChecked} />
-            {labels[filter]}
+            {option.label}
         </label>
     );
 }
