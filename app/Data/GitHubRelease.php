@@ -42,8 +42,23 @@ readonly class GitHubRelease
         return new self(
             version: preg_replace('/^v/', '', $release['tag_name']) ?? $release['tag_name'],
             name: $release['name'] ?? $release['tag_name'],
-            changelog: $release['body'] ?? '',
+            changelog: self::withoutGeneratedBoilerplate($release['body'] ?? ''),
         );
+    }
+
+    /**
+     * GitHub's generated release notes open with a "What's Changed" heading
+     * and end with a "**Full Changelog**: <compare url>" line, neither of
+     * which says anything the upgrade block doesn't already show.
+     */
+    private static function withoutGeneratedBoilerplate(string $body): string
+    {
+        $patterns = [
+            '/^#+\s*What\'s Changed\s*$/mi',
+            '/^\*\*Full Changelog\*\*:?\s*\S*\s*$/mi',
+        ];
+
+        return trim(preg_replace($patterns, '', $body) ?? $body);
     }
 
     /**
