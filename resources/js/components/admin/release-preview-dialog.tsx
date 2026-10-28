@@ -131,10 +131,13 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
 function EmailPreview({ html }: EmailPreviewProperties) {
     const [height, setHeight] = useState<number>();
 
-    function handleLoad(event: SyntheticEvent<HTMLIFrameElement>): void {
-        setHeight(
-            event.currentTarget.contentDocument?.documentElement.scrollHeight,
-        );
+    async function handleLoad(
+        event: SyntheticEvent<HTMLIFrameElement>,
+    ): Promise<void> {
+        const email = event.currentTarget.contentDocument;
+
+        await email?.fonts.ready;
+        setHeight(email?.documentElement.scrollHeight);
     }
 
     return (
