@@ -1,4 +1,4 @@
-import doubleCheckIcon from '@/../images/icons/double-check.svg';
+import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
 import { cn } from '@/lib/utils';
 
 type ClaimStepBarProperties = {
@@ -25,7 +25,7 @@ export function ClaimStepBar({
             )}
         >
             {isCompleted && (
-                <img src={doubleCheckIcon} alt="" width={16} height={16} />
+                <DoubleCheckIcon aria-hidden="true" className="size-4" />
             )}
             <span>Step {number}.</span>
             <span>{title}</span>

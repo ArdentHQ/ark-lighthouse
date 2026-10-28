@@ -7,10 +7,12 @@ namespace App\Http\Controllers;
 use App\Data\ClaimChallenge;
 use App\Data\SignedMessage;
 use App\Http\Requests\StoreDelegateClaimAccountRequest;
+use App\Http\Requests\UpdateDelegateClaimEmailRequest;
 use App\Http\Requests\VerifyDelegateClaimRequest;
 use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,13 @@ use Inertia\Response;
 
 class DelegateClaimController extends Controller
 {
+    /**
+     * Seconds the user waits before another verification email can be sent.
+     */
+    private const int RESEND_COOLDOWN_SECONDS = 60;
+
+    private const string VERIFICATION_SENT_AT_KEY = 'claim.verification_sent_at';
+
     /**
      * Show the claim flow for the delegate with its pending challenge.
      */
@@ -38,6 +47,7 @@ class DelegateClaimController extends Controller
                 'isVerified' => $challenge->isVerified(),
             ],
             'isClaimedByUser' => $request->user()?->delegates()->whereKey($delegate)->exists() ?? false,
+            'resendAvailableAt' => $this->resendAvailableAt($request)?->toIso8601String(),
         ]);
     }
 
@@ -116,5 +126,70 @@ class DelegateClaimController extends Controller
         $request->session()->regenerate();
 
         return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Move the claiming account to a new email address and send the verification link there.
+     * The link already sent stops working because it is signed for the previous address.
+     */
+    public function updateEmail(UpdateDelegateClaimEmailRequest $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+
+        $user->forceFill([
+            'email' => $request->string('email')->toString(),
+            'email_verified_at' => null,
+        ])->save();
+
+        $this->sendVerificationEmail($request, $user);
+
+        return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Send the claiming account another verification link, at most once per cooldown.
+     */
+    public function resendVerification(Request $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+        abort_if($this->resendAvailableAt($request) !== null, 429);
+
+        if (! $user->hasVerifiedEmail()) {
+            $this->sendVerificationEmail($request, $user);
+        }
+
+        return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Send the verification link and start the resend cooldown.
+     */
+    private function sendVerificationEmail(Request $request, User $user): void
+    {
+        $user->sendEmailVerificationNotification();
+
+        $request->session()->put(self::VERIFICATION_SENT_AT_KEY, now()->getTimestamp());
+    }
+
+    /**
+     * When another verification email can be sent, or null when it already can.
+     */
+    private function resendAvailableAt(Request $request): ?CarbonImmutable
+    {
+        $sentAt = $request->session()->get(self::VERIFICATION_SENT_AT_KEY);
+
+        if (! is_int($sentAt)) {
+            return null;
+        }
+
+        $availableAt = CarbonImmutable::createFromTimestamp($sentAt)->addSeconds(self::RESEND_COOLDOWN_SECONDS);
+
+        return $availableAt->isFuture() ? $availableAt : null;
     }
 }

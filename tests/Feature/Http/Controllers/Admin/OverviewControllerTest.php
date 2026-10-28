@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
+use App\Models\Peer;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -31,6 +32,7 @@ it('should show admins the empty state while no release is published', function 
             ->component('admin/overview')
             ->where('activeSet', null)
             ->where('awaitingConfirmation', null)
+            ->where('networkStats', null)
             ->where('targetVersion', null),
         );
 });
@@ -127,5 +129,44 @@ it('should report an empty active set before the active delegate count is synced
             ->where('activeSet.majorityThreshold', 0)
             ->where('activeSet.notConfirmed', 0)
             ->where('activeSet.unclaimed', 0),
+        );
+});
+
+it('should report the claimed active delegates and the peers on the latest release', function () {
+    Release::factory()->published()->create(['version' => '3.5.0', 'published_at' => now()->subMonth()]);
+    Release::factory()->published()->create(['version' => '3.6.2']);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
+
+    Delegate::factory()->claimed()->create(['rank' => 1]);
+    Delegate::factory()->claimed()->create(['rank' => 2]);
+    Delegate::factory()->create(['rank' => 3]);
+    Delegate::factory()->claimed()->create(['rank' => 4]);
+
+    Peer::factory()->count(3)->create(['version' => '3.6.2']);
+    Peer::factory()->count(2)->create(['version' => '3.5.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('networkStats', [
+                'activeTotal' => 3,
+                'claimedActive' => 2,
+                'peers' => 5,
+                'peersOnLatestVersion' => 3,
+                'latestVersion' => '3.6.2',
+            ]),
+        );
+});
+
+it('should report no peers before the peers are synced', function () {
+    Release::factory()->published()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('networkStats.peers', 0)
+            ->where('networkStats.peersOnLatestVersion', 0),
         );
 });

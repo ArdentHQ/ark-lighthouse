@@ -1,0 +1,103 @@
+import type { ReactNode } from 'react';
+import { Stat } from '@/components/stat';
+import { StatEmpty } from '@/components/stat-empty';
+import { StatList } from '@/components/stat-list';
+import { StatValue } from '@/components/stat-value';
+import { formatNumber, formatPercentage } from '@/lib/utils';
+import type { NetworkStats as NetworkStatsData } from '@/types';
+
+type NetworkStatsProperties = {
+    stats: NetworkStatsData;
+};
+
+type NetworkStatProperties = {
+    label: string;
+    value: ReactNode;
+    footer: ReactNode;
+};
+
+type NetworkPeersStatProperties = {
+    peers: number;
+};
+
+type PeersOnLatestVersionStatProperties = {
+    peers: number;
+    peersOnLatestVersion: number;
+    latestVersion: string;
+};
+
+function NetworkStat({ label, value, footer }: NetworkStatProperties) {
+    return (
+        <Stat label={label} value={value} footer={footer} expandsFrom="md" />
+    );
+}
+
+function NetworkPeersStat({ peers }: NetworkPeersStatProperties) {
+    if (peers === 0) {
+        return <StatEmpty label="Network peers" expandsFrom="md" />;
+    }
+
+    return (
+        <NetworkStat
+            label="Network peers"
+            value={formatNumber(peers)}
+            footer="reachable nodes"
+        />
+    );
+}
+
+function PeersOnLatestVersionStat({
+    peers,
+    peersOnLatestVersion,
+    latestVersion,
+}: PeersOnLatestVersionStatProperties) {
+    if (peers === 0) {
+        return <StatEmpty label="Peers on latest version" expandsFrom="md" />;
+    }
+
+    return (
+        <NetworkStat
+            label="Peers on latest version"
+            value={
+                <span className="flex items-center gap-1.5">
+                    <StatValue
+                        value={formatPercentage(
+                            peersOnLatestVersion / peers,
+                        ).slice(0, -1)}
+                        suffix="%"
+                    />
+                    <span className="rounded border border-green-100 bg-green-50 px-1.5 py-0.5 text-xs leading-4 font-semibold text-green-600">
+                        Core {latestVersion}
+                    </span>
+                </span>
+            }
+            footer={`${formatNumber(peersOnLatestVersion)} of ${formatNumber(peers)} peers`}
+        />
+    );
+}
+
+export function NetworkStats({ stats }: NetworkStatsProperties) {
+    const {
+        activeTotal,
+        claimedActive,
+        peers,
+        peersOnLatestVersion,
+        latestVersion,
+    } = stats;
+
+    return (
+        <StatList className="sm:grid-cols-3">
+            <NetworkStat
+                label="Claimed active delegates"
+                value={`${formatNumber(claimedActive)} of ${formatNumber(activeTotal)}`}
+                footer="in the active set"
+            />
+            <NetworkPeersStat peers={peers} />
+            <PeersOnLatestVersionStat
+                peers={peers}
+                peersOnLatestVersion={peersOnLatestVersion}
+                latestVersion={latestVersion}
+            />
+        </StatList>
+    );
+}
