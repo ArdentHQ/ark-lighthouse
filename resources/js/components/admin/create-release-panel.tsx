@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import type { ReactNode, SubmitEvent } from 'react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import CloseIcon from '@/../images/icons/close.svg?react';
 import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
@@ -10,6 +10,7 @@ import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
 import { AuthInput } from '@/components/auth/auth-input';
 import { FieldHint } from '@/components/auth/field-hint';
 import InputError from '@/components/input-error';
+import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -32,6 +33,7 @@ import { store } from '@/routes/admin/releases';
 type CreateReleasePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    onPublished: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
 };
@@ -66,6 +68,9 @@ type ReleaseFieldHintProperties = {
 type ReleaseUrlStatusProperties = {
     check: GitHubReleaseCheck;
 };
+
+const genericPublishError =
+    'Something went wrong while publishing this release. Please try again.';
 
 const releaseTypeHints: Record<ReleaseType, string> = {
     regular: 'Standard release with no protocol activation requirement.',
@@ -154,6 +159,7 @@ function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
 export function CreateReleasePanel({
     open,
     onOpenChange,
+    onPublished,
     verifiedDelegateCount,
     availableMilestones,
 }: CreateReleasePanelProperties) {
@@ -169,6 +175,15 @@ export function CreateReleasePanel({
         notes: '',
         notify_delegates: true,
     });
+
+    // A reload returns no milestones while the network is unreachable, so
+    // keep the last loaded ones to leave the selection visible.
+    const [milestones, setMilestones] = useState(availableMilestones);
+    const [publishError, setPublishError] = useState<string>();
+
+    if (availableMilestones.length > 0 && availableMilestones !== milestones) {
+        setMilestones(availableMilestones);
+    }
 
     const releaseCheck = useGitHubReleaseCheck(form.data.github_url);
     const releaseUrlError =
@@ -217,8 +232,21 @@ export function CreateReleasePanel({
 
         form.submit(store(), {
             preserveScroll: true,
+            onStart: () => setPublishError(undefined),
+            onError: (submitErrors) =>
+                setPublishError(Object.values(submitErrors)[0]),
+            onHttpException: () => {
+                setPublishError(genericPublishError);
+
+                return false;
+            },
+            onNetworkError: () => {
+                setPublishError(genericPublishError);
+
+                return false;
+            },
             onSuccess: () => {
-                form.reset();
+                onPublished();
                 onOpenChange(false);
                 toast.success('Release published');
             },
@@ -377,9 +405,9 @@ export function CreateReleasePanel({
                             </div>
                             <hr className="border-gray-300" />
                             <div className="flex flex-col gap-3 px-6">
-                                {availableMilestones.length > 0 && (
+                                {milestones.length > 0 && (
                                     <ReleaseMilestoneField
-                                        milestones={availableMilestones}
+                                        milestones={milestones}
                                         value={form.data.milestone_heights}
                                         onChange={(heights) =>
                                             form.setData(
@@ -416,6 +444,18 @@ export function CreateReleasePanel({
                                         }
                                     />
                                 </label>
+                                {publishError !== undefined && (
+                                    <Notification
+                                        variant="error"
+                                        title="Failed to publish release"
+                                        onDismiss={() =>
+                                            setPublishError(undefined)
+                                        }
+                                        className="rounded-lg"
+                                    >
+                                        {publishError}
+                                    </Notification>
+                                )}
                             </div>
                         </div>
                     </div>

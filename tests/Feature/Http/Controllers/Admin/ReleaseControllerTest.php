@@ -239,6 +239,20 @@ it('should reject a milestone that is not available', function (Closure $setUp) 
     }],
 ]);
 
+it('should ask to retry when milestones cannot be checked', function () {
+    Http::swap(new Factory);
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [30_000_800]]))
+        ->assertSessionHasErrors(['milestones' => "Couldn't reach the network to check milestones."])
+        ->assertSessionDoesntHaveErrors('milestone_heights.0');
+
+    expect(Release::query()->where('version', '3.6.2')->exists())->toBeFalse();
+});
+
 it('should reject the same milestone twice', function () {
     Milestone::factory()->create(['height' => 30_000_800]);
     fakeGitHubRelease('3.6.2');

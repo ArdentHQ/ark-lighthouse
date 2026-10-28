@@ -22,6 +22,7 @@ export default function AdminReleases({
     availableMilestones,
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
+    const [publishedCount, setPublishedCount] = useState(0);
 
     return (
         <>
@@ -51,12 +52,11 @@ export default function AdminReleases({
                 </div>
                 <ReleaseStats stats={stats} />
             </div>
-            {/* Remounting when the next milestone changes re-selects the new
-                nearest milestone after one is claimed by a published release. */}
             <CreateReleasePanel
-                key={availableMilestones[0]?.height ?? 'none'}
+                key={publishedCount}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
+                onPublished={() => setPublishedCount((count) => count + 1)}
                 verifiedDelegateCount={verifiedDelegateCount}
                 availableMilestones={availableMilestones}
             />
