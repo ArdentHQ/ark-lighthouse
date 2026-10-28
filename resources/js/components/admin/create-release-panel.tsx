@@ -28,8 +28,8 @@ import {
 } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { cn } from '@/lib/utils';
-import { preview, store } from '@/routes/admin/releases';
 import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
+import { preview, store } from '@/routes/admin/releases';
 
 type CreateReleasePanelProperties = {
     open: boolean;
