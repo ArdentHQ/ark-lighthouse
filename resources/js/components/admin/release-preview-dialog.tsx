@@ -55,7 +55,7 @@ function PreviewAudienceTab({
             aria-selected={selected}
             onClick={() => onSelect(audience)}
             className={cn(
-                'cursor-pointer rounded-lg px-3 py-1 text-base leading-6 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                'flex-1 cursor-pointer rounded-lg px-3 py-1 text-base leading-6 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
                 selected
                     ? 'bg-white text-gray-900'
                     : 'text-gray-700 hover:text-gray-900',
@@ -68,10 +68,10 @@ function PreviewAudienceTab({
 
 function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
     return (
-        <div className="flex flex-col gap-6 overflow-hidden p-4">
+        <div className="flex flex-col gap-4 overflow-hidden pt-4 md:gap-6 md:p-4">
             <section
                 aria-hidden="true"
-                className="flex flex-col gap-0.5 opacity-40"
+                className="flex flex-col gap-0.5 px-6 opacity-40 md:px-0"
             >
                 <p className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
                     <HighlightedText className="px-2.5 md:px-3">
@@ -89,7 +89,7 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
             />
             <div
                 aria-hidden="true"
-                className="-mb-4 flex h-24 gap-3 overflow-hidden text-gray-300"
+                className="-mb-4 hidden h-24 gap-3 overflow-hidden text-gray-300 lg:flex"
             >
                 <div className="flex flex-1 flex-col rounded-t-xl border-x border-t border-gray-300">
                     <p className="px-4 py-2 text-lg leading-7.5 font-semibold">
@@ -103,7 +103,7 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                         <span>Action</span>
                     </div>
                 </div>
-                <div className="hidden w-87 flex-col gap-3 rounded-t-xl border-x border-t border-gray-300 p-2 md:flex">
+                <div className="flex w-87 flex-col gap-3 rounded-t-xl border-x border-t border-gray-300 p-2">
                     <div className="flex gap-1 rounded-lg bg-gray-100 p-1 text-center text-sm leading-5 font-semibold">
                         <span className="flex-1 rounded bg-white py-1">X</span>
                         <span className="flex-1 py-1">Blog</span>
@@ -150,7 +150,7 @@ export function ReleasePreviewDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogPortal>
                 <DialogOverlay className="bg-gray-900/10 backdrop-blur-md" />
-                <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 sm:inset-6 sm:rounded-xl sm:border sm:border-gray-300">
+                <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-x-2 md:top-1/2 md:bottom-auto md:max-h-[calc(100%-3rem)] md:-translate-y-1/2 md:rounded-xl md:border md:border-gray-300 2xl:inset-x-6">
                     <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
                         <DialogTitle className="text-base leading-6 font-semibold text-gray-900">
                             Preview
@@ -162,9 +162,9 @@ export function ReleasePreviewDialog({
                             <span className="sr-only">Close</span>
                         </DialogClose>
                     </header>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+                    <div className="min-h-0 flex-1 overflow-y-auto md:p-4">
                         <div className="mx-auto flex max-w-308.5 flex-col">
-                            <div className="flex flex-col gap-3 rounded-t-lg border-x border-t border-gray-300 bg-gray-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-col gap-3 px-6 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between md:rounded-t-lg md:border-x md:border-t md:border-gray-300 md:bg-gray-50 md:px-4 md:py-3">
                                 <div className="flex flex-col gap-0.5">
                                     <p className="text-base leading-6 font-semibold text-gray-900">
                                         Preview as
@@ -176,7 +176,7 @@ export function ReleasePreviewDialog({
                                 </div>
                                 <div
                                     role="tablist"
-                                    className="flex w-fit gap-1 rounded-xl bg-gray-200 p-1"
+                                    className="flex shrink-0 gap-1 rounded-xl bg-gray-200 p-1"
                                 >
                                     <PreviewAudienceTab
                                         audience="delegate"
@@ -195,7 +195,7 @@ export function ReleasePreviewDialog({
                             <div
                                 role="tabpanel"
                                 className={cn(
-                                    'overflow-hidden rounded-b-lg border border-gray-300',
+                                    'overflow-hidden border-t border-gray-300 md:rounded-b-lg md:border',
                                     audience === 'email'
                                         ? 'bg-gray-100'
                                         : 'bg-white',
@@ -218,7 +218,11 @@ export function ReleasePreviewDialog({
                     </div>
                     <footer className="flex h-17 shrink-0 items-center justify-end border-t border-gray-300 px-6 py-4">
                         <DialogClose asChild>
-                            <Button type="button" variant="secondary">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="w-full sm:w-auto"
+                            >
                                 Close preview
                             </Button>
                         </DialogClose>
