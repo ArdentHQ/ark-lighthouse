@@ -20,6 +20,9 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="ARK_PEER_SOURCES" value="https://api.ark.io/api"/>
+        <env name="ARK_RELAY_LOG_DISK" value="local"/>
+        <env name="ARK_RELAY_LOG_PATH" value="core-logs/ark-mainnet-relay-current.log"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
