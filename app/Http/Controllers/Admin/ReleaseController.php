@@ -26,11 +26,6 @@ use Inertia\Response;
 
 class ReleaseController extends Controller
 {
-    /**
-     * Show the releases, narrowed down by status, quick filters, and a search
-     * term. Unknown statuses or filters are ignored, since they only come
-     * from the query string.
-     */
     public function index(Request $request): Response
     {
         $table = ReleaseTableQuery::fromRequest($request);

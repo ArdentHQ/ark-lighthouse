@@ -48,8 +48,6 @@ class Release extends Model
     }
 
     /**
-     * The delegates' confirmations that they upgraded to this release.
-     *
      * @return HasMany<DelegateUpgrade, $this>
      */
     public function upgrades(): HasMany
@@ -111,8 +109,6 @@ class Release extends Model
     }
 
     /**
-     * Match releases whose version or title contains the term, ignoring case.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -150,9 +146,6 @@ class Release extends Model
     }
 
     /**
-     * Count the delegates in the active set that confirmed upgrading, as
-     * `confirmed_count`.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -164,8 +157,6 @@ class Release extends Model
     }
 
     /**
-     * Match releases that satisfy any of the given quick filters.
-     *
      * @param  Builder<self>  $query
      * @param  list<ReleaseFilter>  $filters
      */
