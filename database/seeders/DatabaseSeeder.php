@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             MilestoneSeeder::class,
             ReleaseSeeder::class,
             DelegateUpgradeSeeder::class,
+            DelegateObservationSeeder::class,
             PeerSeeder::class,
         ]);
     }

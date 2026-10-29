@@ -8,6 +8,7 @@ use App\Data\ActiveSetConfirmations;
 use App\Data\AwaitingConfirmation;
 use App\Data\ConfirmationHistory;
 use App\Data\NetworkStats;
+use App\Data\ObservedVersions;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
 use Inertia\Inertia;
@@ -27,6 +28,7 @@ class OverviewController extends Controller
         return Inertia::render('admin/overview', [
             'activeSet' => $release ? ActiveSetConfirmations::current($release) : null,
             'awaitingConfirmation' => $release ? AwaitingConfirmation::current($release) : null,
+            'observed' => $release ? ObservedVersions::current($release) : null,
             'networkStats' => $release ? NetworkStats::current($release) : null,
             'targetVersion' => $release?->version,
             'confirmationHistory' => $release ? ConfirmationHistory::current($release) : null,

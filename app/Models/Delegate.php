@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Cache;
  * @property int|null $rank
  * @property bool $is_resigned
  * @property Carbon|null $notified_at
+ * @property string|null $observed_ip
+ * @property string|null $observed_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -214,6 +216,39 @@ class Delegate extends Model
     protected function notUpgradedTo(Builder $query, Release $release): void
     {
         $query->whereDoesntHave('upgrades', fn (Builder $query) => $query->whereBelongsTo($release));
+    }
+
+    /**
+     * Match delegates observed on-chain running the version.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function observedOn(Builder $query, string $version): void
+    {
+        $query->where('observed_version', $version);
+    }
+
+    /**
+     * Match delegates observed on-chain running any version other than the given one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function observedNotOn(Builder $query, string $version): void
+    {
+        $query->whereNotNull('observed_version')->where('observed_version', '!=', $version);
+    }
+
+    /**
+     * Match delegates whose version could not be observed on-chain.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function versionUnobserved(Builder $query): void
+    {
+        $query->whereNull('observed_version');
     }
 
     public function isClaimed(): bool

@@ -113,7 +113,7 @@ it('should expose the contact and activity details needed by the delegate panel'
         'email' => 'owner@example.com',
         'last_login_at' => now()->subDays(3),
     ]);
-    Delegate::factory()->claimed($owner)->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
+    Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
     Delegate::factory()->create(['rank' => 2]);
 
     $this->actingAs($this->admin)
@@ -122,9 +122,11 @@ it('should expose the contact and activity details needed by the delegate panel'
             ->where('delegates.data.0.email', 'owner@example.com')
             ->where('delegates.data.0.last_seen', '3 days ago')
             ->where('delegates.data.0.last_contacted', '2 days ago')
+            ->where('delegates.data.0.observed_version', '3.13.0')
             ->where('delegates.data.1.email', null)
             ->where('delegates.data.1.last_seen', null)
-            ->where('delegates.data.1.last_contacted', null),
+            ->where('delegates.data.1.last_contacted', null)
+            ->where('delegates.data.1.observed_version', null),
         );
 });
 
