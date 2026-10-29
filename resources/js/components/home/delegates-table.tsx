@@ -171,7 +171,7 @@ function DelegatesTableHeader({
                         >
                             <InfoIcon aria-hidden="true" />
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent className="max-w-sm">
                             Claimed delegates have proven ownership in ARK
                             Lighthouse.
                         </TooltipContent>
