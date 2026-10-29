@@ -102,7 +102,7 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
     return (
         <div className="flex flex-col gap-2 dashed-border-top pt-3">
             <div className="flex flex-col gap-1">
-                <p className="flex items-center gap-1 text-sm leading-5 font-medium text-gray-700">
+                <p className="flex items-center gap-1 text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
                     Confirmed:
                     <span className="font-semibold text-gray-900">
                         {formatNumber(release.confirmed)} /{' '}
@@ -114,23 +114,28 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                 <ConfirmationBar release={release} ratio={ratio} />
             </div>
             {remaining > 0 && (
-                <div className="flex flex-col gap-1 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <p className="flex items-center gap-2 font-medium text-yellow-900">
+                <div className="flex flex-col overflow-hidden rounded-lg border border-yellow-200 text-sm leading-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:bg-yellow-50 sm:px-3 sm:py-2">
+                    <p className="flex items-start gap-2 bg-yellow-100 px-3 py-2 text-xs leading-4 font-medium text-yellow-900 sm:items-center sm:bg-transparent sm:p-0 sm:text-sm sm:leading-5">
                         <WarningIcon
                             aria-hidden="true"
-                            className="size-3 shrink-0"
+                            className="mt-0.5 size-3 shrink-0 sm:mt-0"
                         />
                         {remaining === 1
                             ? '1 more confirmation needed before activation.'
                             : `${formatNumber(remaining)} more confirmations needed before activation.`}
                     </p>
-                    <a
-                        href="#"
-                        className="shrink-0 cursor-pointer self-start rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                    >
-                        Contact {formatNumber(unconfirmed)} unconfirmed{' '}
-                        {unconfirmed === 1 ? 'delegate' : 'delegates'}
-                    </a>
+                    <div className="border-t border-yellow-200 bg-yellow-50 px-3 pt-2 pb-3 text-center sm:shrink-0 sm:border-0 sm:bg-transparent sm:p-0">
+                        <a
+                            href="#"
+                            className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        >
+                            Contact {formatNumber(unconfirmed)} unconfirmed
+                            <span className="max-md:sr-only">
+                                {' '}
+                                {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                            </span>
+                        </a>
+                    </div>
                 </div>
             )}
         </div>
@@ -178,14 +183,16 @@ function ReleaseDetailRow({ label, children }: ReleaseDetailRowProperties) {
     return (
         <div className="flex items-center justify-between gap-4 not-first:dashed-border-top not-first:pt-2">
             <dt>{label}</dt>
-            <dd className="text-right text-gray-900">{children}</dd>
+            <dd className="text-right text-gray-700 sm:text-gray-900">
+                {children}
+            </dd>
         </div>
     );
 }
 
 function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
     return (
-        <dl className="flex flex-col gap-2 md:hidden">
+        <dl className="flex flex-col gap-2 text-xs leading-4 sm:text-sm sm:leading-5 md:hidden">
             <ReleaseDetailRow label="Height">
                 {release.activation_height === null ? (
                     <>
@@ -220,12 +227,14 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
             <div className="flex flex-col gap-3 px-4 py-3 md:px-6">
                 <div className="flex flex-col-reverse gap-3 sm:gap-1 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                        <h3 className="flex min-w-0 items-center gap-3 text-lg leading-7.5 font-semibold text-gray-900">
+                        <h3 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
                             <span className="shrink-0">{release.version}</span>
                             <Divider className="h-4" />
-                            <span className="truncate">{release.title}</span>
+                            <span className="min-w-0 sm:truncate">
+                                {release.title}
+                            </span>
                         </h3>
-                        <p className="truncate text-sm leading-5 text-gray-700">
+                        <p className="text-xs leading-4 text-gray-700 max-sm:line-clamp-2 sm:truncate sm:text-sm sm:leading-5">
                             {isDraft
                                 ? 'Draft update. Complete the details before publishing.'
                                 : release.summary}
@@ -240,7 +249,7 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
             </div>
             <div className="border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 md:px-6">
                 <ReleaseDetailRows release={release} />
-                <div className="flex items-center justify-between gap-4 max-md:hidden">
+                <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
                     <ReleaseActivation release={release} />
                     {release.published_at !== null && (
                         <span className="shrink-0">
