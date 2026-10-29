@@ -42,8 +42,19 @@ readonly class GitHubRelease
         return new self(
             version: preg_replace('/^v/', '', $release['tag_name']) ?? $release['tag_name'],
             name: $release['name'] ?? $release['tag_name'],
-            changelog: $release['body'] ?? '',
+            changelog: self::withoutGeneratedBoilerplate($release['body'] ?? ''),
         );
+    }
+
+    private static function withoutGeneratedBoilerplate(string $body): string
+    {
+        $patterns = [
+            '/^#+\s*What\'s Changed\s*$/mi',
+            '/^\*\*Full Changelog\*\*:?\s*\S*\s*$/mi',
+            '/^#+\s*New Contributors\s*$(\R+[*-] .*$)*/mi',
+        ];
+
+        return trim(preg_replace($patterns, '', $body) ?? $body);
     }
 
     /**
