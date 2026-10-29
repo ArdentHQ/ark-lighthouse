@@ -34,7 +34,7 @@ function Divider({ className }: DividerProperties) {
 function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     const isNetworkUpgrade = release.type === 'network_upgrade';
     const threshold =
-        release.required_confirmations === null || release.active_count === 0
+        release.active_count === 0
             ? null
             : Math.min(
                   release.required_confirmations / release.active_count,
@@ -50,16 +50,9 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
             aria-valuenow={release.confirmed}
             className="relative h-4 rounded-xs bg-gray-200 p-0.5"
         >
-            {threshold !== null && (
-                <span
-                    aria-hidden="true"
-                    className="absolute top-1 h-2 w-1 -translate-x-1/2 rounded-[1px] bg-blue-200"
-                    style={{ left: `${threshold * 100}%` }}
-                />
-            )}
             {release.confirmed > 0 && (
                 <div
-                    className="relative flex h-3 gap-0.5"
+                    className="flex h-3 gap-0.5"
                     style={{ width: `${ratio * 100}%` }}
                 >
                     <span
@@ -78,6 +71,13 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
                     />
                 </div>
             )}
+            {threshold !== null && (
+                <span
+                    aria-hidden="true"
+                    className="absolute top-1 h-2 w-1 -translate-x-1/2 rounded-[1px] bg-blue-200"
+                    style={{ left: `${threshold * 100}%` }}
+                />
+            )}
         </div>
     );
 }
@@ -88,9 +88,9 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
             ? 0
             : Math.min(release.confirmed / release.active_count, 1);
     const remaining =
-        release.required_confirmations === null
-            ? 0
-            : Math.max(0, release.required_confirmations - release.confirmed);
+        release.type === 'network_upgrade'
+            ? Math.max(0, release.required_confirmations - release.confirmed)
+            : 0;
     const unconfirmed = Math.max(0, release.active_count - release.confirmed);
 
     return (

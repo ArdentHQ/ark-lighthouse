@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Data\BlockRate;
-use App\Enums\ReleaseType;
 use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Http\Request;
@@ -22,7 +21,7 @@ class ReleaseResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @return array{id: int, version: string, title: string, type: string, status: string, summary: string, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int|null}
+     * @return array{id: int, version: string, title: string, type: string, status: string, summary: string, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
      */
     public function toArray(Request $request): array
     {
@@ -43,9 +42,7 @@ class ReleaseResource extends JsonResource
                 : BlockRate::current()?->estimateTimeOfHeight($activationHeight)->toIso8601String(),
             'confirmed' => $this->confirmed_count,
             'active_count' => $activeCount,
-            'required_confirmations' => $this->type === ReleaseType::NetworkUpgrade
-                ? intdiv(2 * $activeCount, 3) + 1
-                : null,
+            'required_confirmations' => intdiv(2 * $activeCount, 3) + 1,
         ];
     }
 

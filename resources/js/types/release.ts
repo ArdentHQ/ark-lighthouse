@@ -32,7 +32,7 @@ export type AdminRelease = {
     activates_at: string | null;
     confirmed: number;
     active_count: number;
-    required_confirmations: number | null;
+    required_confirmations: number;
 };
 
 export type UpgradeDelegate = {
