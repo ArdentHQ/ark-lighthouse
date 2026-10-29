@@ -241,7 +241,10 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                         </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-3">
-                        <ReleaseTypeBadge type={release.type} />
+                        <ReleaseTypeBadge
+                            type={release.type}
+                            isCompactOnMobile
+                        />
                         <ReleaseStatusBadge status={release.status} />
                     </div>
                 </div>

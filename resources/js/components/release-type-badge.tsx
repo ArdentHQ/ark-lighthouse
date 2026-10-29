@@ -6,6 +6,12 @@ import type { ReleaseType } from '@/types';
 
 type ReleaseTypeBadgeProperties = {
     type: ReleaseType;
+    isCompactOnMobile?: boolean;
+};
+
+const compactLabels: Record<ReleaseType, string> = {
+    network_upgrade: 'Upgrade',
+    regular: 'Regular',
 };
 
 const styles: Record<ReleaseType, { icon: string; label: string }> = {
@@ -19,7 +25,10 @@ const styles: Record<ReleaseType, { icon: string; label: string }> = {
     },
 };
 
-export function ReleaseTypeBadge({ type }: ReleaseTypeBadgeProperties) {
+export function ReleaseTypeBadge({
+    type,
+    isCompactOnMobile = false,
+}: ReleaseTypeBadgeProperties) {
     const Icon = type === 'network_upgrade' ? StatusWarningIcon : WrenchIcon;
 
     return (
@@ -38,7 +47,16 @@ export function ReleaseTypeBadge({ type }: ReleaseTypeBadgeProperties) {
                     styles[type].label,
                 )}
             >
-                {releaseTypeLabels[type]}
+                {isCompactOnMobile ? (
+                    <>
+                        <span className="sm:hidden">{compactLabels[type]}</span>
+                        <span className="max-sm:hidden">
+                            {releaseTypeLabels[type]}
+                        </span>
+                    </>
+                ) : (
+                    releaseTypeLabels[type]
+                )}
             </span>
         </span>
     );
