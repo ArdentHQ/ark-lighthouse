@@ -15,7 +15,7 @@ readonly class MilestoneActivation
 
     public static function estimate(int $height, BlockRate $blockRate): self
     {
-        return new self($height, $blockRate->estimateTimeOfHeight($height));
+        return new self($height, $blockRate->timeOfHeight($height));
     }
 
     /**
