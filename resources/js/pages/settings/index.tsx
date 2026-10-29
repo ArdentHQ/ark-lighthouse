@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
@@ -23,6 +23,8 @@ export default function Settings({
 }: SettingsProperties) {
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
+
+    setLayoutProps({ topSpacing: 'medium' });
 
     return (
         <>
