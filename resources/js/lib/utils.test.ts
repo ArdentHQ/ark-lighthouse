@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, expect, it } from 'vitest';
 import {
     cn,
     formatNumber,
@@ -7,56 +6,56 @@ import {
     formatRank,
     toUrl,
     truncateMiddle,
-} from './utils.ts';
+} from '@/lib/utils';
 
 describe('cn', () => {
     it('joins conditional classes and lets later tailwind classes win', () => {
-        assert.equal(cn('a', undefined, { c: true, d: false }), 'a c');
-        assert.equal(cn('px-2 text-sm', 'px-4'), 'text-sm px-4');
+        expect(cn('a', undefined, { c: true, d: false })).toBe('a c');
+        expect(cn('px-2 text-sm', 'px-4')).toBe('text-sm px-4');
     });
 });
 
 describe('toUrl', () => {
     it('returns string urls as they are', () => {
-        assert.equal(toUrl('/delegates'), '/delegates');
+        expect(toUrl('/delegates')).toBe('/delegates');
     });
 
     it('returns the url of a route definition', () => {
-        assert.equal(toUrl({ url: '/delegates', method: 'get' }), '/delegates');
+        expect(toUrl({ url: '/delegates', method: 'get' })).toBe('/delegates');
     });
 });
 
 describe('truncateMiddle', () => {
     it('keeps values that fit in both visible ends', () => {
-        assert.equal(truncateMiddle('abcdefgh', 4), 'abcdefgh');
+        expect(truncateMiddle('abcdefgh', 4)).toBe('abcdefgh');
     });
 
     it('keeps the given number of characters on each side of an ellipsis', () => {
-        assert.equal(truncateMiddle('abcdefghi', 4), 'abcd...fghi');
+        expect(truncateMiddle('abcdefghi', 4)).toBe('abcd...fghi');
     });
 });
 
 describe('formatNumber', () => {
     it('groups thousands with commas', () => {
-        assert.equal(formatNumber(1234567), '1,234,567');
-        assert.equal(formatNumber(0), '0');
+        expect(formatNumber(1234567)).toBe('1,234,567');
+        expect(formatNumber(0)).toBe('0');
     });
 });
 
 describe('formatPercentage', () => {
     it('formats a ratio as a percentage with at most one decimal', () => {
-        assert.equal(formatPercentage(0.1234), '12.3%');
-        assert.equal(formatPercentage(1), '100%');
-        assert.equal(formatPercentage(0), '0%');
+        expect(formatPercentage(0.1234)).toBe('12.3%');
+        expect(formatPercentage(1)).toBe('100%');
+        expect(formatPercentage(0)).toBe('0%');
     });
 });
 
 describe('formatRank', () => {
     it('formats the rank as a number', () => {
-        assert.equal(formatRank(1200), '1,200');
+        expect(formatRank(1200)).toBe('1,200');
     });
 
     it('shows a dash when there is no rank', () => {
-        assert.equal(formatRank(null), '-');
+        expect(formatRank(null)).toBe('-');
     });
 });
