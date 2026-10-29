@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use App\Data\UserPermissions;
+use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -45,6 +47,14 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'permissions' => UserPermissions::forRole($user?->role),
             ],
+            'unclaimedDelegates' => fn (): array => $user === null ? [] : $user->unreadNotifications()
+                ->where('type', DelegateUnclaimedAfterResigning::class)
+                ->oldest()
+                ->get()
+                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'])
+                ->unique()
+                ->values()
+                ->all(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
