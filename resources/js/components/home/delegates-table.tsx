@@ -18,9 +18,9 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { formatNumber, formatRank } from '@/lib/utils';
+import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
-import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;

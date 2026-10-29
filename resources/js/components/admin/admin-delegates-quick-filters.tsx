@@ -1,7 +1,7 @@
 import { router } from '@inertiajs/react';
 import { QuickFilters } from '@/components/quick-filters';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type { DelegateFilter, ListQuery } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type AdminDelegatesQuickFiltersProperties = {
     filters: DelegateFilter[];
