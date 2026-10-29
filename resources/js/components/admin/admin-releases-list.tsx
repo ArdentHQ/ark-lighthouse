@@ -159,13 +159,15 @@ export function AdminReleasesList({
                 </ul>
             )}
 
-            <Pagination
-                label="Releases pagination"
-                resource={releases}
-                perPageOptions={perPageOptions}
-                route={adminReleases}
-                query={query}
-            />
+            {releases.meta.last_page > 1 && (
+                <Pagination
+                    label="Releases pagination"
+                    resource={releases}
+                    perPageOptions={perPageOptions}
+                    route={adminReleases}
+                    query={query}
+                />
+            )}
         </div>
     );
 }
