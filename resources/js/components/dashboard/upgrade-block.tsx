@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
@@ -25,10 +26,6 @@ type UpgradeBlockProperties = {
     delegates: UpgradeDelegate[];
 };
 
-type DividerProperties = {
-    className?: string;
-};
-
 type ReleaseSummaryProperties = {
     release: UpgradeBlockRelease;
     activation: MilestoneActivation | null;
@@ -37,15 +34,6 @@ type ReleaseSummaryProperties = {
 type UpgradeBlockDelegateRowProperties = {
     delegate: UpgradeDelegate;
 };
-
-function Divider({ className }: DividerProperties) {
-    return (
-        <span
-            aria-hidden="true"
-            className={cn('w-px shrink-0 bg-gray-300', className)}
-        />
-    );
-}
 
 function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
     const [renderedAt] = useState(() => Date.now());
@@ -74,7 +62,7 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                                         activation.activatesAt,
                                     )}{' '}
                                     UTC
-                                    <Divider className="h-3" />
+                                    <Divider />
                                     {formatTimeUntil(
                                         activation.activatesAt,
                                         renderedAt,
@@ -114,9 +102,9 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                                     renderedAt,
                                 )}
                             </span>
-                            <Divider className="h-3" />
+                            <Divider />
                             Height {activation.height.toLocaleString('en-US')}
-                            <Divider className="h-3" />
+                            <Divider />
                             est. {formatActivationDate(
                                 activation.activatesAt,
                             )}{' '}
@@ -147,7 +135,7 @@ function UpgradeBlockDelegateRow({
                 </span>
                 {delegate.rank !== null && (
                     <span className="hidden items-center gap-2 text-gray-700 sm:flex">
-                        <Divider className="h-3" />#{delegate.rank}
+                        <Divider />#{delegate.rank}
                     </span>
                 )}
             </label>
@@ -172,7 +160,7 @@ export function UpgradeBlock({
                             ? "1 of your delegates hasn't been marked as updated"
                             : `${delegates.length} of your delegates haven't been marked as updated`}
                     </span>
-                    <Divider className="hidden h-3 bg-blue-200 md-lg:block" />
+                    <Divider className="hidden bg-blue-200 md-lg:block" />
                     <span className="font-medium text-gray-700">
                         Update each node, then mark it below.
                     </span>

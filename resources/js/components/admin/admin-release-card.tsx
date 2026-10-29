@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
+import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
@@ -23,19 +24,6 @@ type ReleaseDetailRowProperties = {
     label: string;
     children: ReactNode;
 };
-
-type DividerProperties = {
-    className?: string;
-};
-
-function Divider({ className }: DividerProperties) {
-    return (
-        <span
-            aria-hidden="true"
-            className={cn('h-3 w-px shrink-0 bg-gray-300', className)}
-        />
-    );
-}
 
 function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     const isNetworkUpgrade = release.type === 'network_upgrade';
@@ -227,13 +215,13 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
             <div className="flex flex-col gap-3 px-4 py-3 md:px-6">
                 <div className="flex flex-col-reverse gap-3 sm:gap-1 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                        <h3 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
+                        <h2 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
                             <span className="shrink-0">{release.version}</span>
                             <Divider className="h-4" />
                             <span className="min-w-0 sm:truncate">
                                 {release.title}
                             </span>
-                        </h3>
+                        </h2>
                         <p className="text-xs leading-4 text-gray-700 max-sm:line-clamp-2 sm:truncate sm:text-sm sm:leading-5">
                             {isDraft
                                 ? 'Draft update. Complete the details before publishing.'
