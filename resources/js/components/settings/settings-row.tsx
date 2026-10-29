@@ -8,7 +8,6 @@ type SettingsRowProperties = {
     description: ReactNode;
     badge?: { label: string; variant: SettingsRowBadgeVariant };
     action: ReactNode;
-    className?: string;
 };
 
 const BADGE_CLASS_NAMES: Record<SettingsRowBadgeVariant, string> = {
@@ -24,16 +23,10 @@ export function SettingsRow({
     description,
     badge,
     action,
-    className,
 }: SettingsRowProperties) {
     return (
-        <div
-            className={cn(
-                'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-40.5',
-                className,
-            )}
-        >
-            <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between md:gap-40.5">
+            <div className="flex flex-col gap-0.5 sm:max-w-85 md:max-w-none">
                 <p className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900">
                     {title}
                     {badge && (

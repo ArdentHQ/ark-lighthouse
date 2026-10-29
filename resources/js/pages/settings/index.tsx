@@ -116,7 +116,6 @@ export default function Settings({
                 >
                     <SettingsRow
                         title="Delete Account"
-                        className="sm:gap-12 md:gap-40.5"
                         description="Unclaims all your delegates and stops every email. This can't be undone."
                         action={
                             <Button
