@@ -32,8 +32,8 @@ export default function Settings({
 
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-4xl leading-13 font-semibold">
-                        <HighlightedText className="px-3">
+                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
+                        <HighlightedText className="px-2.5 md:px-3">
                             Settings
                         </HighlightedText>
                     </h1>
