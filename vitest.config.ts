@@ -14,11 +14,11 @@ export default defineConfig({
             provider: 'v8',
             reporter: ['text', 'html'],
             reportsDirectory: 'coverage',
-            exclude: [
-                'resources/js/actions/**',
-                'resources/js/routes/**',
-                'resources/js/wayfinder/**',
-            ],
+            include: ['resources/js/lib/**/*.ts'],
+            exclude: ['resources/js/**/*.test.ts'],
+            thresholds: {
+                100: true,
+            },
         },
     },
 });
