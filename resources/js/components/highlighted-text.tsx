@@ -4,19 +4,24 @@ type HighlightedTextProperties = React.ComponentPropsWithoutRef<'span'> & {
     markerClassName?: string;
     /** Smaller markers for headings around 20px, which the default ones overwhelm. */
     compact?: boolean;
+    muted?: boolean;
 };
 
 export function HighlightedText({
     className,
     markerClassName,
     compact = false,
+    muted = false,
     children,
     ...properties
 }: HighlightedTextProperties) {
+    const markerColor = muted ? 'bg-gray-500' : 'bg-blue-600';
+
     return (
         <span
             className={cn(
-                'relative isolate inline-block text-blue-800 [--highlight-height:0.73em]',
+                'relative isolate inline-block [--highlight-height:0.73em]',
+                muted ? 'text-gray-500' : 'text-blue-800',
                 className,
             )}
             {...properties}
@@ -24,7 +29,8 @@ export function HighlightedText({
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute inset-x-0.75 top-[0.4375em] -z-10 h-(--highlight-height) bg-blue-100',
+                    'absolute inset-x-0.75 top-[0.4375em] -z-10 h-(--highlight-height)',
+                    muted ? 'bg-gray-200' : 'bg-blue-100',
                     !compact && 'md:inset-x-1',
                     markerClassName,
                 )}
@@ -32,13 +38,15 @@ export function HighlightedText({
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute top-[0.4375em] left-0.5 h-(--highlight-height) w-0.5 rounded-full bg-blue-600',
+                    'absolute top-[0.4375em] left-0.5 h-(--highlight-height) w-0.5 rounded-full',
+                    markerColor,
                     !compact && 'md:left-0.75',
                 )}
             >
                 <span
                     className={cn(
-                        'absolute -bottom-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-blue-600',
+                        'absolute -bottom-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full',
+                        markerColor,
                         !compact && 'md:-bottom-1 md:size-2',
                     )}
                 />
@@ -46,13 +54,15 @@ export function HighlightedText({
             <span
                 aria-hidden="true"
                 className={cn(
-                    'absolute top-[0.4375em] right-0.5 h-(--highlight-height) w-0.5 rounded-full bg-blue-600',
+                    'absolute top-[0.4375em] right-0.5 h-(--highlight-height) w-0.5 rounded-full',
+                    markerColor,
                     !compact && 'md:right-0.75',
                 )}
             >
                 <span
                     className={cn(
-                        'absolute -top-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-blue-600',
+                        'absolute -top-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full',
+                        markerColor,
                         !compact && 'md:-top-1 md:size-2 lg:-top-1.25',
                     )}
                 />

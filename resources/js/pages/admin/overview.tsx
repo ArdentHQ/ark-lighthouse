@@ -14,17 +14,10 @@ import type {
     ObservedVersions,
 } from '@/types';
 
-// TODO: Remove these hardcoded counts once the versions observed on-chain are stored.
-const OBSERVED_COUNTS: Omit<ObservedVersions, 'version'> = {
-    observed: 34,
-    confirmedNotObserved: 9,
-    observedNotConfirmed: 2,
-    versionUnavailable: 6,
-};
-
 type UnpublishedOverviewProperties = {
     activeSet: null;
     awaitingConfirmation: null;
+    observed: null;
     networkStats: null;
     targetVersion: null;
     confirmationHistory: null;
@@ -37,6 +30,7 @@ type UnpublishedOverviewProperties = {
 type PublishedOverviewProperties = {
     activeSet?: ActiveSetConfirmations;
     awaitingConfirmation?: AwaitingConfirmation;
+    observed?: ObservedVersions;
     networkStats?: NetworkStatsData;
     targetVersion: string;
     confirmationHistory?: ConfirmationHistory;
@@ -74,6 +68,7 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
 function AdoptionOverview({
     activeSet,
     awaitingConfirmation,
+    observed,
     networkStats,
     targetVersion,
     confirmationHistory,
@@ -85,11 +80,7 @@ function AdoptionOverview({
                     <ActiveSetConfirmed confirmations={activeSet} />
                     <ObservedOnChain
                         version={targetVersion}
-                        counts={
-                            activeSet === undefined
-                                ? undefined
-                                : OBSERVED_COUNTS
-                        }
+                        counts={observed}
                     />
                 </div>
                 <hr className="-mx-6 border-gray-300 sm:hidden" />

@@ -1,0 +1,270 @@
+body {
+    margin: 0;
+    padding: 24px 16px;
+    background-color: #f7fafb;
+}
+
+body,
+td,
+p,
+a,
+span {
+    font-family:
+        Inter,
+        -apple-system,
+        'Segoe UI',
+        Roboto,
+        Arial,
+        sans-serif;
+}
+
+p {
+    margin: 0;
+}
+
+.preheader {
+    display: none;
+    max-height: 0;
+    overflow: hidden;
+    mso-hide: all;
+    font-size: 1px;
+    line-height: 1px;
+    color: #f7fafb;
+    opacity: 0;
+}
+
+.card {
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid #dbdee5;
+    border-radius: 12px;
+    border-collapse: separate;
+    background-color: #ffffff;
+}
+
+.header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #dbdee5;
+}
+
+.logo-cell {
+    padding-right: 12px;
+}
+
+.logo {
+    display: block;
+}
+
+.app-name {
+    font-size: 18px;
+    line-height: 30px;
+    font-weight: 700;
+    color: #212225;
+}
+
+.section {
+    padding: 12px 24px;
+}
+
+.section-divided {
+    border-top: 1px solid #dbdee5;
+}
+
+.release-section {
+    padding: 24px;
+}
+
+.hero {
+    display: block;
+    width: 100%;
+    max-width: 552px;
+    height: auto;
+}
+
+.badge-icon {
+    padding: 5px;
+    background-color: #ffe6b8;
+    border: 1px solid #ffd486;
+    border-radius: 4px 0 0 4px;
+}
+
+.badge-icon img {
+    display: block;
+}
+
+.badge-label {
+    padding: 3px 9px;
+    background-color: #fcfdfd;
+    border: 1px solid #dbdee5;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: #637282;
+}
+
+.badge-label-warning {
+    border-color: #ffd486;
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
+    color: #ec5c08;
+}
+
+.title {
+    margin: 8px 0 2px;
+    font-size: 20px;
+    line-height: 32px;
+    font-weight: 600;
+    color: #212225;
+}
+
+.title-divider {
+    padding: 0 12px;
+    color: #dbdee5;
+}
+
+.description {
+    font-size: 14px;
+    line-height: 20px;
+    color: #637282;
+}
+
+.list {
+    width: 100%;
+    border: 1px solid #dbdee5;
+    border-radius: 8px;
+    border-collapse: separate;
+}
+
+.details {
+    margin-top: 16px;
+}
+
+.list-cell {
+    padding: 8px 12px;
+}
+
+.list-cell-divided {
+    border-bottom: 1px solid #dbdee5;
+}
+
+.list-label {
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 20px;
+    color: #637282;
+}
+
+.list-value {
+    padding-left: 8px;
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #212225;
+}
+
+.mobile-only {
+    display: none;
+    mso-hide: all;
+}
+
+.delegates-label {
+    margin: 0 0 6px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: #637282;
+}
+
+.delegate-name {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #212225;
+}
+
+.status {
+    display: inline-block;
+    padding: 1px 8px;
+    background-color: #ffffff;
+    border: 1px solid #ffd486;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: #ec5c08;
+}
+
+.button-cell {
+    border-radius: 4px;
+    background-color: #007dff;
+}
+
+.button {
+    display: block;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.secondary-link {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.secondary-link a {
+    color: #007dff;
+    text-decoration: none;
+}
+
+.secondary-link img {
+    vertical-align: -1px;
+}
+
+.fallback-section {
+    padding: 12px 24px 24px;
+}
+
+.fallback {
+    padding: 12px 16px;
+    background-color: #eef3f5;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #637282;
+}
+
+.fallback-url {
+    font-weight: 500;
+    color: #212225;
+    word-break: break-all;
+}
+
+.footer {
+    padding: 12px 24px;
+    background-color: #dbdee5;
+    border-radius: 0 0 12px 12px;
+}
+
+.footer p {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #637282;
+}
+
+.footer a {
+    color: #007dff;
+    text-decoration: underline;
+}
+
+.button-table {
+    margin-top: 16px;
+}

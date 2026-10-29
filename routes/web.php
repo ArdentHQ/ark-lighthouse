@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
 use App\Http\Controllers\Admin\GitHubReleaseController as AdminGitHubReleaseController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
+use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
         Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
         Route::get('releases/github-release', AdminGitHubReleaseController::class)->name('releases.github-release');
+        Route::post('releases/preview', AdminReleasePreviewController::class)->name('releases.preview');
     });
 
 require __DIR__.'/settings.php';

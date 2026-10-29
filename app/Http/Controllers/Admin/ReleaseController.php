@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Data\BlockRate;
+use App\Data\MilestoneActivation;
 use App\Data\ReleaseStats;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
@@ -56,10 +57,7 @@ class ReleaseController extends Controller
         return array_values(Milestone::query()
             ->availableAbove($blockRate->height)
             ->pluck('height')
-            ->map(fn (int $height): array => [
-                'height' => $height,
-                'activatesAt' => $blockRate->estimateTimeOfHeight($height)->toIso8601String(),
-            ])
+            ->map(fn (int $height): array => MilestoneActivation::estimate($height, $blockRate)->toArray())
             ->all());
     }
 }
