@@ -311,6 +311,14 @@ it('should describe a release by its earliest milestone and its confirmations', 
         ]));
 });
 
+it('should decode special characters in the summary', function () {
+    Release::factory()->published()->create(['notes' => 'Fixes `a < b` & "quoted" names']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('releases.data.0.summary', 'Fixes a < b & "quoted" names'));
+});
+
 it('should give a regular release the same confirmation threshold', function () {
     Release::factory()->published()->create(['type' => ReleaseType::Regular]);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);

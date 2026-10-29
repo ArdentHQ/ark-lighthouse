@@ -52,6 +52,6 @@ class ReleaseResource extends JsonResource
     {
         $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes)), fn (string $line): bool => $line !== '') ?? '';
 
-        return trim(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])));
+        return trim(html_entity_decode(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])), ENT_QUOTES | ENT_HTML5));
     }
 }
