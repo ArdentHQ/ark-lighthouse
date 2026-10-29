@@ -50,7 +50,7 @@ export default function Settings({
                 <SettingsCard
                     title="Account & Security"
                     icon={ProtectionShieldIcon}
-                    className="flex flex-col gap-3 divide-y divide-gray-300 px-6 pt-3 pb-4 *:not-first:pt-3"
+                    className="flex flex-col gap-3 px-6 pt-3 pb-4 *:not-last:border-b *:not-last:border-gray-300 *:not-last:pb-3"
                 >
                     <SettingsRow
                         title="Email address"
