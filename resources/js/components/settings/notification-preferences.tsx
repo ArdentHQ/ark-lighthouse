@@ -1,9 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 import { showNotificationToast } from '@/components/notification-toast';
 import { cn } from '@/lib/utils';
 import type { NotificationPreferences } from '@/types';
+import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 
 type NotificationPreference = keyof NotificationPreferences;
 
