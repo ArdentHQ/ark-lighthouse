@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
+use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,10 @@ Route::controller(DelegateClaimController::class)
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
+
+Route::delete('unclaimed-delegates-notice', DismissUnclaimedDelegatesNoticeController::class)
+    ->middleware('auth')
+    ->name('unclaimed-delegates-notice.destroy');
 
 Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value])
     ->prefix('admin')
