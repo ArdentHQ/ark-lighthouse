@@ -112,24 +112,29 @@ class Release extends Model
     }
 
     /**
-     * Match published releases that every delegate in the active set has
-     * confirmed. With no active set yet, no release counts as confirmed.
+     * Match published releases confirmed by as many active delegates as the
+     * active set holds, so a match always reads as fully confirmed on its
+     * card even while the delegate sync is incomplete. With no active set
+     * yet, no release counts as confirmed.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function allConfirmed(Builder $query): void
     {
-        if (Delegate::activeCount() === 0) {
+        $activeCount = Delegate::activeCount();
+
+        if ($activeCount === 0) {
             $query->whereRaw('1 = 0');
 
             return;
         }
 
-        $query->published()->whereNotExists(
-            Delegate::query()
-                ->active()
-                ->whereDoesntHave('upgrades', fn (Builder $upgrades) => $upgrades->whereColumn('delegate_upgrades.release_id', 'releases.id')),
+        $query->published()->whereHas(
+            'upgrades',
+            fn (Builder $upgrades) => $upgrades->whereIn('delegate_id', Delegate::query()->active()->select('id')),
+            '>=',
+            $activeCount,
         );
     }
 

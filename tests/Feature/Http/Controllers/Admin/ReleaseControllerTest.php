@@ -371,6 +371,16 @@ it('should list the releases matching any of the quick filters', function () {
         );
 });
 
+it('should not treat a release as all confirmed while active delegates are missing', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+    $release = Release::factory()->published()->create();
+    Delegate::factory()->create(['rank' => 1])->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['filters' => ['all_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page->has('releases.data', 0));
+});
+
 it('should list regular releases', function () {
     Release::factory()->published()->create(['type' => ReleaseType::NetworkUpgrade]);
     $regular = Release::factory()->published()->create(['type' => ReleaseType::Regular]);
