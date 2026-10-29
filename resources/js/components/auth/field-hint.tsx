@@ -1,7 +1,10 @@
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { TooltipContent } from '@/components/ui/tooltip';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 type FieldHintProperties = {
@@ -22,11 +25,8 @@ export function FieldHint({
     const [isHovered, setIsHovered] = useState(false);
 
     return (
-        <TooltipPrimitive.Root
-            open={isHovered || isFieldFocused}
-            onOpenChange={setIsHovered}
-        >
-            <TooltipPrimitive.Trigger asChild>
+        <Tooltip open={isHovered || isFieldFocused} onOpenChange={setIsHovered}>
+            <TooltipTrigger asChild>
                 <span
                     aria-hidden="true"
                     className={cn(
@@ -36,13 +36,13 @@ export function FieldHint({
                 >
                     {icon}
                 </span>
-            </TooltipPrimitive.Trigger>
+            </TooltipTrigger>
             <TooltipContent
                 side="top"
                 className={cn('wrap-anywhere', contentClassName)}
             >
                 {message}
             </TooltipContent>
-        </TooltipPrimitive.Root>
+        </Tooltip>
     );
 }
