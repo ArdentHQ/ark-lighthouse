@@ -86,10 +86,10 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                     >
                         <InfoOutlineIcon
                             aria-hidden="true"
-                            className="size-3 text-gray-500"
+                            className="size-3 text-blue-gray-500"
                         />
                     </TooltipTrigger>
-                    <TooltipContent>
+                    <TooltipContent className="max-w-84">
                         Version data is estimated from recent block activity and
                         may not be available for every delegate.
                     </TooltipContent>

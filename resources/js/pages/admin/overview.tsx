@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
+import { ConfirmationsSincePublication } from '@/components/admin/confirmations-since-publication';
 import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
 import { NetworkStats } from '@/components/admin/network-stats';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
@@ -8,6 +9,7 @@ import { HighlightedText } from '@/components/highlighted-text';
 import type {
     ActiveSetConfirmations,
     AwaitingConfirmation,
+    ConfirmationHistory,
     NetworkStats as NetworkStatsData,
     ObservedVersions,
 } from '@/types';
@@ -25,6 +27,7 @@ type AdminOverviewProperties = {
     awaitingConfirmation: AwaitingConfirmation | null;
     networkStats: NetworkStatsData | null;
     targetVersion: string | null;
+    confirmationHistory: ConfirmationHistory | null;
 };
 
 export default function AdminOverview({
@@ -32,12 +35,14 @@ export default function AdminOverview({
     awaitingConfirmation,
     networkStats,
     targetVersion,
+    confirmationHistory,
 }: AdminOverviewProperties) {
     const hasPublishedRelease =
         targetVersion !== null &&
         activeSet !== null &&
         awaitingConfirmation !== null &&
-        networkStats !== null;
+        networkStats !== null &&
+        confirmationHistory !== null;
 
     return (
         <>
@@ -74,6 +79,11 @@ export default function AdminOverview({
                         </div>
                         <hr className="-mx-6 border-gray-300 sm:hidden" />
                         <NetworkStats stats={networkStats} />
+                        <ConfirmationsSincePublication
+                            history={confirmationHistory}
+                            activeTotal={activeSet.activeTotal}
+                            majorityThreshold={activeSet.majorityThreshold}
+                        />
                     </div>
                 ) : (
                     <AdoptionEmptyState />

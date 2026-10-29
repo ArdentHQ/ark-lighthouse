@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
+use App\Models\Milestone;
 use App\Models\Peer;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('should redirect guests to the login page', function () {
@@ -33,7 +35,8 @@ it('should show admins the empty state while no release is published', function 
             ->where('activeSet', null)
             ->where('awaitingConfirmation', null)
             ->where('networkStats', null)
-            ->where('targetVersion', null),
+            ->where('targetVersion', null)
+            ->where('confirmationHistory', null),
         );
 });
 
@@ -168,5 +171,83 @@ it('should report no peers before the peers are synced', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('networkStats.peers', 0)
             ->where('networkStats.peersOnLatestVersion', 0),
+        );
+});
+
+it('should report the running total of active set confirmations for each day since publication', function () {
+    $this->travelTo(now()->setDate(2026, 9, 5)->setTime(12, 0));
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
+
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->setDate(2026, 9, 2)->setTime(18, 0)]);
+    $confirmedAt = fn (string $createdAt) => DelegateUpgrade::factory()->for($release, 'release')->state(['created_at' => $createdAt]);
+
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 01:00:00'), 'upgrades')->create(['rank' => 1]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 23:59:59'), 'upgrades')->create(['rank' => 2]);
+    Delegate::factory()->claimed()->create(['rank' => 3]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 10:00:00'), 'upgrades')->create(['rank' => 4]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory', [
+                'version' => '3.6.2',
+                'today' => '2026-09-05',
+                'days' => [
+                    ['date' => '2026-09-02', 'confirmed' => 0],
+                    ['date' => '2026-09-03', 'confirmed' => 2],
+                    ['date' => '2026-09-04', 'confirmed' => 2],
+                    ['date' => '2026-09-05', 'confirmed' => 2],
+                ],
+                'estimatedActivation' => null,
+            ]),
+        );
+});
+
+it('should end the confirmation history on the day the whole active set confirmed', function () {
+    $this->travelTo(now()->setDate(2026, 9, 10)->setTime(12, 0));
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+
+    $release = Release::factory()->published()->create(['published_at' => now()->setDate(2026, 9, 2)->setTime(9, 0)]);
+    $confirmedAt = fn (string $createdAt) => DelegateUpgrade::factory()->for($release, 'release')->state(['created_at' => $createdAt]);
+
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-02 10:00:00'), 'upgrades')->create(['rank' => 1]);
+    Delegate::factory()->claimed()->has($confirmedAt('2026-09-03 10:00:00'), 'upgrades')->create(['rank' => 2]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.days', [
+                ['date' => '2026-09-02', 'confirmed' => 1],
+                ['date' => '2026-09-03', 'confirmed' => 2],
+            ]),
+        );
+});
+
+it('should estimate when the next milestone linked to the release activates', function () {
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    Milestone::factory()->create(['height' => 29_000_000]);
+    Milestone::factory()->create(['height' => 30_000_450]);
+    Milestone::factory()->create(['height' => 31_000_000]);
+
+    $release = Release::factory()->published()->create();
+    $release->milestones()->attach([29_000_000, 30_000_450, 31_000_000]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.estimatedActivation', '2027-01-15T09:00:00+00:00'),
+        );
+});
+
+it('should not estimate the activation while the network cannot be reached', function () {
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Milestone::factory()->create(['height' => 31_000_000]);
+
+    Release::factory()->published()->create()->milestones()->attach(31_000_000);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('confirmationHistory.estimatedActivation', null),
         );
 });

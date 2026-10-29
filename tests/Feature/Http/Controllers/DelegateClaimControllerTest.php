@@ -311,6 +311,27 @@ describe('storeAccount', function () {
     });
 });
 
+describe('resigned delegates', function () {
+    it('sends visitors back to the delegate list', function () {
+        $delegate = Delegate::factory()->resigned()->create();
+
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertRedirect(route('home'))
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned delegates cannot be claimed.']);
+
+        expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
+    });
+
+    it('rejects every step of the claim', function (string $step) {
+        $delegate = Delegate::factory()->resigned()->create();
+
+        $this->post(route($step, $delegate), ['signature' => 'irrelevant', ...claimAccountInput()])
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseEmpty('users');
+    })->with(['delegates.claim.challenge', 'delegates.claim.verify', 'delegates.claim.account']);
+});
+
 describe('updateEmail', function () {
     it('moves the account to the new email and sends a fresh verification link there', function () {
         Notification::fake();
