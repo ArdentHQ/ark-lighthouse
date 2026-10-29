@@ -102,7 +102,7 @@ export function AdminReleasesList({
                         })
                     }
                 />
-                <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-stretch md:gap-3 md:px-6 md:pt-3 md:pb-3 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-stretch md:gap-3 md:px-6 md:pt-3 md:pb-3 lg:flex-row lg:items-center lg:justify-between">
                     <QuickFilters
                         options={filterOptions}
                         labels={filterLabels}
@@ -112,7 +112,7 @@ export function AdminReleasesList({
                     <form
                         role="search"
                         onSubmit={searchState.handleSubmit}
-                        className="min-w-0 flex-1 xl:max-w-120"
+                        className="min-w-0 flex-1 lg:w-70 lg:flex-none xl:max-w-120 xl:flex-1"
                     >
                         <SearchInput
                             id="admin-releases-search"
