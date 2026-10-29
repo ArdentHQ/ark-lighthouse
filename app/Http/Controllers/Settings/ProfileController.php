@@ -57,6 +57,12 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'title' => __('Account deleted'),
+            'message' => __('Your account has been permanently deleted.'),
+        ]);
+
+        return to_route('login');
     }
 }
