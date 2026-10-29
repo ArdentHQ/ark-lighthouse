@@ -39,3 +39,15 @@ it('should not seed upgrades once one is confirmed', function () {
 
     expect(DelegateUpgrade::query()->count())->toBe(1);
 });
+
+it('should spread the seeded upgrades over the time since the release was published', function () {
+    $this->seed([DelegateSeeder::class, ReleaseSeeder::class, DelegateUpgradeSeeder::class]);
+
+    $release = Release::latestPublished();
+    $confirmedAt = DelegateUpgrade::query()->pluck('created_at');
+
+    expect($release->published_at->lte(now()->subDays(10)))->toBeTrue()
+        ->and($confirmedAt->min()->gt($release->published_at))->toBeTrue()
+        ->and($confirmedAt->max()->lte(now()))->toBeTrue()
+        ->and($confirmedAt->map->toDateString()->unique()->count())->toBeGreaterThan(5);
+});
