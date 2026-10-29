@@ -151,7 +151,7 @@ function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
     }
 
     return (
-        <span className="flex flex-wrap items-center gap-x-2">
+        <span className="flex flex-wrap items-center gap-x-2 max-md-lg:gap-y-1">
             <span>
                 Activation height:{' '}
                 <span className="text-gray-900">
