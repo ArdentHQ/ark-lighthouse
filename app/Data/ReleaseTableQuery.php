@@ -25,10 +25,6 @@ readonly class ReleaseTableQuery
         public string $search,
     ) {}
 
-    /**
-     * Read the page size and search term from the query string. Unsupported
-     * page sizes fall back to the default instead of failing validation.
-     */
     public static function fromRequest(Request $request): self
     {
         return new self(

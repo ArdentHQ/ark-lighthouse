@@ -19,8 +19,6 @@ use Illuminate\Support\Str;
 class ReleaseResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
-     *
      * @return array{id: int, version: string, title: string, type: string, status: string, summary: string, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
      */
     public function toArray(Request $request): array
