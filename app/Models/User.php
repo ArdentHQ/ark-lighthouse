@@ -27,7 +27,6 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $last_login_at
  * @property bool $notify_milestone_reminders
  * @property bool $notify_releases
- * @property bool $notify_outdated_node
  * @property bool $notify_missed_blocks
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -52,7 +51,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public const array NOTIFICATION_PREFERENCES = [
         'notify_releases',
         'notify_milestone_reminders',
-        'notify_outdated_node',
         'notify_missed_blocks',
     ];
 
@@ -65,7 +63,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         'role' => UserRole::User->value,
         'notify_milestone_reminders' => true,
         'notify_releases' => true,
-        'notify_outdated_node' => false,
         'notify_missed_blocks' => false,
     ];
 
@@ -109,7 +106,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'last_login_at' => 'datetime',
             'notify_milestone_reminders' => 'boolean',
             'notify_releases' => 'boolean',
-            'notify_outdated_node' => 'boolean',
             'notify_missed_blocks' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];

@@ -33,15 +33,9 @@ const OPTIONAL_NOTIFICATIONS: {
     },
     {
         preference: 'notify_releases',
-        title: 'Optional releases',
+        title: 'Regular Releases',
         description:
             'Patch and tooling releases you can install at your own pace.',
-    },
-    {
-        preference: 'notify_outdated_node',
-        title: 'Node falls behind the release',
-        description:
-            'One of your delegates is running an older version than the one you confirmed.',
     },
     {
         preference: 'notify_missed_blocks',
@@ -101,7 +95,7 @@ export function NotificationPreferencesList({
         <div className="flex flex-col gap-1 sm:p-2">
             <NotificationPreferenceRow
                 id="notify_mandatory_releases"
-                title="Mandatory releases"
+                title="Network Upgrade"
                 description="A new release that changes consensus or milestone behaviour."
                 isEnabled
                 isLocked

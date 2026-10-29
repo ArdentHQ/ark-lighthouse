@@ -19,7 +19,6 @@ it('enables milestone reminders and releases for new accounts', function () {
             ->where('notificationPreferences', [
                 'notify_releases' => true,
                 'notify_milestone_reminders' => true,
-                'notify_outdated_node' => false,
                 'notify_missed_blocks' => false,
             ])
             ->where('twoFactorEnabled', false),
@@ -40,8 +39,7 @@ it('updates the optional notifications', function () {
         ->put(route('notifications.update'), [
             'notify_releases' => false,
             'notify_milestone_reminders' => true,
-            'notify_outdated_node' => true,
-            'notify_missed_blocks' => false,
+            'notify_missed_blocks' => true,
         ])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('settings.edit'));
@@ -49,12 +47,11 @@ it('updates the optional notifications', function () {
     expect($user->refresh())
         ->notify_releases->toBeFalse()
         ->notify_milestone_reminders->toBeTrue()
-        ->notify_outdated_node->toBeTrue()
-        ->notify_missed_blocks->toBeFalse();
+        ->notify_missed_blocks->toBeTrue();
 });
 
 it('requires a choice for every optional notification', function () {
     $this->actingAs(User::factory()->create())
         ->put(route('notifications.update'), ['notify_releases' => 'maybe'])
-        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_outdated_node', 'notify_missed_blocks']);
+        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks']);
 });
