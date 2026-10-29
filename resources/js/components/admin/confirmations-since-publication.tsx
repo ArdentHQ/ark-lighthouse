@@ -13,18 +13,26 @@ import {
 } from 'recharts';
 import ArrowRightSmallIcon from '@/../images/icons/arrow-right-small.svg?react';
 import LineMarkerIcon from '@/../images/icons/line-marker.svg?react';
+import { ValueSkeleton } from '@/components/value-skeleton';
 import { useElementWidth } from '@/hooks/use-element-width';
 import { formatActivationDate } from '@/lib/dates';
 import { cn, formatNumber } from '@/lib/utils';
 import type { ConfirmationHistory } from '@/types';
 
 type ConfirmationsSincePublicationProperties = {
+    version: string;
+    history?: ConfirmationHistory;
+    activeTotal?: number;
+    majorityThreshold?: number;
+};
+
+type ConfirmationsOverviewProperties = {
     history: ConfirmationHistory;
     activeTotal: number;
     majorityThreshold: number;
 };
 
-type ConfirmationsChartProperties = ConfirmationsSincePublicationProperties & {
+type ConfirmationsChartProperties = ConfirmationsOverviewProperties & {
     width: number;
 };
 
@@ -71,6 +79,8 @@ const PILL_HEIGHT = 22;
 const MIN_TICK_SPACING = 60;
 const MIN_DOT_SPACING = 12;
 const DAY_IN_MILLISECONDS = 86_400_000;
+const LOADING_Y_TICKS = [4, 3, 2, 1, 0];
+const LOADING_X_TICKS = [0, 1, 2, 3, 4, 5];
 
 const dayFormatter = new Intl.DateTimeFormat('en-US', {
     day: 'numeric',
@@ -436,11 +446,11 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
     );
 }
 
-export function ConfirmationsSincePublication({
+function ConfirmationsOverview({
     history,
     activeTotal,
     majorityThreshold,
-}: ConfirmationsSincePublicationProperties) {
+}: ConfirmationsOverviewProperties) {
     const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
     const { version, days } = history;
     const confirmed = days[days.length - 1].confirmed;
@@ -448,8 +458,120 @@ export function ConfirmationsSincePublication({
     const scale = chartWidth > 0 ? chartWidth / layoutWidth : 1;
 
     return (
+        <div className="flex flex-col gap-3">
+            <div
+                ref={chartReference}
+                role="img"
+                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active delegates confirmed Core ${version} since ${formatDay(days[0].date)}.`}
+                className="text-gray-700"
+                style={{ height: CHART_HEIGHT * scale }}
+            >
+                {chartWidth > 0 && (
+                    <div
+                        className="origin-top-left"
+                        style={{
+                            width: layoutWidth,
+                            transform: `scale(${scale})`,
+                        }}
+                    >
+                        <ConfirmationsChart
+                            history={history}
+                            activeTotal={activeTotal}
+                            majorityThreshold={majorityThreshold}
+                            width={layoutWidth}
+                        />
+                    </div>
+                )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+                    <LineMarkerIcon
+                        aria-hidden="true"
+                        className="size-5 text-blue-600"
+                    />
+                    <span className="text-gray-900">Active set confirmed</span>
+                    <span className="text-gray-700">
+                        {formatNumber(confirmed)} of {formatNumber(activeTotal)}
+                    </span>
+                </p>
+                <ConfirmationsRange history={history} />
+            </div>
+        </div>
+    );
+}
+
+function ConfirmationsLoading() {
+    const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
+    const scale =
+        chartWidth > 0 ? Math.min(chartWidth / MIN_LAYOUT_WIDTH, 1) : 1;
+
+    return (
+        <div className="flex flex-col gap-3">
+            <div
+                ref={chartReference}
+                aria-hidden="true"
+                className="flex flex-col"
+                style={{
+                    height: CHART_HEIGHT * scale,
+                    paddingTop: CHART_TOP * scale,
+                }}
+            >
+                <div className="flex flex-1 flex-col justify-between">
+                    {LOADING_Y_TICKS.map((tick) => (
+                        <div key={tick} className="flex h-0 items-center">
+                            <span
+                                className="flex shrink-0 justify-end pr-2"
+                                style={{ width: Y_AXIS_WIDTH }}
+                            >
+                                <ValueSkeleton className="h-3 w-4" />
+                            </span>
+                            <span className="h-px flex-1 bg-gray-300" />
+                        </div>
+                    ))}
+                </div>
+                <div
+                    className="flex items-end justify-between"
+                    style={{
+                        height: X_AXIS_HEIGHT * scale,
+                        paddingLeft: (Y_AXIS_WIDTH + PLOT_PADDING.left) * scale,
+                        paddingRight: PLOT_PADDING.right * scale,
+                    }}
+                >
+                    {LOADING_X_TICKS.map((tick) => (
+                        <ValueSkeleton key={tick} className="h-3 w-8" />
+                    ))}
+                </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+                    <LineMarkerIcon
+                        aria-hidden="true"
+                        className="size-5 text-blue-600"
+                    />
+                    <span className="text-gray-900">Active set confirmed</span>
+                    <ValueSkeleton className="h-3.5 w-8" />
+                </p>
+                <ValueSkeleton className="h-6 w-28" />
+            </div>
+        </div>
+    );
+}
+
+export function ConfirmationsSincePublication({
+    version,
+    history,
+    activeTotal,
+    majorityThreshold,
+}: ConfirmationsSincePublicationProperties) {
+    const isLoading =
+        history === undefined ||
+        activeTotal === undefined ||
+        majorityThreshold === undefined;
+
+    return (
         <section
             aria-labelledby="confirmations-since-publication-heading"
+            aria-busy={isLoading}
             className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-6 pt-4 pb-6"
         >
             <div className="flex flex-col gap-0.5">
@@ -463,48 +585,15 @@ export function ConfirmationsSincePublication({
                     Cumulative active-set confirmations for Core {version}.
                 </p>
             </div>
-            <div className="flex flex-col gap-3">
-                <div
-                    ref={chartReference}
-                    role="img"
-                    aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active delegates confirmed Core ${version} since ${formatDay(days[0].date)}.`}
-                    className="text-gray-700"
-                    style={{ height: CHART_HEIGHT * scale }}
-                >
-                    {chartWidth > 0 && (
-                        <div
-                            className="origin-top-left"
-                            style={{
-                                width: layoutWidth,
-                                transform: `scale(${scale})`,
-                            }}
-                        >
-                            <ConfirmationsChart
-                                history={history}
-                                activeTotal={activeTotal}
-                                majorityThreshold={majorityThreshold}
-                                width={layoutWidth}
-                            />
-                        </div>
-                    )}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
-                        <LineMarkerIcon
-                            aria-hidden="true"
-                            className="size-5 text-blue-600"
-                        />
-                        <span className="text-gray-900">
-                            Active set confirmed
-                        </span>
-                        <span className="text-gray-700">
-                            {formatNumber(confirmed)} of{' '}
-                            {formatNumber(activeTotal)}
-                        </span>
-                    </p>
-                    <ConfirmationsRange history={history} />
-                </div>
-            </div>
+            {isLoading ? (
+                <ConfirmationsLoading />
+            ) : (
+                <ConfirmationsOverview
+                    history={history}
+                    activeTotal={activeTotal}
+                    majorityThreshold={majorityThreshold}
+                />
+            )}
         </section>
     );
 }
