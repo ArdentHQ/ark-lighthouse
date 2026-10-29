@@ -22,28 +22,30 @@ const OBSERVED_COUNTS: Omit<ObservedVersions, 'version'> = {
     versionUnavailable: 6,
 };
 
-type AdminOverviewProperties = {
-    activeSet: ActiveSetConfirmations | null;
-    awaitingConfirmation: AwaitingConfirmation | null;
-    networkStats: NetworkStatsData | null;
-    targetVersion: string | null;
-    confirmationHistory: ConfirmationHistory | null;
+type UnpublishedOverviewProperties = {
+    activeSet: null;
+    awaitingConfirmation: null;
+    networkStats: null;
+    targetVersion: null;
+    confirmationHistory: null;
 };
 
-export default function AdminOverview({
-    activeSet,
-    awaitingConfirmation,
-    networkStats,
-    targetVersion,
-    confirmationHistory,
-}: AdminOverviewProperties) {
-    const hasPublishedRelease =
-        targetVersion !== null &&
-        activeSet !== null &&
-        awaitingConfirmation !== null &&
-        networkStats !== null &&
-        confirmationHistory !== null;
+/**
+ * The adoption data of a published release is deferred, so it is undefined
+ * while it loads.
+ */
+type PublishedOverviewProperties = {
+    activeSet?: ActiveSetConfirmations;
+    awaitingConfirmation?: AwaitingConfirmation;
+    networkStats?: NetworkStatsData;
+    targetVersion: string;
+    confirmationHistory?: ConfirmationHistory;
+};
 
+type AdminOverviewProperties =
+    UnpublishedOverviewProperties | PublishedOverviewProperties;
+
+export default function AdminOverview(properties: AdminOverviewProperties) {
     return (
         <>
             <Head title="Overview" />
@@ -59,36 +61,51 @@ export default function AdminOverview({
                         Track delegate update adoption and outreach progress.
                     </p>
                 </section>
-                {hasPublishedRelease ? (
-                    <div className="flex flex-col gap-4 md:gap-6">
-                        <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
-                            <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
-                                <ActiveSetConfirmed confirmations={activeSet} />
-                                <ObservedOnChain
-                                    observed={{
-                                        version: targetVersion,
-                                        ...OBSERVED_COUNTS,
-                                    }}
-                                />
-                            </div>
-                            <hr className="-mx-6 border-gray-300 sm:hidden" />
-                            <DelegatesAwaitingConfirmation
-                                awaitingConfirmation={awaitingConfirmation}
-                                targetVersion={targetVersion}
-                            />
-                        </div>
-                        <hr className="-mx-6 border-gray-300 sm:hidden" />
-                        <NetworkStats stats={networkStats} />
-                        <ConfirmationsSincePublication
-                            history={confirmationHistory}
-                            activeTotal={activeSet.activeTotal}
-                            majorityThreshold={activeSet.majorityThreshold}
-                        />
-                    </div>
+                {properties.targetVersion !== null ? (
+                    <AdoptionOverview {...properties} />
                 ) : (
                     <AdoptionEmptyState />
                 )}
             </div>
         </>
+    );
+}
+
+function AdoptionOverview({
+    activeSet,
+    awaitingConfirmation,
+    networkStats,
+    targetVersion,
+    confirmationHistory,
+}: PublishedOverviewProperties) {
+    return (
+        <div className="flex flex-col gap-4 md:gap-6">
+            <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
+                <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
+                    <ActiveSetConfirmed confirmations={activeSet} />
+                    <ObservedOnChain
+                        version={targetVersion}
+                        counts={
+                            activeSet === undefined
+                                ? undefined
+                                : OBSERVED_COUNTS
+                        }
+                    />
+                </div>
+                <hr className="-mx-6 border-gray-300 sm:hidden" />
+                <DelegatesAwaitingConfirmation
+                    awaitingConfirmation={awaitingConfirmation}
+                    targetVersion={targetVersion}
+                />
+            </div>
+            <hr className="-mx-6 border-gray-300 sm:hidden" />
+            <NetworkStats stats={networkStats} />
+            <ConfirmationsSincePublication
+                version={targetVersion}
+                history={confirmationHistory}
+                activeTotal={activeSet?.activeTotal}
+                majorityThreshold={activeSet?.majorityThreshold}
+            />
+        </div>
     );
 }

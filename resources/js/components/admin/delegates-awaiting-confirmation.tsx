@@ -3,15 +3,18 @@ import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details'
 import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
 import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
 import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
+import { DelegateCard } from '@/components/delegates/delegate-card';
+import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateTable } from '@/components/delegates/delegate-table';
+import { ValueSkeleton } from '@/components/value-skeleton';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { formatNumber } from '@/lib/utils';
-import type { AwaitingConfirmation } from '@/types';
 import { delegates as adminDelegates } from '@/routes/admin';
+import type { AwaitingConfirmation } from '@/types';
 
 type DelegatesAwaitingConfirmationProperties = {
-    awaitingConfirmation: AwaitingConfirmation;
+    awaitingConfirmation?: AwaitingConfirmation;
     targetVersion: string | null;
 };
 
@@ -20,17 +23,21 @@ type DelegatesAwaitingConfirmationFooterProperties = {
     unclaimed: number;
 };
 
+const LOADING_ROWS = [1, 2, 3, 4];
+
 export function DelegatesAwaitingConfirmation({
     awaitingConfirmation,
     targetVersion,
 }: DelegatesAwaitingConfirmationProperties) {
-    const { delegates, total, unclaimed } = awaitingConfirmation;
+    const isLoading = awaitingConfirmation === undefined;
+    const delegates = awaitingConfirmation?.delegates ?? [];
     const details = useAdminDelegateDetails(delegates);
-    const isEmpty = delegates.length === 0;
+    const isEmpty = !isLoading && delegates.length === 0;
 
     return (
         <section
             aria-labelledby="awaiting-confirmation-heading"
+            aria-busy={isLoading}
             className="flex flex-col gap-3 sm:rounded-md sm:border sm:border-gray-300 sm:bg-white sm:px-4 sm:pt-3 sm:pb-4 md:px-0"
         >
             <h2
@@ -44,6 +51,12 @@ export function DelegatesAwaitingConfirmation({
                 <DelegateTable className="max-md:hidden">
                     <AdminDelegateTableHead />
                     <tbody>
+                        {isLoading &&
+                            LOADING_ROWS.map((row) => (
+                                <DelegatesAwaitingConfirmationLoadingRow
+                                    key={row}
+                                />
+                            ))}
                         {isEmpty && (
                             <tr>
                                 <td
@@ -71,6 +84,12 @@ export function DelegatesAwaitingConfirmation({
                 )}
 
                 <ul className="flex flex-col gap-3 md:hidden">
+                    {isLoading &&
+                        LOADING_ROWS.map((row) => (
+                            <DelegatesAwaitingConfirmationLoadingCard
+                                key={row}
+                            />
+                        ))}
                     {delegates.map((delegate) => (
                         <AdminDelegateTableCard
                             key={delegate.address}
@@ -82,10 +101,14 @@ export function DelegatesAwaitingConfirmation({
 
                 <DelegateRowSeparator className="sm:hidden" />
 
-                <DelegatesAwaitingConfirmationFooter
-                    total={total}
-                    unclaimed={unclaimed}
-                />
+                {isLoading ? (
+                    <DelegatesAwaitingConfirmationLoadingFooter />
+                ) : (
+                    <DelegatesAwaitingConfirmationFooter
+                        total={awaitingConfirmation.total}
+                        unclaimed={awaitingConfirmation.unclaimed}
+                    />
+                )}
             </div>
 
             <AdminDelegateDetails
@@ -130,6 +153,108 @@ function DelegatesAwaitingConfirmationFooter({
                     View all {formatNumber(total)}
                 </Link>
             )}
+        </div>
+    );
+}
+
+function BadgeSkeleton() {
+    return (
+        <span className="flex h-5.5 w-14.5 overflow-hidden rounded border border-gray-300">
+            <span className="flex w-4.5 items-center justify-center bg-gray-200">
+                <ValueSkeleton className="size-2 rounded-xs bg-gray-300" />
+            </span>
+            <span className="flex flex-1 items-center justify-center">
+                <ValueSkeleton className="h-3 w-5 bg-gray-300" />
+            </span>
+        </span>
+    );
+}
+
+function DelegatesAwaitingConfirmationLoadingRow() {
+    return (
+        <tr className="group relative">
+            <td className="py-3 pl-6">
+                <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
+                <ValueSkeleton className="h-3.5 w-8" />
+            </td>
+            <td className="py-3 pr-4">
+                <ValueSkeleton className="h-3.5 w-26 max-w-full" />
+            </td>
+            <td className="py-3">
+                <BadgeSkeleton />
+            </td>
+            <td className="py-3">
+                <BadgeSkeleton />
+            </td>
+            <td className="py-3">
+                <BadgeSkeleton />
+            </td>
+            <td className="py-3">
+                <BadgeSkeleton />
+            </td>
+            <td className="py-3 pr-6 text-right">
+                <ValueSkeleton className="h-3.5 w-8" />
+            </td>
+        </tr>
+    );
+}
+
+function DelegatesAwaitingConfirmationLoadingCard() {
+    return (
+        <DelegateCard
+            className="rounded-md bg-white sm:rounded"
+            headerClassName="py-3"
+            title={
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                    <ValueSkeleton className="h-3.5 w-8 bg-gray-300" />
+                    <span
+                        aria-hidden="true"
+                        className="h-4.25 w-px shrink-0 bg-gray-300"
+                    />
+                    <ValueSkeleton className="h-3.5 w-26 bg-gray-300" />
+                </span>
+            }
+            action={<ValueSkeleton className="h-3.5 w-8 bg-gray-300" />}
+        >
+            <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[1fr_11.375rem_6rem] sm:gap-0">
+                <DelegateCardField
+                    label="Status"
+                    labelClassName="text-sm leading-5"
+                >
+                    <BadgeSkeleton />
+                    <BadgeSkeleton />
+                </DelegateCardField>
+                <DelegateCardField
+                    label="Confirmation"
+                    labelClassName="text-sm leading-5"
+                >
+                    <BadgeSkeleton />
+                </DelegateCardField>
+                <DelegateCardField
+                    label="Notification"
+                    labelClassName="text-sm leading-5"
+                >
+                    <BadgeSkeleton />
+                </DelegateCardField>
+            </dl>
+        </DelegateCard>
+    );
+}
+
+function DelegatesAwaitingConfirmationLoadingFooter() {
+    return (
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 md:border-t md:border-gray-300 md:px-6 md:pt-3">
+            <p className="flex h-5 flex-wrap items-center gap-x-2 max-sm:contents">
+                <ValueSkeleton className="h-3.5 w-26" />
+                <span
+                    aria-hidden="true"
+                    className="h-3 w-px bg-gray-300 max-sm:hidden"
+                />
+                <ValueSkeleton className="h-3.5 w-26" />
+            </p>
+            <span className="flex h-5 items-center">
+                <ValueSkeleton className="h-3.5 w-26" />
+            </span>
         </div>
     );
 }

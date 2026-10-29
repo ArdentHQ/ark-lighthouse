@@ -50,6 +50,27 @@ it('should target the latest published release version', function () {
         ->assertInertia(fn (Assert $page) => $page->where('targetVersion', '3.6.2'));
 });
 
+it('should defer the adoption data while the page loads', function () {
+    Release::factory()->published()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('targetVersion', '3.6.2')
+            ->missing('activeSet')
+            ->missing('awaitingConfirmation')
+            ->missing('networkStats')
+            ->missing('confirmationHistory')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->has('activeSet')
+                ->has('awaitingConfirmation')
+                ->has('networkStats')
+                ->has('confirmationHistory'),
+            ),
+        );
+});
+
 it('should preview the top ranked active delegates awaiting confirmation', function () {
     Release::factory()->published()->create();
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 5);
@@ -62,7 +83,7 @@ it('should preview the top ranked active delegates awaiting confirmation', funct
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->has('awaitingConfirmation.delegates', 4)
             ->where('awaitingConfirmation.delegates.0.username', 'rank_1')
             ->where('awaitingConfirmation.delegates.0.status', 'active')
@@ -72,7 +93,7 @@ it('should preview the top ranked active delegates awaiting confirmation', funct
             ->where('awaitingConfirmation.delegates.1.is_notified', false)
             ->where('awaitingConfirmation.delegates.3.username', 'rank_4')
             ->where('awaitingConfirmation.total', 5)
-            ->where('awaitingConfirmation.unclaimed', 4),
+            ->where('awaitingConfirmation.unclaimed', 4)),
         );
 });
 
@@ -82,10 +103,10 @@ it('should show no delegates awaiting confirmation before the active set is sync
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->has('awaitingConfirmation.delegates', 0)
             ->where('awaitingConfirmation.total', 0)
-            ->where('awaitingConfirmation.unclaimed', 0),
+            ->where('awaitingConfirmation.unclaimed', 0)),
         );
 });
 
@@ -106,7 +127,7 @@ it('should report the active set upgrades for the latest release', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('activeSet', [
                 'activeTotal' => 5,
                 'confirmed' => 3,
@@ -117,7 +138,7 @@ it('should report the active set upgrades for the latest release', function () {
             ])
             ->where('awaitingConfirmation.total', 2)
             ->where('awaitingConfirmation.unclaimed', 1)
-            ->where('awaitingConfirmation.delegates.0.rank', 4),
+            ->where('awaitingConfirmation.delegates.0.rank', 4)),
         );
 });
 
@@ -127,11 +148,11 @@ it('should report an empty active set before the active delegate count is synced
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('activeSet.activeTotal', 0)
             ->where('activeSet.majorityThreshold', 0)
             ->where('activeSet.notConfirmed', 0)
-            ->where('activeSet.unclaimed', 0),
+            ->where('activeSet.unclaimed', 0)),
         );
 });
 
@@ -151,14 +172,14 @@ it('should report the claimed active delegates and the peers on the latest relea
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('networkStats', [
                 'activeTotal' => 3,
                 'claimedActive' => 2,
                 'peers' => 5,
                 'peersOnLatestVersion' => 3,
                 'latestVersion' => '3.6.2',
-            ]),
+            ])),
         );
 });
 
@@ -168,9 +189,9 @@ it('should report no peers before the peers are synced', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('networkStats.peers', 0)
-            ->where('networkStats.peersOnLatestVersion', 0),
+            ->where('networkStats.peersOnLatestVersion', 0)),
         );
 });
 
@@ -188,7 +209,7 @@ it('should report the running total of active set confirmations for each day sin
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('confirmationHistory', [
                 'version' => '3.6.2',
                 'today' => '2026-09-05',
@@ -199,7 +220,7 @@ it('should report the running total of active set confirmations for each day sin
                     ['date' => '2026-09-05', 'confirmed' => 2],
                 ],
                 'estimatedActivation' => null,
-            ]),
+            ])),
         );
 });
 
@@ -215,11 +236,11 @@ it('should end the confirmation history on the day the whole active set confirme
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('confirmationHistory.days', [
                 ['date' => '2026-09-02', 'confirmed' => 1],
                 ['date' => '2026-09-03', 'confirmed' => 2],
-            ]),
+            ])),
         );
 });
 
@@ -234,8 +255,8 @@ it('should estimate when the next milestone linked to the release activates', fu
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('confirmationHistory.estimatedActivation', '2027-01-15T09:00:00+00:00'),
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('confirmationHistory.estimatedActivation', '2027-01-15T09:00:00+00:00')),
         );
 });
 
@@ -247,7 +268,7 @@ it('should not estimate the activation while the network cannot be reached', fun
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('confirmationHistory.estimatedActivation', null),
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('confirmationHistory.estimatedActivation', null)),
         );
 });

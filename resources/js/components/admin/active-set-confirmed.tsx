@@ -1,9 +1,16 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { ValueSkeleton } from '@/components/value-skeleton';
 import { formatNumber } from '@/lib/utils';
 import type { ActiveSetConfirmations } from '@/types';
 
 type ActiveSetConfirmedProperties = {
-    confirmations: ActiveSetConfirmations;
+    confirmations?: ActiveSetConfirmations;
+};
+
+type ActiveSetConfirmedFrameProperties = {
+    isLoading?: boolean;
+    children: ReactNode;
+    footer: ReactNode;
 };
 
 type ConfirmedCountProperties = {
@@ -127,9 +134,81 @@ function ConfirmationProgress({
     );
 }
 
+function ActiveSetConfirmedFrame({
+    isLoading = false,
+    children,
+    footer,
+}: ActiveSetConfirmedFrameProperties) {
+    return (
+        <section
+            aria-labelledby="active-set-confirmed-heading"
+            aria-busy={isLoading}
+            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
+        >
+            <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4">
+                <h2
+                    id="active-set-confirmed-heading"
+                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
+                >
+                    Active set confirmed
+                </h2>
+                {children}
+            </div>
+            <p className="border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
+                {footer}
+            </p>
+        </section>
+    );
+}
+
+function ActiveSetConfirmedLoading() {
+    return (
+        <ActiveSetConfirmedFrame
+            isLoading
+            footer={<ValueSkeleton className="h-3 w-64 max-w-full" />}
+        >
+            <div className="grid gap-2 sm:grid-cols-2">
+                <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-4 py-2">
+                    <p className="flex h-9 items-center sm:h-11.5">
+                        <ValueSkeleton className="h-6 w-10 bg-gray-300 sm:h-8 sm:w-12" />
+                    </p>
+                    <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
+                        Active delegates confirmed
+                    </p>
+                </div>
+                <div className="flex flex-col gap-0.5 rounded bg-green-100 px-4 py-2">
+                    <p className="flex h-9 items-center sm:h-11.5">
+                        <ValueSkeleton className="h-6 w-10 bg-green-200 sm:h-8 sm:w-12" />
+                    </p>
+                    <p className="flex items-center gap-1 text-xs leading-4 font-medium text-green-800 sm:text-sm sm:leading-5">
+                        <ValueSkeleton className="h-3 w-5 bg-green-200" />
+                        needed for majority
+                    </p>
+                </div>
+            </div>
+            <div className="flex flex-col gap-1 rounded bg-gray-200 p-2">
+                <div
+                    aria-hidden="true"
+                    className="relative h-4 overflow-hidden rounded-xs bg-gray-100"
+                >
+                    <span className="absolute inset-y-0.5 left-1/2 w-1 rounded-[1px] bg-blue-200" />
+                </div>
+                <div className="flex items-center justify-between text-xs leading-4 font-medium text-gray-700">
+                    <span>{formatNumber(0)}</span>
+                    <ValueSkeleton className="h-3 w-4 bg-gray-300" />
+                </div>
+            </div>
+        </ActiveSetConfirmedFrame>
+    );
+}
+
 export function ActiveSetConfirmed({
     confirmations,
 }: ActiveSetConfirmedProperties) {
+    if (confirmations === undefined) {
+        return <ActiveSetConfirmedLoading />;
+    }
+
     const {
         activeTotal,
         confirmed,
@@ -141,39 +220,31 @@ export function ActiveSetConfirmed({
     const allConfirmed = activeTotal > 0 && confirmed >= activeTotal;
 
     return (
-        <section
-            aria-labelledby="active-set-confirmed-heading"
-            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
+        <ActiveSetConfirmedFrame
+            footer={
+                <>
+                    {formatNumber(notConfirmed)} active delegates haven't
+                    confirmed; {formatNumber(unclaimed)} are unclaimed.
+                </>
+            }
         >
-            <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4">
-                <h2
-                    id="active-set-confirmed-heading"
-                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
-                >
-                    Active set confirmed
-                </h2>
-                <div className="grid gap-2 sm:grid-cols-2">
-                    <ConfirmedCount
-                        confirmed={confirmed}
-                        activeTotal={activeTotal}
-                        allConfirmed={allConfirmed}
-                    />
-                    <MajorityStatus
-                        aboveMajority={aboveMajority}
-                        majorityThreshold={majorityThreshold}
-                        allConfirmed={allConfirmed}
-                    />
-                </div>
-                <ConfirmationProgress
+            <div className="grid gap-2 sm:grid-cols-2">
+                <ConfirmedCount
                     confirmed={confirmed}
                     activeTotal={activeTotal}
+                    allConfirmed={allConfirmed}
+                />
+                <MajorityStatus
+                    aboveMajority={aboveMajority}
                     majorityThreshold={majorityThreshold}
+                    allConfirmed={allConfirmed}
                 />
             </div>
-            <p className="border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
-                {formatNumber(notConfirmed)} active delegates haven't confirmed;{' '}
-                {formatNumber(unclaimed)} are unclaimed.
-            </p>
-        </section>
+            <ConfirmationProgress
+                confirmed={confirmed}
+                activeTotal={activeTotal}
+                majorityThreshold={majorityThreshold}
+            />
+        </ActiveSetConfirmedFrame>
     );
 }
