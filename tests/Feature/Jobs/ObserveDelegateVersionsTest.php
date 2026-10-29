@@ -150,7 +150,7 @@ it('should clear earlier observations of delegates that are no longer observed',
 });
 
 it('should combine the peers of every configured node across all pages', function () {
-    config(['services.ark.peer_api_urls' => ['https://api.ark.io/api', 'https://node.example.com/api']]);
+    config(['services.ark.peer_sources' => ['https://api.ark.io/api', 'https://node.example.com/api']]);
     $alpha = Delegate::factory()->create();
     $bravo = Delegate::factory()->create();
     $charlie = Delegate::factory()->create();

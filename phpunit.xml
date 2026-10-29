@@ -20,7 +20,7 @@
     <php>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="ARK_PEER_API_URLS" value="https://api.ark.io/api"/>
+        <env name="ARK_PEER_SOURCES" value="https://api.ark.io/api"/>
         <env name="ARK_RELAY_LOG_DISK" value="local"/>
         <env name="ARK_RELAY_LOG_PATH" value="ark-relay.log"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

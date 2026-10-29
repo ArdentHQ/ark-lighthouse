@@ -15,8 +15,9 @@ class DelegateUpgradeSeeder extends Seeder
 
     /**
      * Confirm the latest published release for the top claimed active
-     * delegates. Run after DelegateSeeder and ReleaseSeeder. Skipped once any
-     * upgrade is confirmed, so it never mixes with real confirmations.
+     * delegates, spread evenly from the day after it was published until now.
+     * Run after DelegateSeeder and ReleaseSeeder. Skipped once any upgrade is
+     * confirmed, so it never mixes with real confirmations.
      */
     public function run(): void
     {
@@ -28,8 +29,15 @@ class DelegateUpgradeSeeder extends Seeder
 
         $upgraded = Delegate::query()->active()->claimed()->orderBy('rank')->limit(self::UPGRADED_COUNT)->get();
 
-        foreach ($upgraded as $delegate) {
-            $delegate->upgrades()->create(['release_id' => $release->id]);
+        $firstConfirmationDay = ($release->published_at ?? now())->copy()->addDay()->startOfDay()->min(now());
+        $secondsToConfirm = (int) $firstConfirmationDay->diffInSeconds(now());
+
+        foreach ($upgraded as $index => $delegate) {
+            $confirmedAt = $firstConfirmationDay->copy()->addSeconds(intdiv($secondsToConfirm * ($index + 1), $upgraded->count()));
+
+            $delegate->upgrades()->make(['release_id' => $release->id])
+                ->forceFill(['created_at' => $confirmedAt, 'updated_at' => $confirmedAt])
+                ->save();
         }
     }
 }

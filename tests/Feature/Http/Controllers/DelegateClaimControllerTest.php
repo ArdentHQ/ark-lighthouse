@@ -310,3 +310,175 @@ describe('storeAccount', function () {
         expect($delegate->users()->exists())->toBeFalse();
     });
 });
+
+describe('resigned delegates', function () {
+    it('sends visitors back to the delegate list', function () {
+        $delegate = Delegate::factory()->resigned()->create();
+
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertRedirect(route('home'))
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned delegates cannot be claimed.']);
+
+        expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
+    });
+
+    it('rejects every step of the claim', function (string $step) {
+        $delegate = Delegate::factory()->resigned()->create();
+
+        $this->post(route($step, $delegate), ['signature' => 'irrelevant', ...claimAccountInput()])
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseEmpty('users');
+    })->with(['delegates.claim.challenge', 'delegates.claim.verify', 'delegates.claim.account']);
+});
+
+describe('updateEmail', function () {
+    it('moves the account to the new email and sends a fresh verification link there', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertRedirect(route('delegates.claim.show', $delegate))
+            ->assertSessionHasNoErrors();
+
+        expect($user->fresh()->email)->toBe('new@arkvalidator.io');
+        Notification::assertSentTo($user, VerifyEmail::class);
+    });
+
+    it('waits a minute before the link can be resent', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io']);
+
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
+    });
+
+    it('marks the email as unverified again', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io']);
+
+        expect($user->fresh()->email_verified_at)->toBeNull();
+    });
+
+    it('rejects the email the account already uses', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'ops@arkvalidator.io'])
+            ->assertSessionHasErrors(['email' => 'Enter a different email address']);
+    });
+
+    it('rejects an email that belongs to another account', function () {
+        User::factory()->create(['email' => 'taken@arkvalidator.io']);
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'taken@arkvalidator.io'])
+            ->assertSessionHasErrors(['email' => 'The email has already been taken.']);
+    });
+
+    it('rejects an invalid email address', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'not-an-email'])
+            ->assertSessionHasErrors(['email' => 'Enter a valid email address']);
+    });
+
+    it('forbids users who did not claim the delegate', function () {
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertForbidden();
+
+        expect($user->fresh()->email)->toBe('ops@arkvalidator.io');
+    });
+
+    it('requires a logged in user', function () {
+        $delegate = claimableDelegate();
+
+        $this->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertRedirect(route('login'));
+    });
+});
+
+describe('resendVerification', function () {
+    it('sends another verification link and waits a minute before the next one', function () {
+        Notification::fake();
+        $this->freezeTime();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', null));
+
+        $this->post(route('delegates.claim.verification', $delegate))
+            ->assertRedirect(route('delegates.claim.show', $delegate));
+
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
+        $this->get(route('delegates.claim.show', $delegate))
+            ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
+    });
+
+    it('refuses to resend before the minute is over', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)->post(route('delegates.claim.verification', $delegate));
+        $this->travel(59)->seconds();
+
+        $this->post(route('delegates.claim.verification', $delegate))->assertTooManyRequests();
+
+        $this->travel(2)->seconds();
+
+        $this->post(route('delegates.claim.verification', $delegate))->assertRedirect();
+        Notification::assertSentToTimes($user, VerifyEmail::class, 2);
+    });
+
+    it('does not send a link to an already verified email', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->create();
+        $user->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->post(route('delegates.claim.verification', $delegate))
+            ->assertRedirect(route('delegates.claim.show', $delegate));
+
+        Notification::assertNothingSent();
+    });
+
+    it('forbids users who did not claim the delegate', function () {
+        $delegate = claimableDelegate();
+
+        $this->actingAs(User::factory()->unverified()->create())
+            ->post(route('delegates.claim.verification', $delegate))
+            ->assertForbidden();
+    });
+});

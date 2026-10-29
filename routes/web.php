@@ -2,10 +2,14 @@
 
 use App\Enums\UserPermission;
 use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
+use App\Http\Controllers\Admin\GitHubReleaseController as AdminGitHubReleaseController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
+use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -14,15 +18,23 @@ Route::controller(DelegateClaimController::class)
     ->prefix('delegates/{delegate:username}/claim')
     ->name('delegates.claim.')
     ->group(function () {
-        Route::get('/', 'show')->name('show');
-        Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
-        Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
-        Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
+        Route::middleware(EnsureDelegateIsClaimable::class)->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::post('challenge', 'regenerate')->middleware('throttle:10,1')->name('challenge');
+            Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
+            Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
+        });
+        Route::put('email', 'updateEmail')->middleware(['auth', 'throttle:6,1'])->name('email');
+        Route::post('verification', 'resendVerification')->middleware(['auth', 'throttle:6,1'])->name('verification');
     });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
+
+Route::delete('unclaimed-delegates-notice', DismissUnclaimedDelegatesNoticeController::class)
+    ->middleware('auth')
+    ->name('unclaimed-delegates-notice.destroy');
 
 Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value])
     ->prefix('admin')
@@ -30,7 +42,9 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
     ->group(function () {
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
-        Route::get('releases', AdminReleaseController::class)->name('releases');
+        Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
+        Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
+        Route::get('releases/github-release', AdminGitHubReleaseController::class)->name('releases.github-release');
     });
 
 require __DIR__.'/settings.php';

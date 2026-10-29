@@ -139,7 +139,7 @@ class ObserveDelegateVersions implements ShouldBeUnique, ShouldQueue
         $versions = [];
 
         /** @var list<string> $apiUrls */
-        $apiUrls = config()->array('services.ark.peer_api_urls');
+        $apiUrls = config()->array('services.ark.peer_sources');
 
         foreach ($apiUrls as $apiUrl) {
             $page = 1;

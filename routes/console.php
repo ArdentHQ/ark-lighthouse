@@ -3,6 +3,7 @@
 use App\Jobs\ObserveDelegateVersions;
 use App\Jobs\SyncDelegates;
 use App\Jobs\SyncMilestones;
+use App\Jobs\SyncPeers;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -16,6 +17,8 @@ Schedule::job(new SyncDelegates)->hourly();
 Schedule::job(new SyncMilestones)->daily();
 
 Schedule::job(new ObserveDelegateVersions)->dailyAt('08:00');
+
+Schedule::job(new SyncPeers)->everyFifteenMinutes();
 
 Schedule::command('horizon:snapshot')
     ->everyFiveMinutes()
