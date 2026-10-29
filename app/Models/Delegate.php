@@ -134,16 +134,23 @@ class Delegate extends Model
     }
 
     /**
-     * Match claimed delegates that have not confirmed the latest release.
-     * Release confirmations are not stored yet, so every claimed delegate
-     * matches.
+     * Match claimed delegates that have not confirmed upgrading to the latest
+     * published release. With nothing published, there is nothing to confirm.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function notConfirmed(Builder $query): void
     {
-        $query->claimed();
+        $release = Release::latestPublished();
+
+        if ($release === null) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->claimed()->notUpgradedTo($release);
     }
 
     /**

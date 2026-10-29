@@ -19,6 +19,7 @@ beforeEach(function () {
 function seedAdminDelegates(): void
 {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+    Release::factory()->published()->create();
 
     Delegate::factory()->claimed()->notified()->create(['username' => 'active_claimed', 'rank' => 1]);
     Delegate::factory()->create(['username' => 'active_unclaimed', 'rank' => 2]);
@@ -39,6 +40,7 @@ it('should forbid users without admin access', function () {
 });
 
 it('should show admins the delegate stats with claimed delegates pending confirmation', function () {
+    Release::factory()->published()->create();
     Delegate::factory()->count(2)->create();
     Delegate::factory()->claimed()->create();
     Delegate::factory()->resigned()->create();
@@ -207,6 +209,27 @@ it('should only list delegates matching the quick filter', function (string $fil
     'not confirmed' => ['not_confirmed', ['active_claimed', 'standby_claimed']],
     'unclaimed' => ['unclaimed', ['active_unclaimed', 'resigned', 'standby_unranked']],
 ]);
+
+it('should not list delegates that confirmed the latest release as not confirmed', function () {
+    seedAdminDelegates();
+    Delegate::query()->where('username', 'active_claimed')->sole()->upgrades()->create([
+        'release_id' => Release::latestPublished()?->id,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['standby_claimed']),
+        );
+});
+
+it('should not list any delegate as not confirmed without a published release', function () {
+    Delegate::factory()->claimed()->create();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page->where('delegates.meta.total', 0));
+});
 
 it('should list delegates matching any of the quick filters', function () {
     seedAdminDelegates();
