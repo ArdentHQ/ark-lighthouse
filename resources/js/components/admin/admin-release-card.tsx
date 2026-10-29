@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
@@ -16,6 +17,11 @@ type ReleaseCardSectionProperties = {
 type ConfirmationBarProperties = {
     release: AdminRelease;
     ratio: number;
+};
+
+type ReleaseDetailRowProperties = {
+    label: string;
+    children: ReactNode;
 };
 
 type DividerProperties = {
@@ -145,7 +151,7 @@ function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
     }
 
     return (
-        <span className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
+        <span className="flex flex-wrap items-center gap-x-2">
             <span>
                 Activation height:{' '}
                 <span className="text-gray-900">
@@ -154,7 +160,7 @@ function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
             </span>
             {release.activates_at !== null && (
                 <>
-                    <Divider className="max-sm:hidden" />
+                    <Divider />
                     <span>
                         Milestone:{' '}
                         <span className="text-gray-900">
@@ -165,6 +171,44 @@ function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
                 </>
             )}
         </span>
+    );
+}
+
+function ReleaseDetailRow({ label, children }: ReleaseDetailRowProperties) {
+    return (
+        <div className="flex items-center justify-between gap-4 not-first:dashed-border-top not-first:pt-2">
+            <dt>{label}</dt>
+            <dd className="text-right text-gray-900">{children}</dd>
+        </div>
+    );
+}
+
+function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
+    return (
+        <dl className="flex flex-col gap-2 md:hidden">
+            <ReleaseDetailRow label="Height">
+                {release.activation_height === null ? (
+                    <>
+                        not set
+                        {release.status === 'draft' && (
+                            <span className="text-gray-500"> (optional)</span>
+                        )}
+                    </>
+                ) : (
+                    formatNumber(release.activation_height)
+                )}
+            </ReleaseDetailRow>
+            {release.activates_at !== null && (
+                <ReleaseDetailRow label="Milestone">
+                    est. {formatActivationDate(release.activates_at)} UTC
+                </ReleaseDetailRow>
+            )}
+            {release.published_at !== null && (
+                <ReleaseDetailRow label="Published">
+                    {formatCalendarDate(release.published_at)}
+                </ReleaseDetailRow>
+            )}
+        </dl>
     );
 }
 
@@ -194,14 +238,17 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                 </div>
                 {!isDraft && <ReleaseConfirmations release={release} />}
             </div>
-            <div className="flex flex-col gap-1 border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 sm:flex-row sm:items-center sm:justify-between md:px-6">
-                <ReleaseActivation release={release} />
-                {release.published_at !== null && (
-                    <span>
-                        <span className="text-gray-500">Published</span>{' '}
-                        {formatCalendarDate(release.published_at)}
-                    </span>
-                )}
+            <div className="border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 md:px-6">
+                <ReleaseDetailRows release={release} />
+                <div className="flex items-center justify-between gap-4 max-md:hidden">
+                    <ReleaseActivation release={release} />
+                    {release.published_at !== null && (
+                        <span className="shrink-0">
+                            <span className="text-gray-500">Published</span>{' '}
+                            {formatCalendarDate(release.published_at)}
+                        </span>
+                    )}
+                </div>
             </div>
         </li>
     );
