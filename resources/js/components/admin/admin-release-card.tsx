@@ -174,7 +174,7 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
     return (
         <li className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
             <div className="flex flex-col gap-3 px-4 py-3 md:px-6">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="flex flex-col-reverse gap-3 sm:gap-1 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
                     <div className="flex min-w-0 flex-col gap-0.5">
                         <h3 className="flex min-w-0 items-center gap-3 text-lg leading-7.5 font-semibold text-gray-900">
                             <span className="shrink-0">{release.version}</span>
