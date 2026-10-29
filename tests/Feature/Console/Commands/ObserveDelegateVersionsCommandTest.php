@@ -11,7 +11,7 @@ it('should observe delegate versions and report how many were observed', functio
     $bravo = Delegate::factory()->create();
     Delegate::factory()->create();
     Storage::fake('local');
-    Storage::disk('local')->put('ark-relay.log', implode("\n", [
+    Storage::disk('local')->put('core-logs/ark-mainnet-relay-current.log', implode("\n", [
         '[2026-08-25 22:00:00.596] INFO: Received new block at height 36,942,437 with 0 transactions from 95.216.18.147',
         "[2026-08-25 22:00:00.599] DEBUG: Delegate {$alpha->username} ({$alpha->public_key}) allowed to forge block 36,942,437",
         '[2026-08-25 22:00:08.914] INFO: Received new block at height 36,942,438 with 0 transactions from 95.179.136.183',

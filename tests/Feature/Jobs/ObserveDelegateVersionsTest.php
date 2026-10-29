@@ -31,7 +31,7 @@ function relayLogBlock(string $timestamp, string $height, string $ip, Delegate $
 function fakeRelayLog(array $blocks): void
 {
     Storage::fake('local');
-    Storage::disk('local')->put('ark-relay.log', implode("\n", $blocks)."\n");
+    Storage::disk('local')->put('core-logs/ark-mainnet-relay-current.log', implode("\n", $blocks)."\n");
 }
 
 /**

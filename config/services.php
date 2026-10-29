@@ -24,7 +24,7 @@ return [
         ))),
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
-            'path' => env('ARK_RELAY_LOG_PATH', 'ark-relay.log'),
+            'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),
         ],
     ],
 
