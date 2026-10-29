@@ -11,6 +11,7 @@
         "lint": "eslint . --fix",
         "lint:check": "eslint .",
         "types:check": "tsc --noEmit",
+        "test": "node --test 'resources/js/**/*.test.ts'",
         "postinstall": "npx @ardenthq/airc update"
     },
     "dependencies": {

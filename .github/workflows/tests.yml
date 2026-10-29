@@ -64,5 +64,8 @@ jobs:
       - name: Check Frontend Types
         run: pnpm types:check
 
+      - name: Frontend Tests
+        run: pnpm test
+
       - name: Tests
         run: composer test:coverage
