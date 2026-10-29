@@ -48,6 +48,17 @@ class DelegateFactory extends Factory
     }
 
     /**
+     * Indicate that the delegate was observed on-chain running the version.
+     */
+    public function observedOn(string $version): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'observed_ip' => fake()->ipv4(),
+            'observed_version' => $version,
+        ]);
+    }
+
+    /**
      * Indicate that the delegate has resigned.
      */
     public function resigned(): static
