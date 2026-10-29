@@ -1,6 +1,6 @@
 import { StatusTabs } from '@/components/status-tabs';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type { DelegateStatus, DelegateStatusCounts, ListQuery } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type StatusTab = DelegateStatus | 'all';
 
