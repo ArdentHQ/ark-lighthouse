@@ -50,10 +50,7 @@ class ReleaseResource extends JsonResource
      */
     private function summary(): string
     {
-        $firstLine = Str::of($this->notes)
-            ->explode("\n")
-            ->map(fn (string $line): string => trim($line))
-            ->first(fn (string $line): bool => $line !== '', '');
+        $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes)), fn (string $line): bool => $line !== '') ?? '';
 
         return trim(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])));
     }

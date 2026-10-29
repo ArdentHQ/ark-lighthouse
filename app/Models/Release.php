@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\ReleaseFilter;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
+use App\Models\Concerns\SearchesColumns;
 use Database\Factories\ReleaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -35,6 +36,8 @@ class Release extends Model
 {
     /** @use HasFactory<ReleaseFactory> */
     use HasFactory;
+
+    use SearchesColumns;
 
     /**
      * Milestones are linked by height so the link survives milestones being
@@ -101,18 +104,11 @@ class Release extends Model
     }
 
     /**
-     * @param  Builder<self>  $query
+     * @return list<literal-string>
      */
-    #[Scope]
-    protected function search(Builder $query, string $term): void
+    protected function searchableColumns(): array
     {
-        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
-
-        $query->where(function (Builder $query) use ($pattern): void {
-            foreach (['version', 'title'] as $column) {
-                $query->orWhereRaw("lower({$column}) like ? escape ?", [$pattern, '\\']);
-            }
-        });
+        return ['version', 'title'];
     }
 
     /**

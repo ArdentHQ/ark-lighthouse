@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\DelegateFilter;
 use App\Enums\DelegateStatus;
+use App\Models\Concerns\SearchesColumns;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,6 +34,8 @@ class Delegate extends Model
 {
     /** @use HasFactory<DelegateFactory> */
     use HasFactory;
+
+    use SearchesColumns;
 
     public const string ACTIVE_COUNT_CACHE_KEY = 'delegates.active_count';
 
@@ -63,22 +66,11 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates whose name, address, or public key contains the term,
-     * ignoring case. LIKE wildcards in the term are escaped so characters
-     * such as the underscore common in usernames match literally.
-     *
-     * @param  Builder<self>  $query
+     * @return list<literal-string>
      */
-    #[Scope]
-    protected function search(Builder $query, string $term): void
+    protected function searchableColumns(): array
     {
-        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
-
-        $query->where(function (Builder $query) use ($pattern): void {
-            foreach (['username', 'address', 'public_key'] as $column) {
-                $query->orWhereRaw("lower({$column}) like ? escape ?", [$pattern, '\\']);
-            }
-        });
+        return ['username', 'address', 'public_key'];
     }
 
     /**
