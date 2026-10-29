@@ -50,9 +50,16 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
             aria-valuenow={release.confirmed}
             className="relative h-4 rounded-xs bg-gray-200 p-0.5"
         >
+            {threshold !== null && (
+                <span
+                    aria-hidden="true"
+                    className="absolute top-1 h-2 w-1 -translate-x-1/2 rounded-[1px] bg-blue-200"
+                    style={{ left: `${threshold * 100}%` }}
+                />
+            )}
             {release.confirmed > 0 && (
                 <div
-                    className="flex h-3 gap-0.5"
+                    className="relative flex h-3 gap-0.5"
                     style={{ width: `${ratio * 100}%` }}
                 >
                     <span
@@ -71,13 +78,6 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
                     />
                 </div>
             )}
-            {threshold !== null && (
-                <span
-                    aria-hidden="true"
-                    className="absolute top-1 h-2 w-1 -translate-x-1/2 rounded-[1px] bg-blue-200"
-                    style={{ left: `${threshold * 100}%` }}
-                />
-            )}
         </div>
     );
 }
@@ -91,6 +91,7 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
         release.required_confirmations === null
             ? 0
             : Math.max(0, release.required_confirmations - release.confirmed);
+    const unconfirmed = Math.max(0, release.active_count - release.confirmed);
 
     return (
         <div className="flex flex-col gap-2 dashed-border-top pt-3">
@@ -101,21 +102,30 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                         {formatNumber(release.confirmed)} /{' '}
                         {formatNumber(release.active_count)}
                     </span>
-                    <Divider className="mx-0.5" />
+                    <Divider />
                     {formatPercentage(ratio)}
                 </p>
                 <ConfirmationBar release={release} ratio={ratio} />
             </div>
             {remaining > 0 && (
-                <p className="flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 font-medium text-yellow-900">
-                    <WarningIcon
-                        aria-hidden="true"
-                        className="size-3 shrink-0"
-                    />
-                    {remaining === 1
-                        ? '1 more confirmation needed before activation.'
-                        : `${formatNumber(remaining)} more confirmations needed before activation.`}
-                </p>
+                <div className="flex flex-col gap-1 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <p className="flex items-center gap-2 font-medium text-yellow-900">
+                        <WarningIcon
+                            aria-hidden="true"
+                            className="size-3 shrink-0"
+                        />
+                        {remaining === 1
+                            ? '1 more confirmation needed before activation.'
+                            : `${formatNumber(remaining)} more confirmations needed before activation.`}
+                    </p>
+                    <a
+                        href="#"
+                        className="shrink-0 cursor-pointer self-start rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        Contact {formatNumber(unconfirmed)} unconfirmed{' '}
+                        {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                    </a>
+                </div>
             )}
         </div>
     );
