@@ -17,11 +17,11 @@ export function SettingsCard({
     children,
 }: SettingsCardProperties) {
     return (
-        <section className="rounded-xl border border-gray-300 bg-white">
-            <h2 className="flex items-center gap-2 border-b border-gray-300 px-6 pt-3 pb-2 text-lg leading-7.5 font-semibold text-gray-900">
+        <section className="bg-white max-sm:-mx-6 max-sm:flex max-sm:flex-col max-sm:gap-3 max-sm:border-t max-sm:border-gray-300 max-sm:px-6 max-sm:py-4 sm:rounded-xl sm:border sm:border-gray-300">
+            <h2 className="flex items-center gap-2 border-b border-gray-300 pb-3 text-base leading-6 font-semibold text-gray-900 sm:px-6 sm:pt-3 sm:pb-2 sm:text-lg sm:leading-7.5">
                 <Icon
                     aria-hidden="true"
-                    className={cn('size-5 shrink-0', iconClassName)}
+                    className={cn('size-4 shrink-0 sm:size-5', iconClassName)}
                 />
                 {title}
             </h2>

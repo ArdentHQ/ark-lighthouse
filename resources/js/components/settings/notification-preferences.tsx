@@ -1,9 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 import { showNotificationToast } from '@/components/notification-toast';
 import { cn } from '@/lib/utils';
 import type { NotificationPreferences } from '@/types';
-import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 
 type NotificationPreference = keyof NotificationPreferences;
 
@@ -98,7 +98,7 @@ export function NotificationPreferencesList({
     };
 
     return (
-        <div className="flex flex-col gap-1 p-2">
+        <div className="flex flex-col gap-1 sm:p-2">
             <NotificationPreferenceRow
                 id="notify_mandatory_releases"
                 title="Mandatory releases"
@@ -134,7 +134,7 @@ function NotificationPreferenceRow({
         <label
             htmlFor={id}
             className={cn(
-                'flex items-start justify-between gap-2 rounded-lg border px-4 py-2 transition-default',
+                'grid grid-cols-[1fr_auto] gap-x-1 gap-y-2 rounded-lg border px-4 py-2 transition-default sm:gap-x-2 sm:gap-y-0.5',
                 isEnabled
                     ? 'border-blue-200 bg-gray-100'
                     : 'border-gray-300 bg-white',
@@ -142,21 +142,16 @@ function NotificationPreferenceRow({
                 !isLocked && isEnabled && 'hover:bg-blue-100',
             )}
         >
-            <span className="flex max-w-105 flex-col gap-0.5">
-                <span
-                    id={`${id}-title`}
-                    className={cn(
-                        'text-base leading-6 font-semibold',
-                        isEnabled ? 'text-blue-600' : 'text-gray-900',
-                    )}
-                >
-                    {title}
-                </span>
-                <span className="text-sm leading-5 text-gray-700">
-                    {description}
-                </span>
+            <span
+                id={`${id}-title`}
+                className={cn(
+                    'text-sm leading-5 font-medium sm:max-w-105 sm:text-base sm:leading-6 sm:font-semibold',
+                    isEnabled ? 'text-blue-600' : 'text-gray-900',
+                )}
+            >
+                {title}
             </span>
-            <span className="flex shrink-0 items-center gap-2 pt-0.5">
+            <span className="flex shrink-0 items-center gap-2 self-center sm:row-span-2 sm:self-start sm:pt-0.5">
                 {isLocked && (
                     <span className="text-xs leading-4 font-medium text-blue-300">
                         Always on
@@ -188,6 +183,9 @@ function NotificationPreferenceRow({
                         )}
                     />
                 </button>
+            </span>
+            <span className="col-span-2 text-xs leading-4 text-gray-700 sm:col-span-1 sm:max-w-105 sm:text-sm sm:leading-5">
+                {description}
             </span>
         </label>
     );

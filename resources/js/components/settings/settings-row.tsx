@@ -27,7 +27,7 @@ export function SettingsRow({
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between md:gap-40.5">
             <div className="flex flex-col gap-0.5 sm:max-w-85 md:max-w-none">
-                <p className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900">
+                <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:text-base sm:leading-6">
                     {title}
                     {badge && (
                         <span
@@ -40,9 +40,11 @@ export function SettingsRow({
                         </span>
                     )}
                 </p>
-                <p className="text-sm leading-5 text-gray-700">{description}</p>
+                <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                    {description}
+                </p>
             </div>
-            <div className="shrink-0">{action}</div>
+            <div className="shrink-0 max-sm:*:w-full">{action}</div>
         </div>
     );
 }
