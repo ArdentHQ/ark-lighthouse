@@ -12,8 +12,8 @@ import { NotificationPreferencesList } from '@/components/settings/notification-
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { Button } from '@/components/ui/button';
-import { edit as editSecurity } from '@/routes/security';
 import type { NotificationPreferences } from '@/types';
+import { edit as editSecurity } from '@/routes/security';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
