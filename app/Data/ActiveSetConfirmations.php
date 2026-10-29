@@ -16,9 +16,6 @@ readonly class ActiveSetConfirmations implements JsonSerializable
         private int $unclaimed,
     ) {}
 
-    /**
-     * Count the actively forging delegates against their upgrade confirmations for the release.
-     */
     public static function current(Release $release): self
     {
         return new self(
@@ -52,9 +49,6 @@ readonly class ActiveSetConfirmations implements JsonSerializable
         ];
     }
 
-    /**
-     * The number of confirmations needed for a majority of the active set.
-     */
     public static function majorityThreshold(int $activeTotal): int
     {
         return $activeTotal === 0 ? 0 : intdiv($activeTotal, 2) + 1;

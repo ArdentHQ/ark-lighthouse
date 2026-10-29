@@ -103,8 +103,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates with the given status.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -118,8 +116,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that an account has claimed.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -129,8 +125,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that no account has claimed.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -178,8 +172,6 @@ class Delegate extends Model
     }
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -192,8 +184,6 @@ class Delegate extends Model
     }
 
     /**
-     * The releases the delegate has confirmed upgrading to.
-     *
      * @return HasMany<DelegateUpgrade, $this>
      */
     public function upgrades(): HasMany
@@ -202,8 +192,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that have confirmed upgrading to the release.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -213,8 +201,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that have not confirmed upgrading to the release.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -223,9 +209,6 @@ class Delegate extends Model
         $query->whereDoesntHave('upgrades', fn (Builder $query) => $query->whereBelongsTo($release));
     }
 
-    /**
-     * Whether an account has claimed the delegate.
-     */
     public function isClaimed(): bool
     {
         if ($this->relationLoaded('users')) {
