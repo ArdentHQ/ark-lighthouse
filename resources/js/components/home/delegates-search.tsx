@@ -1,7 +1,7 @@
-import { DelegatesSearchInput } from '@/components/delegates/delegates-search-input';
-import { useDelegatesSearch } from '@/hooks/use-delegates-search';
-import type { SortDirection } from '@/types';
+import { SearchInput } from '@/components/search-input';
+import { useListSearch } from '@/hooks/use-list-search';
 import { home } from '@/routes';
+import type { SortDirection } from '@/types';
 
 type DelegatesSearchProperties = {
     search: string;
@@ -14,7 +14,7 @@ export function DelegatesSearch({
     perPage,
     direction,
 }: DelegatesSearchProperties) {
-    const searchState = useDelegatesSearch({
+    const searchState = useListSearch({
         route: home,
         query: { per_page: perPage, direction },
         search,
@@ -26,8 +26,9 @@ export function DelegatesSearch({
             onSubmit={searchState.handleSubmit}
             className="flex flex-col gap-2 rounded bg-blue-100 px-1 pt-1 pb-2 sm:rounded-lg"
         >
-            <DelegatesSearchInput
+            <SearchInput
                 id="delegates-search"
+                label="Search delegates by name, address, or public key"
                 searchState={searchState}
                 placeholder="Search by delegate name or address..."
                 className="border-blue-200 py-2 sm:h-15"

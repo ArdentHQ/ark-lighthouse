@@ -7,6 +7,7 @@ use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -261,3 +262,151 @@ it('should reject the same milestone twice', function () {
         ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [30_000_800, 30_000_800]]))
         ->assertSessionHasErrors('milestone_heights.1');
 });
+
+it('should list drafts first, then the most recently published releases', function () {
+    $older = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
+    $newer = Release::factory()->published()->create(['published_at' => now()->subDay()]);
+    $draft = Release::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.data.0.id', $draft->id)
+            ->where('releases.data.0.status', 'draft')
+            ->where('releases.data.1.id', $newer->id)
+            ->where('releases.data.2.id', $older->id)
+            ->where('statusCounts', ['all' => 3, 'published' => 2, 'draft' => 1]),
+        );
+});
+
+it('should describe a release by its earliest milestone and its confirmations', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
+    $release = Release::factory()->published()->create([
+        'type' => ReleaseType::NetworkUpgrade,
+        'notes' => "\n**Upgrade** before the milestone.\nSecond line.",
+    ]);
+    Milestone::factory()->create(['height' => 30_002_000]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $release->milestones()->attach([30_002_000, 30_000_800]);
+    $active = Delegate::factory()->create(['rank' => 1]);
+    $standby = Delegate::factory()->create(['rank' => 10]);
+    $active->upgrades()->create(['release_id' => $release->id]);
+    $standby->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('releases.data.0', [
+            'id' => $release->id,
+            'version' => $release->version,
+            'title' => $release->title,
+            'type' => 'network_upgrade',
+            'status' => 'published',
+            'summary' => 'Upgrade before the milestone.',
+            'published_at' => $release->published_at?->toIso8601String(),
+            'activation_height' => 30_000_800,
+            'activates_at' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
+            'confirmed' => 1,
+            'active_count' => 3,
+            'required_confirmations' => 3,
+        ]));
+});
+
+it('should not ask for confirmations on a regular release', function () {
+    Release::factory()->published()->create(['type' => ReleaseType::Regular]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.data.0.required_confirmations', null)
+            ->where('releases.data.0.activation_height', null)
+            ->where('releases.data.0.activates_at', null),
+        );
+});
+
+it('should list the releases with the chosen status', function () {
+    Release::factory()->published()->create();
+    $draft = Release::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['status' => 'draft']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', 'draft')
+            ->has('releases.data', 1)
+            ->where('releases.data.0.id', $draft->id),
+        );
+});
+
+it('should list the releases matching any of the quick filters', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    $delegate = Delegate::factory()->create(['rank' => 1]);
+    $upgrade = Release::factory()->published()->create(['type' => ReleaseType::NetworkUpgrade]);
+    $confirmed = Release::factory()->published()->create(['type' => ReleaseType::Regular]);
+    Release::factory()->published()->create(['type' => ReleaseType::Regular]);
+    $delegate->upgrades()->create(['release_id' => $confirmed->id]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['filters' => ['network_upgrade', 'all_confirmed', 'unknown']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters', ['network_upgrade', 'all_confirmed'])
+            ->has('releases.data', 2)
+            ->where('releases.data.0.id', $confirmed->id)
+            ->where('releases.data.1.id', $upgrade->id),
+        );
+});
+
+it('should list regular releases', function () {
+    Release::factory()->published()->create(['type' => ReleaseType::NetworkUpgrade]);
+    $regular = Release::factory()->published()->create(['type' => ReleaseType::Regular]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['filters' => ['regular']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('releases.data', 1)
+            ->where('releases.data.0.id', $regular->id),
+        );
+});
+
+it('should not treat any release as confirmed before the active set is known', function () {
+    Release::factory()->published()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['filters' => ['all_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page->has('releases.data', 0));
+});
+
+it('should search releases by version or title', function (string $search) {
+    $match = Release::factory()->published()->create(['version' => '3.7.0', 'title' => 'Block serialisation v3']);
+    Release::factory()->published()->create(['version' => '3.6.1', 'title' => 'Performance improvements']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['search' => $search]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('search', $search)
+            ->has('releases.data', 1)
+            ->where('releases.data.0.id', $match->id),
+        );
+})->with(['version' => '3.7', 'title' => 'SERIALISATION']);
+
+it('should ignore an unknown status', function () {
+    Release::factory()->published()->create();
+    Release::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['status' => 'archived']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('status', null)
+            ->has('releases.data', 2),
+        );
+});
+
+it('should page releases by a supported page size', function (int $perPage, int $expected) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases', ['per_page' => $perPage]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.meta.per_page', $expected)
+            ->where('perPageOptions', [10, 25, 50]),
+        );
+})->with([
+    'supported' => [25, 25],
+    'unsupported' => [7, 10],
+]);

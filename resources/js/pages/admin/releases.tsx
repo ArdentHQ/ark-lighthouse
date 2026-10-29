@@ -1,17 +1,29 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
+import { AdminReleasesList } from '@/components/admin/admin-releases-list';
 import { CreateReleasePanel } from '@/components/admin/create-release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
 import type {
+    AdminRelease,
     MilestoneActivation,
+    PaginatedResource,
+    ReleaseFilter,
     ReleaseStats as ReleaseStatsData,
+    ReleaseStatus,
+    ReleaseStatusCounts,
 } from '@/types';
 
 type AdminReleasesProperties = {
     stats: ReleaseStatsData;
+    releases: PaginatedResource<AdminRelease>;
+    statusCounts: ReleaseStatusCounts;
+    perPageOptions: number[];
+    search: string;
+    status: ReleaseStatus | null;
+    filters: ReleaseFilter[];
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
 };
@@ -20,6 +32,7 @@ export default function AdminReleases({
     stats,
     verifiedDelegateCount,
     availableMilestones,
+    ...listProperties
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
     const [publishedCount, setPublishedCount] = useState(0);
@@ -51,6 +64,7 @@ export default function AdminReleases({
                     </Button>
                 </div>
                 <ReleaseStats stats={stats} />
+                <AdminReleasesList {...listProperties} />
             </div>
             <CreateReleasePanel
                 key={publishedCount}

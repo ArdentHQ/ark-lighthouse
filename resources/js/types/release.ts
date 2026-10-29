@@ -14,6 +14,27 @@ export type ReleaseStats = {
 
 export type ReleaseType = 'regular' | 'network_upgrade';
 
+export type ReleaseStatus = 'published' | 'draft';
+
+export type ReleaseStatusCounts = Record<ReleaseStatus | 'all', number>;
+
+export type ReleaseFilter = 'network_upgrade' | 'regular' | 'all_confirmed';
+
+export type AdminRelease = {
+    id: number;
+    version: string;
+    title: string;
+    type: ReleaseType;
+    status: ReleaseStatus;
+    summary: string;
+    published_at: string | null;
+    activation_height: number | null;
+    activates_at: string | null;
+    confirmed: number;
+    active_count: number;
+    required_confirmations: number | null;
+};
+
 export type UpgradeDelegate = {
     username: string;
     rank: number | null;

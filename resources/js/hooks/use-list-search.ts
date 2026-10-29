@@ -1,14 +1,14 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import type { DelegatesQuery, DelegatesRoute } from '@/types';
+import type { ListQuery, ListRoute } from '@/types';
 
-type UseDelegatesSearchOptions = {
-    route: DelegatesRoute;
-    query: DelegatesQuery;
+type UseListSearchOptions = {
+    route: ListRoute;
+    query: ListQuery;
     search: string;
 };
 
-export type DelegatesSearchState = {
+export type ListSearchState = {
     value: string;
     inputReference: React.RefObject<HTMLInputElement | null>;
     handleChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -18,11 +18,11 @@ export type DelegatesSearchState = {
 
 const SEARCH_DEBOUNCE_MILLISECONDS = 300;
 
-export function useDelegatesSearch({
+export function useListSearch({
     route,
     query,
     search,
-}: UseDelegatesSearchOptions): DelegatesSearchState {
+}: UseListSearchOptions): ListSearchState {
     const [value, setValue] = useState(search);
     const inputReference = useRef<HTMLInputElement>(null);
     const debounceTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);

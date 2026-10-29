@@ -1,0 +1,162 @@
+import { router } from '@inertiajs/react';
+import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
+import { AdminReleaseCard } from '@/components/admin/admin-release-card';
+import { Pagination } from '@/components/pagination';
+import { QuickFilters } from '@/components/quick-filters';
+import { SearchInput } from '@/components/search-input';
+import { StatusTabs } from '@/components/status-tabs';
+import { useListSearch } from '@/hooks/use-list-search';
+import { releaseTypeLabels } from '@/lib/releases';
+import { releases as adminReleases } from '@/routes/admin';
+import type {
+    AdminRelease,
+    ListQuery,
+    PaginatedResource,
+    ReleaseFilter,
+    ReleaseStatus,
+    ReleaseStatusCounts,
+} from '@/types';
+
+type StatusTab = ReleaseStatus | 'all';
+
+type AdminReleasesListProperties = {
+    releases: PaginatedResource<AdminRelease>;
+    statusCounts: ReleaseStatusCounts;
+    perPageOptions: number[];
+    search: string;
+    status: ReleaseStatus | null;
+    filters: ReleaseFilter[];
+};
+
+const tabs: StatusTab[] = ['all', 'published', 'draft'];
+
+const tabLabels: Record<StatusTab, string> = {
+    all: 'All',
+    published: 'Published',
+    draft: 'Draft',
+};
+
+const filterOptions: ReleaseFilter[] = [
+    'network_upgrade',
+    'regular',
+    'all_confirmed',
+];
+
+const filterLabels: Record<ReleaseFilter, string> = {
+    network_upgrade: releaseTypeLabels.network_upgrade,
+    regular: releaseTypeLabels.regular,
+    all_confirmed: 'All confirmed',
+};
+
+export function AdminReleasesList({
+    releases,
+    statusCounts,
+    perPageOptions,
+    search,
+    status,
+    filters,
+}: AdminReleasesListProperties) {
+    const query: ListQuery = {
+        per_page: releases.meta.per_page,
+        search: search || undefined,
+        status: status ?? undefined,
+        filters: filters.length > 0 ? filters : undefined,
+    };
+
+    const searchState = useListSearch({
+        route: adminReleases,
+        query,
+        search,
+    });
+
+    const hasFilters = status !== null || filters.length > 0;
+
+    const handleFiltersChange = (nextFilters: ReleaseFilter[]) => {
+        router.get(
+            adminReleases.url({
+                query: {
+                    ...query,
+                    filters: nextFilters.length > 0 ? nextFilters : undefined,
+                },
+            }),
+            {},
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
+                <StatusTabs
+                    label="Release status"
+                    tabs={tabs}
+                    labels={tabLabels}
+                    counts={statusCounts}
+                    activeTab={status ?? 'all'}
+                    urlFor={(tab) =>
+                        adminReleases.url({
+                            query: {
+                                ...query,
+                                status: tab === 'all' ? undefined : tab,
+                            },
+                        })
+                    }
+                />
+                <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-stretch md:gap-3 md:px-6 md:pt-3 md:pb-3 xl:flex-row xl:items-center xl:justify-between">
+                    <QuickFilters
+                        options={filterOptions}
+                        labels={filterLabels}
+                        selected={filters}
+                        onChange={handleFiltersChange}
+                    />
+                    <form
+                        role="search"
+                        onSubmit={searchState.handleSubmit}
+                        className="min-w-0 flex-1 xl:max-w-120"
+                    >
+                        <SearchInput
+                            id="admin-releases-search"
+                            label="Search releases by version or title"
+                            searchState={searchState}
+                            placeholder="Search releases"
+                            className="h-9 border-gray-400"
+                            inputClassName="text-base leading-5"
+                        />
+                    </form>
+                </div>
+            </div>
+
+            {releases.data.length === 0 ? (
+                <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:rounded-xl">
+                    <AdminListEmptyState
+                        noun="releases"
+                        search={search}
+                        hasFilters={hasFilters}
+                        clearFiltersHref={adminReleases.url({
+                            query: {
+                                ...query,
+                                status: undefined,
+                                filters: undefined,
+                            },
+                        })}
+                        onClearSearch={searchState.handleClear}
+                    />
+                </div>
+            ) : (
+                <ul aria-label="Releases" className="flex flex-col gap-3">
+                    {releases.data.map((release) => (
+                        <AdminReleaseCard key={release.id} release={release} />
+                    ))}
+                </ul>
+            )}
+
+            <Pagination
+                label="Releases pagination"
+                resource={releases}
+                perPageOptions={perPageOptions}
+                route={adminReleases}
+                query={query}
+            />
+        </div>
+    );
+}
