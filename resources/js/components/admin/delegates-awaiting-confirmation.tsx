@@ -205,7 +205,7 @@ function DelegatesAwaitingConfirmationLoadingCard() {
             className="rounded-md bg-white sm:rounded"
             headerClassName="py-3"
             title={
-                <span className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="flex h-5 min-w-0 flex-1 items-center gap-3">
                     <ValueSkeleton className="h-3.5 w-8 bg-gray-300" />
                     <span
                         aria-hidden="true"
@@ -245,12 +245,16 @@ function DelegatesAwaitingConfirmationLoadingFooter() {
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 md:border-t md:border-gray-300 md:px-6 md:pt-3">
             <p className="flex h-5 flex-wrap items-center gap-x-2 max-sm:contents">
-                <ValueSkeleton className="h-3.5 w-26" />
+                <span className="flex h-5 items-center max-sm:w-full">
+                    <ValueSkeleton className="h-3.5 w-26" />
+                </span>
                 <span
                     aria-hidden="true"
                     className="h-3 w-px bg-gray-300 max-sm:hidden"
                 />
-                <ValueSkeleton className="h-3.5 w-26" />
+                <span className="flex h-5 items-center">
+                    <ValueSkeleton className="h-3.5 w-26" />
+                </span>
             </p>
             <span className="flex h-5 items-center">
                 <ValueSkeleton className="h-3.5 w-26" />

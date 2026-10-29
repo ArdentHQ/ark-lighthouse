@@ -501,12 +501,20 @@ function ConfirmationsOverview({
 }
 
 function ConfirmationsLoading() {
+    const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
+    const scale =
+        chartWidth > 0 ? Math.min(chartWidth / MIN_LAYOUT_WIDTH, 1) : 1;
+
     return (
         <div className="flex flex-col gap-3">
             <div
+                ref={chartReference}
                 aria-hidden="true"
                 className="flex flex-col"
-                style={{ height: CHART_HEIGHT, paddingTop: CHART_TOP }}
+                style={{
+                    height: CHART_HEIGHT * scale,
+                    paddingTop: CHART_TOP * scale,
+                }}
             >
                 <div className="flex flex-1 flex-col justify-between">
                     {LOADING_Y_TICKS.map((tick) => (
@@ -524,9 +532,9 @@ function ConfirmationsLoading() {
                 <div
                     className="flex items-end justify-between"
                     style={{
-                        height: X_AXIS_HEIGHT,
-                        paddingLeft: Y_AXIS_WIDTH + PLOT_PADDING.left,
-                        paddingRight: PLOT_PADDING.right,
+                        height: X_AXIS_HEIGHT * scale,
+                        paddingLeft: (Y_AXIS_WIDTH + PLOT_PADDING.left) * scale,
+                        paddingRight: PLOT_PADDING.right * scale,
                     }}
                 >
                     {LOADING_X_TICKS.map((tick) => (
@@ -543,7 +551,7 @@ function ConfirmationsLoading() {
                     <span className="text-gray-900">Active set confirmed</span>
                     <ValueSkeleton className="h-3.5 w-8" />
                 </p>
-                <ValueSkeleton className="h-6 w-60 max-w-full" />
+                <ValueSkeleton className="h-6 w-28" />
             </div>
         </div>
     );

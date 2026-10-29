@@ -23,7 +23,7 @@ function ObservedCount({ label, value }: ObservedCountProperties) {
         <div className="flex items-center justify-between gap-2 rounded-xs bg-gray-200 px-3 py-1 text-xs leading-4 sm:text-sm sm:leading-5">
             <span className="text-gray-700">{label}</span>
             {value === undefined ? (
-                <ValueSkeleton className="h-3.5 w-7 bg-gray-300" />
+                <ValueSkeleton className="h-3.5 w-3 shrink-0 bg-gray-300 lg:w-7" />
             ) : (
                 <span className="font-medium text-gray-900 sm:font-semibold">
                     {formatNumber(value)}
