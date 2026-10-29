@@ -40,7 +40,7 @@ readonly class ActiveSetConfirmations implements JsonSerializable
      */
     public function jsonSerialize(): array
     {
-        $majorityThreshold = $this->majorityThreshold();
+        $majorityThreshold = self::majorityThreshold($this->activeTotal);
 
         return [
             'activeTotal' => $this->activeTotal,
@@ -55,8 +55,8 @@ readonly class ActiveSetConfirmations implements JsonSerializable
     /**
      * The number of confirmations needed for a majority of the active set.
      */
-    private function majorityThreshold(): int
+    public static function majorityThreshold(int $activeTotal): int
     {
-        return $this->activeTotal === 0 ? 0 : intdiv($this->activeTotal, 2) + 1;
+        return $activeTotal === 0 ? 0 : intdiv($activeTotal, 2) + 1;
     }
 }

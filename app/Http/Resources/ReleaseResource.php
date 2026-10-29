@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Data\ActiveSetConfirmations;
 use App\Data\BlockRate;
 use App\Models\Delegate;
 use App\Models\Release;
@@ -40,7 +41,7 @@ class ReleaseResource extends JsonResource
                 : BlockRate::current()?->estimateTimeOfHeight($activationHeight)->toIso8601String(),
             'confirmed' => $this->confirmed_count,
             'active_count' => $activeCount,
-            'required_confirmations' => intdiv(2 * $activeCount, 3) + 1,
+            'required_confirmations' => ActiveSetConfirmations::majorityThreshold($activeCount),
         ];
     }
 

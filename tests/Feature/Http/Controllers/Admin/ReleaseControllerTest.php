@@ -307,7 +307,7 @@ it('should describe a release by its earliest milestone and its confirmations', 
             'activates_at' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
             'confirmed' => 1,
             'active_count' => 3,
-            'required_confirmations' => 3,
+            'required_confirmations' => 2,
         ]));
 });
 
@@ -319,6 +319,14 @@ it('should decode special characters in the summary', function () {
         ->assertInertia(fn (Assert $page) => $page->where('releases.data.0.summary', 'Fixes a < b & "quoted" names'));
 });
 
+it('should not require confirmations before the active set is known', function () {
+    Release::factory()->published()->create(['type' => ReleaseType::NetworkUpgrade]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('releases.data.0.required_confirmations', 0));
+});
+
 it('should give a regular release the same confirmation threshold', function () {
     Release::factory()->published()->create(['type' => ReleaseType::Regular]);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
@@ -326,7 +334,7 @@ it('should give a regular release the same confirmation threshold', function () 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.releases'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('releases.data.0.required_confirmations', 3)
+            ->where('releases.data.0.required_confirmations', 2)
             ->where('releases.data.0.activation_height', null)
             ->where('releases.data.0.activates_at', null),
         );
