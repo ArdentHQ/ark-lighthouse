@@ -1,6 +1,9 @@
 import { Link } from '@inertiajs/react';
 import InfoIcon from '@/../images/icons/info.svg?react';
-import { delegateActionClassName } from '@/components/delegates/delegate-action-button';
+import {
+    DelegateActionButton,
+    delegateActionClassName,
+} from '@/components/delegates/delegate-action-button';
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
@@ -168,7 +171,7 @@ function DelegatesTableHeader({
                         >
                             <InfoIcon aria-hidden="true" />
                         </TooltipTrigger>
-                        <TooltipContent>
+                        <TooltipContent className="max-w-sm">
                             Claimed delegates have proven ownership in ARK
                             Lighthouse.
                         </TooltipContent>
@@ -273,6 +276,29 @@ function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
 }
 
 function DelegateClaimButton({ delegate }: DelegateClaimButtonProperties) {
+    if (delegate.status === 'resigned') {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span
+                        tabIndex={0}
+                        className="inline-flex rounded outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <DelegateActionButton
+                            disabled
+                            aria-label={`Claim ${delegate.username}`}
+                        >
+                            Claim
+                        </DelegateActionButton>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    Resigned delegates cannot be claimed
+                </TooltipContent>
+            </Tooltip>
+        );
+    }
+
     return (
         <Link
             href={showDelegateClaim(delegate.username)}

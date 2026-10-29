@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\EmailVerifiedResponse;
 use App\Http\Responses\FailedPasswordResetLinkResponse;
 use App\Http\Responses\PasswordUpdatedResponse;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -17,6 +18,7 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Contracts\PasswordResetResponse;
+use Laravel\Fortify\Contracts\VerifyEmailResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -29,6 +31,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $this->app->bind(FailedPasswordResetLinkRequestResponse::class, FailedPasswordResetLinkResponse::class);
         $this->app->bind(PasswordResetResponse::class, PasswordUpdatedResponse::class);
+        $this->app->bind(VerifyEmailResponse::class, EmailVerifiedResponse::class);
     }
 
     /**

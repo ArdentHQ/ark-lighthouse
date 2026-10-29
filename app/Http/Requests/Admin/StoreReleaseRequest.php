@@ -45,6 +45,11 @@ class StoreReleaseRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                if ($this->array('milestone_heights') !== [] && BlockRate::current() === null) {
+                    $validator->errors()->add('milestones', __("Couldn't reach the network to check milestones."));
+                }
+            },
+            function (Validator $validator): void {
                 if ($validator->errors()->isNotEmpty()) {
                     return;
                 }
@@ -72,7 +77,11 @@ class StoreReleaseRequest extends FormRequest
     {
         $blockRate = BlockRate::current();
 
-        $isAvailable = $blockRate !== null && Milestone::query()
+        if ($blockRate === null) {
+            return;
+        }
+
+        $isAvailable = Milestone::query()
             ->availableAbove($blockRate->height)
             ->where('height', $height)
             ->exists();

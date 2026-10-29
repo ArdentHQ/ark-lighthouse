@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
 
 it('login screen can be rendered', function () {
@@ -20,6 +21,17 @@ it('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+it('lands admins on the adoption overview after logging in', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->followingRedirects()
+        ->post(route('login.store'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])
+        ->assertInertia(fn (Assert $page) => $page->component('admin/overview'));
 });
 
 it('users with two factor enabled are redirected to two factor challenge', function () {

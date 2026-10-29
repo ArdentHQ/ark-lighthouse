@@ -34,6 +34,17 @@ class Release extends Model
     use HasFactory;
 
     /**
+     * Milestones are linked by height so the link survives milestones being
+     * removed and re-added by the milestone sync.
+     *
+     * @return BelongsToMany<Milestone, $this>
+     */
+    public function milestones(): BelongsToMany
+    {
+        return $this->belongsToMany(Milestone::class, 'milestone_release', 'release_id', 'milestone_height', 'id', 'height');
+    }
+
+    /**
      * The most recently published release, the one delegates are asked to upgrade to.
      */
     public static function latestPublished(): ?self
@@ -47,17 +58,6 @@ class Release extends Model
     public static function latestPublishedVersion(): ?string
     {
         return self::query()->published()->latest('published_at')->value('version');
-    }
-
-    /**
-     * Milestones are linked by height so the link survives milestones being
-     * removed and re-added by the milestone sync.
-     *
-     * @return BelongsToMany<Milestone, $this>
-     */
-    public function milestones(): BelongsToMany
-    {
-        return $this->belongsToMany(Milestone::class, 'milestone_release', 'release_id', 'milestone_height', 'id', 'height');
     }
 
     /**

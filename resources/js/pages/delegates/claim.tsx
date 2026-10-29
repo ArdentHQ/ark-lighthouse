@@ -4,6 +4,7 @@ import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
 import { CreateAccountStep } from '@/components/claim/create-account-step';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
+import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { HighlightedText } from '@/components/highlighted-text';
 import type { Delegate, ClaimChallenge } from '@/types';
@@ -13,15 +14,18 @@ type DelegateClaimProperties = {
     delegate: Delegate;
     challenge: ClaimChallenge;
     isClaimedByUser: boolean;
+    resendAvailableAt: string | null;
 };
 
 export default function DelegateClaim({
     delegate,
     challenge,
     isClaimedByUser,
+    resendAvailableAt,
 }: DelegateClaimProperties) {
     const { auth } = usePage().props;
     const [wasVerifiedOnLoad] = useState(challenge.isVerified);
+    const [wasClaimedOnLoad] = useState(isClaimedByUser);
 
     setLayoutProps({ compactTop: true, flushBottomOnMobile: true });
 
@@ -66,7 +70,7 @@ export default function DelegateClaim({
                     className="mx-auto h-4 w-px bg-gray-300 max-md:hidden"
                 />
 
-                {isClaimedByUser ? (
+                {isClaimedByUser && auth.user ? (
                     <>
                         <ClaimStepBar
                             number={1}
@@ -77,6 +81,13 @@ export default function DelegateClaim({
                             number={2}
                             title="Account created"
                             isCompleted
+                        />
+                        <VerifyEmailStep
+                            delegate={delegate}
+                            email={auth.user.email}
+                            isVerified={auth.user.email_verified_at !== null}
+                            isRevealed={!wasClaimedOnLoad}
+                            resendAvailableAt={resendAvailableAt}
                         />
                     </>
                 ) : challenge.isVerified ? (
@@ -109,7 +120,9 @@ export default function DelegateClaim({
                         <ClaimStepBar number={2} title="Create your account" />
                     </>
                 )}
-                <ClaimStepBar number={3} title="Verify your email" />
+                {!isClaimedByUser && (
+                    <ClaimStepBar number={3} title="Verify your email" />
+                )}
             </div>
         </>
     );

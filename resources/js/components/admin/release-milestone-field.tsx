@@ -420,7 +420,7 @@ export function ReleaseMilestoneField({
                 </span>
                 {isListed
                     ? 'The first upcoming milestone is shown on the delegate dashboard. After it activates, the next milestone becomes primary.'
-                    : 'The latest available milestone was selected automatically. You can change it if needed.'}
+                    : 'The next upcoming milestone was selected automatically. You can change it if needed.'}
             </p>
             <InputError message={error} className="mt-1" />
         </div>

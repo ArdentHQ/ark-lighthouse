@@ -54,12 +54,25 @@ it('should report an empty active set before delegates are synced', function () 
         );
 });
 
-it('should report no verified delegates to email until claims are stored', function () {
-    User::factory()->count(2)->create();
+it('should count the claimed delegates in the active set', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+    Delegate::factory()->claimed()->create(['rank' => 1]);
+    Delegate::factory()->create(['rank' => 2]);
+    Delegate::factory()->claimed()->create(['rank' => 3]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.releases'))
-        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('stats.claimed', 1));
+});
+
+it('should offer to email claimed delegates that have not resigned', function () {
+    Delegate::factory()->count(2)->claimed()->create();
+    Delegate::factory()->resigned()->claimed()->create();
+    Delegate::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('verifiedDelegateCount', 2));
 });
 
 /**
@@ -225,6 +238,20 @@ it('should reject a milestone that is not available', function (Closure $setUp) 
         Release::factory()->create()->milestones()->attach(29_000_000);
     }],
 ]);
+
+it('should ask to retry when milestones cannot be checked', function () {
+    Http::swap(new Factory);
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['milestone_heights' => [30_000_800]]))
+        ->assertSessionHasErrors(['milestones' => "Couldn't reach the network to check milestones."])
+        ->assertSessionDoesntHaveErrors('milestone_heights.0');
+
+    expect(Release::query()->where('version', '3.6.2')->exists())->toBeFalse();
+});
 
 it('should reject the same milestone twice', function () {
     Milestone::factory()->create(['height' => 30_000_800]);

@@ -24,7 +24,7 @@ readonly class ReleaseStats implements JsonSerializable
             latestVersion: null,
             activeCount: Delegate::activeCount(),
             upgraded: 0,
-            claimed: 0,
+            claimed: Delegate::query()->active()->claimed()->count(),
             nextActivation: null,
         );
     }

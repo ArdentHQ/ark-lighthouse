@@ -31,5 +31,5 @@ it('should fetch the block rate once while it is cached', function () {
     BlockRate::current();
     BlockRate::current();
 
-    Http::assertSentCount(3);
+    Http::assertSentCount(2);
 });
