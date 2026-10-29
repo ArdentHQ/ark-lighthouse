@@ -57,12 +57,13 @@ it('user can delete their account', function () {
     $response = $this
         ->actingAs($user)
         ->delete(route('profile.destroy'), [
-            'password' => 'password',
+            'confirmation' => 'DELETE',
         ]);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('home'));
+        ->assertRedirect(route('login'))
+        ->assertInertiaFlash('toast.title', 'Account deleted');
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();
@@ -75,26 +76,21 @@ it('unclaims the delegates of a deleted account unless another account claimed t
     $shared->users()->attach(User::factory()->create());
 
     $this->actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->delete(route('profile.destroy'), ['confirmation' => 'DELETE'])
         ->assertSessionHasNoErrors();
 
     expect($owned->isClaimed())->toBeFalse()
         ->and($shared->isClaimed())->toBeTrue();
 });
 
-it('correct password must be provided to delete account', function () {
+it('keeps the account unless DELETE is typed to confirm', function (?string $confirmation) {
     $user = User::factory()->create();
 
-    $response = $this
-        ->actingAs($user)
-        ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
+    $this->actingAs($user)
+        ->from(route('settings.edit'))
+        ->delete(route('profile.destroy'), ['confirmation' => $confirmation])
+        ->assertSessionHasErrors('confirmation')
+        ->assertRedirect(route('settings.edit'));
 
     expect($user->fresh())->not->toBeNull();
-});
+})->with(['delete', 'DELETE ME', null]);

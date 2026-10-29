@@ -7,13 +7,13 @@ import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { HighlightedText } from '@/components/highlighted-text';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
+import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { Button } from '@/components/ui/button';
-import type { NotificationPreferences } from '@/types';
-import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
+import type { NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -28,6 +28,7 @@ export default function Settings({
     const isEmailVerified = auth.user.email_verified_at !== null;
     const [isChangingEmail, setIsChangingEmail] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
+    const [isDeletingAccount, setIsDeletingAccount] = useState(false);
 
     setLayoutProps({ topSpacing: 'medium' });
 
@@ -137,13 +138,11 @@ export default function Settings({
                             description="Unclaims all your delegates and stops every email. This can't be undone."
                             action={
                                 <Button
-                                    asChild
+                                    onClick={() => setIsDeletingAccount(true)}
                                     className="bg-red-100 text-red-400 hover:bg-red-400 hover:text-white focus-visible:ring-red-400/50"
                                 >
-                                    <Link href={editProfile()}>
-                                        <DeleteIcon aria-hidden="true" />
-                                        Delete account
-                                    </Link>
+                                    <DeleteIcon aria-hidden="true" />
+                                    Delete account
                                 </Button>
                             }
                         />
@@ -159,6 +158,10 @@ export default function Settings({
             <ChangePasswordPanel
                 open={isChangingPassword}
                 onOpenChange={setIsChangingPassword}
+            />
+            <DeleteAccountModal
+                open={isDeletingAccount}
+                onOpenChange={setIsDeletingAccount}
             />
         </>
     );
