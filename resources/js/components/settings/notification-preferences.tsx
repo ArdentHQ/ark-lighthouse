@@ -142,7 +142,7 @@ function NotificationPreferenceRow({
                 !isLocked && isEnabled && 'hover:bg-blue-100',
             )}
         >
-            <span className="flex flex-col gap-0.5">
+            <span className="flex max-w-105 flex-col gap-0.5">
                 <span
                     id={`${id}-title`}
                     className={cn(
