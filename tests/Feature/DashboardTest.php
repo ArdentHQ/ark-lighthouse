@@ -14,3 +14,9 @@ it('authenticated users can visit the dashboard', function () {
     $response = $this->get(route('dashboard'));
     $response->assertOk();
 });
+
+it('sends admins to the adoption overview', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('dashboard'))
+        ->assertRedirect(route('admin.overview'));
+});
