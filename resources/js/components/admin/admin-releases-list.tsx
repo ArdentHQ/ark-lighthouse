@@ -1,4 +1,6 @@
 import { router } from '@inertiajs/react';
+import NoReleasesFoundIllustration from '@/../images/no-releases-found.svg?react';
+import NoReleasesYetIllustration from '@/../images/no-releases-yet.svg?react';
 import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { AdminReleaseCard } from '@/components/admin/admin-release-card';
 import { Pagination } from '@/components/pagination';
@@ -7,6 +9,7 @@ import { SearchInput } from '@/components/search-input';
 import { StatusTabs } from '@/components/status-tabs';
 import { useListSearch } from '@/hooks/use-list-search';
 import { releaseTypeLabels } from '@/lib/releases';
+import { releases as adminReleases } from '@/routes/admin';
 import type {
     AdminRelease,
     ListQuery,
@@ -15,7 +18,6 @@ import type {
     ReleaseStatus,
     ReleaseStatusCounts,
 } from '@/types';
-import { releases as adminReleases } from '@/routes/admin';
 
 type StatusTab = ReleaseStatus | 'all';
 
@@ -70,6 +72,7 @@ export function AdminReleasesList({
     });
 
     const hasFilters = status !== null || filters.length > 0;
+    const hasNoReleases = statusCounts.all === 0;
 
     const handleFiltersChange = (nextFilters: ReleaseFilter[]) => {
         router.get(
@@ -108,6 +111,7 @@ export function AdminReleasesList({
                         labels={filterLabels}
                         selected={filters}
                         onChange={handleFiltersChange}
+                        isDisabled={hasNoReleases && filters.length === 0}
                     />
                     <form
                         role="search"
@@ -127,18 +131,23 @@ export function AdminReleasesList({
             </div>
 
             {releases.data.length === 0 ? (
-                <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:rounded-xl">
+                <div className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 md:min-h-79 md:rounded-xl">
                     <AdminListEmptyState
                         noun="releases"
                         search={search}
                         hasFilters={hasFilters}
-                        clearFiltersHref={adminReleases.url({
-                            query: {
-                                ...query,
-                                status: undefined,
-                                filters: undefined,
-                            },
-                        })}
+                        filteredTitle="No matching releases"
+                        searchIllustration={NoReleasesFoundIllustration}
+                        blankSlate={
+                            hasNoReleases
+                                ? {
+                                      title: 'No releases yet',
+                                      description:
+                                          'Create your first release to notify delegates about a Core update.',
+                                      illustration: NoReleasesYetIllustration,
+                                  }
+                                : undefined
+                        }
                         onClearSearch={searchState.handleClear}
                     />
                 </div>

@@ -13,16 +13,19 @@ type QuickFiltersProperties<Filter extends string> = {
     labels: Record<Filter, string>;
     selected: Filter[];
     onChange: (filters: Filter[]) => void;
+    isDisabled?: boolean;
 };
 
 type QuickFilterChipProperties = {
     label: string;
     isChecked: boolean;
+    isDisabled: boolean;
     onToggle: () => void;
 };
 
 type QuickFilterCheckboxProperties = {
     isChecked: boolean;
+    isDisabled?: boolean;
 };
 
 const menuItemClassName =
@@ -33,6 +36,7 @@ export function QuickFilters<Filter extends string>({
     labels,
     selected: filters,
     onChange,
+    isDisabled = false,
 }: QuickFiltersProperties<Filter>) {
     const handleToggle = (filter: Filter) => {
         onChange(
@@ -48,7 +52,10 @@ export function QuickFilters<Filter extends string>({
 
     return (
         <>
-            <fieldset className="flex items-center gap-2 max-md:hidden">
+            <fieldset
+                disabled={isDisabled}
+                className="flex items-center gap-2 max-md:hidden"
+            >
                 <legend className="float-left mr-0 text-base leading-6 font-semibold whitespace-nowrap text-gray-700">
                     Quick filters:
                 </legend>
@@ -57,13 +64,17 @@ export function QuickFilters<Filter extends string>({
                         key={filter}
                         label={labels[filter]}
                         isChecked={filters.includes(filter)}
+                        isDisabled={isDisabled}
                         onToggle={() => handleToggle(filter)}
                     />
                 ))}
             </fieldset>
 
             <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="shrink-0 cursor-pointer rounded bg-blue-100 px-3 py-2 text-base leading-5 font-semibold whitespace-nowrap text-blue-600 outline-none transition-default hover:bg-blue-200 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden">
+                <DropdownMenuTrigger
+                    disabled={isDisabled}
+                    className="shrink-0 cursor-pointer rounded bg-blue-100 px-3 py-2 text-base leading-5 font-semibold whitespace-nowrap text-blue-600 outline-none transition-default hover:bg-blue-200 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 md:hidden"
+                >
                     Quick filters
                     {filters.length > 0 && ` (${filters.length})`}
                 </DropdownMenuTrigger>
@@ -104,15 +115,18 @@ export function QuickFilters<Filter extends string>({
 function QuickFilterChip({
     label,
     isChecked,
+    isDisabled,
     onToggle,
 }: QuickFilterChipProperties) {
     return (
         <label
             className={cn(
-                'flex h-9 cursor-pointer items-center gap-3 rounded border py-2 pr-3 pl-2 text-sm leading-5 font-semibold whitespace-nowrap transition-default has-focus-visible:ring-3 has-focus-visible:ring-blue-600/50',
-                isChecked
-                    ? 'border-blue-200 bg-gray-200 text-blue-600'
-                    : 'border-blue-gray-300 bg-white text-blue-gray-700 hover:bg-gray-100',
+                'flex h-9 items-center gap-3 rounded border py-2 pr-3 pl-2 text-sm leading-5 font-semibold whitespace-nowrap transition-default has-focus-visible:ring-3 has-focus-visible:ring-blue-600/50',
+                isDisabled
+                    ? 'cursor-not-allowed border-blue-gray-300 bg-gray-100 text-gray-500'
+                    : isChecked
+                      ? 'cursor-pointer border-blue-200 bg-gray-200 text-blue-600'
+                      : 'cursor-pointer border-blue-gray-300 bg-white text-blue-gray-700 hover:bg-gray-100',
             )}
         >
             <input
@@ -121,13 +135,19 @@ function QuickFilterChip({
                 onChange={onToggle}
                 className="sr-only"
             />
-            <QuickFilterCheckbox isChecked={isChecked} />
+            <QuickFilterCheckbox
+                isChecked={isChecked}
+                isDisabled={isDisabled}
+            />
             {label}
         </label>
     );
 }
 
-function QuickFilterCheckbox({ isChecked }: QuickFilterCheckboxProperties) {
+function QuickFilterCheckbox({
+    isChecked,
+    isDisabled = false,
+}: QuickFilterCheckboxProperties) {
     return (
         <span
             aria-hidden="true"
@@ -135,7 +155,9 @@ function QuickFilterCheckbox({ isChecked }: QuickFilterCheckboxProperties) {
                 'flex size-5 shrink-0 items-center justify-center rounded border-2',
                 isChecked
                     ? 'border-blue-600 bg-blue-600 text-white'
-                    : 'border-gray-300 bg-white',
+                    : isDisabled
+                      ? 'border-gray-300 bg-gray-200'
+                      : 'border-gray-300 bg-white',
             )}
         >
             {isChecked && <CheckIcon />}

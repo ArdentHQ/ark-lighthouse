@@ -1,13 +1,31 @@
 import { Link } from '@inertiajs/react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import NoDelegatesFoundIllustration from '@/../images/no-delegates-found.svg?react';
 import NoMatchingFiltersIllustration from '@/../images/no-published-release.svg?react';
+
+type Illustration = ComponentType<SVGProps<SVGSVGElement>>;
 
 type AdminListEmptyStateProperties = {
     noun: string;
     search: string;
     hasFilters: boolean;
-    clearFiltersHref: string;
+    clearFiltersHref?: string;
     onClearSearch: () => void;
+    filteredTitle?: string;
+    searchIllustration?: Illustration;
+    blankSlate?: AdminListBlankSlate;
+};
+
+type AdminListBlankSlate = {
+    title: string;
+    description: string;
+    illustration: Illustration;
+};
+
+type AdminListEmptyStateLayoutProperties = {
+    illustration: Illustration;
+    title: string;
+    children?: ReactNode;
 };
 
 const actionClassName =
@@ -19,48 +37,79 @@ export function AdminListEmptyState({
     hasFilters,
     clearFiltersHref,
     onClearSearch,
+    filteredTitle = `No ${noun} match these filters`,
+    searchIllustration = NoDelegatesFoundIllustration,
+    blankSlate,
 }: AdminListEmptyStateProperties) {
     if (hasFilters) {
         return (
-            <div className="flex flex-col items-center gap-2 text-center text-sm leading-5">
-                <NoMatchingFiltersIllustration aria-hidden="true" />
-                <div className="flex flex-col gap-0.5">
-                    <p className="font-semibold text-gray-900">
-                        No {noun} match these filters
-                    </p>
-                    <p className="text-gray-700">
-                        Try changing or clearing your filters.{' '}
-                        <Link
-                            href={clearFiltersHref}
-                            preserveState
-                            preserveScroll
-                            className={actionClassName}
-                        >
-                            Clear filters
-                        </Link>
-                    </p>
-                </div>
-            </div>
+            <AdminListEmptyStateLayout
+                illustration={NoMatchingFiltersIllustration}
+                title={filteredTitle}
+            >
+                <p className="text-gray-700">
+                    Try changing or clearing your filters.
+                    {clearFiltersHref !== undefined && (
+                        <>
+                            {' '}
+                            <Link
+                                href={clearFiltersHref}
+                                preserveState
+                                preserveScroll
+                                className={actionClassName}
+                            >
+                                Clear filters
+                            </Link>
+                        </>
+                    )}
+                </p>
+            </AdminListEmptyStateLayout>
+        );
+    }
+
+    if (search === '' && blankSlate !== undefined) {
+        return (
+            <AdminListEmptyStateLayout
+                illustration={blankSlate.illustration}
+                title={blankSlate.title}
+            >
+                <p className="text-gray-700">{blankSlate.description}</p>
+            </AdminListEmptyStateLayout>
         );
     }
 
     return (
+        <AdminListEmptyStateLayout
+            illustration={searchIllustration}
+            title={`No ${noun} found`}
+        >
+            {search !== '' && (
+                <p className="break-words text-gray-700">
+                    No {noun} match "{search}".{' '}
+                    <button
+                        type="button"
+                        onClick={onClearSearch}
+                        className={actionClassName}
+                    >
+                        Clear search
+                    </button>
+                </p>
+            )}
+        </AdminListEmptyStateLayout>
+    );
+}
+
+function AdminListEmptyStateLayout({
+    illustration: IllustrationComponent,
+    title,
+    children,
+}: AdminListEmptyStateLayoutProperties) {
+    return (
         <div className="flex flex-col items-center gap-2 text-center text-sm leading-5">
-            <NoDelegatesFoundIllustration aria-hidden="true" />
+            <IllustrationComponent aria-hidden="true" />
             <div className="flex flex-col gap-0.5">
-                <p className="font-semibold text-gray-900">No {noun} found</p>
-                {search !== '' && (
-                    <p className="break-words text-gray-700">
-                        No {noun} match "{search}".{' '}
-                        <button
-                            type="button"
-                            onClick={onClearSearch}
-                            className={actionClassName}
-                        >
-                            Clear search
-                        </button>
-                    </p>
-                )}
+                <p className="font-semibold text-gray-900">{title}</p>
+                {children}
             </div>
         </div>
     );
