@@ -25,7 +25,7 @@ export function SettingsRow({
     action,
 }: SettingsRowProperties) {
     return (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-40.5">
             <div className="flex flex-col gap-0.5">
                 <p className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900">
                     {title}
