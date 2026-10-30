@@ -1,0 +1,245 @@
+import { useForm } from '@inertiajs/react';
+import type { SubmitEvent } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { FieldErrorHint } from '@/components/auth/field-error-hint';
+import { CopyButton } from '@/components/copy-button';
+import { Notification } from '@/components/notification';
+import { RecoveryCodesList } from '@/components/settings/recovery-codes-list';
+import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input';
+import { SidePanel } from '@/components/side-panel';
+import { Button } from '@/components/ui/button';
+import { SheetClose } from '@/components/ui/sheet';
+import { Spinner } from '@/components/ui/spinner';
+import { OTP_MAX_LENGTH, useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
+import { cn } from '@/lib/utils';
+import { confirm } from '@/routes/two-factor';
+
+const INVALID_CODE_MESSAGE =
+    'Invalid or expired code. Try again with a new code.';
+
+type SetupStep = 'verify' | 'recovery-codes';
+
+type TwoFactorSetupPanelProperties = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+export function TwoFactorSetupPanel({
+    open,
+    onOpenChange,
+}: TwoFactorSetupPanelProperties) {
+    const codeId = useId();
+    const [step, setStep] = useState<SetupStep>('verify');
+    const {
+        qrCodeSvg,
+        manualSetupKey,
+        recoveryCodesList,
+        fetchSetupData,
+        fetchRecoveryCodes,
+        clearTwoFactorAuthData,
+    } = useTwoFactorAuth();
+    const form = useForm({ code: '' });
+
+    const canSubmit =
+        form.data.code.length === OTP_MAX_LENGTH && !form.processing;
+
+    const fetchSetupDataRef = useRef(fetchSetupData);
+
+    useEffect(() => {
+        fetchSetupDataRef.current = fetchSetupData;
+    }, [fetchSetupData]);
+
+    useEffect(() => {
+        if (open) {
+            void fetchSetupDataRef.current();
+        }
+    }, [open]);
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (!isOpen) {
+            form.reset();
+            form.clearErrors();
+            clearTwoFactorAuthData();
+            setStep('verify');
+        }
+
+        onOpenChange(isOpen);
+    };
+
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (step === 'recovery-codes') {
+            handleOpenChange(false);
+
+            return;
+        }
+
+        form.submit(confirm(), {
+            errorBag: 'confirmTwoFactorAuthentication',
+            preserveScroll: true,
+            onSuccess: () => {
+                setStep('recovery-codes');
+                void fetchRecoveryCodes();
+            },
+            onError: () => form.reset('code'),
+        });
+    };
+
+    const isVerifying = step === 'verify';
+
+    return (
+        <SidePanel
+            open={open}
+            onOpenChange={handleOpenChange}
+            title={
+                isVerifying
+                    ? 'Set Up Two-Factor Authentication'
+                    : 'Save your recovery codes'
+            }
+            description={
+                isVerifying
+                    ? 'Add an extra layer of security to your account using an authenticator app.'
+                    : undefined
+            }
+            progress={<SetupProgress step={step} />}
+            onSubmit={handleSubmit}
+            footer={
+                isVerifying ? (
+                    <>
+                        <SheetClose asChild>
+                            <Button type="button" variant="secondary">
+                                Cancel
+                            </Button>
+                        </SheetClose>
+                        <Button type="submit" disabled={!canSubmit}>
+                            Enable 2FA
+                        </Button>
+                    </>
+                ) : (
+                    <Button type="submit">Done</Button>
+                )
+            }
+        >
+            {isVerifying ? (
+                <div className="flex flex-col gap-3 px-6">
+                    <section className="flex flex-col gap-1">
+                        <h3 className="text-base leading-6 font-semibold text-gray-700">
+                            1. Scan the QR code
+                        </h3>
+                        <div className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-2 pt-3 pb-2">
+                            <p className="px-2 text-sm leading-5 text-gray-700">
+                                Scan this QR code with your authenticator app.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 to-97% p-2">
+                                <div className="flex size-29 shrink-0 items-center justify-center rounded bg-white p-2">
+                                    {qrCodeSvg ? (
+                                        <div
+                                            role="img"
+                                            aria-label="QR code for your authenticator app"
+                                            className="size-full [&_svg]:size-full"
+                                            dangerouslySetInnerHTML={{
+                                                __html: qrCodeSvg,
+                                            }}
+                                        />
+                                    ) : (
+                                        <Spinner />
+                                    )}
+                                </div>
+                                <div className="flex min-w-0 flex-col gap-3">
+                                    <div className="flex flex-col gap-0.5">
+                                        <p className="text-sm leading-5 font-semibold text-blue-gray-900">
+                                            Can't scan the code?
+                                        </p>
+                                        <p className="text-sm leading-5 text-gray-700">
+                                            Enter this setup key manually:
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2 rounded border border-gray-300 bg-white py-1 pr-1 pl-3">
+                                        <span className="min-w-0 flex-1 text-sm leading-5 font-medium break-all text-blue-gray-700">
+                                            {manualSetupKey
+                                                ? formatSetupKey(manualSetupKey)
+                                                : '••••••••'}
+                                        </span>
+                                        <CopyButton
+                                            value={manualSetupKey ?? ''}
+                                            successMessage="Setup key copied to clipboard"
+                                            disabled={!manualSetupKey}
+                                            aria-label="Copy setup key"
+                                            className="size-9 shrink-0 items-center justify-center bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section className="flex flex-col gap-1">
+                        <h3 className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-700">
+                            <label htmlFor={codeId}>
+                                2. Enter verification code
+                            </label>
+                            {form.errors.code && (
+                                <FieldErrorHint
+                                    message={INVALID_CODE_MESSAGE}
+                                    isFieldFocused
+                                />
+                            )}
+                        </h3>
+                        <div className="flex flex-col gap-3 rounded-xl border border-gray-300 bg-white p-4">
+                            <p className="text-sm leading-5 text-gray-700">
+                                Enter the 6-digit code generated by your
+                                authenticator app.
+                            </p>
+                            <TwoFactorCodeInput
+                                id={codeId}
+                                value={form.data.code}
+                                onChange={(code) => {
+                                    form.setData('code', code);
+                                    form.clearErrors('code');
+                                }}
+                                disabled={form.processing}
+                                hasError={Boolean(form.errors.code)}
+                            />
+                        </div>
+                    </section>
+                </div>
+            ) : (
+                <div className="flex flex-col gap-3 px-6">
+                    <Notification
+                        title="Two-factor authentication enabled"
+                        className="rounded-lg"
+                    >
+                        Your account is now protected with an additional layer
+                        of security.
+                    </Notification>
+                    <section className="flex flex-col gap-1">
+                        <h3 className="text-base leading-6 font-semibold text-gray-700">
+                            Save your recovery codes
+                        </h3>
+                        <RecoveryCodesList codes={recoveryCodesList} />
+                    </section>
+                </div>
+            )}
+        </SidePanel>
+    );
+}
+
+function SetupProgress({ step }: { step: SetupStep }) {
+    return (
+        <div aria-hidden="true" className="flex h-1 shrink-0">
+            <span className="w-1/2 bg-yellow-300" />
+            <span
+                className={cn(
+                    'w-1/2',
+                    step === 'recovery-codes'
+                        ? 'bg-yellow-300'
+                        : 'bg-blue-gray-100',
+                )}
+            />
+        </div>
+    );
+}
+
+function formatSetupKey(key: string): string {
+    return key.match(/.{1,4}/g)?.join(' ') ?? key;
+}
