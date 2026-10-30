@@ -311,6 +311,17 @@ it('should describe a release by its earliest milestone and its confirmations', 
         ]));
 });
 
+it('should list a draft saved with only a version', function () {
+    Release::factory()->create(['title' => null, 'github_url' => null, 'notes' => null, 'changelog' => null]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.data.0.title', null)
+            ->where('releases.data.0.summary', '')
+            ->where('releases.data.0.status', 'draft'));
+});
+
 it('should decode special characters in the summary', function () {
     Release::factory()->published()->create(['notes' => 'Fixes `a < b` & "quoted" names']);
 

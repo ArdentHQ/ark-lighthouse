@@ -21,11 +21,11 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $version
- * @property string $title
- * @property string $github_url
+ * @property string|null $title
+ * @property string|null $github_url
  * @property ReleaseType $type
- * @property string $notes
- * @property string $changelog
+ * @property string|null $notes
+ * @property string|null $changelog
  * @property bool $notify_delegates
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
