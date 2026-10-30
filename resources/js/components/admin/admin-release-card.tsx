@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import WarningIcon from '@/../images/icons/warning.svg?react';
+import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
@@ -190,7 +191,10 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
                     <>
                         not set
                         {release.status === 'draft' && (
-                            <span className="text-gray-500"> (optional)</span>
+                            <span className="text-gray-500 max-sm:ml-1 max-sm:text-gray-700">
+                                {' '}
+                                (optional)
+                            </span>
                         )}
                     </>
                 ) : (
@@ -239,7 +243,7 @@ function PublishReleaseButton({ release }: ReleaseCardSectionProperties) {
             disabled={isPublishing}
             className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500"
         >
-            Publish
+            Continue editing
         </button>
     );
 }
@@ -270,12 +274,18 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                                 : release.summary}
                         </p>
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-3">
-                        <ReleaseTypeBadge
-                            type={release.type}
-                            isCompactOnMobile
-                        />
-                        <ReleaseStatusBadge status={release.status} />
+                    <div className="flex shrink-0 items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <ReleaseTypeBadge
+                                type={release.type}
+                                isCompactOnMobile
+                            />
+                            <ReleaseStatusBadge status={release.status} />
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Divider className="h-4 max-lg:hidden" />
+                            <ReleaseActionsMenu release={release} />
+                        </div>
                     </div>
                 </div>
                 {!isDraft && <ReleaseConfirmations release={release} />}
