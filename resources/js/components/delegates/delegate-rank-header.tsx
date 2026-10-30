@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react';
 import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
 import { cn } from '@/lib/utils';
-import type { DelegatesQuery, DelegatesRoute, SortDirection } from '@/types';
+import type { ListQuery, ListRoute, SortDirection } from '@/types';
 
 type DelegateRankHeaderProperties = React.ComponentPropsWithoutRef<'th'> & {
     direction: SortDirection;
-    route: DelegatesRoute;
-    query: DelegatesQuery;
+    route: ListRoute;
+    query: ListQuery;
 };
 
 export function DelegateRankHeader({

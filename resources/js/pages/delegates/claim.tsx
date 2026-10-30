@@ -27,7 +27,7 @@ export default function DelegateClaim({
     const [wasVerifiedOnLoad] = useState(challenge.isVerified);
     const [wasClaimedOnLoad] = useState(isClaimedByUser);
 
-    setLayoutProps({ compactTop: true, flushBottomOnMobile: true });
+    setLayoutProps({ topSpacing: 'compact', flushBottomOnMobile: true });
 
     return (
         <>

@@ -7,21 +7,44 @@ namespace App\Http\Controllers\Admin;
 use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
 use App\Data\ReleaseStats;
+use App\Data\ReleaseStatusCounts;
+use App\Data\ReleaseTableQuery;
+use App\Enums\ReleaseFilter;
+use App\Enums\ReleaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
+use App\Http\Resources\ReleaseResource;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ReleaseController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $table = ReleaseTableQuery::fromRequest($request);
+        $status = ReleaseStatus::tryFrom($request->string('status')->toString());
+        $filters = ReleaseFilter::fromValues($request->array('filters'));
+
+        $query = Release::query()
+            ->with('milestones')
+            ->withConfirmedCount()
+            ->when($status, fn (Builder $query, ReleaseStatus $status) => $query->withStatus($status))
+            ->filteredBy($filters);
+
         return Inertia::render('admin/releases', [
+            'releases' => ReleaseResource::collection($table->paginate($query)),
+            'statusCounts' => ReleaseStatusCounts::current(),
+            'perPageOptions' => ReleaseTableQuery::PER_PAGE_OPTIONS,
+            'search' => $table->search,
+            'status' => $status,
+            'filters' => $filters,
             'stats' => ReleaseStats::current(),
             'verifiedDelegateCount' => Delegate::query()->claimed()->where('is_resigned', false)->count(),
             'availableMilestones' => $this->availableMilestones(),

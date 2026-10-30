@@ -1,0 +1,255 @@
+import type { ReactNode } from 'react';
+import WarningIcon from '@/../images/icons/warning.svg?react';
+import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
+import { Divider } from '@/components/divider';
+import { ReleaseTypeBadge } from '@/components/release-type-badge';
+import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
+import { cn, formatNumber, formatPercentage } from '@/lib/utils';
+import type { AdminRelease } from '@/types';
+
+type AdminReleaseCardProperties = {
+    release: AdminRelease;
+};
+
+type ReleaseCardSectionProperties = {
+    release: AdminRelease;
+};
+
+type ConfirmationBarProperties = {
+    release: AdminRelease;
+    ratio: number;
+};
+
+type ReleaseDetailRowProperties = {
+    label: string;
+    children: ReactNode;
+};
+
+function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
+    const isNetworkUpgrade = release.type === 'network_upgrade';
+    const threshold =
+        release.active_count === 0
+            ? null
+            : Math.min(
+                  release.required_confirmations / release.active_count,
+                  1,
+              );
+
+    return (
+        <div
+            role="progressbar"
+            aria-label="Confirmed delegates"
+            aria-valuemin={0}
+            aria-valuemax={release.active_count}
+            aria-valuenow={release.confirmed}
+            className="relative h-4 rounded-xs bg-gray-200 p-0.5"
+        >
+            {release.confirmed > 0 && (
+                <div
+                    className="flex h-3 gap-0.5"
+                    style={{ width: `${ratio * 100}%` }}
+                >
+                    <span
+                        className={cn(
+                            'flex-1 rounded-[1px] bg-linear-to-r',
+                            isNetworkUpgrade
+                                ? 'from-yellow-100 to-yellow-600'
+                                : 'from-blue-200 to-blue-600',
+                        )}
+                    />
+                    <span
+                        className={cn(
+                            'w-1.25 shrink-0 rounded-[1px]',
+                            isNetworkUpgrade ? 'bg-yellow-600' : 'bg-blue-600',
+                        )}
+                    />
+                </div>
+            )}
+            {threshold !== null && (
+                <span
+                    aria-hidden="true"
+                    className="absolute top-1 h-2 w-1 -translate-x-1/2 rounded-[1px] bg-blue-200"
+                    style={{ left: `${threshold * 100}%` }}
+                />
+            )}
+        </div>
+    );
+}
+
+function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
+    const ratio =
+        release.active_count === 0
+            ? 0
+            : Math.min(release.confirmed / release.active_count, 1);
+    const remaining =
+        release.type === 'network_upgrade'
+            ? Math.max(0, release.required_confirmations - release.confirmed)
+            : 0;
+    const unconfirmed = Math.max(0, release.active_count - release.confirmed);
+
+    return (
+        <div className="flex flex-col gap-2 dashed-border-top pt-3">
+            <div className="flex flex-col gap-1">
+                <p className="flex items-center gap-1 text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
+                    Confirmed:
+                    <span className="font-semibold text-gray-900">
+                        {formatNumber(release.confirmed)} /{' '}
+                        {formatNumber(release.active_count)}
+                    </span>
+                    <Divider />
+                    {formatPercentage(ratio)}
+                </p>
+                <ConfirmationBar release={release} ratio={ratio} />
+            </div>
+            {remaining > 0 && (
+                <div className="flex flex-col overflow-hidden rounded-lg border border-yellow-200 text-sm leading-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:bg-yellow-50 sm:px-3 sm:py-2">
+                    <p className="flex items-start gap-2 bg-yellow-100 px-3 py-2 text-xs leading-4 font-medium text-yellow-900 sm:items-center sm:bg-transparent sm:p-0 sm:text-sm sm:leading-5">
+                        <WarningIcon
+                            aria-hidden="true"
+                            className="mt-0.5 size-3 shrink-0 sm:mt-0"
+                        />
+                        {remaining === 1
+                            ? '1 more confirmation needed before activation.'
+                            : `${formatNumber(remaining)} more confirmations needed before activation.`}
+                    </p>
+                    <div className="border-t border-yellow-200 bg-yellow-50 px-3 pt-2 pb-3 text-center sm:shrink-0 sm:border-0 sm:bg-transparent sm:p-0">
+                        <a
+                            href="#"
+                            className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        >
+                            Contact {formatNumber(unconfirmed)} unconfirmed
+                            <span className="max-md:sr-only">
+                                {' '}
+                                {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
+    if (release.activation_height === null) {
+        return release.status === 'draft' ? (
+            <span>
+                Activation height:{' '}
+                <span className="text-gray-900">not set</span>{' '}
+                <span className="text-gray-500">(optional)</span>
+            </span>
+        ) : (
+            <span>No activation height</span>
+        );
+    }
+
+    return (
+        <span className="flex flex-wrap items-center gap-x-2 max-md-lg:gap-y-1">
+            <span>
+                Activation height:{' '}
+                <span className="text-gray-900">
+                    block {formatNumber(release.activation_height)}
+                </span>
+            </span>
+            {release.activates_at !== null && (
+                <>
+                    <Divider />
+                    <span>
+                        Milestone:{' '}
+                        <span className="text-gray-900">
+                            est. {formatActivationDate(release.activates_at)}{' '}
+                            UTC
+                        </span>
+                    </span>
+                </>
+            )}
+        </span>
+    );
+}
+
+function ReleaseDetailRow({ label, children }: ReleaseDetailRowProperties) {
+    return (
+        <div className="flex items-center justify-between gap-4 not-first:dashed-border-top not-first:pt-2">
+            <dt>{label}</dt>
+            <dd className="text-right text-gray-700 sm:text-gray-900">
+                {children}
+            </dd>
+        </div>
+    );
+}
+
+function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
+    return (
+        <dl className="flex flex-col gap-2 text-xs leading-4 sm:text-sm sm:leading-5 md:hidden">
+            <ReleaseDetailRow label="Height">
+                {release.activation_height === null ? (
+                    <>
+                        not set
+                        {release.status === 'draft' && (
+                            <span className="text-gray-500"> (optional)</span>
+                        )}
+                    </>
+                ) : (
+                    formatNumber(release.activation_height)
+                )}
+            </ReleaseDetailRow>
+            {release.activates_at !== null && (
+                <ReleaseDetailRow label="Milestone">
+                    est. {formatActivationDate(release.activates_at)} UTC
+                </ReleaseDetailRow>
+            )}
+            {release.published_at !== null && (
+                <ReleaseDetailRow label="Published">
+                    {formatCalendarDate(release.published_at)}
+                </ReleaseDetailRow>
+            )}
+        </dl>
+    );
+}
+
+export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
+    const isDraft = release.status === 'draft';
+
+    return (
+        <li className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
+            <div className="flex flex-col gap-3 px-4 py-3 md:px-6">
+                <div className="flex flex-col-reverse gap-3 sm:gap-1 lg:flex-row lg:items-start lg:justify-between lg:gap-4">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                        <h2 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
+                            <span className="shrink-0">{release.version}</span>
+                            <Divider className="h-4" />
+                            <span className="min-w-0 sm:truncate">
+                                {release.title}
+                            </span>
+                        </h2>
+                        <p className="text-xs leading-4 text-gray-700 max-sm:line-clamp-2 sm:truncate sm:text-sm sm:leading-5">
+                            {isDraft
+                                ? 'Draft update. Complete the details before publishing.'
+                                : release.summary}
+                        </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-3">
+                        <ReleaseTypeBadge
+                            type={release.type}
+                            isCompactOnMobile
+                        />
+                        <ReleaseStatusBadge status={release.status} />
+                    </div>
+                </div>
+                {!isDraft && <ReleaseConfirmations release={release} />}
+            </div>
+            <div className="border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 md:px-6">
+                <ReleaseDetailRows release={release} />
+                <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
+                    <ReleaseActivation release={release} />
+                    {release.published_at !== null && (
+                        <span className="shrink-0">
+                            <span className="text-gray-500">Published</span>{' '}
+                            {formatCalendarDate(release.published_at)}
+                        </span>
+                    )}
+                </div>
+            </div>
+        </li>
+    );
+}

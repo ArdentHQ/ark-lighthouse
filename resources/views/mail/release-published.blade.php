@@ -56,12 +56,10 @@
                     <td class="release-section">
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                                @if ($isNetworkUpgrade)
-                                    <td class="badge-icon">
-                                        <img src="{{ asset('images/mail/alert.png') }}" width="12" height="12" alt="">
-                                    </td>
-                                @endif
-                                <td @class(['badge-label', 'badge-label-warning' => $isNetworkUpgrade])>{{ $release->type->label() }}</td>
+                                <td @class(['badge-icon', 'badge-icon-warning' => $isNetworkUpgrade, 'badge-icon-info' => ! $isNetworkUpgrade])>
+                                    <img src="{{ asset($isNetworkUpgrade ? 'images/mail/alert.png' : 'images/mail/wrench.png') }}" width="12" height="12" alt="">
+                                </td>
+                                <td @class(['badge-label', 'badge-label-warning' => $isNetworkUpgrade, 'badge-label-info' => ! $isNetworkUpgrade])>{{ $release->type->label() }}</td>
                             </tr>
                         </table>
                         <p class="title">

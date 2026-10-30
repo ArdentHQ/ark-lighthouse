@@ -3,11 +3,12 @@ import { Stat } from '@/components/stat';
 import { StatEmpty } from '@/components/stat-empty';
 import { StatList } from '@/components/stat-list';
 import { StatValue } from '@/components/stat-value';
+import { ValueSkeleton } from '@/components/value-skeleton';
 import { formatNumber, formatPercentage } from '@/lib/utils';
 import type { NetworkStats as NetworkStatsData } from '@/types';
 
 type NetworkStatsProperties = {
-    stats: NetworkStatsData;
+    stats?: NetworkStatsData;
 };
 
 type NetworkStatProperties = {
@@ -76,7 +77,35 @@ function PeersOnLatestVersionStat({
     );
 }
 
+function NetworkStatsLoading() {
+    const value = <ValueSkeleton className="h-6 w-12" />;
+
+    return (
+        <StatList aria-busy className="sm:grid-cols-3">
+            <NetworkStat
+                label="Claimed active delegates"
+                value={value}
+                footer="in the active set"
+            />
+            <NetworkStat
+                label="Network peers"
+                value={value}
+                footer="reachable nodes"
+            />
+            <NetworkStat
+                label="Peers on latest version"
+                value={value}
+                footer={<ValueSkeleton className="h-3 w-20" />}
+            />
+        </StatList>
+    );
+}
+
 export function NetworkStats({ stats }: NetworkStatsProperties) {
+    if (stats === undefined) {
+        return <NetworkStatsLoading />;
+    }
+
     const {
         activeTotal,
         claimedActive,

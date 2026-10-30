@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Delegate;
 use App\Models\User;
 
 it('profile page is displayed', function () {
@@ -65,6 +66,20 @@ it('user can delete their account', function () {
 
     $this->assertGuest();
     expect($user->fresh())->toBeNull();
+});
+
+it('unclaims the delegates of a deleted account unless another account claimed them', function () {
+    $user = User::factory()->create();
+    $owned = Delegate::factory()->claimed($user)->create();
+    $shared = Delegate::factory()->claimed($user)->create();
+    $shared->users()->attach(User::factory()->create());
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    expect($owned->isClaimed())->toBeFalse()
+        ->and($shared->isClaimed())->toBeTrue();
 });
 
 it('correct password must be provided to delete account', function () {

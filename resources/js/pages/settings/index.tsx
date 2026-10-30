@@ -1,0 +1,148 @@
+import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import DeleteIcon from '@/../images/icons/delete.svg?react';
+import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
+import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
+import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
+import { HighlightedText } from '@/components/highlighted-text';
+import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
+import { SettingsCard } from '@/components/settings/settings-card';
+import { SettingsRow } from '@/components/settings/settings-row';
+import { Button } from '@/components/ui/button';
+import type { NotificationPreferences } from '@/types';
+import { edit as editProfile } from '@/routes/profile';
+import { edit as editSecurity } from '@/routes/security';
+
+type SettingsProperties = {
+    notificationPreferences: NotificationPreferences;
+    twoFactorEnabled: boolean;
+};
+
+export default function Settings({
+    notificationPreferences,
+    twoFactorEnabled,
+}: SettingsProperties) {
+    const { auth } = usePage().props;
+    const isEmailVerified = auth.user.email_verified_at !== null;
+
+    setLayoutProps({ topSpacing: 'medium' });
+
+    return (
+        <>
+            <Head title="Settings" />
+
+            <div className="flex flex-col gap-6">
+                <section className="flex flex-col gap-0.5">
+                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
+                        <HighlightedText className="px-2.5 md:px-3">
+                            Settings
+                        </HighlightedText>
+                    </h1>
+                    <p className="text-sm leading-5 font-medium text-gray-700">
+                        Email preferences, account security and the delegates
+                        linked to your account.
+                    </p>
+                </section>
+
+                <div className="flex flex-col sm:gap-6">
+                    <SettingsCard
+                        title="Notifications"
+                        icon={EmailActionEditIcon}
+                    >
+                        <NotificationPreferencesList
+                            preferences={notificationPreferences}
+                        />
+                    </SettingsCard>
+
+                    <SettingsCard
+                        title="Account & Security"
+                        icon={ProtectionShieldIcon}
+                        className="flex flex-col gap-3 *:not-last:border-b *:not-last:border-gray-300 *:not-last:pb-3 sm:px-6 sm:pt-3 sm:pb-4"
+                    >
+                        <SettingsRow
+                            title="Email address"
+                            badge={
+                                isEmailVerified
+                                    ? { label: 'Verified', variant: 'success' }
+                                    : {
+                                          label: 'Unverified',
+                                          variant: 'warning',
+                                      }
+                            }
+                            description={auth.user.email}
+                            action={
+                                <Button variant="secondary" asChild>
+                                    <Link href={editProfile()}>
+                                        Change email
+                                    </Link>
+                                </Button>
+                            }
+                        />
+                        <SettingsRow
+                            title="Password"
+                            description="Change the password you use to sign in."
+                            action={
+                                <Button variant="secondary" asChild>
+                                    <Link href={editSecurity()}>
+                                        Change password
+                                    </Link>
+                                </Button>
+                            }
+                        />
+                        <SettingsRow
+                            title="Two-Factor Authentication"
+                            badge={
+                                twoFactorEnabled
+                                    ? { label: 'Enabled', variant: 'success' }
+                                    : { label: 'Disabled', variant: 'warning' }
+                            }
+                            description="Add an extra layer of security to your account by requiring a second factor at sign-in."
+                            action={
+                                <Button variant="secondary" asChild>
+                                    <Link href={editSecurity()}>
+                                        {twoFactorEnabled
+                                            ? 'Disable'
+                                            : 'Set Up'}
+                                    </Link>
+                                </Button>
+                            }
+                        />
+                        {twoFactorEnabled && (
+                            <SettingsRow
+                                title="Recovery Codes"
+                                description="Use recovery codes to access your account if you lose access to your authenticator app."
+                                action={
+                                    <Button variant="secondary" asChild>
+                                        <Link href={editSecurity()}>View</Link>
+                                    </Button>
+                                }
+                            />
+                        )}
+                    </SettingsCard>
+
+                    <SettingsCard
+                        title="Danger Zone"
+                        icon={ShieldWarningIcon}
+                        iconClassName="text-red-400"
+                        className="sm:px-6 sm:pt-3 sm:pb-4"
+                    >
+                        <SettingsRow
+                            title="Delete Account"
+                            description="Unclaims all your delegates and stops every email. This can't be undone."
+                            action={
+                                <Button
+                                    asChild
+                                    className="bg-red-100 text-red-400 hover:bg-red-400 hover:text-white focus-visible:ring-red-400/50"
+                                >
+                                    <Link href={editProfile()}>
+                                        <DeleteIcon aria-hidden="true" />
+                                        Delete account
+                                    </Link>
+                                </Button>
+                            }
+                        />
+                    </SettingsCard>
+                </div>
+            </div>
+        </>
+    );
+}

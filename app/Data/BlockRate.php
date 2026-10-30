@@ -26,10 +26,14 @@ readonly class BlockRate
         public float $secondsPerBlock,
     ) {}
 
+    /**
+     * Memoized for the request as well, since a failed lookup isn't cached and
+     * would otherwise be retried by every caller.
+     */
     public static function current(): ?self
     {
         /** @var array{height: int, timestamp: int, seconds_per_block: float}|null $rate */
-        $rate = Cache::remember('block-rate', now()->addMinutes(10), self::fetch(...));
+        $rate = once(fn (): mixed => Cache::remember('block-rate', now()->addMinutes(10), self::fetch(...)));
 
         if ($rate === null) {
             return null;

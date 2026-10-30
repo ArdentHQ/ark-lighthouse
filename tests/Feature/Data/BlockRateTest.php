@@ -71,3 +71,13 @@ it('should fetch a reached block once', function () {
 
     Http::assertSentCount(3);
 });
+
+it('should not retry a failed lookup within the same request', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+
+    BlockRate::current();
+    BlockRate::current();
+
+    Http::assertSentCount(1);
+});

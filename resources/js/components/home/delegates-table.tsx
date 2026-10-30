@@ -12,9 +12,9 @@ import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separa
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
-import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
 import { DelegateAddress } from '@/components/home/delegate-address';
 import { DelegatesSearch } from '@/components/home/delegates-search';
+import { Pagination } from '@/components/pagination';
 import {
     Tooltip,
     TooltipContent,
@@ -124,8 +124,9 @@ export function DelegatesTable({
                 </ul>
 
                 <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
-                    <DelegatesPagination
-                        delegates={delegates}
+                    <Pagination
+                        label="Delegates pagination"
+                        resource={delegates}
                         perPageOptions={perPageOptions}
                         route={home}
                         query={{ direction, search: search || undefined }}

@@ -2,22 +2,22 @@ import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details'
 import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
 import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
 import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
-import { AdminDelegatesEmptyState } from '@/components/admin/admin-delegates-empty-state';
 import { AdminDelegatesQuickFilters } from '@/components/admin/admin-delegates-quick-filters';
 import { AdminDelegatesStatusTabs } from '@/components/admin/admin-delegates-status-tabs';
+import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
-import { DelegatesSearchInput } from '@/components/delegates/delegates-search-input';
+import { Pagination } from '@/components/pagination';
+import { SearchInput } from '@/components/search-input';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
-import { useDelegatesSearch } from '@/hooks/use-delegates-search';
+import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
 import type {
     AdminDelegate,
     DelegateFilter,
     DelegateStatus,
     DelegateStatusCounts,
-    DelegatesQuery,
+    ListQuery,
     PaginatedResource,
     SortDirection,
 } from '@/types';
@@ -44,7 +44,7 @@ export function AdminDelegatesTable({
     filters,
     targetVersion,
 }: AdminDelegatesTableProperties) {
-    const query: DelegatesQuery = {
+    const query: ListQuery = {
         per_page: delegates.meta.per_page,
         direction,
         search: search || undefined,
@@ -52,7 +52,7 @@ export function AdminDelegatesTable({
         filters: filters.length > 0 ? filters : undefined,
     };
 
-    const searchState = useDelegatesSearch({
+    const searchState = useListSearch({
         route: adminDelegates,
         query,
         search,
@@ -68,7 +68,8 @@ export function AdminDelegatesTable({
     });
 
     const emptyState = (
-        <AdminDelegatesEmptyState
+        <AdminListEmptyState
+            noun="delegates"
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -94,8 +95,9 @@ export function AdminDelegatesTable({
                         onSubmit={searchState.handleSubmit}
                         className="min-w-0 flex-1 xl:max-w-120"
                     >
-                        <DelegatesSearchInput
+                        <SearchInput
                             id="admin-delegates-search"
+                            label="Search delegates by name, address, or public key"
                             searchState={searchState}
                             placeholder="Search by delegate name or address..."
                             className="h-9 border-gray-400"
@@ -164,8 +166,9 @@ export function AdminDelegatesTable({
                 </ul>
 
                 <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
-                    <DelegatesPagination
-                        delegates={delegates}
+                    <Pagination
+                        label="Delegates pagination"
+                        resource={delegates}
                         perPageOptions={perPageOptions}
                         route={adminDelegates}
                         query={query}

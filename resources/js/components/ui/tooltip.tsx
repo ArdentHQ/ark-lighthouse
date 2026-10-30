@@ -17,16 +17,81 @@ function TooltipProvider({
   )
 }
 
+type TooltipContextValue = {
+  onTriggerPress: () => void
+}
+
+const TooltipContext = React.createContext<TooltipContextValue | null>(null)
+
+/**
+ * Radix closes a tooltip when its trigger is pressed, and touch devices have
+ * no hover to bring it back. Pressing the trigger opens the tooltip instead,
+ * ignoring the close requests Radix sends for that same press.
+ */
 function Tooltip({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const isTriggerPressedRef = React.useRef(false)
+  const triggerPressTimeoutRef = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  React.useEffect(() => () => clearTimeout(triggerPressTimeoutRef.current), [])
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && isTriggerPressedRef.current) {
+      return
+    }
+
+    setUncontrolledOpen(nextOpen)
+    onOpenChange?.(nextOpen)
+  }
+
+  const handleTriggerPress = () => {
+    isTriggerPressedRef.current = true
+    clearTimeout(triggerPressTimeoutRef.current)
+    triggerPressTimeoutRef.current = setTimeout(() => {
+      isTriggerPressedRef.current = false
+    })
+
+    handleOpenChange(true)
+  }
+
+  return (
+    <TooltipContext value={{ onTriggerPress: handleTriggerPress }}>
+      <TooltipPrimitive.Root
+        data-slot="tooltip"
+        open={openProp ?? uncontrolledOpen}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </TooltipContext>
+  )
 }
 
 function TooltipTrigger({
+  onPointerDown,
+  onClick,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+  const context = React.useContext(TooltipContext)
+
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        context?.onTriggerPress()
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        context?.onTriggerPress()
+      }}
+      {...props}
+    />
+  )
 }
 
 function TooltipContent({
