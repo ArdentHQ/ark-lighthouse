@@ -1,5 +1,6 @@
 import { useHttp } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { versionFromReleaseUrl } from '@/lib/releases';
 import { githubRelease } from '@/routes/admin/releases';
 
 export type GitHubRelease = {
@@ -18,16 +19,9 @@ type CheckedUrl = {
     check: GitHubReleaseCheck;
 };
 
-const releaseTagPattern =
-    /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/v?([\w.+-]+)$/;
-
 const checkDelay = 500;
 
 const fallbackMessage = 'This release could not be checked on GitHub';
-
-export function versionFromReleaseUrl(url: string): string {
-    return releaseTagPattern.exec(url.trim())?.[1] ?? '';
-}
 
 /**
  * Looks the release up on GitHub once the URL has stopped changing. Results

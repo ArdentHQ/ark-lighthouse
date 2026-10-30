@@ -22,12 +22,9 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
-import {
-    useGitHubReleaseCheck,
-    versionFromReleaseUrl,
-} from '@/hooks/use-github-release-check';
+import { useGitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
-import { releaseTypeLabels } from '@/lib/releases';
+import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
 import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 import { preview, store } from '@/routes/admin/releases';
