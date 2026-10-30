@@ -15,8 +15,8 @@ import {
     DialogPortal,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { unpublish } from '@/routes/admin/releases';
 import type { AdminRelease } from '@/types';
+import { unpublish } from '@/routes/admin/releases';
 
 type UnpublishReleaseDialogProperties = {
     release: AdminRelease;
