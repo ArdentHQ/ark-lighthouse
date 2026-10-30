@@ -7,6 +7,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility dashed-border-top {
+    background-image: repeating-linear-gradient(
+        to right,
+        var(--color-gray-300) 0 2px,
+        transparent 2px 4px
+    );
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+}
+
 @utility transition-default {
     transition: all 0.1s ease-in;
 }
@@ -58,6 +69,7 @@
     --color-yellow-50: #fff8eb;
     --color-yellow-100: #ffe6b8;
     --color-yellow-200: #ffd486;
+    --color-yellow-600: #fc9f0f;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);

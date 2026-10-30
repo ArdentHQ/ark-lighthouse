@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
-import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { Divider } from '@/components/divider';
+import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
-import { releaseTypeLabels } from '@/lib/releases';
 import { cn } from '@/lib/utils';
 import type {
     MilestoneActivation,
@@ -26,14 +26,6 @@ type UpgradeBlockProperties = {
     delegates: UpgradeDelegate[];
 };
 
-type DividerProperties = {
-    className?: string;
-};
-
-type ReleaseTypeBadgeProperties = {
-    type: ReleaseType;
-};
-
 type ReleaseSummaryProperties = {
     release: UpgradeBlockRelease;
     activation: MilestoneActivation | null;
@@ -42,39 +34,6 @@ type ReleaseSummaryProperties = {
 type UpgradeBlockDelegateRowProperties = {
     delegate: UpgradeDelegate;
 };
-
-const dashedRuleClassName =
-    'bg-[repeating-linear-gradient(to_right,var(--color-gray-300)_0_2px,transparent_2px_4px)] bg-size-[100%_1px] bg-top bg-no-repeat pt-2';
-
-function Divider({ className }: DividerProperties) {
-    return (
-        <span
-            aria-hidden="true"
-            className={cn('w-px shrink-0 bg-gray-300', className)}
-        />
-    );
-}
-
-function ReleaseTypeBadge({ type }: ReleaseTypeBadgeProperties) {
-    if (type === 'regular') {
-        return (
-            <span className="rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold text-gray-700">
-                {releaseTypeLabels.regular}
-            </span>
-        );
-    }
-
-    return (
-        <span className="flex items-stretch text-xs leading-4 font-semibold text-yellow-900">
-            <span className="flex items-center rounded-l border border-yellow-200 bg-yellow-100 p-1">
-                <StatusWarningIcon aria-hidden="true" className="size-3" />
-            </span>
-            <span className="rounded-r border-y border-r border-yellow-200 bg-gray-50 px-2 py-0.5">
-                {releaseTypeLabels.network_upgrade}
-            </span>
-        </span>
-    );
-}
 
 function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
     const [renderedAt] = useState(() => Date.now());
@@ -87,12 +46,12 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                     <ReleaseTypeBadge type={release.type} />
                 </div>
                 <div className="flex flex-col gap-2">
-                    <h2 className={dashedRuleClassName}>{release.title}</h2>
+                    <h2 className="dashed-border-top pt-2">{release.title}</h2>
                     {activation !== null && (
                         <dl className="flex flex-col gap-2 text-xs leading-4 font-medium text-gray-700">
                             <div
                                 className={cn(
-                                    dashedRuleClassName,
+                                    'dashed-border-top pt-2',
                                     'flex justify-between gap-2',
                                 )}
                             >
@@ -103,7 +62,7 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                                         activation.activatesAt,
                                     )}{' '}
                                     UTC
-                                    <Divider className="h-3" />
+                                    <Divider />
                                     {formatTimeUntil(
                                         activation.activatesAt,
                                         renderedAt,
@@ -112,7 +71,7 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                             </div>
                             <div
                                 className={cn(
-                                    dashedRuleClassName,
+                                    'dashed-border-top pt-2',
                                     'flex justify-between gap-2',
                                 )}
                             >
@@ -143,9 +102,9 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                                     renderedAt,
                                 )}
                             </span>
-                            <Divider className="h-3" />
+                            <Divider />
                             Height {activation.height.toLocaleString('en-US')}
-                            <Divider className="h-3" />
+                            <Divider />
                             est. {formatActivationDate(
                                 activation.activatesAt,
                             )}{' '}
@@ -176,7 +135,7 @@ function UpgradeBlockDelegateRow({
                 </span>
                 {delegate.rank !== null && (
                     <span className="hidden items-center gap-2 text-gray-700 sm:flex">
-                        <Divider className="h-3" />#{delegate.rank}
+                        <Divider />#{delegate.rank}
                     </span>
                 )}
             </label>
@@ -201,7 +160,7 @@ export function UpgradeBlock({
                             ? "1 of your delegates hasn't been marked as updated"
                             : `${delegates.length} of your delegates haven't been marked as updated`}
                     </span>
-                    <Divider className="hidden h-3 bg-blue-200 md-lg:block" />
+                    <Divider className="hidden bg-blue-200 md-lg:block" />
                     <span className="font-medium text-gray-700">
                         Update each node, then mark it below.
                     </span>

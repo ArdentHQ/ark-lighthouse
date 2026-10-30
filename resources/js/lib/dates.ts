@@ -34,3 +34,20 @@ export function formatTimeUntil(date: string, now: number): string {
 
     return `~${Math.round(hours / 24)}d`;
 }
+
+const calendarDateFormatter = new Intl.DateTimeFormat('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
+
+export function formatCalendarDate(date: string): string {
+    const parts = Object.fromEntries(
+        calendarDateFormatter
+            .formatToParts(new Date(date))
+            .map((part) => [part.type, part.value]),
+    );
+
+    return `${parts.day} ${parts.month} ${parts.year}`;
+}

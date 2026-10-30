@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\DelegateFilter;
 use App\Enums\DelegateStatus;
+use App\Models\Concerns\SearchesColumns;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,6 +37,8 @@ class Delegate extends Model
     /** @use HasFactory<DelegateFactory> */
     use HasFactory;
 
+    use SearchesColumns;
+
     public const string ACTIVE_COUNT_CACHE_KEY = 'delegates.active_count';
 
     /**
@@ -65,22 +68,11 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates whose name, address, or public key contains the term,
-     * ignoring case. LIKE wildcards in the term are escaped so characters
-     * such as the underscore common in usernames match literally.
-     *
-     * @param  Builder<self>  $query
+     * @return list<literal-string>
      */
-    #[Scope]
-    protected function search(Builder $query, string $term): void
+    protected function searchableColumns(): array
     {
-        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($term)).'%';
-
-        $query->where(function (Builder $query) use ($pattern): void {
-            foreach (['username', 'address', 'public_key'] as $column) {
-                $query->orWhereRaw("lower({$column}) like ? escape ?", [$pattern, '\\']);
-            }
-        });
+        return ['username', 'address', 'public_key'];
     }
 
     /**
@@ -113,8 +105,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates with the given status.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -128,8 +118,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that an account has claimed.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -139,8 +127,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that no account has claimed.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -150,16 +136,23 @@ class Delegate extends Model
     }
 
     /**
-     * Match claimed delegates that have not confirmed the latest release.
-     * Release confirmations are not stored yet, so every claimed delegate
-     * matches.
+     * Match claimed delegates that have not confirmed upgrading to the latest
+     * published release. With nothing published, there is nothing to confirm.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function notConfirmed(Builder $query): void
     {
-        $query->claimed();
+        $release = Release::latestPublished();
+
+        if ($release === null) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->claimed()->notUpgradedTo($release);
     }
 
     /**
@@ -188,8 +181,6 @@ class Delegate extends Model
     }
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -202,8 +193,6 @@ class Delegate extends Model
     }
 
     /**
-     * The releases the delegate has confirmed upgrading to.
-     *
      * @return HasMany<DelegateUpgrade, $this>
      */
     public function upgrades(): HasMany
@@ -212,8 +201,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that have confirmed upgrading to the release.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -223,8 +210,6 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates that have not confirmed upgrading to the release.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -266,9 +251,6 @@ class Delegate extends Model
         $query->whereNull('observed_version');
     }
 
-    /**
-     * Whether an account has claimed the delegate.
-     */
     public function isClaimed(): bool
     {
         if ($this->relationLoaded('users')) {

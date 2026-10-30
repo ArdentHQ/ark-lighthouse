@@ -33,3 +33,13 @@ it('should fetch the block rate once while it is cached', function () {
 
     Http::assertSentCount(2);
 });
+
+it('should not retry a failed lookup within the same request', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+
+    BlockRate::current();
+    BlockRate::current();
+
+    Http::assertSentCount(1);
+});

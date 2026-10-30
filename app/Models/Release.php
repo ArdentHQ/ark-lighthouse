@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ReleaseFilter;
+use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
+use App\Models\Concerns\SearchesColumns;
 use Database\Factories\ReleaseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -12,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -33,6 +37,8 @@ class Release extends Model
     /** @use HasFactory<ReleaseFactory> */
     use HasFactory;
 
+    use SearchesColumns;
+
     /**
      * Milestones are linked by height so the link survives milestones being
      * removed and re-added by the milestone sync.
@@ -45,24 +51,29 @@ class Release extends Model
     }
 
     /**
-     * The most recently published release, the one delegates are asked to upgrade to.
+     * @return HasMany<DelegateUpgrade, $this>
      */
+    public function upgrades(): HasMany
+    {
+        return $this->hasMany(DelegateUpgrade::class);
+    }
+
+    public function status(): ReleaseStatus
+    {
+        return $this->published_at === null ? ReleaseStatus::Draft : ReleaseStatus::Published;
+    }
+
     public static function latestPublished(): ?self
     {
         return self::query()->published()->latest('published_at')->first();
     }
 
-    /**
-     * The version of the most recently published release, if any.
-     */
     public static function latestPublishedVersion(): ?string
     {
         return self::query()->published()->latest('published_at')->value('version');
     }
 
     /**
-     * Match releases that have been published. Unpublished releases are drafts.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -72,8 +83,95 @@ class Release extends Model
     }
 
     /**
-     * Get the attributes that should be cast.
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function draft(Builder $query): void
+    {
+        $query->whereNull('published_at');
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, ReleaseStatus $status): void
+    {
+        match ($status) {
+            ReleaseStatus::Published => $query->published(),
+            ReleaseStatus::Draft => $query->draft(),
+        };
+    }
+
+    /**
+     * @return list<literal-string>
+     */
+    protected function searchableColumns(): array
+    {
+        return ['version', 'title'];
+    }
+
+    /**
+     * Match published releases confirmed by as many active delegates as the
+     * active set holds, so a match always reads as fully confirmed on its
+     * card even while the delegate sync is incomplete. With no active set
+     * yet, no release counts as confirmed.
      *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function allConfirmed(Builder $query): void
+    {
+        $activeCount = Delegate::activeCount();
+
+        if ($activeCount === 0) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->published()->whereHas(
+            'upgrades',
+            fn (Builder $upgrades) => $upgrades->whereIn('delegate_id', Delegate::query()->active()->select('id')),
+            '>=',
+            $activeCount,
+        );
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withConfirmedCount(Builder $query): void
+    {
+        $query->withCount([
+            'upgrades as confirmed_count' => fn (Builder $upgrades) => $upgrades->whereIn('delegate_id', Delegate::query()->active()->select('id')),
+        ]);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @param  list<ReleaseFilter>  $filters
+     */
+    #[Scope]
+    protected function filteredBy(Builder $query, array $filters): void
+    {
+        if ($filters === []) {
+            return;
+        }
+
+        $query->where(function (Builder $query) use ($filters): void {
+            foreach ($filters as $filter) {
+                $query->orWhere(fn (Builder $query) => match ($filter) {
+                    ReleaseFilter::NetworkUpgrade => $query->where('type', ReleaseType::NetworkUpgrade),
+                    ReleaseFilter::Regular => $query->where('type', ReleaseType::Regular),
+                    ReleaseFilter::AllConfirmed => $query->allConfirmed(),
+                });
+            }
+        });
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

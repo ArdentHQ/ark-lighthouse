@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { useId } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import {
     Select,
@@ -9,39 +10,37 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type {
-    Delegate,
-    DelegatesQuery,
-    DelegatesRoute,
-    PaginatedResource,
-} from '@/types';
+import type { ListQuery, ListRoute, PaginatedResource } from '@/types';
 
-type DelegatesPaginationProperties = {
-    delegates: PaginatedResource<Delegate>;
+type PaginationProperties = {
+    label: string;
+    resource: PaginatedResource<unknown>;
     perPageOptions: number[];
-    route: DelegatesRoute;
-    query: DelegatesQuery;
+    route: ListRoute;
+    query: ListQuery;
 };
 
-type DelegatesPaginationLinkProperties = {
+type PaginationLinkProperties = {
     href: string | null;
     label: string;
     className?: string;
     children: React.ReactNode;
 };
 
-export function DelegatesPagination({
-    delegates,
+export function Pagination({
+    label,
+    resource,
     perPageOptions,
     route,
     query,
-}: DelegatesPaginationProperties) {
-    const { current_page: currentPage, last_page: lastPage } = delegates.meta;
+}: PaginationProperties) {
+    const perPageId = useId();
+    const { current_page: currentPage, last_page: lastPage } = resource.meta;
 
     const isFirstPage = currentPage === 1;
     const isLastPage = currentPage === lastPage;
     const fitsOnSmallestPage =
-        delegates.meta.total <= Math.min(...perPageOptions);
+        resource.meta.total <= Math.min(...perPageOptions);
 
     const handlePerPageChange = (value: string) => {
         router.get(
@@ -53,18 +52,18 @@ export function DelegatesPagination({
 
     return (
         <nav
-            aria-label="Delegates pagination"
+            aria-label={label}
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
             <div className="flex items-center justify-center gap-2 text-sm leading-5 font-medium text-gray-700">
-                <span id="delegates-per-page-label">Show</span>
+                <span id={`${perPageId}-label`}>Show</span>
                 <Select
-                    value={String(delegates.meta.per_page)}
+                    value={String(resource.meta.per_page)}
                     onValueChange={handlePerPageChange}
                     disabled={fitsOnSmallestPage}
                 >
                     <SelectTrigger
-                        aria-labelledby="delegates-per-page-label delegates-per-page-suffix"
+                        aria-labelledby={`${perPageId}-label ${perPageId}-suffix`}
                         className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 disabled:[&_svg]:text-gray-500"
                     >
                         <SelectValue />
@@ -84,12 +83,12 @@ export function DelegatesPagination({
                         ))}
                     </SelectContent>
                 </Select>
-                <span id="delegates-per-page-suffix">Records</span>
+                <span id={`${perPageId}-suffix`}>Records</span>
             </div>
 
             <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center">
-                <DelegatesPaginationLink
-                    href={isFirstPage ? null : delegates.links.first}
+                <PaginationLink
+                    href={isFirstPage ? null : resource.links.first}
                     label="First page"
                     className="max-sm:order-2"
                 >
@@ -103,19 +102,19 @@ export function DelegatesPagination({
                     <span aria-hidden="true" className="max-md:hidden">
                         First
                     </span>
-                </DelegatesPaginationLink>
-                <DelegatesPaginationLink
-                    href={delegates.links.prev}
+                </PaginationLink>
+                <PaginationLink
+                    href={resource.links.prev}
                     label="Previous page"
                     className="max-sm:order-3"
                 >
                     <ChevronDownIcon aria-hidden="true" className="rotate-90" />
-                </DelegatesPaginationLink>
+                </PaginationLink>
                 <span className="col-span-4 rounded bg-blue-100 px-3 py-2 text-center text-base leading-5 font-semibold text-blue-600 max-sm:order-1">
                     Page {currentPage} of {lastPage}
                 </span>
-                <DelegatesPaginationLink
-                    href={delegates.links.next}
+                <PaginationLink
+                    href={resource.links.next}
                     label="Next page"
                     className="max-sm:order-4"
                 >
@@ -123,9 +122,9 @@ export function DelegatesPagination({
                         aria-hidden="true"
                         className="-rotate-90"
                     />
-                </DelegatesPaginationLink>
-                <DelegatesPaginationLink
-                    href={isLastPage ? null : delegates.links.last}
+                </PaginationLink>
+                <PaginationLink
+                    href={isLastPage ? null : resource.links.last}
                     label="Last page"
                     className="max-sm:order-5"
                 >
@@ -139,18 +138,18 @@ export function DelegatesPagination({
                     <span aria-hidden="true" className="max-md:hidden">
                         Last
                     </span>
-                </DelegatesPaginationLink>
+                </PaginationLink>
             </div>
         </nav>
     );
 }
 
-function DelegatesPaginationLink({
+function PaginationLink({
     href,
     label,
     className,
     children,
-}: DelegatesPaginationLinkProperties) {
+}: PaginationLinkProperties) {
     const baseClassName =
         'flex min-h-9 items-center justify-center rounded px-3 py-2 text-base leading-5 font-semibold';
 
