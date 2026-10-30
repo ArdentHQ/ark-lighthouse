@@ -67,8 +67,8 @@ export function UnpublishReleaseDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogPortal>
                 <DialogOverlay className="bg-gray-900/10 backdrop-blur-md" />
-                <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-150 -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-gray-300 bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0">
-                    <header className="flex h-12 items-center justify-between border-b border-gray-300 px-6 py-3">
+                <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:w-[calc(100%-2rem)] md:max-w-150 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:border md:border-gray-300">
+                    <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
                         <DialogTitle className="text-base leading-6 font-semibold text-gray-900">
                             Unpublish release?
                         </DialogTitle>
@@ -79,7 +79,7 @@ export function UnpublishReleaseDialog({
                             <span className="sr-only">Close</span>
                         </DialogClose>
                     </header>
-                    <div className="flex flex-col items-center gap-3 px-6 pt-3">
+                    <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-6 pb-6 md:flex-none md:pt-3">
                         <DialogDescription className="w-full text-sm leading-5 text-gray-700">
                             This release will no longer be visible to delegates
                             after you unpublish it.
@@ -102,9 +102,13 @@ export function UnpublishReleaseDialog({
                             </Notification>
                         </div>
                     </div>
-                    <footer className="mt-6 flex h-17 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
+                    <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
                         <DialogClose asChild>
-                            <Button type="button" variant="secondary">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="flex-1 md:flex-none"
+                            >
                                 Cancel
                             </Button>
                         </DialogClose>
@@ -112,6 +116,7 @@ export function UnpublishReleaseDialog({
                             type="button"
                             variant="destructive"
                             disabled={isUnpublishing}
+                            className="flex-1 md:flex-none"
                             onClick={handleUnpublish}
                         >
                             Unpublish release
