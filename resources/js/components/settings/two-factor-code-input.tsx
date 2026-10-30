@@ -1,0 +1,75 @@
+import { OTPInput, OTPInputContext, REGEXP_ONLY_DIGITS } from 'input-otp';
+import { useContext } from 'react';
+import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { cn } from '@/lib/utils';
+
+type TwoFactorCodeInputProperties = {
+    id?: string;
+    value: string;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+    autoFocus?: boolean;
+    hasError?: boolean;
+};
+
+export function TwoFactorCodeInput({
+    id,
+    value,
+    onChange,
+    disabled,
+    autoFocus,
+    hasError = false,
+}: TwoFactorCodeInputProperties) {
+    return (
+        <OTPInput
+            id={id}
+            maxLength={OTP_MAX_LENGTH}
+            value={value}
+            onChange={onChange}
+            pattern={REGEXP_ONLY_DIGITS}
+            placeholder={'0'.repeat(OTP_MAX_LENGTH)}
+            disabled={disabled}
+            autoFocus={autoFocus}
+            aria-invalid={hasError ? true : undefined}
+            containerClassName="flex items-center gap-2 has-disabled:opacity-50"
+            className="disabled:cursor-not-allowed"
+        >
+            {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
+                <TwoFactorCodeSlot
+                    key={index}
+                    index={index}
+                    hasError={hasError}
+                />
+            ))}
+        </OTPInput>
+    );
+}
+
+function TwoFactorCodeSlot({
+    index,
+    hasError,
+}: {
+    index: number;
+    hasError: boolean;
+}) {
+    const { char, placeholderChar, hasFakeCaret, isActive } =
+        useContext(OTPInputContext).slots[index];
+
+    return (
+        <div
+            className={cn(
+                'relative flex h-11 w-12 items-center justify-center rounded border border-gray-400 bg-white text-base leading-6 text-gray-900 transition-default',
+                isActive && 'border-blue-600 ring-3 ring-blue-200',
+                hasError && 'border-red-400',
+                hasError && isActive && 'ring-red-100',
+            )}
+        >
+            {char ?? <span className="text-gray-400">{placeholderChar}</span>}
+            {hasFakeCaret && (
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span className="h-4 w-px animate-caret-blink bg-gray-900 duration-1000" />
+                </span>
+            )}
+        </div>
+    );
+}

@@ -1,4 +1,4 @@
-import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
@@ -8,12 +8,15 @@ import { HighlightedText } from '@/components/highlighted-text';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
+import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
+import { RecoveryCodesPanel } from '@/components/settings/recovery-codes-panel';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
+import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
+import { enable as enableTwoFactor } from '@/routes/two-factor';
 import type { NotificationPreferences } from '@/types';
-import { edit as editSecurity } from '@/routes/security';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -29,8 +32,21 @@ export default function Settings({
     const [isChangingEmail, setIsChangingEmail] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+    const [isSettingUpTwoFactor, setIsSettingUpTwoFactor] = useState(false);
+    const [isDisablingTwoFactor, setIsDisablingTwoFactor] = useState(false);
+    const [isViewingRecoveryCodes, setIsViewingRecoveryCodes] = useState(false);
+    const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
 
     setLayoutProps({ topSpacing: 'medium' });
+
+    const handleSetUpTwoFactor = () => {
+        router.visit(enableTwoFactor(), {
+            preserveScroll: true,
+            onStart: () => setIsEnablingTwoFactor(true),
+            onSuccess: () => setIsSettingUpTwoFactor(true),
+            onFinish: () => setIsEnablingTwoFactor(false),
+        });
+    };
 
     return (
         <>
@@ -105,13 +121,24 @@ export default function Settings({
                             }
                             description="Add an extra layer of security to your account by requiring a second factor at sign-in."
                             action={
-                                <Button variant="secondary" asChild>
-                                    <Link href={editSecurity()}>
-                                        {twoFactorEnabled
-                                            ? 'Disable'
-                                            : 'Set Up'}
-                                    </Link>
-                                </Button>
+                                twoFactorEnabled ? (
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() =>
+                                            setIsDisablingTwoFactor(true)
+                                        }
+                                    >
+                                        Disable
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        variant="secondary"
+                                        onClick={handleSetUpTwoFactor}
+                                        disabled={isEnablingTwoFactor}
+                                    >
+                                        Set Up
+                                    </Button>
+                                )
                             }
                         />
                         {twoFactorEnabled && (
@@ -119,8 +146,13 @@ export default function Settings({
                                 title="Recovery Codes"
                                 description="Use recovery codes to access your account if you lose access to your authenticator app."
                                 action={
-                                    <Button variant="secondary" asChild>
-                                        <Link href={editSecurity()}>View</Link>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() =>
+                                            setIsViewingRecoveryCodes(true)
+                                        }
+                                    >
+                                        View
                                     </Button>
                                 }
                             />
@@ -158,6 +190,18 @@ export default function Settings({
             <ChangePasswordPanel
                 open={isChangingPassword}
                 onOpenChange={setIsChangingPassword}
+            />
+            <TwoFactorSetupPanel
+                open={isSettingUpTwoFactor}
+                onOpenChange={setIsSettingUpTwoFactor}
+            />
+            <RecoveryCodesPanel
+                open={isViewingRecoveryCodes}
+                onOpenChange={setIsViewingRecoveryCodes}
+            />
+            <DisableTwoFactorModal
+                open={isDisablingTwoFactor}
+                onOpenChange={setIsDisablingTwoFactor}
             />
             <DeleteAccountModal
                 open={isDeletingAccount}

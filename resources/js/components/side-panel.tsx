@@ -14,6 +14,8 @@ type SidePanelProperties = {
     onOpenChange: (open: boolean) => void;
     title: string;
     description?: string;
+    /** Sits right under the title bar, e.g. a step indicator. */
+    progress?: ReactNode;
     /** Wraps the panel in a form so the footer buttons can submit it. */
     onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
     footer?: ReactNode;
@@ -32,6 +34,7 @@ export function SidePanel({
     onOpenChange,
     title,
     description,
+    progress,
     onSubmit,
     footer,
     footerClassName,
@@ -41,7 +44,12 @@ export function SidePanel({
 }: SidePanelProperties) {
     const content = (
         <>
-            <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
+            <header
+                className={cn(
+                    'flex h-12 shrink-0 items-center justify-between px-6 py-3',
+                    progress === undefined && 'border-b border-gray-300',
+                )}
+            >
                 <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
                     {title}
                 </SheetTitle>
@@ -52,6 +60,7 @@ export function SidePanel({
                     <span className="sr-only">Close</span>
                 </SheetClose>
             </header>
+            {progress}
             <div
                 className={cn(
                     'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-6',
