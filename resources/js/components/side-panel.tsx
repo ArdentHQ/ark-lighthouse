@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 type SidePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    title: string;
+    title: ReactNode;
     description?: string;
     /** Sits right under the title bar, e.g. a step indicator. */
     progress?: ReactNode;
@@ -63,7 +63,7 @@ export function SidePanel({
             {progress}
             <div
                 className={cn(
-                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-6',
+                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pt-3 pb-6',
                     bodyClassName,
                 )}
             >
@@ -77,7 +77,7 @@ export function SidePanel({
             {footer !== undefined && (
                 <footer
                     className={cn(
-                        'flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4',
+                        'flex min-h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 pt-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))]',
                         footerClassName,
                     )}
                 >
