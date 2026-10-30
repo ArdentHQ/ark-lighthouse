@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftController;
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
+use App\Http\Controllers\Admin\ReleaseUnpublishController as AdminReleaseUnpublishController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
@@ -51,6 +52,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::post('releases/preview', AdminReleasePreviewController::class)->name('releases.preview');
         Route::post('releases/drafts', AdminReleaseDraftController::class)->name('releases.drafts.store');
         Route::post('releases/{release}/publish', AdminReleasePublishController::class)->name('releases.publish');
+        Route::post('releases/{release}/unpublish', AdminReleaseUnpublishController::class)->name('releases.unpublish');
     });
 
 require __DIR__.'/settings.php';
