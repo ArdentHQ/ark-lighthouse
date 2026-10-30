@@ -42,6 +42,7 @@ export function RecoveryCodesPanel({
     const handleRegenerate = () => {
         router.visit(regenerateRecoveryCodes(), {
             preserveScroll: true,
+            preserveState: true,
             onStart: () => {
                 setIsRegenerating(true);
                 clearTwoFactorAuthData();
@@ -56,6 +57,7 @@ export function RecoveryCodesPanel({
             open={open}
             onOpenChange={handleOpenChange}
             title="Recovery Codes"
+            className="sm:max-w-none md:max-w-150"
             description="Use recovery codes to access your account if you lose access to your authenticator app. Generating new codes invalidates the current ones."
             footer={
                 <>
@@ -64,12 +66,14 @@ export function RecoveryCodesPanel({
                         variant="secondary"
                         onClick={handleRegenerate}
                         disabled={isRegenerating}
-                        className="mr-auto"
+                        className="mr-auto max-sm:flex-1"
                     >
                         Regenerate codes
                     </Button>
                     <SheetClose asChild>
-                        <Button type="button">Done</Button>
+                        <Button type="button" className="max-sm:flex-1">
+                            Done
+                        </Button>
                     </SheetClose>
                 </>
             }

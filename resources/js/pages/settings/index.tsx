@@ -42,6 +42,7 @@ export default function Settings({
     const handleSetUpTwoFactor = () => {
         router.visit(enableTwoFactor(), {
             preserveScroll: true,
+            preserveState: true,
             onStart: () => setIsEnablingTwoFactor(true),
             onSuccess: () => setIsSettingUpTwoFactor(true),
             onFinish: () => setIsEnablingTwoFactor(false),
