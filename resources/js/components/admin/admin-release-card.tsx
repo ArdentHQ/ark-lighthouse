@@ -1,10 +1,14 @@
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { toast } from 'sonner';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
+import { publish } from '@/routes/admin/releases';
 import type { AdminRelease } from '@/types';
 
 type AdminReleaseCardProperties = {
@@ -207,6 +211,39 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
     );
 }
 
+function PublishReleaseButton({ release }: ReleaseCardSectionProperties) {
+    const [isPublishing, setIsPublishing] = useState(false);
+
+    const handlePublish = () => {
+        router.post(
+            publish(release.id),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setIsPublishing(true),
+                onFinish: () => setIsPublishing(false),
+                onSuccess: () => toast.success('Release published'),
+                onError: (errors) =>
+                    toast.error(
+                        Object.values(errors)[0] ??
+                            'Something went wrong while publishing this release.',
+                    ),
+            },
+        );
+    };
+
+    return (
+        <button
+            type="button"
+            onClick={handlePublish}
+            disabled={isPublishing}
+            className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500"
+        >
+            Publish
+        </button>
+    );
+}
+
 export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
     const isDraft = release.status === 'draft';
 
@@ -218,8 +255,13 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                         <h2 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
                             <span className="shrink-0">{release.version}</span>
                             <Divider className="h-4" />
-                            <span className="min-w-0 sm:truncate">
-                                {release.title}
+                            <span
+                                className={cn(
+                                    'min-w-0 sm:truncate',
+                                    release.title === null && 'text-gray-700',
+                                )}
+                            >
+                                {release.title ?? 'Untitled release'}
                             </span>
                         </h2>
                         <p className="text-xs leading-4 text-gray-700 max-sm:line-clamp-2 sm:truncate sm:text-sm sm:leading-5">
@@ -240,8 +282,14 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
             </div>
             <div className="border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 md:px-6">
                 <ReleaseDetailRows release={release} />
+                {isDraft && (
+                    <div className="mt-2 flex justify-end dashed-border-top pt-2 md:hidden">
+                        <PublishReleaseButton release={release} />
+                    </div>
+                )}
                 <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
                     <ReleaseActivation release={release} />
+                    {isDraft && <PublishReleaseButton release={release} />}
                     {release.published_at !== null && (
                         <span className="shrink-0">
                             <span className="text-gray-500">Published</span>{' '}

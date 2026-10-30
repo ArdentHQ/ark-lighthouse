@@ -35,7 +35,7 @@ export default function AdminReleases({
     ...listProperties
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
-    const [publishedCount, setPublishedCount] = useState(0);
+    const [savedCount, setSavedCount] = useState(0);
 
     return (
         <>
@@ -67,10 +67,10 @@ export default function AdminReleases({
                 <AdminReleasesList {...listProperties} />
             </div>
             <CreateReleasePanel
-                key={publishedCount}
+                key={savedCount}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
-                onPublished={() => setPublishedCount((count) => count + 1)}
+                onSaved={() => setSavedCount((count) => count + 1)}
                 verifiedDelegateCount={verifiedDelegateCount}
                 availableMilestones={availableMilestones}
             />

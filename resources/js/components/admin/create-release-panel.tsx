@@ -26,13 +26,15 @@ import { useGitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
-import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 import { preview, store } from '@/routes/admin/releases';
+import { store as storeDraft } from '@/routes/admin/releases/drafts';
+import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
+import type { RouteDefinition } from '@/wayfinder';
 
 type CreateReleasePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onPublished: () => void;
+    onSaved: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
 };
@@ -166,7 +168,7 @@ function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
 export function CreateReleasePanel({
     open,
     onOpenChange,
-    onPublished,
+    onSaved,
     verifiedDelegateCount,
     availableMilestones,
 }: CreateReleasePanelProperties) {
@@ -224,6 +226,7 @@ export function CreateReleasePanel({
         releaseCheck.status === 'found' &&
         releaseVersionMismatch === undefined;
     const canPublish = isReadyToSend && !form.processing;
+    const canSaveDraft = form.data.version.trim() !== '' && !form.processing;
     const canPreview = isReadyToSend && !previewRequest.processing;
 
     function handleReleaseUrlChange(url: string): void {
@@ -269,10 +272,11 @@ export function CreateReleasePanel({
             .catch(() => toast.error(failureMessage));
     }
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
-        event.preventDefault();
-
-        form.submit(store(), {
+    function submitRelease(
+        route: RouteDefinition<'post'>,
+        successMessage: string,
+    ): void {
+        form.submit(route, {
             preserveScroll: true,
             onStart: () => setPublishError(undefined),
             onError: (submitErrors) =>
@@ -288,11 +292,20 @@ export function CreateReleasePanel({
                 return false;
             },
             onSuccess: () => {
-                onPublished();
+                onSaved();
                 onOpenChange(false);
-                toast.success('Release published');
+                toast.success(successMessage);
             },
         });
+    }
+
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        submitRelease(store(), 'Release published');
+    }
+
+    function handleSaveDraft(): void {
+        submitRelease(storeDraft(), 'Draft saved');
     }
 
     return (
@@ -505,22 +518,44 @@ export function CreateReleasePanel({
                             </div>
                         </div>
                     </div>
-                    <footer className="flex h-17 shrink-0 items-center justify-between gap-2 border-t border-gray-300 px-6 py-4">
+                    <footer className="grid shrink-0 grid-cols-3 gap-2 border-t border-gray-300 px-6 py-4 sm:flex sm:h-17 sm:items-center sm:justify-between">
                         <Button
                             type="button"
                             variant="secondary"
                             disabled={!canPreview}
                             onClick={handlePreview}
+                            className="max-sm:order-3"
                         >
                             Preview
                         </Button>
-                        <div className="flex gap-2">
+                        <div className="contents sm:flex sm:gap-2">
                             <SheetClose asChild>
-                                <Button type="button" variant="secondary">
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    className="max-sm:order-1"
+                                >
                                     Cancel
                                 </Button>
                             </SheetClose>
-                            <Button type="submit" disabled={!canPublish}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                disabled={!canSaveDraft}
+                                onClick={handleSaveDraft}
+                                aria-label="Save as draft"
+                                className="max-sm:order-2"
+                            >
+                                <span className="sm:hidden">Draft</span>
+                                <span className="max-sm:hidden">
+                                    Save as draft
+                                </span>
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={!canPublish}
+                                className="max-sm:order-4 max-sm:col-span-3"
+                            >
                                 {form.data.notify_delegates
                                     ? 'Publish & send'
                                     : 'Publish'}
