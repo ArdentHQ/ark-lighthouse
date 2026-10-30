@@ -26,9 +26,9 @@ import { useGitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
+import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 import { preview, store } from '@/routes/admin/releases';
 import { store as storeDraft } from '@/routes/admin/releases/drafts';
-import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
 import type { RouteDefinition } from '@/wayfinder';
 
 type CreateReleasePanelProperties = {

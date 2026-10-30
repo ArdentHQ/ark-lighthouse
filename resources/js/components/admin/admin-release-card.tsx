@@ -8,8 +8,8 @@ import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
-import { publish } from '@/routes/admin/releases';
 import type { AdminRelease } from '@/types';
+import { publish } from '@/routes/admin/releases';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;
