@@ -1,5 +1,3 @@
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import WarningIcon from '@/../images/icons/warning.svg?react';
@@ -10,7 +8,6 @@ import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { AdminRelease } from '@/types';
-import { publish } from '@/routes/admin/releases';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;
@@ -215,33 +212,12 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
     );
 }
 
-function PublishReleaseButton({ release }: ReleaseCardSectionProperties) {
-    const [isPublishing, setIsPublishing] = useState(false);
-
-    const handlePublish = () => {
-        router.post(
-            publish(release.id),
-            {},
-            {
-                preserveScroll: true,
-                onStart: () => setIsPublishing(true),
-                onFinish: () => setIsPublishing(false),
-                onSuccess: () => toast.success('Release published'),
-                onError: (errors) =>
-                    toast.error(
-                        Object.values(errors)[0] ??
-                            'Something went wrong while publishing this release.',
-                    ),
-            },
-        );
-    };
-
+function ContinueEditingButton() {
     return (
         <button
             type="button"
-            onClick={handlePublish}
-            disabled={isPublishing}
-            className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500"
+            onClick={() => toast('Will be implemented')}
+            className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
         >
             Continue editing
         </button>
@@ -294,12 +270,12 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                 <ReleaseDetailRows release={release} />
                 {isDraft && (
                     <div className="mt-2 flex justify-end dashed-border-top pt-2 md:hidden">
-                        <PublishReleaseButton release={release} />
+                        <ContinueEditingButton />
                     </div>
                 )}
                 <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
                     <ReleaseActivation release={release} />
-                    {isDraft && <PublishReleaseButton release={release} />}
+                    {isDraft && <ContinueEditingButton />}
                     {release.published_at !== null && (
                         <span className="shrink-0">
                             <span className="text-gray-500">Published</span>{' '}
