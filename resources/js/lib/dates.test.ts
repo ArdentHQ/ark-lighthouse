@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
+import {
+    formatActivationDate,
+    formatCalendarDate,
+    formatTimeUntil,
+} from '@/lib/dates';
 
 const now = Date.parse('2026-01-01T00:00:00Z');
 
@@ -20,6 +24,15 @@ describe('formatActivationDate', () => {
     it('converts offset timestamps to UTC', () => {
         expect(formatActivationDate('2026-03-05T23:30:00-02:00')).toBe(
             '6 Mar, 01:30',
+        );
+    });
+});
+
+describe('formatCalendarDate', () => {
+    it('formats the date as day, short month and year in UTC', () => {
+        expect(formatCalendarDate('2026-10-29T14:31:51Z')).toBe('29 Oct 2026');
+        expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
+            '1 Jan 2027',
         );
     });
 });
