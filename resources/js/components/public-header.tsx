@@ -40,6 +40,11 @@ const adminNavigationItems: NavigationItem[] = [
     { title: 'Releases', href: adminReleases() },
 ];
 
+type LogoutButtonProperties = {
+    onLogout: () => void;
+    className?: string;
+};
+
 function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {
     const className =
         'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
@@ -92,6 +97,25 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
                 {item.title}
             </Link>
         </DropdownMenuItem>
+    );
+}
+
+function LogoutButton({ onLogout, className }: LogoutButtonProperties) {
+    return (
+        <Link
+            href={logout()}
+            as="button"
+            aria-label="Log out"
+            onClick={onLogout}
+            className={cn(
+                'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                className,
+            )}
+        >
+            <span className="flex size-4 items-center justify-center">
+                <LogoutIcon aria-hidden="true" />
+            </span>
+        </Link>
     );
 }
 
@@ -191,17 +215,7 @@ export function PublicHeader() {
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
                 {isAdmin ? (
-                    <Link
-                        href={logout()}
-                        as="button"
-                        aria-label="Log out"
-                        onClick={handleLogout}
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                    >
-                        <span className="flex size-4 items-center justify-center">
-                            <LogoutIcon aria-hidden="true" />
-                        </span>
-                    </Link>
+                    <LogoutButton onLogout={handleLogout} />
                 ) : (
                     <Button
                         asChild
@@ -223,6 +237,9 @@ export function PublicHeader() {
                             </Link>
                         )}
                     </Button>
+                )}
+                {!isAdmin && auth.user && (
+                    <LogoutButton onLogout={handleLogout} className="ml-2" />
                 )}
             </div>
         </header>
