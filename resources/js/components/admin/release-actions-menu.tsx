@@ -81,13 +81,11 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                     <ReleaseActionsMenuItem icon={DeleteIcon} label="Delete" />
                 </DropdownMenuContent>
             </DropdownMenu>
-            {!isDraft && (
-                <UnpublishReleaseDialog
-                    release={release}
-                    open={isUnpublishOpen}
-                    onOpenChange={setIsUnpublishOpen}
-                />
-            )}
+            <UnpublishReleaseDialog
+                release={release}
+                open={isUnpublishOpen}
+                onOpenChange={setIsUnpublishOpen}
+            />
         </>
     );
 }
