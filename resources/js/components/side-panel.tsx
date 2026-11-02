@@ -1,0 +1,100 @@
+import type { ReactNode, SubmitEvent } from 'react';
+import CloseIcon from '@/../images/icons/close.svg?react';
+import {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+
+type SidePanelProperties = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    title: string;
+    description?: string;
+    /** Wraps the panel in a form so the footer buttons can submit it. */
+    onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
+    footer?: ReactNode;
+    className?: string;
+    bodyClassName?: string;
+    children: ReactNode;
+};
+
+/**
+ * A panel that slides in from the right with a title bar, a scrollable body
+ * and an optional footer for actions.
+ */
+export function SidePanel({
+    open,
+    onOpenChange,
+    title,
+    description,
+    onSubmit,
+    footer,
+    className,
+    bodyClassName,
+    children,
+}: SidePanelProperties) {
+    const content = (
+        <>
+            <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
+                <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
+                    {title}
+                </SheetTitle>
+                <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                    <span className="flex size-4 items-center justify-center">
+                        <CloseIcon aria-hidden="true" />
+                    </span>
+                    <span className="sr-only">Close</span>
+                </SheetClose>
+            </header>
+            <div
+                className={cn(
+                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-6',
+                    bodyClassName,
+                )}
+            >
+                {description !== undefined && (
+                    <SheetDescription className="px-6 text-sm leading-5 text-gray-700">
+                        {description}
+                    </SheetDescription>
+                )}
+                {children}
+            </div>
+            {footer !== undefined && (
+                <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
+                    {footer}
+                </footer>
+            )}
+        </>
+    );
+
+    return (
+        <Sheet open={open} onOpenChange={onOpenChange}>
+            <SheetContent
+                {...(description === undefined && {
+                    'aria-describedby': undefined,
+                })}
+                showCloseButton={false}
+                overlayClassName="bg-gray-900/10 backdrop-blur-md"
+                className={cn(
+                    'w-full gap-0 border-l-0 bg-white sm:max-w-150',
+                    className,
+                )}
+            >
+                {onSubmit === undefined ? (
+                    content
+                ) : (
+                    <form
+                        onSubmit={onSubmit}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
+                        {content}
+                    </form>
+                )}
+            </SheetContent>
+        </Sheet>
+    );
+}
