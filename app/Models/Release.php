@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -63,6 +64,22 @@ class Release extends Model
         return $this->published_at === null ? ReleaseStatus::Draft : ReleaseStatus::Published;
     }
 
+    /**
+     * The team notes as HTML, with raw HTML and unsafe links stripped.
+     */
+    public function notesHtml(): string
+    {
+        return self::markdownToHtml($this->notes);
+    }
+
+    /**
+     * The GitHub changelog as HTML, with raw HTML and unsafe links stripped.
+     */
+    public function changelogHtml(): string
+    {
+        return self::markdownToHtml($this->changelog);
+    }
+
     public static function latestPublished(): ?self
     {
         return self::query()->published()->latest('published_at')->first();
@@ -101,6 +118,11 @@ class Release extends Model
             ReleaseStatus::Published => $query->published(),
             ReleaseStatus::Draft => $query->draft(),
         };
+    }
+
+    private static function markdownToHtml(string $markdown): string
+    {
+        return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     /**

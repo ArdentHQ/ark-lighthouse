@@ -12,7 +12,6 @@ use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Str;
 
 class ReleasePreviewController extends Controller
 {
@@ -32,13 +31,14 @@ class ReleasePreviewController extends Controller
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();
 
         return response()->json([
-            'notes' => $this->markdown($release->notes),
-            'changelog' => $this->markdown($release->changelog),
+            'notes' => $release->notesHtml(),
+            'changelog' => $release->changelogHtml(),
             'activation' => $activation?->toArray(),
             'isActivationUnavailable' => $milestoneHeights !== [] && $activation === null,
             'delegates' => $delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'rank' => $delegate->rank,
+                'isUpdated' => false,
             ]),
             'email' => new ReleasePublished($release, $delegates, $activation, route('dashboard'))->render(),
         ]);
@@ -56,10 +56,5 @@ class ReleasePreviewController extends Controller
         }
 
         return MilestoneActivation::estimate(min($heights), $blockRate);
-    }
-
-    private function markdown(string $markdown): string
-    {
-        return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\PendingUpgrade;
 use App\Enums\UserPermission;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +27,8 @@ class DashboardController extends Controller
             return to_route('admin.overview');
         }
 
-        return Inertia::render('dashboard');
+        return Inertia::render('dashboard', [
+            'upgrade' => PendingUpgrade::forUser($user),
+        ]);
     }
 }

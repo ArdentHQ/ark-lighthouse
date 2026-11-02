@@ -38,6 +38,21 @@ export type AdminRelease = {
 export type UpgradeDelegate = {
     username: string;
     rank: number | null;
+    isUpdated: boolean;
+};
+
+export type PendingUpgrade = {
+    release: {
+        id: number;
+        version: string;
+        title: string;
+        type: ReleaseType;
+        githubUrl: string;
+        notesHtml: string;
+        changelogHtml: string;
+    };
+    activation: MilestoneActivation | null;
+    delegates: UpgradeDelegate[];
 };
 
 export type ReleasePreview = {

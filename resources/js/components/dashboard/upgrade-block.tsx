@@ -1,7 +1,12 @@
+import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import CheckIcon from '@/../images/icons/check.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 import { Divider } from '@/components/divider';
+import { showNotificationToast } from '@/components/notification-toast';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
 import { cn } from '@/lib/utils';
@@ -20,10 +25,14 @@ export type UpgradeBlockRelease = {
     changelogHtml: string;
 };
 
+type ConfirmationMode = 'confirm' | 'remove';
+
 type UpgradeBlockProperties = {
     release: UpgradeBlockRelease;
     activation: MilestoneActivation | null;
     delegates: UpgradeDelegate[];
+    /** Saves the confirmations for this release. Without it the block is a read-only preview. */
+    releaseId?: number;
 };
 
 type ReleaseSummaryProperties = {
@@ -31,12 +40,64 @@ type ReleaseSummaryProperties = {
     activation: MilestoneActivation | null;
 };
 
-type UpgradeBlockDelegateRowProperties = {
-    delegate: UpgradeDelegate;
+type UpgradeConfirmationsProperties = {
+    delegates: UpgradeDelegate[];
+    releaseId?: number;
 };
+
+type UpgradeConfirmationRowProperties = {
+    delegate: UpgradeDelegate;
+    mode: ConfirmationMode;
+    isSelected: boolean;
+    isDisabled: boolean;
+    onToggle: (username: string) => void;
+};
+
+const SAVE_FAILED_TOAST = {
+    title: "Couldn't save changes",
+    message: "Your update status wasn't saved. Please try again.",
+    variant: 'error',
+} as const;
+
+function confirmedToast(
+    usernames: string[],
+    isEveryDelegateUpdated: boolean,
+    delegateCount: number,
+) {
+    if (isEveryDelegateUpdated) {
+        return {
+            title: 'All delegates updated',
+            message:
+                delegateCount === 1
+                    ? `${usernames[0]} has been marked as updated.`
+                    : `All ${delegateCount} delegates have been marked as updated.`,
+        };
+    }
+
+    return {
+        title: 'Update confirmed',
+        message:
+            usernames.length === 1
+                ? `${usernames[0]} was marked as updated.`
+                : `${usernames.length} delegates were marked as updated.`,
+    };
+}
+
+function removedToast(usernames: string[]) {
+    return usernames.length === 1
+        ? {
+              title: 'Confirmation removed',
+              message: `${usernames[0]} is no longer marked as updated.`,
+          }
+        : {
+              title: 'Confirmations removed',
+              message: `${usernames.length} delegates are no longer marked as updated.`,
+          };
+}
 
 function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
     const [renderedAt] = useState(() => Date.now());
+    const isMilestoneBound = activation !== null || release.type !== 'regular';
 
     return (
         <div className="rounded-t-lg rounded-b-xs bg-white">
@@ -47,6 +108,11 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                 </div>
                 <div className="flex flex-col gap-2">
                     <h2 className="dashed-border-top pt-2">{release.title}</h2>
+                    {!isMilestoneBound && (
+                        <p className="dashed-border-top pt-2 text-xs leading-4 font-medium text-gray-700">
+                            Not milestone-bound
+                        </p>
+                    )}
                     {activation !== null && (
                         <dl className="flex flex-col gap-2 text-xs leading-4 font-medium text-gray-700">
                             <div
@@ -90,6 +156,11 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                     <Divider className="h-6" />
                     {release.title}
                 </h2>
+                {!isMilestoneBound && (
+                    <span className="text-sm leading-5 font-medium text-gray-700">
+                        Not milestone-bound
+                    </span>
+                )}
                 {activation !== null && (
                     <span className="flex text-xs leading-4 font-semibold">
                         <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75 text-gray-700">
@@ -117,20 +188,68 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
     );
 }
 
-function UpgradeBlockDelegateRow({
-    delegate,
-}: UpgradeBlockDelegateRowProperties) {
-    const [isMarked, setIsMarked] = useState(false);
+function UpdateStatusBadge({ isUpdated }: { isUpdated: boolean }) {
+    if (!isUpdated) {
+        return (
+            <span className="shrink-0 rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap text-gray-700">
+                Not updated
+            </span>
+        );
+    }
 
     return (
-        <li className="flex items-center justify-between gap-2 rounded border border-gray-300 px-3 py-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm leading-5">
+        <span className="flex shrink-0 items-stretch text-xs leading-4 font-semibold whitespace-nowrap text-green-700">
+            <span className="flex items-center rounded-l border border-green-200 bg-green-100 p-1">
+                <CheckIcon aria-hidden="true" className="size-3" />
+            </span>
+            <span className="rounded-r border-y border-r border-green-200 bg-green-50 px-2 py-0.5">
+                Updated
+            </span>
+        </span>
+    );
+}
+
+function UpgradeConfirmationRow({
+    delegate,
+    mode,
+    isSelected,
+    isDisabled,
+    onToggle,
+}: UpgradeConfirmationRowProperties) {
+    const isConfirmedAlready = mode === 'confirm' && delegate.isUpdated;
+
+    return (
+        <li
+            className={cn(
+                'flex items-center justify-between gap-2 rounded border border-gray-300 px-3 py-2',
+                isSelected && 'bg-gray-200',
+                isDisabled && 'bg-gray-100',
+            )}
+        >
+            <label
+                className={cn(
+                    'flex items-center gap-2 text-sm leading-5',
+                    isDisabled ? 'cursor-not-allowed' : 'cursor-pointer',
+                )}
+            >
                 <Checkbox
-                    checked={isMarked}
-                    onCheckedChange={(checked) => setIsMarked(checked === true)}
-                    className="border-2 border-gray-300"
+                    checked={isSelected || isConfirmedAlready}
+                    disabled={isDisabled}
+                    onCheckedChange={() => onToggle(delegate.username)}
+                    className={cn(
+                        'border-2 border-gray-300',
+                        isConfirmedAlready &&
+                            'disabled:opacity-100 data-[state=checked]:border-gray-300 data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-500',
+                    )}
                 />
-                <span className="font-semibold text-gray-900">
+                <span
+                    className={cn(
+                        'font-semibold',
+                        isSelected && 'text-blue-600',
+                        isDisabled && 'text-gray-500',
+                        !isSelected && !isDisabled && 'text-gray-900',
+                    )}
+                >
                     {delegate.username}
                 </span>
                 {delegate.rank !== null && (
@@ -139,10 +258,172 @@ function UpgradeBlockDelegateRow({
                     </span>
                 )}
             </label>
-            <span className="rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold text-gray-700">
-                Not updated
-            </span>
+            <UpdateStatusBadge isUpdated={delegate.isUpdated} />
         </li>
+    );
+}
+
+/**
+ * The delegates to mark as updated, and a mode to take back confirmations
+ * made by mistake.
+ */
+function UpgradeConfirmations({
+    delegates,
+    releaseId,
+}: UpgradeConfirmationsProperties) {
+    const [mode, setMode] = useState<ConfirmationMode>('confirm');
+    const [selectedUsernames, setSelectedUsernames] = useState<string[]>([]);
+    const [isSaving, setIsSaving] = useState(false);
+
+    const updatedCount = delegates.filter(
+        (delegate) => delegate.isUpdated,
+    ).length;
+    const hasSelection = selectedUsernames.length > 0;
+    const canSave = releaseId !== undefined && hasSelection && !isSaving;
+
+    const handleToggle = (username: string) => {
+        setSelectedUsernames((usernames) =>
+            usernames.includes(username)
+                ? usernames.filter((selected) => selected !== username)
+                : [...usernames, username],
+        );
+    };
+
+    const handleChangeMode = (nextMode: ConfirmationMode) => {
+        setMode(nextMode);
+        setSelectedUsernames([]);
+    };
+
+    const handleFailure = () => {
+        showNotificationToast(SAVE_FAILED_TOAST);
+
+        return false;
+    };
+
+    const handleSave = () => {
+        if (releaseId === undefined || !hasSelection) {
+            return;
+        }
+
+        const usernames = selectedUsernames;
+        const route =
+            mode === 'confirm'
+                ? ReleaseUpgradeController.store(releaseId)
+                : ReleaseUpgradeController.destroy(releaseId);
+        const toast =
+            mode === 'confirm'
+                ? confirmedToast(
+                      usernames,
+                      updatedCount + usernames.length === delegates.length,
+                      delegates.length,
+                  )
+                : removedToast(usernames);
+
+        setIsSaving(true);
+
+        router.visit(route.url, {
+            method: route.method,
+            data: { delegates: usernames },
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                handleChangeMode('confirm');
+                showNotificationToast({ ...toast, variant: 'success' });
+            },
+            onError: handleFailure,
+            onHttpException: handleFailure,
+            onNetworkError: handleFailure,
+            onFinish: () => setIsSaving(false),
+        });
+    };
+
+    return (
+        <div className="flex flex-col gap-3 rounded-t-xs rounded-b-lg bg-white px-4 py-3 sm:px-2">
+            <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
+                    <span className="font-semibold">
+                        {mode === 'confirm'
+                            ? 'Mark your delegates as updated'
+                            : 'Edit update confirmations'}
+                    </span>
+                    {mode === 'confirm' ? (
+                        <span className="flex items-center gap-2 font-medium">
+                            {updatedCount} of {delegates.length} updated
+                            {updatedCount > 0 && releaseId !== undefined && (
+                                <>
+                                    <Divider />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleChangeMode('remove')
+                                        }
+                                        className="cursor-pointer rounded font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                                    >
+                                        Edit confirmations
+                                    </button>
+                                </>
+                            )}
+                        </span>
+                    ) : (
+                        <span className="font-medium">
+                            Select the confirmations you want to remove.
+                        </span>
+                    )}
+                </div>
+                <ul className="flex flex-col gap-1">
+                    {delegates.map((delegate) => (
+                        <UpgradeConfirmationRow
+                            key={delegate.username}
+                            delegate={delegate}
+                            mode={mode}
+                            isSelected={selectedUsernames.includes(
+                                delegate.username,
+                            )}
+                            isDisabled={
+                                isSaving ||
+                                (mode === 'confirm'
+                                    ? delegate.isUpdated
+                                    : !delegate.isUpdated)
+                            }
+                            onToggle={handleToggle}
+                        />
+                    ))}
+                </ul>
+            </div>
+            <div className="flex gap-2 sm:justify-end sm:px-2.75">
+                {mode === 'confirm' ? (
+                    <Button
+                        variant="primary"
+                        disabled={!canSave}
+                        onClick={handleSave}
+                        className="w-full sm:w-auto"
+                    >
+                        {hasSelection ? 'Save changes' : 'Mark as updated'}
+                    </Button>
+                ) : (
+                    <>
+                        <Button
+                            variant="secondary"
+                            disabled={isSaving}
+                            onClick={() => handleChangeMode('confirm')}
+                            className="flex-1 sm:flex-none"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="primary"
+                            disabled={!canSave}
+                            onClick={handleSave}
+                            className="flex-1 sm:flex-none"
+                        >
+                            {selectedUsernames.length > 1
+                                ? 'Remove confirmations'
+                                : 'Remove confirmation'}
+                        </Button>
+                    </>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -150,19 +431,44 @@ export function UpgradeBlock({
     release,
     activation,
     delegates,
+    releaseId,
 }: UpgradeBlockProperties) {
+    const notUpdatedCount = delegates.filter(
+        (delegate) => !delegate.isUpdated,
+    ).length;
+    const isNetworkUpgrade = release.type === 'network_upgrade';
+
     return (
-        <section className="flex flex-col gap-2 bg-blue-100 px-2 pt-3 pb-2 md:rounded-xl">
+        <section
+            className={cn(
+                'flex flex-col gap-2 px-2 pt-3 pb-2 md:rounded-xl',
+                isNetworkUpgrade ? 'bg-blue-100' : 'bg-gray-200',
+            )}
+        >
             <header className="flex items-end justify-between gap-2 px-4 sm:px-3.75 md-lg:items-center">
                 <p className="flex flex-col text-sm leading-5 md-lg:flex-row md-lg:items-center md-lg:gap-2">
-                    <span className="font-semibold text-blue-900">
-                        {delegates.length === 1
+                    <span
+                        className={cn(
+                            'font-semibold',
+                            isNetworkUpgrade
+                                ? 'text-blue-900'
+                                : 'text-gray-900',
+                        )}
+                    >
+                        {notUpdatedCount === 1
                             ? "1 of your delegates hasn't been marked as updated"
-                            : `${delegates.length} of your delegates haven't been marked as updated`}
+                            : `${notUpdatedCount} of your delegates haven't been marked as updated`}
                     </span>
-                    <Divider className="hidden bg-blue-200 md-lg:block" />
+                    <Divider
+                        className={cn(
+                            'hidden md-lg:block',
+                            isNetworkUpgrade ? 'bg-blue-200' : 'bg-gray-300',
+                        )}
+                    />
                     <span className="font-medium text-gray-700">
-                        Update each node, then mark it below.
+                        {isNetworkUpgrade
+                            ? 'Update each node, then mark it below.'
+                            : 'Older version detected. Update when convenient.'}
                     </span>
                 </p>
                 <span className="hidden shrink-0 sm:flex">
@@ -209,35 +515,10 @@ export function UpgradeBlock({
                         </a>
                     </div>
                 </div>
-                <div className="flex flex-col gap-3 rounded-t-xs rounded-b-lg bg-white px-4 py-3 sm:px-2">
-                    <div className="flex flex-col gap-2">
-                        <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
-                            <span className="font-semibold">
-                                Mark your delegates as updated
-                            </span>
-                            <span className="font-medium">
-                                0 of {delegates.length} updated
-                            </span>
-                        </div>
-                        <ul className="flex flex-col gap-1">
-                            {delegates.map((delegate) => (
-                                <UpgradeBlockDelegateRow
-                                    key={delegate.username}
-                                    delegate={delegate}
-                                />
-                            ))}
-                        </ul>
-                    </div>
-                    <div className="flex sm:justify-end sm:px-2.75">
-                        <button
-                            type="button"
-                            disabled
-                            className="w-full cursor-not-allowed rounded bg-gray-200 px-3 py-2 text-sm leading-5 font-semibold text-gray-500 sm:w-auto"
-                        >
-                            Mark as updated
-                        </button>
-                    </div>
-                </div>
+                <UpgradeConfirmations
+                    delegates={delegates}
+                    releaseId={releaseId}
+                />
             </div>
         </section>
     );
