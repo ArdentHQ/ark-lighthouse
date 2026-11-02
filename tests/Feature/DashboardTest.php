@@ -8,6 +8,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('guests are redirected to the login page', function () {
@@ -90,6 +91,31 @@ it('shows the latest release with the delegates still to confirm it listed first
                 ['username' => 'backup', 'rank' => 239, 'isUpdated' => true],
             ]),
         );
+});
+
+it('shows no activation for a release without milestones', function () {
+    fakeBlockRate();
+    $user = User::factory()->create();
+    Release::factory()->published()->create();
+    Delegate::factory()->claimed($user)->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
+});
+
+it('shows no activation when the network cannot be reached', function () {
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $release->milestones()->attach([30_000_800]);
+    Delegate::factory()->claimed($user)->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
 });
 
 it('hides the upgrade once every delegate confirmed it', function () {
