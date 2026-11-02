@@ -58,19 +58,15 @@ export default function Dashboard({
                 )}
 
                 <div className="flex flex-col gap-6 md:gap-3 lg:flex-row lg:items-start">
-                    {(delegates.length > 0 || milestones.length > 0) && (
-                        <div className="-mx-6 flex min-w-0 flex-1 flex-col gap-6 sm:mx-0 md:gap-3">
-                            {delegates.length > 0 && (
-                                <MyDelegatesTable
-                                    delegates={delegates}
-                                    latestVersion={latestVersion}
-                                />
-                            )}
-                            {milestones.length > 0 && (
-                                <MilestonesBlock milestones={milestones} />
-                            )}
-                        </div>
-                    )}
+                    <div className="-mx-6 flex min-w-0 flex-1 flex-col gap-6 sm:mx-0 md:gap-3">
+                        {delegates.length > 0 && (
+                            <MyDelegatesTable
+                                delegates={delegates}
+                                latestVersion={latestVersion}
+                            />
+                        )}
+                        <MilestonesBlock milestones={milestones} />
+                    </div>
 
                     <aside
                         aria-label="News and guides"

@@ -336,3 +336,15 @@ it('lists milestones by height without times when the network cannot be reached'
             ->where('milestones.0.isReached', false)
             ->where('milestones.1.height', 30_000_800));
 });
+
+it('lists no milestones when no published release has one', function () {
+    fakeBlockRate();
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_000_800]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('milestones', []));
+});

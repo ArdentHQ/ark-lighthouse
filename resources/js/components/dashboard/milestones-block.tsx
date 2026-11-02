@@ -167,8 +167,27 @@ function MilestoneCard({ milestone, renderedAt }: MilestoneProperties) {
     );
 }
 
+function MilestonesEmptyState() {
+    return (
+        <div className="relative flex flex-col gap-0.5 rounded-lg border border-gray-300 px-4 py-3 sm:rounded-t-none sm:rounded-b-lg sm:border-t-0 sm:pt-4 sm:pr-4 sm:pb-4 sm:pl-9">
+            <span
+                aria-hidden="true"
+                className="absolute top-3 left-4.25 hidden h-3.25 w-2.25 rounded-bl border-b border-l border-blue-200 sm:block"
+            />
+            <p className="text-sm leading-5 font-semibold text-gray-900">
+                No upcoming milestones
+            </p>
+            <p className="text-sm leading-5 text-gray-700">
+                When a network upgrade is scheduled, its activation height and
+                estimated time will show here.
+            </p>
+        </div>
+    );
+}
+
 export function MilestonesBlock({ milestones }: MilestonesBlockProperties) {
     const [renderedAt] = useState(() => Date.now());
+    const isEmpty = milestones.length === 0;
 
     return (
         <section
@@ -182,31 +201,42 @@ export function MilestonesBlock({ milestones }: MilestonesBlockProperties) {
                 <span className="flex size-4 items-center justify-center md:size-5">
                     <FlagPlainIcon
                         aria-hidden="true"
-                        className="w-full text-blue-600"
+                        className={cn(
+                            'w-full',
+                            isEmpty
+                                ? 'text-gray-500 [&_[fill-rule]]:fill-gray-300'
+                                : 'text-blue-600',
+                        )}
                     />
                 </span>
                 Milestones
             </h2>
 
-            <ol className="flex flex-col gap-3 sm:hidden">
-                {milestones.map((milestone) => (
-                    <MilestoneCard
-                        key={milestone.height}
-                        milestone={milestone}
-                        renderedAt={renderedAt}
-                    />
-                ))}
-            </ol>
+            {isEmpty ? (
+                <MilestonesEmptyState />
+            ) : (
+                <>
+                    <ol className="flex flex-col gap-3 sm:hidden">
+                        {milestones.map((milestone) => (
+                            <MilestoneCard
+                                key={milestone.height}
+                                milestone={milestone}
+                                renderedAt={renderedAt}
+                            />
+                        ))}
+                    </ol>
 
-            <ol className="hidden flex-col gap-2 rounded-b-lg border-x border-b border-gray-300 px-4 pt-3 pb-4 sm:flex">
-                {milestones.map((milestone) => (
-                    <MilestoneTimelineItem
-                        key={milestone.height}
-                        milestone={milestone}
-                        renderedAt={renderedAt}
-                    />
-                ))}
-            </ol>
+                    <ol className="hidden flex-col gap-2 rounded-b-lg border-x border-b border-gray-300 px-4 pt-3 pb-4 sm:flex">
+                        {milestones.map((milestone) => (
+                            <MilestoneTimelineItem
+                                key={milestone.height}
+                                milestone={milestone}
+                                renderedAt={renderedAt}
+                            />
+                        ))}
+                    </ol>
+                </>
+            )}
         </section>
     );
 }
