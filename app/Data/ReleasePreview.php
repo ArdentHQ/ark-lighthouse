@@ -46,9 +46,13 @@ readonly class ReleasePreview
 
     private function nearestActivation(): ?MilestoneActivation
     {
+        if ($this->milestoneHeights === []) {
+            return null;
+        }
+
         $blockRate = BlockRate::current();
 
-        if ($this->milestoneHeights === [] || $blockRate === null) {
+        if ($blockRate === null) {
             return null;
         }
 
