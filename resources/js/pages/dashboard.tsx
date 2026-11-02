@@ -1,13 +1,20 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { PendingUpgrade } from '@/types';
+import type { ClaimedDelegate, PendingUpgrade } from '@/types';
 
 type DashboardProperties = {
     upgrade: PendingUpgrade | null;
+    delegates: ClaimedDelegate[];
+    latestVersion: string | null;
 };
 
-export default function Dashboard({ upgrade }: DashboardProperties) {
+export default function Dashboard({
+    upgrade,
+    delegates,
+    latestVersion,
+}: DashboardProperties) {
     setLayoutProps({ topSpacing: 'medium' });
 
     return (
@@ -34,6 +41,15 @@ export default function Dashboard({ upgrade }: DashboardProperties) {
                             activation={upgrade.activation}
                             delegates={upgrade.delegates}
                             releaseId={upgrade.release.id}
+                        />
+                    </div>
+                )}
+
+                {delegates.length > 0 && (
+                    <div className="-mx-6 sm:mx-0">
+                        <MyDelegatesTable
+                            delegates={delegates}
+                            latestVersion={latestVersion}
                         />
                     </div>
                 )}
