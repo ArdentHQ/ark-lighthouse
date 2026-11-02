@@ -120,16 +120,14 @@ it('should update a draft and its milestones', function () {
         ->and($release->milestones()->pluck('height')->sort()->values()->all())->toBe([30_000_800, 30_002_000]);
 });
 
-it('should return a published release to draft when saving it as a draft', function () {
+it('should not save a published release as a draft', function () {
     $release = Release::factory()->published()->create(['version' => '3.7.0']);
 
     $this->actingAs(User::factory()->admin()->create())
-        ->put(route('admin.releases.drafts.update', $release), draftPayload(['title' => 'Reworked']))
-        ->assertSessionHasNoErrors();
+        ->put(route('admin.releases.drafts.update', $release), draftPayload())
+        ->assertConflict();
 
-    expect($release->refresh())
-        ->title->toBe('Reworked')
-        ->published_at->toBeNull();
+    expect($release->refresh()->published_at)->not->toBeNull();
 });
 
 it('should forbid users without admin access from updating drafts', function () {

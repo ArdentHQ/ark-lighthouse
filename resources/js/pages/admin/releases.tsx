@@ -2,7 +2,7 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
 import { AdminReleasesList } from '@/components/admin/admin-releases-list';
-import { CreateReleasePanel } from '@/components/admin/create-release-panel';
+import { ReleasePanel } from '@/components/admin/release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
@@ -78,7 +78,7 @@ export default function AdminReleases({
                     onEditRelease={handleEditRelease}
                 />
             </div>
-            <CreateReleasePanel
+            <ReleasePanel
                 key={savedCount}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
@@ -87,11 +87,10 @@ export default function AdminReleases({
                 availableMilestones={availableMilestones}
             />
             {editedRelease !== undefined && (
-                <CreateReleasePanel
+                <ReleasePanel
                     key={editCount}
                     open={isEditPanelOpen}
                     onOpenChange={setIsEditPanelOpen}
-                    onSaved={() => setSavedCount((count) => count + 1)}
                     verifiedDelegateCount={verifiedDelegateCount}
                     availableMilestones={availableMilestones}
                     release={editedRelease}

@@ -36,10 +36,10 @@ import {
 } from '@/routes/admin/releases/drafts';
 import type { RouteDefinition } from '@/wayfinder';
 
-type CreateReleasePanelProperties = {
+type ReleasePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onSaved: () => void;
+    onSaved?: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
     release?: AdminRelease;
@@ -243,14 +243,14 @@ function ReleaseNotifyOption({
     );
 }
 
-export function CreateReleasePanel({
+export function ReleasePanel({
     open,
     onOpenChange,
     onSaved,
     verifiedDelegateCount,
     availableMilestones,
     release,
-}: CreateReleasePanelProperties) {
+}: ReleasePanelProperties) {
     const fieldId = useId();
     const isPublished = release?.status === 'published';
     const form = useForm<ReleaseFormData>({
@@ -287,7 +287,10 @@ export function CreateReleasePanel({
 
     const milestones = [
         ...(release?.milestones ?? []),
-        ...loadedMilestones,
+        ...loadedMilestones.filter(
+            (milestone) =>
+                !release?.milestone_heights.includes(milestone.height),
+        ),
     ].toSorted((first, second) => first.height - second.height);
 
     const releaseCheck = useGitHubReleaseCheck(form.data.github_url);
@@ -384,7 +387,7 @@ export function CreateReleasePanel({
                 return false;
             },
             onSuccess: () => {
-                onSaved();
+                onSaved?.();
                 onOpenChange(false);
                 toast.success(successMessage);
             },
@@ -422,7 +425,10 @@ export function CreateReleasePanel({
                         : 'Add release details, choose the release type, and configure notifications.'
                 }
                 onSubmit={handleSubmit}
-                footerClassName="grid h-auto grid-cols-3 sm:flex sm:h-17"
+                footerClassName={cn(
+                    'grid h-auto sm:flex sm:h-17',
+                    isPublished ? 'grid-cols-2' : 'grid-cols-3',
+                )}
                 footer={
                     <>
                         <Button
@@ -444,23 +450,30 @@ export function CreateReleasePanel({
                                     Cancel
                                 </Button>
                             </SheetClose>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                disabled={!canSaveDraft}
-                                onClick={handleSaveDraft}
-                                aria-label="Save as draft"
-                                className="max-sm:order-2"
-                            >
-                                <span className="sm:hidden">Draft</span>
-                                <span className="max-sm:hidden">
-                                    Save as draft
-                                </span>
-                            </Button>
+                            {!isPublished && (
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    disabled={!canSaveDraft}
+                                    onClick={handleSaveDraft}
+                                    aria-label="Save as draft"
+                                    className="max-sm:order-2"
+                                >
+                                    <span className="sm:hidden">Draft</span>
+                                    <span className="max-sm:hidden">
+                                        Save as draft
+                                    </span>
+                                </Button>
+                            )}
                             <Button
                                 type="submit"
                                 disabled={!canPublish}
-                                className="max-sm:order-4 max-sm:col-span-3"
+                                className={cn(
+                                    'max-sm:order-4',
+                                    isPublished
+                                        ? 'max-sm:col-span-2'
+                                        : 'max-sm:col-span-3',
+                                )}
                             >
                                 {isPublished
                                     ? 'Save changes'

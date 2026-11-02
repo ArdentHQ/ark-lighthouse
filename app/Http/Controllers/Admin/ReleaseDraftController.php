@@ -25,11 +25,10 @@ class ReleaseDraftController extends Controller
 
     public function update(StoreReleaseDraftRequest $request, Release $release): RedirectResponse
     {
+        abort_if($release->published_at !== null, 409);
+
         DB::transaction(function () use ($request, $release): void {
-            $release->update([
-                ...$request->safe()->except('milestone_heights'),
-                'published_at' => null,
-            ]);
+            $release->update($request->safe()->except('milestone_heights'));
 
             $release->milestones()->sync($request->validated('milestone_heights'));
         });
