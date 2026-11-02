@@ -95,7 +95,8 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => __(':username is now linked to your account.', ['username' => $delegate->username]),
+            'title' => __('Delegate linked'),
+            'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->username]),
         ]);
 
         return back(fallback: route('delegates.claim.show', $delegate));

@@ -240,7 +240,11 @@ describe('verify', function () {
             ->assertRedirect($panelUrl)
             ->assertSessionHasNoErrors()
             ->assertSessionMissing('claim.challenges.'.$delegate->id)
-            ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'boldninja is now linked to your account.']);
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Delegate linked',
+                'message' => "boldninja is now linked to your account. You'll receive updates and alerts for it.",
+            ]);
 
         expect($user->delegates()->pluck('delegates.id')->all())->toBe([$delegate->id]);
     });
