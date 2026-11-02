@@ -38,7 +38,7 @@ class ReleaseResource extends JsonResource
             'activation_height' => $activationHeight,
             'activates_at' => $activationHeight === null
                 ? null
-                : BlockRate::current()?->estimateTimeOfHeight($activationHeight)->toIso8601String(),
+                : BlockRate::current()?->timeOfHeight($activationHeight)->toIso8601String(),
             'confirmed' => $this->confirmed_count,
             'active_count' => $activeCount,
             'required_confirmations' => ActiveSetConfirmations::majorityThreshold($activeCount),
