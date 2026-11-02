@@ -13,10 +13,13 @@ class ReleasePublishController extends Controller
 {
     public function __invoke(PublishReleaseRequest $request, Release $release): RedirectResponse
     {
-        $release->update([
-            'changelog' => $request->gitHubRelease()->changelog,
-            'published_at' => now(),
-        ]);
+        Release::query()
+            ->whereKey($release->id)
+            ->whereNull('published_at')
+            ->update([
+                'changelog' => $request->gitHubRelease()->changelog,
+                'published_at' => now(),
+            ]);
 
         return to_route('admin.releases');
     }

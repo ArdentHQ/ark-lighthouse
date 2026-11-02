@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000));
 
@@ -77,6 +78,27 @@ it('should not publish a release twice', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->post(route('admin.releases.publish', $release))
         ->assertSessionHasErrors(['release' => 'This release is already published']);
+});
+
+it('should not publish a release that another request published first', function () {
+    $release = Release::factory()->create([
+        'version' => '3.7.0',
+        'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.7.0',
+    ]);
+    $publishedAt = now()->subMinute()->startOfSecond();
+    Http::fake([
+        'api.github.com/repos/*/releases/tags/*' => function () use ($release, $publishedAt) {
+            Release::query()->whereKey($release->id)->update(['published_at' => $publishedAt]);
+
+            return Http::response(['tag_name' => '3.7.0', 'name' => 'Core 3.7.0', 'body' => '']);
+        },
+    ]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.publish', $release))
+        ->assertRedirect(route('admin.releases'));
+
+    expect($release->refresh()->published_at)->toEqual($publishedAt);
 });
 
 it('should forbid users without admin access from publishing drafts', function () {
