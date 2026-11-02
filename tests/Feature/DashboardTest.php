@@ -47,7 +47,7 @@ it('shows no upgrade to users without delegates', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
 });
 
-it('shows the latest release with the delegates still to confirm it', function () {
+it('shows the latest release with the delegates still to confirm it listed first', function () {
     fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
     $user = User::factory()->create();
     Release::factory()->published()->create(['published_at' => now()->subWeek()]);
@@ -86,8 +86,8 @@ it('shows the latest release with the delegates still to confirm it', function (
             ])
             ->where('upgrade.delegates', [
                 ['username' => 'forger', 'rank' => 4, 'isUpdated' => false],
-                ['username' => 'backup', 'rank' => 239, 'isUpdated' => true],
                 ['username' => 'standby', 'rank' => null, 'isUpdated' => false],
+                ['username' => 'backup', 'rank' => 239, 'isUpdated' => true],
             ]),
         );
 });

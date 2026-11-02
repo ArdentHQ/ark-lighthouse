@@ -34,6 +34,7 @@ readonly class PendingUpgrade implements JsonSerializable
 
         $delegates = $user->delegates()
             ->withExists(['upgrades as is_updated' => fn ($upgrades) => $upgrades->whereBelongsTo($release)])
+            ->orderBy('is_updated')
             ->orderByRaw('rank is null')
             ->orderBy('rank')
             ->orderBy('username')
