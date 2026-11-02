@@ -1,6 +1,6 @@
 import { useHttp } from '@inertiajs/react';
 import { useRef, useState } from 'react';
-import type { ComponentProps, ComponentType, SVGProps } from 'react';
+import type { ComponentType, SVGProps } from 'react';
 import { toast } from 'sonner';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EditIcon from '@/../images/icons/edit.svg?react';
@@ -8,6 +8,7 @@ import OptionsIcon from '@/../images/icons/options.svg?react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
 import ViewIcon from '@/../images/icons/view.svg?react';
 import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
+import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
 import { UnpublishReleaseDialog } from '@/components/admin/unpublish-release-dialog';
 import {
     DropdownMenu,
@@ -16,16 +17,11 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { AdminRelease, ReleasePreview } from '@/types';
+import type { AdminRelease } from '@/types';
 import { delegateView } from '@/routes/admin/releases';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;
-};
-
-type DelegateView = {
-    release: ComponentProps<typeof ReleasePreviewDialog>['release'];
-    preview: ReleasePreview;
 };
 
 type ReleaseActionsMenuItemProperties = {
@@ -61,8 +57,12 @@ function ReleaseActionsMenuItem({
 export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
-    const delegateViewRequest = useHttp<Record<string, never>, DelegateView>();
-    const [delegateViewData, setDelegateViewData] = useState<DelegateView>();
+    const delegateViewRequest = useHttp<
+        Record<string, never>,
+        PreviewedRelease
+    >();
+    const [delegateViewData, setDelegateViewData] =
+        useState<PreviewedRelease>();
     const [isDelegateViewOpen, setIsDelegateViewOpen] = useState(false);
     const isDraft = release.status === 'draft';
 
@@ -73,7 +73,7 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
 
         delegateViewRequest
             .submit(delegateView(release.id))
-            .then((result: DelegateView | undefined) => {
+            .then((result: PreviewedRelease | undefined) => {
                 if (result === undefined) {
                     toast.error(delegateViewFailureMessage);
 

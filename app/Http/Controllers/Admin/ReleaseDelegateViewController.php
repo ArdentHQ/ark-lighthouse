@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Data\ReleasePreview;
+use App\Actions\Releases\BuildReleasePreview;
 use App\Http\Controllers\Controller;
 use App\Models\Release;
 use Illuminate\Http\JsonResponse;
 
 class ReleaseDelegateViewController extends Controller
 {
-    public function __invoke(Release $release): JsonResponse
+    public function __invoke(Release $release, BuildReleasePreview $buildPreview): JsonResponse
     {
         abort_if($release->published_at === null, 404);
 
@@ -22,7 +22,7 @@ class ReleaseDelegateViewController extends Controller
                 'type' => $release->type->value,
                 'githubUrl' => $release->github_url,
             ],
-            'preview' => new ReleasePreview($release, array_values($release->milestones->pluck('height')->all()))->toArray(),
+            'preview' => $buildPreview->handle($release, array_values($release->milestones->pluck('height')->all())),
         ]);
     }
 }

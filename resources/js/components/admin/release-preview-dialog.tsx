@@ -23,18 +23,18 @@ import type { ReleasePreview } from '@/types';
 
 type PreviewAudience = 'delegate' | 'email';
 
-type ReleasePreviewDialogProperties = {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+export type PreviewedRelease = {
     release: Omit<UpgradeBlockRelease, 'notesHtml' | 'changelogHtml'>;
     preview: ReleasePreview;
+};
+
+type ReleasePreviewDialogProperties = PreviewedRelease & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
 };
 
-type ReleasePreviewContentProperties = Pick<
-    ReleasePreviewDialogProperties,
-    'release' | 'preview'
->;
+type ReleasePreviewContentProperties = PreviewedRelease;
 
 type PreviewAudienceTabProperties = {
     audience: PreviewAudience;

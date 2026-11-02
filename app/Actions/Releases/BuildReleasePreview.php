@@ -2,51 +2,52 @@
 
 declare(strict_types=1);
 
-namespace App\Data;
+namespace App\Actions\Releases;
 
+use App\Data\BlockRate;
+use App\Data\MilestoneActivation;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Support\Str;
 
-readonly class ReleasePreview
+class BuildReleasePreview
 {
     private const int SAMPLE_DELEGATES = 3;
 
     /**
+     * Render how the release appears to delegates on the dashboard and in
+     * the release email.
+     *
      * @param  list<int>  $milestoneHeights
-     */
-    public function __construct(
-        private Release $release,
-        private array $milestoneHeights,
-    ) {}
-
-    /**
      * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, rank: int|null}>, email: string}
      */
-    public function toArray(): array
+    public function handle(Release $release, array $milestoneHeights): array
     {
-        $activation = $this->nearestActivation();
+        $activation = $this->nearestActivation($milestoneHeights);
 
         /** The admin previewing has no delegates of their own, so the top of the active set stands in. */
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();
 
         return [
-            'notes' => $this->markdown($this->release->notes ?? ''),
-            'changelog' => $this->markdown($this->release->changelog ?? ''),
+            'notes' => $this->markdown($release->notes ?? ''),
+            'changelog' => $this->markdown($release->changelog ?? ''),
             'activation' => $activation?->toArray(),
-            'isActivationUnavailable' => $this->milestoneHeights !== [] && $activation === null,
+            'isActivationUnavailable' => $milestoneHeights !== [] && $activation === null,
             'delegates' => array_values($delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'rank' => $delegate->rank,
             ])->all()),
-            'email' => new ReleasePublished($this->release, $delegates, $activation, route('dashboard'))->render(),
+            'email' => new ReleasePublished($release, $delegates, $activation, route('dashboard'))->render(),
         ];
     }
 
-    private function nearestActivation(): ?MilestoneActivation
+    /**
+     * @param  list<int>  $heights
+     */
+    private function nearestActivation(array $heights): ?MilestoneActivation
     {
-        if ($this->milestoneHeights === []) {
+        if ($heights === []) {
             return null;
         }
 
@@ -56,7 +57,7 @@ readonly class ReleasePreview
             return null;
         }
 
-        return MilestoneActivation::estimate(min($this->milestoneHeights), $blockRate);
+        return MilestoneActivation::estimate(min($heights), $blockRate);
     }
 
     private function markdown(string $markdown): string
