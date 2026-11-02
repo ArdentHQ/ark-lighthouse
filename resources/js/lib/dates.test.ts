@@ -54,3 +54,15 @@ describe('formatTimeUntil', () => {
         expect(formatTimeUntil(hoursFromNow(84), now)).toBe('~4d');
     });
 });
+
+describe('formatCalendarDate', () => {
+    it('formats the date as day, short month and year', () => {
+        expect(formatCalendarDate('2026-03-05T09:07:00Z')).toBe('5 Mar 2026');
+    });
+
+    it('uses the UTC day for offset timestamps', () => {
+        expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
+            '1 Jan 2027',
+        );
+    });
+});

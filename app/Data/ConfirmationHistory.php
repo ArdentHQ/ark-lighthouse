@@ -72,7 +72,7 @@ readonly class ConfirmationHistory implements JsonSerializable
 
         $nextHeight = $heights->filter(fn (int $height): bool => $height > $blockRate->height)->min();
 
-        return $nextHeight === null ? null : $blockRate->estimateTimeOfHeight($nextHeight);
+        return $nextHeight === null ? null : $blockRate->timeOfHeight($nextHeight);
     }
 
     /**

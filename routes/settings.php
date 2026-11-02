@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\EmailController;
 use App\Http\Controllers\Settings\NotificationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -12,6 +13,14 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::put('settings/email', [EmailController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('pending-email.update');
+
+    Route::get('settings/email/verify/{id}/{hash}', [EmailController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('pending-email.verify');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
