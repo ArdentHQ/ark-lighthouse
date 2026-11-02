@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
     formatActivationDate,
     formatCalendarDate,
+    formatDayMonth,
+    formatTimeAgo,
     formatTimeUntil,
 } from '@/lib/dates';
 
@@ -64,5 +66,33 @@ describe('formatCalendarDate', () => {
         expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
             '1 Jan 2027',
         );
+    });
+});
+
+describe('formatDayMonth', () => {
+    it('formats the date as day and short month in UTC', () => {
+        expect(formatDayMonth('2026-09-09T10:00:00Z')).toBe('9 Sep');
+        expect(formatDayMonth('2026-12-31T23:30:00-02:00')).toBe('1 Jan');
+    });
+});
+
+describe('formatTimeAgo', () => {
+    it('shows just now for posts under an hour old', () => {
+        expect(formatTimeAgo(hoursFromNow(-0.9), now)).toBe('Just now');
+    });
+
+    it('shows whole hours for posts under a day old', () => {
+        expect(formatTimeAgo(hoursFromNow(-1), now)).toBe('1h ago');
+        expect(formatTimeAgo(hoursFromNow(-4.7), now)).toBe('4h ago');
+        expect(formatTimeAgo(hoursFromNow(-23.9), now)).toBe('23h ago');
+    });
+
+    it('shows yesterday for posts one to two days old', () => {
+        expect(formatTimeAgo(hoursFromNow(-24), now)).toBe('Yesterday');
+        expect(formatTimeAgo(hoursFromNow(-47.9), now)).toBe('Yesterday');
+    });
+
+    it('shows the day and month for older posts', () => {
+        expect(formatTimeAgo(hoursFromNow(-48), now)).toBe('30 Dec');
     });
 });

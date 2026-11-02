@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\DashboardNews;
 use App\Data\PendingUpgrade;
 use App\Enums\UserPermission;
 use App\Http\Resources\ClaimedDelegateResource;
@@ -39,6 +40,7 @@ class DashboardController extends Controller
                 ->orderBy('username')
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
+            'news' => DashboardNews::toArray($request),
         ]);
     }
 }
