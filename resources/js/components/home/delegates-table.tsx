@@ -4,8 +4,8 @@ import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-ta
 import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
 import { DelegatesSearch } from '@/components/home/delegates-search';
+import { Pagination } from '@/components/pagination';
 import { formatNumber } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
@@ -103,8 +103,9 @@ export function DelegatesTable({
                 </ul>
 
                 <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
-                    <DelegatesPagination
-                        delegates={delegates}
+                    <Pagination
+                        label="Delegates pagination"
+                        resource={delegates}
                         perPageOptions={perPageOptions}
                         route={home}
                         query={{ direction, search: search || undefined }}

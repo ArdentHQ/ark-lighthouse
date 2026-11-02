@@ -4,41 +4,43 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { ValueSkeleton } from '@/components/value-skeleton';
 import { formatNumber } from '@/lib/utils';
 import type { ObservedVersions } from '@/types';
 
 type ObservedOnChainProperties = {
-    observed: ObservedVersions;
+    version: ObservedVersions['version'];
+    counts?: Omit<ObservedVersions, 'version'>;
 };
 
 type ObservedCountProperties = {
     label: string;
-    value: number;
+    value?: number;
 };
 
 function ObservedCount({ label, value }: ObservedCountProperties) {
     return (
         <div className="flex items-center justify-between gap-2 rounded-xs bg-gray-200 px-3 py-1 text-xs leading-4 sm:text-sm sm:leading-5">
             <span className="text-gray-700">{label}</span>
-            <span className="font-medium text-gray-900 sm:font-semibold">
-                {formatNumber(value)}
-            </span>
+            {value === undefined ? (
+                <ValueSkeleton className="h-3.5 w-3 shrink-0 bg-gray-300 lg:w-7" />
+            ) : (
+                <span className="font-medium text-gray-900 sm:font-semibold">
+                    {formatNumber(value)}
+                </span>
+            )}
         </div>
     );
 }
 
-export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
-    const {
-        version,
-        observed: observedCount,
-        confirmedNotObserved,
-        observedNotConfirmed,
-        versionUnavailable,
-    } = observed;
-
+export function ObservedOnChain({
+    version,
+    counts,
+}: ObservedOnChainProperties) {
     return (
         <section
             aria-labelledby="observed-on-chain-heading"
+            aria-busy={counts === undefined}
             className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
         >
             <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
@@ -49,9 +51,13 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                     Observed on-chain
                 </h2>
                 <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9">
-                    <span className="text-gray-900">
-                        {formatNumber(observedCount)}
-                    </span>
+                    {counts === undefined ? (
+                        <ValueSkeleton className="h-5 w-5 bg-gray-300 sm:h-6 sm:w-6.5" />
+                    ) : (
+                        <span className="text-gray-900">
+                            {formatNumber(counts.observed)}
+                        </span>
+                    )}
                     <span className="text-gray-500">
                         {' '}
                         observed
@@ -61,7 +67,7 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                 <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-3 lg:grid-cols-1">
                     <ObservedCount
                         label="Confirmed, version not observed"
-                        value={confirmedNotObserved}
+                        value={counts?.confirmedNotObserved}
                     />
                     <ObservedCount
                         label={
@@ -69,11 +75,11 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                                 ? `Observed on ${version}, not confirmed`
                                 : 'Observed, not confirmed'
                         }
-                        value={observedNotConfirmed}
+                        value={counts?.observedNotConfirmed}
                     />
                     <ObservedCount
                         label="Version unavailable"
-                        value={versionUnavailable}
+                        value={counts?.versionUnavailable}
                     />
                 </div>
             </div>
@@ -86,10 +92,10 @@ export function ObservedOnChain({ observed }: ObservedOnChainProperties) {
                     >
                         <InfoOutlineIcon
                             aria-hidden="true"
-                            className="size-3 text-gray-500"
+                            className="size-3 text-blue-gray-500"
                         />
                     </TooltipTrigger>
-                    <TooltipContent>
+                    <TooltipContent className="max-w-84">
                         Version data is estimated from recent block activity and
                         may not be available for every delegate.
                     </TooltipContent>

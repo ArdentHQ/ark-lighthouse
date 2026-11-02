@@ -3,6 +3,11 @@ import {
     DelegateActionButton,
     delegateActionClassName,
 } from '@/components/delegates/delegate-action-button';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { Delegate } from '@/types';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
@@ -24,6 +29,29 @@ export function DelegateClaimAction({
             >
                 Unclaim
             </DelegateActionButton>
+        );
+    }
+
+    if (delegate.status === 'resigned') {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span
+                        tabIndex={0}
+                        className="inline-flex rounded outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <DelegateActionButton
+                            disabled
+                            aria-label={`Claim ${delegate.username}`}
+                        >
+                            Claim
+                        </DelegateActionButton>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    Resigned delegates cannot be claimed
+                </TooltipContent>
+            </Tooltip>
         );
     }
 

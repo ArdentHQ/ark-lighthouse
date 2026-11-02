@@ -1,22 +1,24 @@
 import DeleteIcon from '@/../images/icons/delete.svg?react';
-import type { DelegatesSearchState } from '@/hooks/use-delegates-search';
+import type { ListSearchState } from '@/hooks/use-list-search';
 import { cn } from '@/lib/utils';
 
-type DelegatesSearchInputProperties = {
+type SearchInputProperties = {
     id: string;
-    searchState: DelegatesSearchState;
+    label: string;
+    searchState: ListSearchState;
     placeholder: string;
     className?: string;
     inputClassName?: string;
 };
 
-export function DelegatesSearchInput({
+export function SearchInput({
     id,
+    label,
     searchState,
     placeholder,
     className,
     inputClassName,
-}: DelegatesSearchInputProperties) {
+}: SearchInputProperties) {
     const { value, inputReference, handleChange, handleClear } = searchState;
 
     return (
@@ -27,7 +29,7 @@ export function DelegatesSearchInput({
             )}
         >
             <label htmlFor={id} className="sr-only">
-                Search delegates by name, address, or public key
+                {label}
             </label>
             <input
                 ref={inputReference}

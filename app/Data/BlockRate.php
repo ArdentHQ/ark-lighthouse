@@ -15,10 +15,10 @@ use Illuminate\Support\Facades\Log;
 readonly class BlockRate
 {
     /**
-     * About a day of blocks at the 8-second Core block time. Measuring the
-     * rate over a full day accounts for missed blocks.
+     * Measuring the rate over the blocks actually forged in the past day
+     * accounts for missed blocks.
      */
-    private const int SAMPLE_BLOCKS = 10_800;
+    private const int SAMPLE_SECONDS = 86_400;
 
     private function __construct(
         public int $height,
@@ -26,10 +26,14 @@ readonly class BlockRate
         public float $secondsPerBlock,
     ) {}
 
+    /**
+     * Memoized for the request as well, since a failed lookup isn't cached and
+     * would otherwise be retried by every caller.
+     */
     public static function current(): ?self
     {
         /** @var array{height: int, timestamp: int, seconds_per_block: float}|null $rate */
-        $rate = Cache::remember('block-rate', now()->addMinutes(10), self::fetch(...));
+        $rate = once(fn (): mixed => Cache::remember('block-rate', now()->addMinutes(10), self::fetch(...)));
 
         if ($rate === null) {
             return null;
@@ -42,8 +46,20 @@ readonly class BlockRate
         );
     }
 
-    public function estimateTimeOfHeight(int $height): CarbonImmutable
+    /**
+     * The time the block at the given height was forged, or the estimated
+     * time it will be forged when the chain has not reached it yet.
+     */
+    public function timeOfHeight(int $height): CarbonImmutable
     {
+        if ($height <= $this->height) {
+            $timestamp = self::forgedTimestamp($height);
+
+            if ($timestamp !== null) {
+                return CarbonImmutable::createFromTimestampUTC($timestamp);
+            }
+        }
+
         return $this->forgedAt->addSeconds((int) round(($height - $this->height) * $this->secondsPerBlock));
     }
 
@@ -58,10 +74,21 @@ readonly class BlockRate
             $height = $lastBlock->json('data.height');
             /** @var int $timestamp */
             $timestamp = $lastBlock->json('data.timestamp.unix');
-            /** @var int $sampleTimestamp */
-            $sampleTimestamp = self::client()->get('blocks/'.($height - self::SAMPLE_BLOCKS))->json('data.timestamp.unix');
+            /** @var int $epoch */
+            $epoch = $lastBlock->json('data.timestamp.epoch');
+            /** @var int $blocksForged */
+            $blocksForged = self::client()->get('blocks', [
+                'limit' => 1,
+                'timestamp.from' => $epoch - self::SAMPLE_SECONDS,
+            ])->json('meta.totalCount');
         } catch (ConnectionException|RequestException $exception) {
             Log::warning('Block rate lookup failed', ['error' => $exception->getMessage()]);
+
+            return null;
+        }
+
+        if ($blocksForged < 1) {
+            Log::warning('Block rate lookup found no blocks forged in the past day');
 
             return null;
         }
@@ -69,8 +96,23 @@ readonly class BlockRate
         return [
             'height' => $height,
             'timestamp' => $timestamp,
-            'seconds_per_block' => ($timestamp - $sampleTimestamp) / self::SAMPLE_BLOCKS,
+            'seconds_per_block' => self::SAMPLE_SECONDS / $blocksForged,
         ];
+    }
+
+    private static function forgedTimestamp(int $height): ?int
+    {
+        /** @var int|null */
+        return Cache::rememberForever("block-forged-at.{$height}", function () use ($height): ?int {
+            try {
+                /** @var int */
+                return self::client()->get("blocks/{$height}")->json('data.timestamp.unix');
+            } catch (ConnectionException|RequestException $exception) {
+                Log::warning('Block lookup failed', ['height' => $height, 'error' => $exception->getMessage()]);
+
+                return null;
+            }
+        });
     }
 
     private static function client(): PendingRequest

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Jobs\SyncDelegates;
 use App\Models\Delegate;
+use App\Models\User;
+use App\Notifications\DelegateUnclaimedAfterResigning;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -200,4 +202,25 @@ it('should be scheduled to run hourly', function () {
         ->first(fn (Event $event): bool => $event->description === SyncDelegates::class);
 
     expect($event?->expression)->toBe('0 * * * *');
+});
+
+it('should unclaim delegates that resigned since the last sync and notify their owners', function () {
+    Http::preventStrayRequests();
+    $owner = User::factory()->create();
+    $resigning = Delegate::factory()->claimed($owner)->create(['username' => 'alpha', 'address' => 'Aalphaaddress']);
+    $staying = Delegate::factory()->claimed($owner)->create(['username' => 'bravo', 'address' => 'Abravoaddress']);
+    Http::fake([
+        ...nodeConfiguration(),
+        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+            [apiDelegate('alpha', null, isResigned: true), apiDelegate('bravo', 1)],
+        )),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    expect($owner->delegates->modelKeys())->toBe([$staying->id])
+        ->and($resigning->fresh()->isClaimed())->toBeFalse()
+        ->and($owner->unreadNotifications->sole())
+        ->type->toBe(DelegateUnclaimedAfterResigning::class)
+        ->data->toBe(['username' => 'alpha']);
 });

@@ -7,6 +7,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@utility dashed-border-top {
+    background-image: repeating-linear-gradient(
+        to right,
+        var(--color-gray-300) 0 2px,
+        transparent 2px 4px
+    );
+    background-size: 100% 1px;
+    background-position: top;
+    background-repeat: no-repeat;
+}
+
 @utility transition-default {
     transition: all 0.1s ease-in;
 }
@@ -39,6 +50,7 @@
     --color-blue-900: #173e85;
 
     --color-blue-gray-300: #c2c9d8;
+    --color-blue-gray-500: #808da5;
     --color-blue-gray-700: #4b5770;
 
     --color-green-50: #f0fdf4;
@@ -57,6 +69,7 @@
     --color-yellow-50: #fff8eb;
     --color-yellow-100: #ffe6b8;
     --color-yellow-200: #ffd486;
+    --color-yellow-600: #fc9f0f;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);
@@ -185,5 +198,40 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    .markdown-content {
+        @apply flex flex-col gap-2;
+
+        & ul,
+        & ol {
+            @apply flex flex-col gap-1;
+        }
+
+        & li {
+            @apply relative pl-3.5;
+        }
+
+        & li::before {
+            @apply absolute top-2 left-0 size-1.5 rounded-full bg-gray-500 content-[''];
+        }
+
+        & a {
+            @apply font-semibold text-blue-600 underline;
+        }
+
+        & strong,
+        & h1,
+        & h2,
+        & h3,
+        & h4 {
+            @apply font-semibold text-gray-900;
+        }
+
+        & code {
+            @apply rounded bg-gray-200 px-1;
+        }
     }
 }

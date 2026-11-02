@@ -1,16 +1,10 @@
-import CloseIcon from '@/../images/icons/close.svg?react';
 import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
-import {
-    Sheet,
-    SheetClose,
-    SheetContent,
-    SheetTitle,
-} from '@/components/ui/sheet';
 import { formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 
@@ -40,113 +34,90 @@ export function AdminDelegateDetails({
     onOpenChange,
 }: AdminDelegateDetailsProperties) {
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent
-                aria-describedby={undefined}
-                showCloseButton={false}
-                overlayClassName="bg-gray-900/10 backdrop-blur-md"
-                className="w-full gap-0 border-l-0 bg-white sm:max-w-none md:w-150"
-            >
-                <header className="flex h-12 shrink-0 items-start justify-between border-b border-gray-300 px-6 py-3">
-                    <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
-                        Delegate details
-                    </SheetTitle>
-                    <SheetClose className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
-                        <span className="flex size-4 items-center justify-center">
-                            <CloseIcon aria-hidden="true" />
-                        </span>
-                        <span className="sr-only">Close</span>
-                    </SheetClose>
-                </header>
+        <SidePanel
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Delegate details"
+            className="sm:max-w-none md:w-150"
+            bodyClassName="px-6 pt-4"
+            footer={
+                <Button variant="primary" disabled className="max-sm:w-full">
+                    Resend email
+                </Button>
+            }
+        >
+            {delegate !== null && (
+                <>
+                    <AdminDelegateDetailsIdentity delegate={delegate} />
 
-                {delegate !== null && (
-                    <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-6 pt-4 pb-6">
-                        <AdminDelegateDetailsIdentity delegate={delegate} />
+                    {targetVersion !== null && (
+                        <AdminDelegateDetailsSection title="Current release">
+                            <AdminDelegateDetailsRelease
+                                observedVersion={delegate.observed_version}
+                                targetVersion={targetVersion}
+                            />
+                        </AdminDelegateDetailsSection>
+                    )}
 
-                        {targetVersion !== null && (
-                            <AdminDelegateDetailsSection title="Current release">
-                                <AdminDelegateDetailsRelease
-                                    targetVersion={targetVersion}
+                    <AdminDelegateDetailsSection title="Activity">
+                        <AdminDelegateDetailsCard>
+                            <AdminDelegateDetailsField label="Last seen">
+                                {delegate.last_seen === null ? (
+                                    <NotAvailable />
+                                ) : (
+                                    `Logged in ${delegate.last_seen}`
+                                )}
+                            </AdminDelegateDetailsField>
+                            <AdminDelegateDetailsField label="Last confirmed release">
+                                <NotAvailable />
+                            </AdminDelegateDetailsField>
+                            <AdminDelegateDetailsField label="Delegate address">
+                                <span title={delegate.address}>
+                                    {truncateMiddle(delegate.address, 5)}
+                                </span>
+                                <CopyButton
+                                    value={delegate.address}
+                                    successMessage="Address copied"
+                                    aria-label={`Copy address of ${delegate.username}`}
+                                    className={copyButtonClassName}
                                 />
-                            </AdminDelegateDetailsSection>
-                        )}
+                            </AdminDelegateDetailsField>
+                            <AdminDelegateDetailsField label="Claimed">
+                                {delegate.is_claimed ? 'Yes' : <NotAvailable />}
+                            </AdminDelegateDetailsField>
+                        </AdminDelegateDetailsCard>
+                    </AdminDelegateDetailsSection>
 
-                        <AdminDelegateDetailsSection title="Activity">
-                            <AdminDelegateDetailsCard>
-                                <AdminDelegateDetailsField label="Last seen">
-                                    {delegate.last_seen === null ? (
-                                        <NotAvailable />
-                                    ) : (
-                                        `Logged in ${delegate.last_seen}`
-                                    )}
-                                </AdminDelegateDetailsField>
-                                <AdminDelegateDetailsField label="Last confirmed release">
+                    <AdminDelegateDetailsSection title="Contact">
+                        <AdminDelegateDetailsCard>
+                            <AdminDelegateDetailsField label="Email">
+                                {delegate.email === null ? (
                                     <NotAvailable />
-                                </AdminDelegateDetailsField>
-                                <AdminDelegateDetailsField label="Delegate address">
-                                    <span title={delegate.address}>
-                                        {truncateMiddle(delegate.address, 5)}
-                                    </span>
-                                    <CopyButton
-                                        value={delegate.address}
-                                        successMessage="Address copied"
-                                        aria-label={`Copy address of ${delegate.username}`}
-                                        className={copyButtonClassName}
-                                    />
-                                </AdminDelegateDetailsField>
-                                <AdminDelegateDetailsField label="Claimed">
-                                    {delegate.is_claimed ? (
-                                        'Yes'
-                                    ) : (
-                                        <NotAvailable />
-                                    )}
-                                </AdminDelegateDetailsField>
-                            </AdminDelegateDetailsCard>
-                        </AdminDelegateDetailsSection>
-
-                        <AdminDelegateDetailsSection title="Contact">
-                            <AdminDelegateDetailsCard>
-                                <AdminDelegateDetailsField label="Email">
-                                    {delegate.email === null ? (
-                                        <NotAvailable />
-                                    ) : (
-                                        <>
-                                            <span className="truncate">
-                                                {delegate.email}
-                                            </span>
-                                            <CopyButton
-                                                value={delegate.email}
-                                                successMessage="Email copied"
-                                                aria-label={`Copy email of ${delegate.username}`}
-                                                className={copyButtonClassName}
-                                            />
-                                        </>
-                                    )}
-                                </AdminDelegateDetailsField>
-                                <AdminDelegateDetailsField label="Last contacted">
-                                    {delegate.last_contacted ?? (
-                                        <NotAvailable />
-                                    )}
-                                </AdminDelegateDetailsField>
-                                <AdminDelegateDetailsField label="Emails sent">
-                                    <NotAvailable />
-                                </AdminDelegateDetailsField>
-                            </AdminDelegateDetailsCard>
-                        </AdminDelegateDetailsSection>
-                    </div>
-                )}
-
-                <footer className="mt-auto flex shrink-0 justify-end border-t border-gray-300 px-6 py-4">
-                    <Button
-                        variant="primary"
-                        disabled
-                        className="max-sm:w-full"
-                    >
-                        Resend email
-                    </Button>
-                </footer>
-            </SheetContent>
-        </Sheet>
+                                ) : (
+                                    <>
+                                        <span className="truncate">
+                                            {delegate.email}
+                                        </span>
+                                        <CopyButton
+                                            value={delegate.email}
+                                            successMessage="Email copied"
+                                            aria-label={`Copy email of ${delegate.username}`}
+                                            className={copyButtonClassName}
+                                        />
+                                    </>
+                                )}
+                            </AdminDelegateDetailsField>
+                            <AdminDelegateDetailsField label="Last contacted">
+                                {delegate.last_contacted ?? <NotAvailable />}
+                            </AdminDelegateDetailsField>
+                            <AdminDelegateDetailsField label="Emails sent">
+                                <NotAvailable />
+                            </AdminDelegateDetailsField>
+                        </AdminDelegateDetailsCard>
+                    </AdminDelegateDetailsSection>
+                </>
+            )}
+        </SidePanel>
     );
 }
 
@@ -182,8 +153,10 @@ function AdminDelegateDetailsIdentity({
 }
 
 function AdminDelegateDetailsRelease({
+    observedVersion,
     targetVersion,
 }: {
+    observedVersion: string | null;
     targetVersion: string;
 }) {
     return (
@@ -197,7 +170,7 @@ function AdminDelegateDetailsRelease({
                         <DelegateConfirmationBadge className="w-auto text-gray-700" />
                     </AdminDelegateDetailsField>
                     <AdminDelegateDetailsField label="Running version">
-                        <NotAvailable />
+                        {observedVersion ?? <NotAvailable />}
                     </AdminDelegateDetailsField>
                     <AdminDelegateDetailsField label="Target version">
                         {targetVersion}

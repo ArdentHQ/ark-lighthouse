@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+    formatActivationDate,
+    formatCalendarDate,
+    formatTimeUntil,
+} from '@/lib/dates';
+
+const now = Date.parse('2026-01-01T00:00:00Z');
+
+function hoursFromNow(hours: number): string {
+    return new Date(now + hours * 60 * 60 * 1000).toISOString();
+}
+
+describe('formatActivationDate', () => {
+    it('formats the date as day, short month and 24-hour UTC time', () => {
+        expect(formatActivationDate('2026-03-05T09:07:00Z')).toBe(
+            '5 Mar, 09:07',
+        );
+        expect(formatActivationDate('2026-01-01T00:00:00Z')).toBe(
+            '1 Jan, 00:00',
+        );
+    });
+
+    it('converts offset timestamps to UTC', () => {
+        expect(formatActivationDate('2026-03-05T23:30:00-02:00')).toBe(
+            '6 Mar, 01:30',
+        );
+    });
+});
+
+describe('formatTimeUntil', () => {
+    it('shows less than an hour for dates under half an hour away or in the past', () => {
+        expect(formatTimeUntil(hoursFromNow(0.4), now)).toBe('<1h');
+        expect(formatTimeUntil(hoursFromNow(-5), now)).toBe('<1h');
+    });
+
+    it('shows rounded hours below two days', () => {
+        expect(formatTimeUntil(hoursFromNow(0.5), now)).toBe('~1h');
+        expect(formatTimeUntil(hoursFromNow(47), now)).toBe('~47h');
+    });
+
+    it('shows rounded days from two days on', () => {
+        expect(formatTimeUntil(hoursFromNow(47.6), now)).toBe('~2d');
+        expect(formatTimeUntil(hoursFromNow(48), now)).toBe('~2d');
+        expect(formatTimeUntil(hoursFromNow(84), now)).toBe('~4d');
+    });
+});
+
+describe('formatCalendarDate', () => {
+    it('formats the date as day, short month and year', () => {
+        expect(formatCalendarDate('2026-03-05T09:07:00Z')).toBe('5 Mar 2026');
+    });
+
+    it('uses the UTC day for offset timestamps', () => {
+        expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
+            '1 Jan 2027',
+        );
+    });
+});

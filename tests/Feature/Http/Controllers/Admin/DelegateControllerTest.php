@@ -19,6 +19,7 @@ beforeEach(function () {
 function seedAdminDelegates(): void
 {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
+    Release::factory()->published()->create();
 
     Delegate::factory()->claimed()->notified()->create(['username' => 'active_claimed', 'rank' => 1]);
     Delegate::factory()->create(['username' => 'active_unclaimed', 'rank' => 2]);
@@ -39,6 +40,7 @@ it('should forbid users without admin access', function () {
 });
 
 it('should show admins the delegate stats with claimed delegates pending confirmation', function () {
+    Release::factory()->published()->create();
     Delegate::factory()->count(2)->create();
     Delegate::factory()->claimed()->create();
     Delegate::factory()->resigned()->create();
@@ -111,7 +113,7 @@ it('should expose the contact and activity details needed by the delegate panel'
         'email' => 'owner@example.com',
         'last_login_at' => now()->subDays(3),
     ]);
-    Delegate::factory()->claimed($owner)->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
+    Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
     Delegate::factory()->create(['rank' => 2]);
 
     $this->actingAs($this->admin)
@@ -120,9 +122,11 @@ it('should expose the contact and activity details needed by the delegate panel'
             ->where('delegates.data.0.email', 'owner@example.com')
             ->where('delegates.data.0.last_seen', '3 days ago')
             ->where('delegates.data.0.last_contacted', '2 days ago')
+            ->where('delegates.data.0.observed_version', '3.13.0')
             ->where('delegates.data.1.email', null)
             ->where('delegates.data.1.last_seen', null)
-            ->where('delegates.data.1.last_contacted', null),
+            ->where('delegates.data.1.last_contacted', null)
+            ->where('delegates.data.1.observed_version', null),
         );
 });
 
@@ -207,6 +211,27 @@ it('should only list delegates matching the quick filter', function (string $fil
     'not confirmed' => ['not_confirmed', ['active_claimed', 'standby_claimed']],
     'unclaimed' => ['unclaimed', ['active_unclaimed', 'resigned', 'standby_unranked']],
 ]);
+
+it('should not list delegates that confirmed the latest release as not confirmed', function () {
+    seedAdminDelegates();
+    Delegate::query()->where('username', 'active_claimed')->sole()->upgrades()->create([
+        'release_id' => Release::latestPublished()?->id,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['standby_claimed']),
+        );
+});
+
+it('should not list any delegate as not confirmed without a published release', function () {
+    Delegate::factory()->claimed()->create();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->assertInertia(fn (Assert $page) => $page->where('delegates.meta.total', 0));
+});
 
 it('should list delegates matching any of the quick filters', function () {
     seedAdminDelegates();

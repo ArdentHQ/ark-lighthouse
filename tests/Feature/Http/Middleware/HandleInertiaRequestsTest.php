@@ -7,7 +7,7 @@ it('shares granted permission flags with admins', function () {
     $user = User::factory()->admin()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('auth.permissions', ['canAccessAdmin' => true]),
         );
@@ -17,7 +17,7 @@ it('shares denied permission flags with regular users', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('auth.permissions', ['canAccessAdmin' => false]),
         );

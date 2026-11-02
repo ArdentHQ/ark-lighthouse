@@ -22,3 +22,15 @@ export type NetworkStats = {
     peersOnLatestVersion: number;
     latestVersion: string;
 };
+
+export type ConfirmationDay = {
+    date: string;
+    confirmed: number;
+};
+
+export type ConfirmationHistory = {
+    version: string;
+    today: string;
+    days: ConfirmationDay[];
+    estimatedActivation: string | null;
+};

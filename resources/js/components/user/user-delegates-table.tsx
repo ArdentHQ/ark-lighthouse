@@ -1,20 +1,19 @@
+import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { DelegateClaimAction } from '@/components/delegates/delegate-claim-action';
 import { DelegateClaimTableCard } from '@/components/delegates/delegate-claim-table-card';
 import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-table-head';
 import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegatesEmptyState } from '@/components/delegates/delegates-empty-state';
 import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
-import { DelegatesPagination } from '@/components/delegates/delegates-pagination';
-import type { DelegatesQuickFilterOption } from '@/components/delegates/delegates-quick-filters';
-import { useDelegatesSearch } from '@/hooks/use-delegates-search';
+import { Pagination } from '@/components/pagination';
+import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
 import type {
     DelegateFilter,
     DelegateStatus,
     DelegateStatusCounts,
-    DelegatesQuery,
+    ListQuery,
     PaginatedResource,
     SortDirection,
     UserDelegate,
@@ -31,10 +30,13 @@ type UserDelegatesTableProperties = {
     filters: DelegateFilter[];
 };
 
-const filterOptions: DelegatesQuickFilterOption[] = [
-    { value: 'standby', label: 'Not forging' },
-    { value: 'unclaimed', label: 'Unclaimed' },
-];
+const filterOptions: DelegateFilter[] = ['standby', 'unclaimed'];
+
+const filterLabels: Record<DelegateFilter, string> = {
+    standby: 'Not forging',
+    not_confirmed: 'Not confirmed',
+    unclaimed: 'Unclaimed',
+};
 
 export function UserDelegatesTable({
     delegates,
@@ -45,7 +47,7 @@ export function UserDelegatesTable({
     status,
     filters,
 }: UserDelegatesTableProperties) {
-    const query: DelegatesQuery = {
+    const query: ListQuery = {
         per_page: delegates.meta.per_page,
         direction,
         search: search || undefined,
@@ -53,7 +55,7 @@ export function UserDelegatesTable({
         filters: filters.length > 0 ? filters : undefined,
     };
 
-    const searchState = useDelegatesSearch({
+    const searchState = useListSearch({
         route: delegatesIndex,
         query,
         search,
@@ -68,7 +70,8 @@ export function UserDelegatesTable({
     });
 
     const emptyState = (
-        <DelegatesEmptyState
+        <AdminListEmptyState
+            noun="delegates"
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -84,6 +87,7 @@ export function UserDelegatesTable({
                 status={status}
                 statusCounts={statusCounts}
                 filterOptions={filterOptions}
+                filterLabels={filterLabels}
                 filters={filters}
                 route={delegatesIndex}
                 query={query}
@@ -162,8 +166,9 @@ export function UserDelegatesTable({
                 </ul>
 
                 <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
-                    <DelegatesPagination
-                        delegates={delegates}
+                    <Pagination
+                        label="Delegates pagination"
+                        resource={delegates}
                         perPageOptions={perPageOptions}
                         route={delegatesIndex}
                         query={query}

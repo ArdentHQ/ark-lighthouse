@@ -1,5 +1,6 @@
-export type MarkdownFormat =
-    'italic' | 'bold' | 'code' | 'bulletList' | 'numberedList';
+type InlineFormat = 'italic' | 'bold' | 'code';
+
+export type MarkdownFormat = InlineFormat | 'bulletList' | 'numberedList';
 
 export type TextSelection = {
     value: string;
@@ -7,7 +8,7 @@ export type TextSelection = {
     selectionEnd: number;
 };
 
-const wrapMarkers: Partial<Record<MarkdownFormat, string>> = {
+const wrapMarkers: Record<InlineFormat, string> = {
     italic: '_',
     bold: '**',
     code: '`',
@@ -54,5 +55,5 @@ export function applyMarkdownFormat(
         return prefixSelectedLines(selection, (index) => `${index + 1}. `);
     }
 
-    return wrapSelection(selection, wrapMarkers[format] ?? '');
+    return wrapSelection(selection, wrapMarkers[format]);
 }
