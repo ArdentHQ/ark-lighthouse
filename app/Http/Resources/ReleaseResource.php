@@ -10,7 +10,6 @@ use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Str;
 
 /**
  * @mixin Release
@@ -43,16 +42,5 @@ class ReleaseResource extends JsonResource
             'active_count' => $activeCount,
             'required_confirmations' => ActiveSetConfirmations::majorityThreshold($activeCount),
         ];
-    }
-
-    /**
-     * The first line of the team notes as plain text, so Markdown syntax
-     * doesn't show in the one-line summary.
-     */
-    private function summary(): string
-    {
-        $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes ?? '')), fn (string $line): bool => $line !== '') ?? '';
-
-        return trim(html_entity_decode(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])), ENT_QUOTES | ENT_HTML5));
     }
 }

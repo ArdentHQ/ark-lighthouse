@@ -3,8 +3,10 @@ import {
     formatActivationDate,
     formatCalendarDate,
     formatDayMonth,
+    formatMilestoneCountdown,
     formatTimeAgo,
     formatTimeUntil,
+    isWithinMilestoneWeek,
 } from '@/lib/dates';
 
 const now = Date.parse('2026-01-01T00:00:00Z');
@@ -94,5 +96,39 @@ describe('formatTimeAgo', () => {
 
     it('shows the day and month for older posts', () => {
         expect(formatTimeAgo(hoursFromNow(-48), now)).toBe('30 Dec');
+    });
+});
+
+describe('formatMilestoneCountdown', () => {
+    it('shows less than an hour for dates under half an hour away or in the past', () => {
+        expect(formatMilestoneCountdown(hoursFromNow(0.4), now)).toBe('<1h');
+        expect(formatMilestoneCountdown(hoursFromNow(-5), now)).toBe('<1h');
+    });
+
+    it('shows rounded hours below a day', () => {
+        expect(formatMilestoneCountdown(hoursFromNow(5.4), now)).toBe('~5h');
+        expect(formatMilestoneCountdown(hoursFromNow(23.4), now)).toBe('~23h');
+    });
+
+    it('shows days with the remaining hours below a week', () => {
+        expect(formatMilestoneCountdown(hoursFromNow(102), now)).toBe('~4d 6h');
+        expect(formatMilestoneCountdown(hoursFromNow(48), now)).toBe('~2d');
+        expect(formatMilestoneCountdown(hoursFromNow(167), now)).toBe(
+            '~6d 23h',
+        );
+    });
+
+    it('shows rounded days from a week on', () => {
+        expect(formatMilestoneCountdown(hoursFromNow(168), now)).toBe('~7d');
+        expect(formatMilestoneCountdown(hoursFromNow(54 * 24 + 13), now)).toBe(
+            '~55d',
+        );
+    });
+});
+
+describe('isWithinMilestoneWeek', () => {
+    it('is true for dates less than a week away', () => {
+        expect(isWithinMilestoneWeek(hoursFromNow(167), now)).toBe(true);
+        expect(isWithinMilestoneWeek(hoursFromNow(168), now)).toBe(false);
     });
 });

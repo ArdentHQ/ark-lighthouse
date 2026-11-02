@@ -238,3 +238,101 @@ it('lists only the standing node guides when no release is published', function 
             ->count('news.guides', 3)
             ->where('news.guides.1.title', 'Delegate handbook and FAQ'));
 });
+
+it('lists the milestones of published releases with the upcoming ones nearest first', function () {
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    fakeForgedBlock(height: 29_990_000, forgedAt: 1_799_920_000);
+    fakeForgedBlock(height: 29_000_000, forgedAt: 1_792_000_000);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $upcoming = Release::factory()->published()->create([
+        'version' => '3.6.7',
+        'title' => 'Block serialisation v3',
+        'notes' => "Blocks use the **v3** header.\n\nMore details.",
+    ]);
+    $reached = Release::factory()->published()->create(['version' => '3.6.3', 'title' => 'Vote weighting', 'notes' => 'Weights votes.']);
+    $draft = Release::factory()->create();
+    Milestone::factory()->create(['height' => 30_010_000]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->create(['height' => 29_990_000]);
+    Milestone::factory()->create(['height' => 29_000_000]);
+    Milestone::factory()->create(['height' => 30_005_000]);
+    Milestone::factory()->create(['height' => 30_020_000]);
+    $upcoming->milestones()->attach([30_010_000, 30_000_800]);
+    $reached->milestones()->attach([29_000_000, 29_990_000]);
+    $draft->milestones()->attach([30_005_000]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('milestones', [
+            [
+                'height' => 30_000_800,
+                'version' => '3.6.7',
+                'title' => 'Block serialisation v3',
+                'summary' => 'Blocks use the v3 header.',
+                'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
+                'isReached' => false,
+            ],
+            [
+                'height' => 30_010_000,
+                'version' => '3.6.7',
+                'title' => 'Block serialisation v3',
+                'summary' => 'Blocks use the v3 header.',
+                'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_080_000)->toIso8601String(),
+                'isReached' => false,
+            ],
+            [
+                'height' => 29_990_000,
+                'version' => '3.6.3',
+                'title' => 'Vote weighting',
+                'summary' => 'Weights votes.',
+                'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_799_920_000)->toIso8601String(),
+                'isReached' => true,
+            ],
+            [
+                'height' => 29_000_000,
+                'version' => '3.6.3',
+                'title' => 'Vote weighting',
+                'summary' => 'Weights votes.',
+                'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_792_000_000)->toIso8601String(),
+                'isReached' => true,
+            ],
+        ]));
+});
+
+it('lists at most five milestones', function () {
+    fakeBlockRate(height: 30_000_000);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $heights = [30_000_100, 30_000_200, 30_000_300, 30_000_400, 30_000_500, 30_000_600];
+    foreach ($heights as $height) {
+        Milestone::factory()->create(['height' => $height]);
+    }
+    $release->milestones()->attach($heights);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('milestones', 5)
+            ->where('milestones.4.height', 30_000_500));
+});
+
+it('lists milestones by height without times when the network cannot be reached', function () {
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->create(['height' => 29_000_000]);
+    $release->milestones()->attach([30_000_800, 29_000_000]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('milestones.0.height', 29_000_000)
+            ->where('milestones.0.activatesAt', null)
+            ->where('milestones.0.isReached', false)
+            ->where('milestones.1.height', 30_000_800));
+});

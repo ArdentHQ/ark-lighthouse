@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,17 @@ class Milestone extends Model
 {
     /** @use HasFactory<MilestoneFactory> */
     use HasFactory;
+
+    /**
+     * The link table holds each height once, so a milestone belongs to at
+     * most one release.
+     *
+     * @return BelongsToMany<Release, $this>
+     */
+    public function releases(): BelongsToMany
+    {
+        return $this->belongsToMany(Release::class, 'milestone_release', 'milestone_height', 'release_id', 'height', 'id');
+    }
 
     /**
      * Links held by the given release still count as available, so a draft

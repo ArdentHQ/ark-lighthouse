@@ -1,15 +1,22 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import { MilestonesBlock } from '@/components/dashboard/milestones-block';
 import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { NewsFeed } from '@/components/dashboard/news-feed';
 import { NodeGuides } from '@/components/dashboard/node-guides';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { ClaimedDelegate, DashboardNews, PendingUpgrade } from '@/types';
+import type {
+    ClaimedDelegate,
+    DashboardMilestone,
+    DashboardNews,
+    PendingUpgrade,
+} from '@/types';
 
 type DashboardProperties = {
     upgrade: PendingUpgrade | null;
     delegates: ClaimedDelegate[];
     latestVersion: string | null;
+    milestones: DashboardMilestone[];
     news: DashboardNews;
 };
 
@@ -17,6 +24,7 @@ export default function Dashboard({
     upgrade,
     delegates,
     latestVersion,
+    milestones,
     news,
 }: DashboardProperties) {
     setLayoutProps({ topSpacing: 'medium' });
@@ -50,12 +58,17 @@ export default function Dashboard({
                 )}
 
                 <div className="flex flex-col gap-6 md:gap-3 lg:flex-row lg:items-start">
-                    {delegates.length > 0 && (
-                        <div className="-mx-6 flex min-w-0 flex-1 flex-col gap-3 sm:mx-0">
-                            <MyDelegatesTable
-                                delegates={delegates}
-                                latestVersion={latestVersion}
-                            />
+                    {(delegates.length > 0 || milestones.length > 0) && (
+                        <div className="-mx-6 flex min-w-0 flex-1 flex-col gap-6 sm:mx-0 md:gap-3">
+                            {delegates.length > 0 && (
+                                <MyDelegatesTable
+                                    delegates={delegates}
+                                    latestVersion={latestVersion}
+                                />
+                            )}
+                            {milestones.length > 0 && (
+                                <MilestonesBlock milestones={milestones} />
+                            )}
                         </div>
                     )}
 
