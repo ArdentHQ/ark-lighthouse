@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 class ReleaseResource extends JsonResource
 {
     /**
-     * @return array{id: int, version: string, title: string, type: string, status: string, summary: string, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
+     * @return array{id: int, version: string, title: string|null, type: string, status: string, summary: string, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
      */
     public function toArray(Request $request): array
     {
@@ -51,7 +51,7 @@ class ReleaseResource extends JsonResource
      */
     private function summary(): string
     {
-        $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes)), fn (string $line): bool => $line !== '') ?? '';
+        $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes ?? '')), fn (string $line): bool => $line !== '') ?? '';
 
         return trim(html_entity_decode(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])), ENT_QUOTES | ENT_HTML5));
     }

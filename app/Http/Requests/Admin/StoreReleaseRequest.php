@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Data\BlockRate;
 use App\Models\Milestone;
+use App\Models\Release;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class StoreReleaseRequest extends PreviewReleaseRequest
 
         return [
             ...$rules,
-            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')],
+            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')->ignore($this->publishedDraft())],
             'milestone_heights.*' => [...(array) $rules['milestone_heights.*'], 'distinct', $this->availableMilestone(...)],
             'notify_delegates' => ['required', 'boolean'],
         ];
@@ -58,6 +59,15 @@ class StoreReleaseRequest extends PreviewReleaseRequest
         ];
     }
 
+    /**
+     * The draft being published, whose own version and milestones don't
+     * count as taken.
+     */
+    protected function publishedDraft(): ?Release
+    {
+        return null;
+    }
+
     private function availableMilestone(string $attribute, mixed $height, Closure $fail): void
     {
         $blockRate = BlockRate::current();
@@ -67,7 +77,7 @@ class StoreReleaseRequest extends PreviewReleaseRequest
         }
 
         $isAvailable = Milestone::query()
-            ->availableAbove($blockRate->height)
+            ->availableAbove($blockRate->height, $this->publishedDraft())
             ->where('height', $height)
             ->exists();
 

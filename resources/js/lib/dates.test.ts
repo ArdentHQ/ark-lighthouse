@@ -28,6 +28,15 @@ describe('formatActivationDate', () => {
     });
 });
 
+describe('formatCalendarDate', () => {
+    it('formats the date as day, short month and year in UTC', () => {
+        expect(formatCalendarDate('2026-10-29T14:31:51Z')).toBe('29 Oct 2026');
+        expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
+            '1 Jan 2027',
+        );
+    });
+});
+
 describe('formatTimeUntil', () => {
     it('shows less than an hour for dates under half an hour away or in the past', () => {
         expect(formatTimeUntil(hoursFromNow(0.4), now)).toBe('<1h');

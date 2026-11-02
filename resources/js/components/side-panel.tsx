@@ -17,6 +17,7 @@ type SidePanelProperties = {
     /** Wraps the panel in a form so the footer buttons can submit it. */
     onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
     footer?: ReactNode;
+    footerClassName?: string;
     className?: string;
     bodyClassName?: string;
     children: ReactNode;
@@ -33,6 +34,7 @@ export function SidePanel({
     description,
     onSubmit,
     footer,
+    footerClassName,
     className,
     bodyClassName,
     children,
@@ -64,7 +66,12 @@ export function SidePanel({
                 {children}
             </div>
             {footer !== undefined && (
-                <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
+                <footer
+                    className={cn(
+                        'flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4',
+                        footerClassName,
+                    )}
+                >
                     {footer}
                 </footer>
             )}
