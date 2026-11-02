@@ -16,9 +16,6 @@ class BuildReleasePreview
     private const int SAMPLE_DELEGATES = 3;
 
     /**
-     * Render how the release appears to delegates on the dashboard and in
-     * the release email.
-     *
      * @param  list<int>  $milestoneHeights
      * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, rank: int|null}>, email: string}
      */
