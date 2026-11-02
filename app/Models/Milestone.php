@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -27,13 +28,18 @@ class Milestone extends Model
     use HasFactory;
 
     /**
+     * Links held by the given release still count as available, so a draft
+     * can be published with its own milestones.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function availableAbove(Builder $query, int $height): void
+    protected function availableAbove(Builder $query, int $height, ?Release $linkedTo = null): void
     {
         $query->where('height', '>', $height)
-            ->whereNotIn('height', DB::table('milestone_release')->select('milestone_height'))
+            ->whereNotIn('height', DB::table('milestone_release')
+                ->when($linkedTo, fn (QueryBuilder $links, Release $release) => $links->where('release_id', '!=', $release->id))
+                ->select('milestone_height'))
             ->orderBy('height');
     }
 

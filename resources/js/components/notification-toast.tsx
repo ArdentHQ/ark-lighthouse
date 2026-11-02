@@ -21,7 +21,7 @@ export function showNotificationToast({
             title={title}
             variant={variant}
             onDismiss={() => toast.dismiss(id)}
-            className="w-(--width)"
+            className="w-(--width) overflow-hidden rounded-xl"
         >
             {message}
         </Notification>

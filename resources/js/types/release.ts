@@ -23,7 +23,7 @@ export type ReleaseFilter = 'network_upgrade' | 'regular' | 'all_confirmed';
 export type AdminRelease = {
     id: number;
     version: string;
-    title: string;
+    title: string | null;
     type: ReleaseType;
     status: ReleaseStatus;
     summary: string;

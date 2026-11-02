@@ -19,6 +19,8 @@ import {
     overview as adminOverview,
     releases as adminReleases,
 } from '@/routes/admin';
+import { index as delegatesIndex } from '@/routes/delegates';
+import { edit as editProfile } from '@/routes/profile';
 
 type NavigationItem = {
     title: string;
@@ -34,18 +36,30 @@ const guestNavigationItems: NavigationItem[] = [
     { title: 'Delegates', href: home() },
 ];
 
+const userNavigationItems: NavigationItem[] = [
+    { title: 'Dashboard', href: dashboard() },
+    { title: 'Delegates', href: delegatesIndex() },
+    { title: 'Settings', href: editProfile() },
+];
+
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
     { title: 'Delegates', href: adminDelegates() },
     { title: 'Releases', href: adminReleases() },
 ];
 
-type LogoutButtonProperties = {
-    onLogout: () => void;
-    className?: string;
-};
+function navigationItemsFor(
+    isAdmin: boolean,
+    isLoggedIn: boolean,
+): NavigationItem[] {
+    if (isAdmin) {
+        return adminNavigationItems;
+    }
 
-function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {
+    return isLoggedIn ? userNavigationItems : guestNavigationItems;
+}
+
+function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
     const className =
         'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
 
@@ -100,34 +114,15 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
     );
 }
 
-function LogoutButton({ onLogout, className }: LogoutButtonProperties) {
-    return (
-        <Link
-            href={logout()}
-            as="button"
-            aria-label="Log out"
-            onClick={onLogout}
-            className={cn(
-                'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50',
-                className,
-            )}
-        >
-            <span className="flex size-4 items-center justify-center">
-                <LogoutIcon aria-hidden="true" />
-            </span>
-        </Link>
-    );
-}
-
 export function PublicHeader() {
     const { props, component } = usePage();
     const { auth } = props;
     const { isCurrentUrl } = useCurrentUrl();
 
     const isAdmin = auth.permissions.canAccessAdmin;
-    const navigationItems = isAdmin
-        ? adminNavigationItems
-        : guestNavigationItems;
+    const isLoggedIn = Boolean(auth.user);
+
+    const navigationItems = navigationItemsFor(isAdmin, isLoggedIn);
 
     const isOnDelegates = isCurrentUrl(home());
     const isOnLogin = isCurrentUrl(login());
@@ -152,10 +147,10 @@ export function PublicHeader() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden md:block">
-                    {isAdmin ? (
+                    {isLoggedIn ? (
                         <div className="flex items-center gap-2">
                             {navigationItems.map((item) => (
-                                <AdminNavigationItem
+                                <AccountNavigationItem
                                     key={item.title}
                                     item={item}
                                     isActive={isActive(item)}
@@ -214,8 +209,18 @@ export function PublicHeader() {
             </div>
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
-                {isAdmin ? (
-                    <LogoutButton onLogout={handleLogout} />
+                {isLoggedIn ? (
+                    <Link
+                        href={logout()}
+                        as="button"
+                        aria-label="Log out"
+                        onClick={handleLogout}
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    >
+                        <span className="flex size-4 items-center justify-center">
+                            <LogoutIcon aria-hidden="true" />
+                        </span>
+                    </Link>
                 ) : (
                     <Button
                         asChild
@@ -226,20 +231,13 @@ export function PublicHeader() {
                                 'bg-gray-200 text-gray-500 hover:bg-gray-200',
                         )}
                     >
-                        {auth.user ? (
-                            <Link href={dashboard()}>Dashboard</Link>
-                        ) : (
-                            <Link
-                                href={login()}
-                                aria-current={isOnLogin ? 'page' : undefined}
-                            >
-                                Log In
-                            </Link>
-                        )}
+                        <Link
+                            href={login()}
+                            aria-current={isOnLogin ? 'page' : undefined}
+                        >
+                            Log In
+                        </Link>
                     </Button>
-                )}
-                {!isAdmin && auth.user && (
-                    <LogoutButton onLogout={handleLogout} className="ml-2" />
                 )}
             </div>
         </header>
