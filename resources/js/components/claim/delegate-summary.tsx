@@ -4,14 +4,18 @@ import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { useClipboard } from '@/hooks/use-clipboard';
-import { truncateMiddle } from '@/lib/utils';
+import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
 type DelegateSummaryProperties = {
     delegate: Delegate;
+    className?: string;
 };
 
-export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
+export function DelegateSummary({
+    delegate,
+    className,
+}: DelegateSummaryProperties) {
     const [, copy] = useClipboard();
 
     const handleCopyAddress = async () => {
@@ -29,7 +33,10 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
     return (
         <section
             aria-label="Delegate"
-            className="flex flex-col gap-3 bg-gray-200 px-2 pt-3 pb-2 max-md:-mx-6 md:rounded-xl md:pt-4"
+            className={cn(
+                'flex flex-col gap-3 bg-gray-200 px-2 pt-3 pb-2 max-md:-mx-6 md:rounded-xl md:pt-4',
+                className,
+            )}
         >
             <div className="flex flex-col gap-2 px-3 text-sm leading-5 font-semibold sm:flex-row sm:items-center sm:justify-between sm:px-4 md:text-base md:leading-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">

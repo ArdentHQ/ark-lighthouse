@@ -28,6 +28,11 @@ type VerifyOwnershipStepProperties = {
     challenge: ClaimChallenge;
 };
 
+type VerifyOwnershipFormProperties = VerifyOwnershipStepProperties & {
+    /** Replaces the link back to the delegate list, e.g. to close a panel. */
+    onFindAnother?: () => void;
+};
+
 type ClaimMessageProperties = {
     delegate: Delegate;
     message: string;
@@ -37,6 +42,7 @@ type ClaimMessageProperties = {
 type SignatureFormProperties = {
     delegate: Delegate;
     isExpired: boolean;
+    onFindAnother?: () => void;
 };
 
 type SignatureInputProperties = {
@@ -48,6 +54,9 @@ type SignatureInputProperties = {
 const SERVER_ERROR_MESSAGE =
     'Signature could not be verified. Check the value and try again.';
 
+const findAnotherClassName =
+    'cursor-pointer rounded text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
+
 const secondaryButtonClassName =
     'flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-100 px-3 py-2 text-sm leading-5 font-semibold text-blue-600 outline-none hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:w-full';
 
@@ -55,26 +64,40 @@ export function VerifyOwnershipStep({
     delegate,
     challenge,
 }: VerifyOwnershipStepProperties) {
-    const secondsRemaining = useCountdown(challenge.expiresAt);
-
     return (
         <ClaimStep
             number={1}
             title="Verify ownership"
             description="Sign a one-time message in ARK Vault to prove you control the address that registered this delegate."
         >
-            <div className="flex flex-col gap-3 sm:gap-2">
-                <ClaimMessage
-                    delegate={delegate}
-                    message={challenge.message}
-                    secondsRemaining={secondsRemaining}
-                />
-                <SignatureForm
-                    delegate={delegate}
-                    isExpired={secondsRemaining === 0}
-                />
-            </div>
+            <VerifyOwnershipForm delegate={delegate} challenge={challenge} />
         </ClaimStep>
+    );
+}
+
+/**
+ * The message to sign and the field to paste its signature into.
+ */
+export function VerifyOwnershipForm({
+    delegate,
+    challenge,
+    onFindAnother,
+}: VerifyOwnershipFormProperties) {
+    const secondsRemaining = useCountdown(challenge.expiresAt);
+
+    return (
+        <div className="flex flex-col gap-3 sm:gap-2">
+            <ClaimMessage
+                delegate={delegate}
+                message={challenge.message}
+                secondsRemaining={secondsRemaining}
+            />
+            <SignatureForm
+                delegate={delegate}
+                isExpired={secondsRemaining === 0}
+                onFindAnother={onFindAnother}
+            />
+        </div>
     );
 }
 
@@ -165,7 +188,11 @@ function ClaimMessage({
     );
 }
 
-function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
+function SignatureForm({
+    delegate,
+    isExpired,
+    onFindAnother,
+}: SignatureFormProperties) {
     const [hasServerError, setHasServerError] = useState(false);
 
     return (
@@ -241,12 +268,22 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                         <span className="text-gray-700">
                             Not your delegate?
                         </span>
-                        <Link
-                            href={home()}
-                            className="rounded text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                        >
-                            Find another
-                        </Link>
+                        {onFindAnother === undefined ? (
+                            <Link
+                                href={home()}
+                                className={findAnotherClassName}
+                            >
+                                Find another
+                            </Link>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={onFindAnother}
+                                className={findAnotherClassName}
+                            >
+                                Find another
+                            </button>
+                        )}
                     </p>
                 </>
             )}

@@ -14,11 +14,14 @@ import { show as showDelegateClaim } from '@/routes/delegates/claim';
 type DelegateClaimActionProperties = {
     delegate: Delegate;
     isClaimedByUser?: boolean;
+    /** Claims the delegate in place instead of opening its claim page. */
+    onClaim?: () => void;
 };
 
 export function DelegateClaimAction({
     delegate,
     isClaimedByUser = false,
+    onClaim,
 }: DelegateClaimActionProperties) {
     if (isClaimedByUser) {
         return (
@@ -52,6 +55,17 @@ export function DelegateClaimAction({
                     Resigned delegates cannot be claimed
                 </TooltipContent>
             </Tooltip>
+        );
+    }
+
+    if (onClaim !== undefined) {
+        return (
+            <DelegateActionButton
+                aria-label={`Claim ${delegate.username}`}
+                onClick={onClaim}
+            >
+                Claim
+            </DelegateActionButton>
         );
     }
 

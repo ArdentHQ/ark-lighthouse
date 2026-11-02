@@ -45,3 +45,8 @@ export type ClaimChallenge = {
     expiresAt: string;
     isVerified: boolean;
 };
+
+export type DelegateClaim = {
+    delegate: Delegate;
+    challenge: ClaimChallenge;
+};
