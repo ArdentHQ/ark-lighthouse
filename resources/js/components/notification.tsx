@@ -35,7 +35,7 @@ const VARIANT_CLASS_NAMES: Record<
     info: {
         container: 'bg-blue-50',
         title: 'bg-blue-100 text-blue-700',
-        body: 'text-gray-700',
+        body: 'text-gray-900',
     },
     warning: {
         container: 'bg-yellow-50',

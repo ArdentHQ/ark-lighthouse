@@ -1,9 +1,11 @@
 import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { HighlightedText } from '@/components/highlighted-text';
+import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
@@ -23,6 +25,7 @@ export default function Settings({
 }: SettingsProperties) {
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
+    const [isChangingEmail, setIsChangingEmail] = useState(false);
 
     setLayoutProps({ topSpacing: 'medium' });
 
@@ -70,10 +73,11 @@ export default function Settings({
                             }
                             description={auth.user.email}
                             action={
-                                <Button variant="secondary" asChild>
-                                    <Link href={editProfile()}>
-                                        Change email
-                                    </Link>
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => setIsChangingEmail(true)}
+                                >
+                                    Change email
                                 </Button>
                             }
                         />
@@ -143,6 +147,12 @@ export default function Settings({
                     </SettingsCard>
                 </div>
             </div>
+
+            <ChangeEmailPanel
+                currentEmail={auth.user.email}
+                open={isChangingEmail}
+                onOpenChange={setIsChangingEmail}
+            />
         </>
     );
 }
