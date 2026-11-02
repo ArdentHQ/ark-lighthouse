@@ -1,5 +1,5 @@
 import { useHttp } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ComponentProps, ComponentType, SVGProps } from 'react';
 import { toast } from 'sonner';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
@@ -31,6 +31,7 @@ type DelegateView = {
 type ReleaseActionsMenuItemProperties = {
     icon: ComponentType<SVGProps<SVGSVGElement>>;
     label: string;
+    disabled?: boolean;
     onSelect?: () => void;
 };
 
@@ -40,10 +41,12 @@ const delegateViewFailureMessage =
 function ReleaseActionsMenuItem({
     icon: Icon,
     label,
+    disabled,
     onSelect,
 }: ReleaseActionsMenuItemProperties) {
     return (
         <DropdownMenuItem
+            disabled={disabled}
             onSelect={onSelect}
             className="mx-1 my-0.5 w-41 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700"
         >
@@ -56,6 +59,7 @@ function ReleaseActionsMenuItem({
 }
 
 export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
     const delegateViewRequest = useHttp<Record<string, never>, DelegateView>();
     const [delegateViewData, setDelegateViewData] = useState<DelegateView>();
@@ -63,6 +67,10 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
     const isDraft = release.status === 'draft';
 
     function handleViewAsDelegate(): void {
+        if (delegateViewRequest.processing) {
+            return;
+        }
+
         delegateViewRequest
             .submit(delegateView(release.id))
             .then((result: DelegateView | undefined) => {
@@ -81,7 +89,10 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
     return (
         <>
             <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                <DropdownMenuTrigger
+                    ref={triggerRef}
+                    className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                >
                     <OptionsIcon aria-hidden="true" />
                     <span className="sr-only">
                         Actions for release {release.version}
@@ -95,6 +106,7 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                         <ReleaseActionsMenuItem
                             icon={ViewIcon}
                             label="View as delegate"
+                            disabled={delegateViewRequest.processing}
                             onSelect={handleViewAsDelegate}
                         />
                     )}
@@ -124,6 +136,10 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                     onOpenChange={setIsDelegateViewOpen}
                     release={delegateViewData.release}
                     preview={delegateViewData.preview}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        triggerRef.current?.focus();
+                    }}
                 />
             )}
         </>

@@ -28,7 +28,13 @@ type ReleasePreviewDialogProperties = {
     onOpenChange: (open: boolean) => void;
     release: Omit<UpgradeBlockRelease, 'notesHtml' | 'changelogHtml'>;
     preview: ReleasePreview;
+    onCloseAutoFocus?: (event: Event) => void;
 };
+
+type ReleasePreviewContentProperties = Pick<
+    ReleasePreviewDialogProperties,
+    'release' | 'preview'
+>;
 
 type PreviewAudienceTabProperties = {
     audience: PreviewAudience;
@@ -170,19 +176,95 @@ function EmailPreview({ html }: EmailPreviewProperties) {
     );
 }
 
+function ReleasePreviewContent({
+    release,
+    preview,
+}: ReleasePreviewContentProperties) {
+    const [audience, setAudience] = useState<PreviewAudience>('delegate');
+
+    return (
+        <div className="min-h-0 flex-1 overflow-y-auto md:p-4">
+            <div className="mx-auto flex max-w-308.5 flex-col">
+                {preview.isActivationUnavailable && (
+                    <Notification
+                        variant="warning"
+                        title="Activation not shown"
+                        className="mx-6 mt-4 rounded-lg md:mx-0 md:mt-0 md:mb-4"
+                    >
+                        Couldn't reach the network to estimate when the
+                        milestone activates, so it's left out of this preview.
+                    </Notification>
+                )}
+                <div className="flex flex-col gap-3 px-6 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between md:rounded-t-lg md:border-x md:border-t md:border-gray-300 md:bg-gray-50 md:px-4 md:py-3">
+                    <div className="flex flex-col gap-0.5">
+                        <p className="text-base leading-6 font-semibold text-gray-900">
+                            Preview as
+                        </p>
+                        <DialogDescription className="text-sm leading-5 text-gray-700">
+                            See how this release will appear on the delegate
+                            dashboard and in email.
+                        </DialogDescription>
+                    </div>
+                    <div
+                        role="tablist"
+                        className="flex shrink-0 gap-1 rounded-xl bg-gray-200 p-1"
+                    >
+                        <PreviewAudienceTab
+                            audience="delegate"
+                            label="Delegate"
+                            selected={audience === 'delegate'}
+                            onSelect={setAudience}
+                        />
+                        <PreviewAudienceTab
+                            audience="email"
+                            label="Email"
+                            selected={audience === 'email'}
+                            onSelect={setAudience}
+                        />
+                    </div>
+                </div>
+                <div
+                    className={cn(
+                        'relative overflow-hidden border-gray-300 md:rounded-b-lg md:border',
+                        audience === 'email'
+                            ? 'bg-gray-100'
+                            : 'border-t bg-white',
+                    )}
+                >
+                    <PreviewTabPanel isActive={audience === 'delegate'}>
+                        <DelegatePreview
+                            release={{
+                                ...release,
+                                notesHtml: preview.notes,
+                                changelogHtml: preview.changelog,
+                            }}
+                            preview={preview}
+                        />
+                    </PreviewTabPanel>
+                    <PreviewTabPanel isActive={audience === 'email'}>
+                        <EmailPreview html={preview.email} />
+                    </PreviewTabPanel>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function ReleasePreviewDialog({
     open,
     onOpenChange,
     release,
     preview,
+    onCloseAutoFocus,
 }: ReleasePreviewDialogProperties) {
-    const [audience, setAudience] = useState<PreviewAudience>('delegate');
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogPortal>
                 <DialogOverlay className="bg-gray-900/10 backdrop-blur-md" />
-                <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-x-2 md:top-1/2 md:bottom-auto md:max-h-[calc(100%-3rem)] md:-translate-y-1/2 md:rounded-xl md:border md:border-gray-300 2xl:inset-x-6">
+                <DialogPrimitive.Content
+                    onCloseAutoFocus={onCloseAutoFocus}
+                    className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-x-2 md:top-1/2 md:bottom-auto md:max-h-[calc(100%-3rem)] md:-translate-y-1/2 md:rounded-xl md:border md:border-gray-300 2xl:inset-x-6"
+                >
                     <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
                         <DialogTitle className="text-base leading-6 font-semibold text-gray-900">
                             Preview
@@ -194,75 +276,10 @@ export function ReleasePreviewDialog({
                             <span className="sr-only">Close</span>
                         </DialogClose>
                     </header>
-                    <div className="min-h-0 flex-1 overflow-y-auto md:p-4">
-                        <div className="mx-auto flex max-w-308.5 flex-col">
-                            {preview.isActivationUnavailable && (
-                                <Notification
-                                    variant="warning"
-                                    title="Activation not shown"
-                                    className="mx-6 mt-4 rounded-lg md:mx-0 md:mt-0 md:mb-4"
-                                >
-                                    Couldn't reach the network to estimate when
-                                    the milestone activates, so it's left out of
-                                    this preview.
-                                </Notification>
-                            )}
-                            <div className="flex flex-col gap-3 px-6 pt-4 pb-3 sm:flex-row sm:items-center sm:justify-between md:rounded-t-lg md:border-x md:border-t md:border-gray-300 md:bg-gray-50 md:px-4 md:py-3">
-                                <div className="flex flex-col gap-0.5">
-                                    <p className="text-base leading-6 font-semibold text-gray-900">
-                                        Preview as
-                                    </p>
-                                    <DialogDescription className="text-sm leading-5 text-gray-700">
-                                        See how this release will appear on the
-                                        delegate dashboard and in email.
-                                    </DialogDescription>
-                                </div>
-                                <div
-                                    role="tablist"
-                                    className="flex shrink-0 gap-1 rounded-xl bg-gray-200 p-1"
-                                >
-                                    <PreviewAudienceTab
-                                        audience="delegate"
-                                        label="Delegate"
-                                        selected={audience === 'delegate'}
-                                        onSelect={setAudience}
-                                    />
-                                    <PreviewAudienceTab
-                                        audience="email"
-                                        label="Email"
-                                        selected={audience === 'email'}
-                                        onSelect={setAudience}
-                                    />
-                                </div>
-                            </div>
-                            <div
-                                className={cn(
-                                    'relative overflow-hidden border-gray-300 md:rounded-b-lg md:border',
-                                    audience === 'email'
-                                        ? 'bg-gray-100'
-                                        : 'border-t bg-white',
-                                )}
-                            >
-                                <PreviewTabPanel
-                                    isActive={audience === 'delegate'}
-                                >
-                                    <DelegatePreview
-                                        release={{
-                                            ...release,
-                                            notesHtml: preview.notes,
-                                            changelogHtml: preview.changelog,
-                                        }}
-                                        preview={preview}
-                                    />
-                                </PreviewTabPanel>
-                                <PreviewTabPanel
-                                    isActive={audience === 'email'}
-                                >
-                                    <EmailPreview html={preview.email} />
-                                </PreviewTabPanel>
-                            </div>
-                        </div>
-                    </div>
+                    <ReleasePreviewContent
+                        release={release}
+                        preview={preview}
+                    />
                     <footer className="flex h-17 shrink-0 items-center justify-end border-t border-gray-300 px-6 py-4">
                         <DialogClose asChild>
                             <Button
