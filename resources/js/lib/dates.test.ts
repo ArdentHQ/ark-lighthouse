@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
+import {
+    formatActivationDate,
+    formatCalendarDate,
+    formatTimeUntil,
+} from '@/lib/dates';
 
 const now = Date.parse('2026-01-01T00:00:00Z');
 
@@ -39,5 +43,14 @@ describe('formatTimeUntil', () => {
         expect(formatTimeUntil(hoursFromNow(47.6), now)).toBe('~2d');
         expect(formatTimeUntil(hoursFromNow(48), now)).toBe('~2d');
         expect(formatTimeUntil(hoursFromNow(84), now)).toBe('~4d');
+    });
+});
+
+describe('formatCalendarDate', () => {
+    it('formats the date as day, short month and year in UTC', () => {
+        expect(formatCalendarDate('2026-03-05T09:07:00Z')).toBe('5 Mar 2026');
+        expect(formatCalendarDate('2026-12-31T23:30:00-02:00')).toBe(
+            '1 Jan 2027',
+        );
     });
 });
