@@ -99,3 +99,45 @@ it('should forbid users without admin access from saving drafts', function () {
 
     expect(Release::count())->toBe(0);
 });
+
+it('should update a draft and its milestones', function () {
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->create(['height' => 30_002_000]);
+    $release = Release::factory()->create(['version' => '3.7.0']);
+    $release->milestones()->attach(30_000_800);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.drafts.update', $release), draftPayload([
+            'title' => 'Block serialisation v3',
+            'milestone_heights' => [30_000_800, 30_002_000],
+        ]))
+        ->assertRedirect(route('admin.releases'))
+        ->assertSessionHasNoErrors();
+
+    expect($release->refresh())
+        ->title->toBe('Block serialisation v3')
+        ->published_at->toBeNull()
+        ->and($release->milestones()->pluck('height')->sort()->values()->all())->toBe([30_000_800, 30_002_000]);
+});
+
+it('should return a published release to draft when saving it as a draft', function () {
+    $release = Release::factory()->published()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.drafts.update', $release), draftPayload(['title' => 'Reworked']))
+        ->assertSessionHasNoErrors();
+
+    expect($release->refresh())
+        ->title->toBe('Reworked')
+        ->published_at->toBeNull();
+});
+
+it('should forbid users without admin access from updating drafts', function () {
+    $release = Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.releases.drafts.update', $release), draftPayload(['title' => 'Changed']))
+        ->assertForbidden();
+
+    expect($release->refresh()->title)->not->toBe('Changed');
+});

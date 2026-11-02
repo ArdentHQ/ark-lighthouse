@@ -36,6 +36,15 @@ export default function AdminReleases({
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
     const [savedCount, setSavedCount] = useState(0);
+    const [editedRelease, setEditedRelease] = useState<AdminRelease>();
+    const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
+    const [editCount, setEditCount] = useState(0);
+
+    function handleEditRelease(release: AdminRelease): void {
+        setEditedRelease(release);
+        setEditCount((count) => count + 1);
+        setIsEditPanelOpen(true);
+    }
 
     return (
         <>
@@ -64,7 +73,10 @@ export default function AdminReleases({
                     </Button>
                 </div>
                 <ReleaseStats stats={stats} />
-                <AdminReleasesList {...listProperties} />
+                <AdminReleasesList
+                    {...listProperties}
+                    onEditRelease={handleEditRelease}
+                />
             </div>
             <CreateReleasePanel
                 key={savedCount}
@@ -74,6 +86,17 @@ export default function AdminReleases({
                 verifiedDelegateCount={verifiedDelegateCount}
                 availableMilestones={availableMilestones}
             />
+            {editedRelease !== undefined && (
+                <CreateReleasePanel
+                    key={editCount}
+                    open={isEditPanelOpen}
+                    onOpenChange={setIsEditPanelOpen}
+                    onSaved={() => setSavedCount((count) => count + 1)}
+                    verifiedDelegateCount={verifiedDelegateCount}
+                    availableMilestones={availableMilestones}
+                    release={editedRelease}
+                />
+            )}
         </>
     );
 }
