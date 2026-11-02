@@ -8,11 +8,11 @@ use Database\Seeders\ReleaseSeeder;
 it('should seed a published release', function () {
     $this->seed(ReleaseSeeder::class);
 
-    expect(Release::query()->published()->pluck('version')->all())->toBe(['3.13.0']);
+    expect(Release::query()->published()->pluck('version')->all())->toBe(['3.6.2']);
 });
 
 it('should publish an existing draft of the seeded version', function () {
-    Release::factory()->create(['version' => '3.13.0']);
+    Release::factory()->create(['version' => '3.6.2']);
 
     $this->seed(ReleaseSeeder::class);
 

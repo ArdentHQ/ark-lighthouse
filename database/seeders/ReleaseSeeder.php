@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 
 class ReleaseSeeder extends Seeder
 {
-    private const string VERSION = '3.13.0';
+    private const string VERSION = '3.6.2';
 
     private const int PUBLISHED_DAYS_AGO = 10;
 
@@ -29,12 +29,8 @@ class ReleaseSeeder extends Seeder
             'title' => 'Core release v'.self::VERSION,
             'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/'.self::VERSION,
             'type' => ReleaseType::Regular,
-            'notes' => 'Disables all Magistrate transactions from the milestones and updates crypto-networks to 2.0.2.',
-            'changelog' => implode("\n", [
-                '* feat(crypto-magistrate-transactions): disable all MagistrateTransactions from milestones (#4869)',
-                '* deps: update crypto-networks to 2.0.2 (#4869)',
-                '* release: 3.13.0 (#4874)',
-            ]),
+            'notes' => 'Local development release.',
+            'changelog' => '',
             'published_at' => now()->subDays(self::PUBLISHED_DAYS_AGO),
         ]);
     }
