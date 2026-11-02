@@ -1,10 +1,13 @@
+import { useHttp } from '@inertiajs/react';
 import { useState } from 'react';
-import type { ComponentType, SVGProps } from 'react';
+import type { ComponentProps, ComponentType, SVGProps } from 'react';
+import { toast } from 'sonner';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EditIcon from '@/../images/icons/edit.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
 import ViewIcon from '@/../images/icons/view.svg?react';
+import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
 import { UnpublishReleaseDialog } from '@/components/admin/unpublish-release-dialog';
 import {
     DropdownMenu,
@@ -13,10 +16,16 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import type { AdminRelease } from '@/types';
+import { delegateView } from '@/routes/admin/releases';
+import type { AdminRelease, ReleasePreview } from '@/types';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;
+};
+
+type DelegateView = {
+    release: ComponentProps<typeof ReleasePreviewDialog>['release'];
+    preview: ReleasePreview;
 };
 
 type ReleaseActionsMenuItemProperties = {
@@ -24,6 +33,9 @@ type ReleaseActionsMenuItemProperties = {
     label: string;
     onSelect?: () => void;
 };
+
+const delegateViewFailureMessage =
+    'The delegate view could not be loaded. Please try again.';
 
 function ReleaseActionsMenuItem({
     icon: Icon,
@@ -45,7 +57,26 @@ function ReleaseActionsMenuItem({
 
 export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
+    const delegateViewRequest = useHttp<Record<string, never>, DelegateView>();
+    const [delegateViewData, setDelegateViewData] = useState<DelegateView>();
+    const [isDelegateViewOpen, setIsDelegateViewOpen] = useState(false);
     const isDraft = release.status === 'draft';
+
+    function handleViewAsDelegate(): void {
+        delegateViewRequest
+            .submit(delegateView(release.id))
+            .then((result: DelegateView | undefined) => {
+                if (result === undefined) {
+                    toast.error(delegateViewFailureMessage);
+
+                    return;
+                }
+
+                setDelegateViewData(result);
+                setIsDelegateViewOpen(true);
+            })
+            .catch(() => toast.error(delegateViewFailureMessage));
+    }
 
     return (
         <>
@@ -64,6 +95,7 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                         <ReleaseActionsMenuItem
                             icon={ViewIcon}
                             label="View as delegate"
+                            onSelect={handleViewAsDelegate}
                         />
                     )}
                     <ReleaseActionsMenuItem
@@ -86,6 +118,14 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                 open={isUnpublishOpen}
                 onOpenChange={setIsUnpublishOpen}
             />
+            {delegateViewData !== undefined && (
+                <ReleasePreviewDialog
+                    open={isDelegateViewOpen}
+                    onOpenChange={setIsDelegateViewOpen}
+                    release={delegateViewData.release}
+                    preview={delegateViewData.preview}
+                />
+            )}
         </>
     );
 }
