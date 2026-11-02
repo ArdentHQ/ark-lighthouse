@@ -14,7 +14,7 @@ it('should seed observed versions covering every observed count', function () {
     $this->seed([DelegateSeeder::class, ReleaseSeeder::class, DelegateUpgradeSeeder::class, DelegateObservationSeeder::class]);
 
     expect(ObservedVersions::current(Release::latestPublished())->jsonSerialize())->toBe([
-        'version' => '3.6.2',
+        'version' => '3.13.0',
         'observed' => 35,
         'confirmedNotObserved' => 4,
         'observedNotConfirmed' => 2,
