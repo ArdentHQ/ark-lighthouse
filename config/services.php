@@ -25,9 +25,10 @@ return [
         'x_handle' => 'arkecosystem',
         'blog_url' => 'https://arkscic.com/blog',
         'node_guides' => [
-            ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/deployment/relay'],
-            ['title' => 'Delegate handbook and FAQ', 'url' => 'https://ark.dev/docs/core/intro'],
-            ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+            ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
+            ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
+            ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+            ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
         ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
