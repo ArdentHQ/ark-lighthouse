@@ -1,0 +1,140 @@
+import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import BellIcon from '@/../images/icons/bell.svg?react';
+import { NotificationItem } from '@/components/notifications/notification-item';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useCenterNotifications } from '@/hooks/use-center-notifications';
+import type { CenterNotificationsState } from '@/hooks/use-center-notifications';
+
+const LATEST_COUNT = 3;
+
+/**
+ * The navbar bell, with a dot while there are unread notifications, that
+ * opens the newest notifications.
+ */
+export function NotificationsDropdown() {
+    const { unreadNotificationsCount } = usePage().props;
+    const { state, load } = useCenterNotifications(LATEST_COUNT);
+    const [openedAt, setOpenedAt] = useState(() => Date.now());
+
+    const hasUnread = unreadNotificationsCount > 0;
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (isOpen) {
+            setOpenedAt(Date.now());
+            void load();
+        }
+    };
+
+    return (
+        <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
+            <DropdownMenuTrigger
+                aria-label={
+                    hasUnread
+                        ? `Notifications, ${unreadNotificationsCount} unread`
+                        : 'Notifications'
+                }
+                className="relative flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+            >
+                <span className="flex size-4 items-center justify-center">
+                    <BellIcon aria-hidden="true" />
+                </span>
+                {hasUnread && (
+                    <span
+                        aria-hidden="true"
+                        className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-red-400"
+                    />
+                )}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                align="end"
+                sideOffset={22}
+                className="flex w-[calc(100vw-2rem)] max-w-91.5 flex-col gap-3 rounded-xl border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)]"
+            >
+                <p className="px-4 text-base leading-6 font-semibold text-gray-900">
+                    Notifications
+                </p>
+                <NotificationsDropdownBody
+                    state={state}
+                    now={openedAt}
+                    onRetry={() => void load()}
+                />
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
+
+type NotificationsDropdownBodyProperties = {
+    state: CenterNotificationsState;
+    now: number;
+    onRetry: () => void;
+};
+
+function NotificationsDropdownBody({
+    state,
+    now,
+    onRetry,
+}: NotificationsDropdownBodyProperties) {
+    if (state.status === 'failed') {
+        return (
+            <p className="px-4 pb-2 text-sm leading-5 text-gray-700">
+                Couldn't load notifications.{' '}
+                <button
+                    type="button"
+                    onClick={onRetry}
+                    className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                >
+                    Try again
+                </button>
+            </p>
+        );
+    }
+
+    if (state.status !== 'loaded') {
+        return (
+            <ul
+                aria-busy="true"
+                aria-label="Loading notifications"
+                className="overflow-hidden rounded-lg border border-gray-300"
+            >
+                {Array.from({ length: LATEST_COUNT }, (_, index) => (
+                    <li
+                        key={index}
+                        className="flex gap-3 px-4 py-3 not-last:border-b not-last:border-gray-300"
+                    >
+                        <Skeleton className="size-7 rounded-lg bg-gray-200" />
+                        <div className="flex flex-1 flex-col gap-1.5 py-0.5">
+                            <Skeleton className="h-3.5 w-26 rounded bg-gray-200" />
+                            <Skeleton className="h-3.5 w-full rounded bg-gray-200" />
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        );
+    }
+
+    if (state.notifications.length === 0) {
+        return (
+            <p className="px-4 pb-2 text-sm leading-5 text-gray-700">
+                No notifications yet. New notifications will appear here.
+            </p>
+        );
+    }
+
+    return (
+        <ul className="overflow-hidden rounded-lg border border-gray-300">
+            {state.notifications.map((notification) => (
+                <NotificationItem
+                    key={notification.id}
+                    notification={notification}
+                    now={now}
+                />
+            ))}
+        </ul>
+    );
+}
