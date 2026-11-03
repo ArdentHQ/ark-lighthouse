@@ -19,18 +19,28 @@ export function NotificationItem({
     return (
         <li
             className={cn(
-                'flex gap-3 px-4 py-3 not-last:border-b not-last:border-gray-300',
+                'flex gap-3 p-3 not-last:border-b not-last:border-gray-300 sm:px-4',
                 notification.is_read ? 'bg-white' : 'bg-gray-100',
             )}
         >
-            <NotificationKindIcon kind={notification.kind} />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="text-sm leading-5 font-semibold text-gray-900">
-                    {notification.title}
-                </p>
-                <p className="line-clamp-2 text-sm leading-5 text-gray-700">
-                    {notification.message}
-                </p>
+            <NotificationKindIcon
+                kind={notification.kind}
+                className="max-sm:hidden"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-0.5">
+                <div className="flex flex-col gap-1 sm:gap-0.5">
+                    <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-gray-900">
+                        <NotificationKindIcon
+                            kind={notification.kind}
+                            isInline
+                            className="sm:hidden"
+                        />
+                        {notification.title}
+                    </p>
+                    <p className="line-clamp-2 text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                        {notification.message}
+                    </p>
+                </div>
                 <time
                     dateTime={notification.created_at}
                     className="text-xs leading-4 font-medium text-gray-700"

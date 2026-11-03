@@ -11,33 +11,41 @@ import type { NotificationKind } from '@/types';
 
 type NotificationKindIconProperties = {
     kind: NotificationKind;
+    /** Shows only the coloured icon, without the tinted square, to sit next to text. */
+    isInline?: boolean;
+    className?: string;
 };
 
 type KindAppearance = {
     icon: ComponentType<SVGProps<SVGSVGElement>>;
-    className: string;
+    background: string;
+    color: string;
 };
 
 const releaseAppearance: KindAppearance = {
     icon: WrenchIcon,
-    className: 'bg-blue-100 text-blue-600',
+    background: 'bg-blue-100',
+    color: 'text-blue-600',
 };
 
 const milestoneAppearance: KindAppearance = {
     icon: MilestoneFlagIcon,
-    className: 'bg-gray-200 text-gray-700',
+    background: 'bg-gray-200',
+    color: 'text-gray-700',
 };
 
 const missedBlockAppearance: KindAppearance = {
     icon: WarningIcon,
-    className: 'bg-red-100 text-red-500',
+    background: 'bg-red-100',
+    color: 'text-red-500',
 };
 
 const KIND_APPEARANCES: Record<NotificationKind, KindAppearance> = {
     network_upgrade: releaseAppearance,
     regular_release: {
         icon: BoxIcon,
-        className: 'bg-blue-300 text-blue-800',
+        background: 'bg-blue-300',
+        color: 'text-blue-800',
     },
     milestone_scheduled: milestoneAppearance,
     milestone_time_updated: milestoneAppearance,
@@ -45,27 +53,45 @@ const KIND_APPEARANCES: Record<NotificationKind, KindAppearance> = {
     milestone_activated: milestoneAppearance,
     upgrade_threshold_reached: {
         icon: FlagCheckIcon,
-        className: 'bg-green-100 text-green-700',
+        background: 'bg-green-100',
+        color: 'text-green-700',
     },
     missed_block: missedBlockAppearance,
     missed_blocks: missedBlockAppearance,
     forging_resumed: {
         icon: CheckIcon,
-        className: 'bg-green-100 text-green-700',
+        background: 'bg-green-100',
+        color: 'text-green-700',
     },
     delegate_left_active_set: {
         icon: UserLogoutIcon,
-        className: 'bg-gray-200 text-gray-700',
+        background: 'bg-gray-200',
+        color: 'text-gray-700',
     },
 };
 
-export function NotificationKindIcon({ kind }: NotificationKindIconProperties) {
-    const { icon: Icon, className } = KIND_APPEARANCES[kind];
+export function NotificationKindIcon({
+    kind,
+    isInline = false,
+    className,
+}: NotificationKindIconProperties) {
+    const { icon: Icon, background, color } = KIND_APPEARANCES[kind];
+
+    if (isInline) {
+        return (
+            <Icon
+                aria-hidden="true"
+                className={cn('size-4 shrink-0', color, className)}
+            />
+        );
+    }
 
     return (
         <span
             className={cn(
                 'flex size-7 shrink-0 items-center justify-center rounded-lg',
+                background,
+                color,
                 className,
             )}
         >
