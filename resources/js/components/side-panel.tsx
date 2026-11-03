@@ -16,6 +16,8 @@ type SidePanelProperties = {
     description?: string;
     /** Sits right under the title bar, e.g. a step indicator. */
     progress?: ReactNode;
+    /** Stays in place under the title bar while the body scrolls. */
+    toolbar?: ReactNode;
     /** Wraps the panel in a form so the footer buttons can submit it. */
     onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
     footer?: ReactNode;
@@ -35,6 +37,7 @@ export function SidePanel({
     title,
     description,
     progress,
+    toolbar,
     onSubmit,
     footer,
     footerClassName,
@@ -61,6 +64,7 @@ export function SidePanel({
                 </SheetClose>
             </header>
             {progress}
+            {toolbar}
             <div
                 className={cn(
                     'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pt-3 pb-6',

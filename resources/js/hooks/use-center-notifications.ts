@@ -1,7 +1,7 @@
 import { useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
-import type { CenterNotification } from '@/types';
 import { index as notificationsIndex } from '@/routes/notifications';
+import type { CenterNotification } from '@/types';
 
 type CenterNotificationsResponse = {
     notifications: CenterNotification[];
@@ -10,7 +10,12 @@ type CenterNotificationsResponse = {
 
 export type CenterNotificationsState =
     | { status: 'idle' | 'loading' | 'failed' }
-    | { status: 'loaded'; notifications: CenterNotification[] };
+    | {
+          status: 'loaded';
+          notifications: CenterNotification[];
+          unreadCount: number;
+          loadedAt: number;
+      };
 
 /**
  * Loads the newest notifications of the notification center on demand.
@@ -43,6 +48,8 @@ export function useCenterNotifications(limit?: number): {
                     : {
                           status: 'loaded',
                           notifications: response.notifications,
+                          unreadCount: response.unread_count,
+                          loadedAt: Date.now(),
                       },
             );
         } catch {
