@@ -1,5 +1,5 @@
 import { useForm, useHttp } from '@inertiajs/react';
-import type { ComponentProps, ReactNode, SubmitEvent } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
@@ -7,6 +7,7 @@ import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { ReleaseMilestoneField } from '@/components/admin/release-milestone-field';
 import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
 import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
+import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
 import { AuthInput } from '@/components/auth/auth-input';
 import { FieldHint } from '@/components/auth/field-hint';
 import InputError from '@/components/input-error';
@@ -31,11 +32,6 @@ type CreateReleasePanelProperties = {
     onSaved: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
-};
-
-type PreviewedRelease = {
-    release: ComponentProps<typeof ReleasePreviewDialog>['release'];
-    content: ReleasePreview;
 };
 
 type ReleaseFormData = {
@@ -260,7 +256,7 @@ export function CreateReleasePanel({
                     return;
                 }
 
-                setPreviewedRelease({ release, content: result });
+                setPreviewedRelease({ release, preview: result });
                 setIsPreviewOpen(true);
             })
             .catch(() => toast.error(failureMessage));
@@ -525,7 +521,7 @@ export function CreateReleasePanel({
                     open={isPreviewOpen}
                     onOpenChange={setIsPreviewOpen}
                     release={previewedRelease.release}
-                    preview={previewedRelease.content}
+                    preview={previewedRelease.preview}
                 />
             )}
         </>

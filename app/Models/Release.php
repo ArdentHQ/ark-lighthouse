@@ -69,7 +69,7 @@ class Release extends Model
      */
     public function notesHtml(): string
     {
-        return self::markdownToHtml($this->notes);
+        return self::markdownToHtml($this->notes ?? '');
     }
 
     /**
@@ -77,7 +77,7 @@ class Release extends Model
      */
     public function changelogHtml(): string
     {
-        return self::markdownToHtml($this->changelog);
+        return self::markdownToHtml($this->changelog ?? '');
     }
 
     public static function latestPublished(): ?self
