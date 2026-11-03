@@ -29,7 +29,7 @@ export function NotificationItem({
             />
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-0.5">
                 <div className="flex flex-col gap-1 sm:gap-0.5">
-                    <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-gray-900">
+                    <p className="flex items-center gap-1 text-sm leading-5 font-semibold text-gray-900">
                         <NotificationKindIcon
                             kind={notification.kind}
                             isInline

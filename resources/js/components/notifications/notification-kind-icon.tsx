@@ -79,10 +79,15 @@ export function NotificationKindIcon({
 
     if (isInline) {
         return (
-            <Icon
-                aria-hidden="true"
-                className={cn('size-4 shrink-0', color, className)}
-            />
+            <span
+                className={cn(
+                    'flex size-6 shrink-0 items-center justify-center',
+                    color,
+                    className,
+                )}
+            >
+                <Icon aria-hidden="true" className="size-4" />
+            </span>
         );
     }
 
