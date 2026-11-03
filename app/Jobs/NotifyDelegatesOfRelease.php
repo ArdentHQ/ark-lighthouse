@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Data\MilestoneActivation;
+use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
 use App\Models\Release;
 use App\Models\User;
@@ -32,6 +33,10 @@ class NotifyDelegatesOfRelease implements ShouldQueue
      */
     public function handle(): void
     {
+        if ($this->release->status() === ReleaseStatus::Draft) {
+            return;
+        }
+
         $sendId = (string) Str::uuid();
         $this->release->forceFill(['notification_send_id' => $sendId])->save();
 

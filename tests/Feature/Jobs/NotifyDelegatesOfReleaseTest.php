@@ -56,6 +56,16 @@ it('should replace the send id so only the latest send goes out', function () {
         ->not->toBe($previous->sendId);
 });
 
+it('should not email about a release unpublished before the send started', function () {
+    Delegate::factory()->claimed()->create();
+    $release = Release::factory()->create();
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    Queue::assertNothingPushed();
+    expect($release->refresh()->notification_send_id)->toBeNull();
+});
+
 it('should include the activation of the nearest milestone', function () {
     Milestone::factory()->create(['height' => 30_010_800]);
     Milestone::factory()->create(['height' => 30_005_400]);

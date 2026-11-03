@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Data\MilestoneActivation;
+use App\Enums\ReleaseStatus;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
@@ -27,12 +28,12 @@ class SendReleaseEmail implements ShouldQueue
     ) {}
 
     /**
-     * Skipped once the release was sent again or unpublished, since either
-     * replaces or clears the release's send id.
+     * Skipped once the release was sent again or unpublished. The draft check
+     * also covers a send that saved its id after the release was unpublished.
      */
     public function handle(): void
     {
-        if ($this->release->notification_send_id !== $this->sendId) {
+        if ($this->release->status() === ReleaseStatus::Draft || $this->release->notification_send_id !== $this->sendId) {
             return;
         }
 

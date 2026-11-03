@@ -57,6 +57,16 @@ it('should skip an email whose release was sent again or unpublished before its 
     'unpublished' => null,
 ]);
 
+it('should skip an email whose release is a draft even when its send id matches', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $this->release->forceFill(['published_at' => null])->save();
+
+    new SendReleaseEmail($this->release, $user, null, $this->sendId)->handle();
+
+    Mail::assertNothingSent();
+});
+
 it('should not email a user whose delegates all resigned before their turn', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->resigned()->create();
