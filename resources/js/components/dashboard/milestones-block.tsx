@@ -192,11 +192,11 @@ export function MilestonesBlock({ milestones }: MilestonesBlockProperties) {
     return (
         <section
             aria-labelledby="milestones-heading"
-            className="@container flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:gap-0 sm:rounded-xl sm:border-x sm:p-2"
+            className="@container flex flex-col gap-3 sm:gap-0 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2"
         >
             <h2
                 id="milestones-heading"
-                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 sm:rounded-t-lg sm:border sm:border-gray-300 sm:px-4 sm:py-2 md:text-lg md:leading-7.5"
+                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 max-sm:sr-only sm:rounded-t-lg sm:border sm:border-gray-300 sm:px-4 sm:py-2 md:text-lg md:leading-7.5"
             >
                 <span className="flex size-4 items-center justify-center md:size-5">
                     <FlagPlainIcon
