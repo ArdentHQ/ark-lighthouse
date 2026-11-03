@@ -2,6 +2,8 @@ import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BellIcon from '@/../images/icons/bell.svg?react';
 import { NotificationItem } from '@/components/notifications/notification-item';
+import { NotificationsEmptyState } from '@/components/notifications/notifications-empty-state';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -56,12 +58,18 @@ export function NotificationsDropdown() {
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"
+                alignOffset={-16}
                 sideOffset={22}
                 className="flex w-[calc(100vw-2rem)] max-w-91.5 flex-col gap-3 rounded-xl border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)]"
             >
-                <p className="px-4 text-base leading-6 font-semibold text-gray-900">
-                    Notifications
-                </p>
+                <div className="flex items-end justify-between px-4">
+                    <p className="text-base leading-6 font-semibold text-gray-900">
+                        Notifications
+                    </p>
+                    <Button type="button" variant="link" className="-mr-2">
+                        View more
+                    </Button>
+                </div>
                 <NotificationsDropdownBody
                     state={state}
                     now={openedAt}
@@ -123,9 +131,9 @@ function NotificationsDropdownBody({
 
     if (state.notifications.length === 0) {
         return (
-            <p className="px-4 pb-2 text-sm leading-5 text-gray-700">
-                No notifications yet. New notifications will appear here.
-            </p>
+            <div className="px-4 pb-4">
+                <NotificationsEmptyState />
+            </div>
         );
     }
 
