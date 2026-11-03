@@ -51,3 +51,39 @@ export function formatCalendarDate(date: string): string {
 
     return `${parts.day} ${parts.month} ${parts.year}`;
 }
+
+const dayMonthFormatter = new Intl.DateTimeFormat('en-US', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+});
+
+export function formatDayMonth(date: string): string {
+    const parts = Object.fromEntries(
+        dayMonthFormatter
+            .formatToParts(new Date(date))
+            .map((part) => [part.type, part.value]),
+    );
+
+    return `${parts.day} ${parts.month}`;
+}
+
+export function formatTimeAgo(date: string, now: number): string {
+    const hours = Math.floor(
+        (now - new Date(date).getTime()) / hourInMilliseconds,
+    );
+
+    if (hours < 1) {
+        return 'Just now';
+    }
+
+    if (hours < 24) {
+        return `${hours}h ago`;
+    }
+
+    if (hours < 48) {
+        return 'Yesterday';
+    }
+
+    return formatDayMonth(date);
+}

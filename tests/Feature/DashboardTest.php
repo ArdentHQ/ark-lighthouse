@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ReleaseType;
 use App\Models\Delegate;
 use App\Models\Milestone;
+use App\Models\NewsPost;
 use App\Models\Release;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -166,4 +167,74 @@ it('has no latest version while nothing is published', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('latestVersion', null)
             ->where('delegates.0.confirmed_version', null));
+});
+
+it('shows the two latest X posts and the latest blog post', function () {
+    NewsPost::factory()->create(['body' => 'Oldest', 'published_at' => now()->subDays(3)]);
+    NewsPost::factory()->create(['body' => 'Newest', 'published_at' => now()->subHour()]);
+    NewsPost::factory()->create(['body' => 'Middle', 'published_at' => now()->subDay()]);
+    NewsPost::factory()->blog()->create(['title' => 'Older article', 'published_at' => now()->subWeek()]);
+    $article = NewsPost::factory()->blog()->create([
+        'title' => 'Mainsail Hardens Up',
+        'body' => 'Crash-safe consensus.',
+        'url' => 'https://arkscic.com/blog/mainsail-hardens-up',
+        'image_url' => 'https://arkscic.com/storage/765/mainsail-hardens-up.png',
+        'reading_minutes' => 4,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('news.x.handle', 'arkecosystem')
+            ->where('news.x.url', 'https://x.com/arkecosystem')
+            ->where('news.x.posts.0.body', 'Newest')
+            ->where('news.x.posts.1.body', 'Middle')
+            ->count('news.x.posts', 2)
+            ->where('news.blog.post', [
+                'title' => 'Mainsail Hardens Up',
+                'body' => 'Crash-safe consensus.',
+                'url' => 'https://arkscic.com/blog/mainsail-hardens-up',
+                'image_url' => 'https://arkscic.com/storage/765/mainsail-hardens-up.png',
+                'reading_minutes' => 4,
+                'published_at' => $article->published_at->toIso8601String(),
+            ]));
+});
+
+it('shows no blog post or X posts when none are stored', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('news.x.posts', [])
+            ->where('news.blog.post', null));
+});
+
+it('lists the upgrade guide for the latest published release second among the node guides', function () {
+    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
+    Release::factory()->published()->create([
+        'version' => '3.6.2',
+        'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
+    ]);
+    Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->count('news.guides', 4)
+            ->where('news.guides.0.title', 'Set up a relay or forger')
+            ->where('news.guides.1', [
+                'title' => 'Upgrade guide for 3.6.2',
+                'url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
+            ])
+            ->where('news.guides.3.title', 'Troubleshooting a forked node'));
+});
+
+it('lists only the standing node guides when no release is published', function () {
+    Release::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->count('news.guides', 3)
+            ->where('news.guides.1.title', 'Delegate handbook and FAQ'));
 });
