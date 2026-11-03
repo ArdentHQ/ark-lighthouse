@@ -219,6 +219,25 @@ class Delegate extends Model
     }
 
     /**
+     * Add the `confirmed_version` of the newest published release the
+     * delegate confirmed upgrading to, or null when it confirmed none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withConfirmedVersion(Builder $query): void
+    {
+        $query->addSelect(['confirmed_version' => Release::query()
+            ->select('releases.version')
+            ->join('delegate_upgrades', 'delegate_upgrades.release_id', '=', 'releases.id')
+            ->whereColumn('delegate_upgrades.delegate_id', 'delegates.id')
+            ->whereNotNull('releases.published_at')
+            ->latest('releases.published_at')
+            ->limit(1),
+        ]);
+    }
+
+    /**
      * Match delegates observed on-chain running the version.
      *
      * @param  Builder<self>  $query
