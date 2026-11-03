@@ -94,9 +94,11 @@ export function AdminDelegatesTable({
                 searchState={searchState}
                 status={status}
                 statusCounts={statusCounts}
-                filterOptions={filterOptions}
-                filterLabels={filterLabels}
-                filters={filters}
+                quickFilters={{
+                    options: filterOptions,
+                    labels: filterLabels,
+                    selected: filters,
+                }}
                 route={adminDelegates}
                 query={query}
             />
