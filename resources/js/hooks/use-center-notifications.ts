@@ -1,7 +1,7 @@
 import { useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
-import { index as notificationsIndex } from '@/routes/notifications';
 import type { CenterNotification } from '@/types';
+import { index as notificationsIndex } from '@/routes/notifications';
 
 type CenterNotificationsResponse = {
     notifications: CenterNotification[];
