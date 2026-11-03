@@ -13,6 +13,7 @@ type AuthPasswordInputProperties = Omit<AuthInputProperties, 'type'>;
 
 export function AuthPasswordInput({
     error,
+    status,
     className,
     disabled,
     onFocus,
@@ -38,7 +39,7 @@ export function AuthPasswordInput({
                 className={cn(
                     authInputClassName,
                     'group-hover/password:not-focus:ring-gray-200 group-hover/password:not-focus:enabled:border-blue-400 group-hover/password:not-focus:enabled:ring-3 aria-invalid:group-hover/password:not-focus:border-red-400 aria-invalid:group-hover/password:not-focus:ring-red-100',
-                    error ? 'pr-15' : 'pr-11',
+                    error || status ? 'pr-15' : 'pr-11',
                     className,
                 )}
                 {...props}
@@ -49,11 +50,13 @@ export function AuthPasswordInput({
                 </span>
             )}
             <div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-2 sm:right-2.5">
-                {error && (
+                {error ? (
                     <FieldErrorHint
                         message={error}
                         isFieldFocused={isFocused}
                     />
+                ) : (
+                    status
                 )}
                 <button
                     type="button"

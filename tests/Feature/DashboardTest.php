@@ -207,34 +207,18 @@ it('shows no blog post or X posts when none are stored', function () {
             ->where('news.blog.post', null));
 });
 
-it('lists the upgrade guide for the latest published release second among the node guides', function () {
-    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
-    Release::factory()->published()->create([
-        'version' => '3.6.2',
-        'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
-    ]);
-    Release::factory()->create(['version' => '3.7.0']);
+it('lists the node guides', function () {
+    Release::factory()->published()->create(['github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2']);
 
     $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->count('news.guides', 4)
-            ->where('news.guides.0.title', 'Set up a relay or forger')
-            ->where('news.guides.1', [
-                'title' => 'Upgrade guide for 3.6.2',
-                'url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
-            ])
-            ->where('news.guides.3.title', 'Troubleshooting a forked node'));
-});
-
-it('lists only the standing node guides when no release is published', function () {
-    Release::factory()->create();
-
-    $this->actingAs(User::factory()->withDelegate()->create())
-        ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->count('news.guides', 3)
-            ->where('news.guides.1.title', 'Delegate handbook and FAQ'));
+            ->where('news.guides', [
+                ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
+                ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
+                ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+                ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
+            ]));
 });
 
 it('lists the milestones of published releases with the upcoming ones nearest first', function () {
