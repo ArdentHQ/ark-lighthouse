@@ -22,6 +22,7 @@ return new class extends Migration
 
             $table->index(['delegate_id', 'release_id']);
             $table->index('release_id');
+            $table->index('user_id');
         });
     }
 

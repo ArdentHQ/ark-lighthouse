@@ -12,6 +12,7 @@ use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Support\Facades\Mail;
@@ -41,7 +42,11 @@ class SendReleaseEmail implements ShouldQueue
             return;
         }
 
-        $delegates = $this->user->delegates()->where('is_resigned', false)->orderBy('rank')->get();
+        $delegates = $this->user->delegates()
+            ->where('is_resigned', false)
+            ->withExists(['upgrades as has_confirmed' => fn (Builder $query) => $query->whereBelongsTo($this->release)])
+            ->orderBy('rank')
+            ->get();
 
         if ($delegates->isEmpty()) {
             return;

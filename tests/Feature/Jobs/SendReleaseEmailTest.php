@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ReleaseType;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
+use App\Models\DelegateUpgrade;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
@@ -26,6 +27,18 @@ it('should email the user about their unresigned delegates by rank', function ()
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($user->email)
         && $mail->release->is($release)
         && $mail->delegates->pluck('username')->all() === ['first', 'second']);
+});
+
+it('should show which of the user\'s delegates already confirmed the release', function () {
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    Delegate::factory()->claimed($user)->create(['username' => 'pending', 'rank' => 1]);
+    Delegate::factory()->claimed($user)->has(DelegateUpgrade::factory()->for($release), 'upgrades')->create(['username' => 'upgraded', 'rank' => 2]);
+    $email = queueReleaseEmail($release, $user);
+
+    runQueuedEmail($email);
+
+    Mail::sent(ReleasePublished::class)->sole()->assertSeeInOrderInText(['pending (Not confirmed)', 'upgraded (Confirmed)']);
 });
 
 it('should show the activation of the milestones linked when the email is sent', function () {

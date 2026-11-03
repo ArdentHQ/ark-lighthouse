@@ -65,8 +65,8 @@ it('should release its claim when the claiming user is deleted', function () {
 it('should only count an email about the latest published release as notified', function () {
     $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
     $latest = Release::factory()->published()->create();
-    $emailedAboutPrevious = Delegate::factory()->notified($previous)->create();
-    $emailedAboutLatest = Delegate::factory()->notified($latest)->create();
+    $emailedAboutPrevious = Delegate::factory()->claimed()->notified($previous)->create();
+    $emailedAboutLatest = Delegate::factory()->claimed()->notified($latest)->create();
 
     expect($emailedAboutPrevious->isNotified())->toBeFalse()
         ->and($emailedAboutLatest->isNotified())->toBeTrue()
