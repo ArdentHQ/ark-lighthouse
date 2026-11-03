@@ -407,7 +407,7 @@ export function ReleasePanel({
             submitRelease(
                 update(release.id),
                 isNotifyingChanges
-                    ? 'Release updated & email sent'
+                    ? 'Release updated, emailing delegates'
                     : 'Release updated',
             );
         } else {

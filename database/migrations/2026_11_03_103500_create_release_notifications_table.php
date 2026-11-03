@@ -20,6 +20,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['delegate_id', 'release_id']);
+            $table->index('release_id');
         });
     }
 

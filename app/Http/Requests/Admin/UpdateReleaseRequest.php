@@ -17,7 +17,7 @@ class UpdateReleaseRequest extends StoreReleaseRequest
     {
         return [
             ...parent::rules(),
-            'notify_update' => ['sometimes', 'boolean'],
+            'notify_update' => ['boolean'],
         ];
     }
 }

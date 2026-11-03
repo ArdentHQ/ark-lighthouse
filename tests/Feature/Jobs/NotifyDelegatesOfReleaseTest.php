@@ -8,6 +8,7 @@ use App\Jobs\SendReleaseEmail;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(fn () => Queue::fake());
@@ -50,6 +51,27 @@ it('should replace the send id so only the latest send goes out', function () {
 
     expect($release->refresh()->notification_send_id)->toBe($latest->sendId)
         ->not->toBe($previous->sendId);
+});
+
+it('should start over when the release is sent again mid-way, skipping the emails still waiting', function () {
+    Mail::fake();
+    fakeBlockRate();
+    Delegate::factory()->count(3)->claimed()->create();
+    $release = Release::factory()->published()->create();
+    $runFromQueue = fn (SendReleaseEmail $job) => unserialize(serialize($job))->handle();
+
+    new NotifyDelegatesOfRelease($release)->handle();
+    $firstSend = Queue::pushed(SendReleaseEmail::class)->values();
+    $runFromQueue($firstSend->first());
+
+    new NotifyDelegatesOfRelease($release)->handle();
+    $firstSend->skip(1)->each($runFromQueue);
+
+    Mail::assertSentCount(1);
+
+    Queue::pushed(SendReleaseEmail::class)->values()->slice(3)->each($runFromQueue);
+
+    Mail::assertSentCount(4);
 });
 
 it('should not email about a release unpublished before the send started', function () {
