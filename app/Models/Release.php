@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Bus;
 
 /**
  * @property int $id
@@ -28,7 +27,7 @@ use Illuminate\Support\Facades\Bus;
  * @property string|null $notes
  * @property string|null $changelog
  * @property bool $notify_delegates
- * @property string|null $notification_batch_id
+ * @property string|null $notification_send_id
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -66,13 +65,6 @@ class Release extends Model
     public function notifications(): HasMany
     {
         return $this->hasMany(ReleaseNotification::class);
-    }
-
-    public function cancelPendingNotifications(): void
-    {
-        if ($this->notification_batch_id !== null) {
-            Bus::findBatch($this->notification_batch_id)?->cancel();
-        }
     }
 
     public function status(): ReleaseStatus

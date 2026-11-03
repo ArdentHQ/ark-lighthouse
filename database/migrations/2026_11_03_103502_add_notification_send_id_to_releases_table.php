@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('releases', function (Blueprint $table) {
-            $table->string('notification_batch_id')->nullable()->after('notify_delegates');
+            $table->uuid('notification_send_id')->nullable()->after('notify_delegates');
         });
     }
 
@@ -24,7 +24,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('releases', function (Blueprint $table) {
-            $table->dropColumn('notification_batch_id');
+            $table->dropColumn('notification_send_id');
         });
     }
 };

@@ -11,7 +11,7 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Str;
 
 class NotifyDelegatesOfRelease implements ShouldQueue
 {
@@ -23,30 +23,28 @@ class NotifyDelegatesOfRelease implements ShouldQueue
 
     public function __construct(public readonly Release $release) {}
 
+    /**
+     * The send id is saved before any email is queued, so emails from an
+     * earlier or concurrent send of the release never see their own id and
+     * skip themselves.
+     */
     public function handle(): void
     {
-        $this->release->cancelPendingNotifications();
+        $sendId = (string) Str::uuid();
+        $this->release->forceFill(['notification_send_id' => $sendId])->save();
 
         /** @var list<int> $heights */
         $heights = $this->release->milestones()->pluck('height')->all();
         $activation = MilestoneActivation::nearest($heights);
         $startsAt = now();
 
-        $emails = User::query()
+        User::query()
             ->whereNotNull('email_verified_at')
             ->when($this->release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
             ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false))
             ->lazyById(self::BATCH_SIZE)
             ->values()
-            ->map(fn (User $user, int $index): SendReleaseEmail => new SendReleaseEmail($this->release, $user, $activation)
-                ->delay($startsAt->copy()->addMinutes(intdiv($index, self::BATCH_SIZE) * self::BATCH_INTERVAL_MINUTES)))
-            ->all();
-
-        $batch = $emails === [] ? null : Bus::batch($emails)
-            ->name("Release {$this->release->version} emails")
-            ->allowFailures()
-            ->dispatch();
-
-        $this->release->forceFill(['notification_batch_id' => $batch?->id])->save();
+            ->each(fn (User $user, int $index) => SendReleaseEmail::dispatch($this->release, $user, $activation, $sendId)
+                ->delay($startsAt->copy()->addMinutes(intdiv($index, self::BATCH_SIZE) * self::BATCH_INTERVAL_MINUTES)));
     }
 }

@@ -5,38 +5,32 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Data\MilestoneActivation;
-use App\Enums\ReleaseStatus;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
-use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\Middleware\SkipIfBatchCancelled;
 use Illuminate\Support\Facades\Mail;
 
 class SendReleaseEmail implements ShouldQueue
 {
-    use Batchable, Queueable;
+    use Queueable;
 
     public function __construct(
         public readonly Release $release,
         public readonly User $user,
         public readonly ?MilestoneActivation $activation,
+        public readonly string $sendId,
     ) {}
 
     /**
-     * @return list<object>
+     * Skipped once the release was sent again or unpublished, since either
+     * replaces or clears the release's send id.
      */
-    public function middleware(): array
-    {
-        return [new SkipIfBatchCancelled];
-    }
-
     public function handle(): void
     {
-        if ($this->release->status() === ReleaseStatus::Draft) {
+        if ($this->release->notification_send_id !== $this->sendId) {
             return;
         }
 
