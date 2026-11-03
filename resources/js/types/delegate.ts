@@ -50,3 +50,11 @@ export type DelegateClaim = {
     delegate: Delegate;
     challenge: ClaimChallenge;
 };
+
+export type ClaimedDelegate = {
+    username: string;
+    rank: number | null;
+    status: DelegateStatus;
+    explorer_url: string;
+    confirmed_version: string | null;
+};

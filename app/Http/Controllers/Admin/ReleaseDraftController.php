@@ -12,12 +12,25 @@ use Illuminate\Support\Facades\DB;
 
 class ReleaseDraftController extends Controller
 {
-    public function __invoke(StoreReleaseDraftRequest $request): RedirectResponse
+    public function store(StoreReleaseDraftRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request): void {
             $release = Release::create($request->safe()->except('milestone_heights'));
 
             $release->milestones()->attach($request->validated('milestone_heights'));
+        });
+
+        return to_route('admin.releases');
+    }
+
+    public function update(StoreReleaseDraftRequest $request, Release $release): RedirectResponse
+    {
+        abort_if($release->published_at !== null, 409);
+
+        DB::transaction(function () use ($request, $release): void {
+            $release->update($request->safe()->except('milestone_heights'));
+
+            $release->milestones()->sync($request->validated('milestone_heights'));
         });
 
         return to_route('admin.releases');
