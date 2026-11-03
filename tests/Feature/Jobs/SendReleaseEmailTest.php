@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ReleaseType;
 use App\Jobs\SendReleaseEmail;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
@@ -81,6 +82,21 @@ it('should skip an email whose release is a draft even when its send id matches'
 
     Mail::assertNothingSent();
 });
+
+it('should respect a release preference turned off before their turn for regular releases only', function (ReleaseType $type, int $expected) {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $this->release->update(['type' => $type]);
+    $job = new SendReleaseEmail($this->release, $user, $this->sendId);
+
+    $user->forceFill(['notify_releases' => false])->save();
+    $job->handle();
+
+    Mail::assertSentCount($expected);
+})->with([
+    'regular release' => [ReleaseType::Regular, 0],
+    'network upgrade' => [ReleaseType::NetworkUpgrade, 1],
+]);
 
 it('should not email a user whose delegates all resigned before their turn', function () {
     $user = User::factory()->create();

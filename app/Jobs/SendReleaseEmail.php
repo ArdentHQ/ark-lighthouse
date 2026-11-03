@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseStatus;
+use App\Enums\ReleaseType;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
@@ -33,6 +34,10 @@ class SendReleaseEmail implements ShouldQueue
     public function handle(): void
     {
         if ($this->release->status() === ReleaseStatus::Draft || $this->release->notification_send_id !== $this->sendId) {
+            return;
+        }
+
+        if ($this->release->type === ReleaseType::Regular && ! $this->user->notify_releases) {
             return;
         }
 
