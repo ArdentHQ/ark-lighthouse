@@ -24,7 +24,6 @@ class SendReleaseEmail implements ShouldQueue
         public readonly Release $release,
         public readonly User $user,
         public readonly ?MilestoneActivation $activation,
-        public readonly bool $isUpdate = false,
     ) {}
 
     /**
@@ -47,7 +46,7 @@ class SendReleaseEmail implements ShouldQueue
             return;
         }
 
-        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, $this->activation, route('dashboard'), $this->isUpdate));
+        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, $this->activation, route('dashboard')));
 
         $this->release->notifications()->createMany(
             $delegates->map(fn (Delegate $delegate): array => ['delegate_id' => $delegate->id])->all(),

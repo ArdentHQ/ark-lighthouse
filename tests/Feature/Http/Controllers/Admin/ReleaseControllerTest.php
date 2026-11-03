@@ -310,8 +310,7 @@ it('should email delegates about an updated release only when asked', function (
         ->put(route('admin.releases.update', $release), releasePayload(array_filter(['notify_update' => $notifyUpdate], fn (?bool $value): bool => $value !== null)))
         ->assertSessionHasNoErrors();
 
-    expect(Queue::pushed(NotifyDelegatesOfRelease::class)->filter(fn (NotifyDelegatesOfRelease $job): bool => $job->isUpdate)->isNotEmpty())->toBe($isQueued)
-        ->and(Queue::pushed(NotifyDelegatesOfRelease::class))->toHaveCount((int) $isQueued);
+    expect(Queue::pushed(NotifyDelegatesOfRelease::class))->toHaveCount((int) $isQueued);
 })->with([
     'asked' => [true, true],
     'declined' => [false, false],

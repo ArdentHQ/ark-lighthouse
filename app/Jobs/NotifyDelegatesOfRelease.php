@@ -21,10 +21,7 @@ class NotifyDelegatesOfRelease implements ShouldQueue
 
     private const int BATCH_INTERVAL_MINUTES = 5;
 
-    public function __construct(
-        public readonly Release $release,
-        public readonly bool $isUpdate = false,
-    ) {}
+    public function __construct(public readonly Release $release) {}
 
     public function handle(): void
     {
@@ -41,7 +38,7 @@ class NotifyDelegatesOfRelease implements ShouldQueue
             ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false))
             ->lazyById(self::BATCH_SIZE)
             ->values()
-            ->map(fn (User $user, int $index): SendReleaseEmail => new SendReleaseEmail($this->release, $user, $activation, $this->isUpdate)
+            ->map(fn (User $user, int $index): SendReleaseEmail => new SendReleaseEmail($this->release, $user, $activation)
                 ->delay($startsAt->copy()->addMinutes(intdiv($index, self::BATCH_SIZE) * self::BATCH_INTERVAL_MINUTES)))
             ->all();
 

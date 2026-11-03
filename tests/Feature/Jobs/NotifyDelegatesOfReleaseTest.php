@@ -35,8 +35,7 @@ it('should queue an email for each user managing an unresigned delegate', functi
 
     expect(queuedReleaseEmails())->toHaveCount(1)
         ->and(queuedReleaseEmails()->sole()->user->is($user))->toBeTrue()
-        ->and(queuedReleaseEmails()->sole()->release->is($release))->toBeTrue()
-        ->and(queuedReleaseEmails()->sole()->isUpdate)->toBeFalse();
+        ->and(queuedReleaseEmails()->sole()->release->is($release))->toBeTrue();
 });
 
 it('should send each group of emails five minutes after the previous one', function () {
@@ -69,12 +68,11 @@ it('should cancel the emails still waiting from the previous send', function () 
     new NotifyDelegatesOfRelease($release)->handle();
     $previousBatchId = $release->refresh()->notification_batch_id;
 
-    new NotifyDelegatesOfRelease($release, isUpdate: true)->handle();
+    new NotifyDelegatesOfRelease($release)->handle();
 
     expect(Bus::findBatch($previousBatchId)->cancelled())->toBeTrue()
         ->and($release->refresh()->notification_batch_id)->not->toBe($previousBatchId)
-        ->and(Bus::findBatch($release->notification_batch_id)->cancelled())->toBeFalse()
-        ->and(queuedReleaseEmails()->last()->isUpdate)->toBeTrue();
+        ->and(Bus::findBatch($release->notification_batch_id)->cancelled())->toBeFalse();
 });
 
 it('should include the activation of the nearest milestone', function () {

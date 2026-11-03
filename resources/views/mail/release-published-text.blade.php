@@ -1,10 +1,6 @@
 {!! $release->type->label() !!}: {!! $release->version !!} - {!! $release->title !!}
 
 {!! $release->type->description() !!}
-@if ($isUpdate)
-
-{!! __('The details of this release have changed since our last email.') !!}
-@endif
 
 @foreach ($details as $detail)
 {!! $detail['label'] !!}: {!! $detail['value'] !!}

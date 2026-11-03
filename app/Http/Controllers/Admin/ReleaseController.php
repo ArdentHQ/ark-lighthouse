@@ -88,7 +88,7 @@ class ReleaseController extends Controller
         });
 
         if ($request->boolean('notify_update')) {
-            NotifyDelegatesOfRelease::dispatch($release, isUpdate: true);
+            NotifyDelegatesOfRelease::dispatch($release);
         }
 
         return to_route('admin.releases');

@@ -36,19 +36,10 @@ it('should record the email for each emailed delegate, keeping earlier ones', fu
     $release = Release::factory()->published()->create();
 
     new SendReleaseEmail($release, $user, null)->handle();
-    new SendReleaseEmail($release, $user, null, isUpdate: true)->handle();
+    new SendReleaseEmail($release, $user, null)->handle();
 
     expect(ReleaseNotification::query()->pluck('delegate_id')->all())->toBe([$emailed->id, $emailed->id])
         ->and(ReleaseNotification::query()->whereBelongsTo($release)->count())->toBe(2);
-});
-
-it('should pass on whether the email is an update', function () {
-    $user = User::factory()->create();
-    Delegate::factory()->claimed($user)->create();
-
-    new SendReleaseEmail(Release::factory()->published()->create(), $user, null, isUpdate: true)->handle();
-
-    Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->isUpdate);
 });
 
 it('should skip emails whose send was cancelled', function () {
