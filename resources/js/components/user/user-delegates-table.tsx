@@ -1,5 +1,7 @@
+import { router } from '@inertiajs/react';
 import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { DelegateClaimAction } from '@/components/delegates/delegate-claim-action';
+import { DelegateClaimPanel } from '@/components/delegates/delegate-claim-panel';
 import { DelegateClaimTableCard } from '@/components/delegates/delegate-claim-table-card';
 import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-table-head';
 import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
@@ -10,6 +12,7 @@ import { Pagination } from '@/components/pagination';
 import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
 import type {
+    DelegateClaim,
     DelegateFilter,
     DelegateStatus,
     DelegateStatusCounts,
@@ -28,6 +31,7 @@ type UserDelegatesTableProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    claim: DelegateClaim | null;
 };
 
 const filterOptions: DelegateFilter[] = ['standby', 'unclaimed'];
@@ -46,6 +50,7 @@ export function UserDelegatesTable({
     search,
     status,
     filters,
+    claim,
 }: UserDelegatesTableProperties) {
     const query: ListQuery = {
         per_page: delegates.meta.per_page,
@@ -68,6 +73,28 @@ export function UserDelegatesTable({
     const clearFiltersHref = delegatesIndex.url({
         query: { ...query, status: undefined, filters: undefined },
     });
+
+    const handleClaim = (delegate: UserDelegate) => {
+        router.get(
+            delegatesIndex.url({ mergeQuery: { claim: delegate.username } }),
+            {},
+            {
+                only: ['claim'],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
+
+    const handleCloseClaim = () => {
+        router.replace({
+            url: delegatesIndex.url({ mergeQuery: { claim: null } }),
+            props: (currentProps) => ({ ...currentProps, claim: null }),
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
 
     const emptyState = (
         <AdminListEmptyState
@@ -135,6 +162,7 @@ export function UserDelegatesTable({
                                         isClaimedByUser={
                                             delegate.is_claimed_by_user
                                         }
+                                        onClaim={() => handleClaim(delegate)}
                                     />
                                 }
                             />
@@ -159,6 +187,7 @@ export function UserDelegatesTable({
                                     isClaimedByUser={
                                         delegate.is_claimed_by_user
                                     }
+                                    onClaim={() => handleClaim(delegate)}
                                 />
                             }
                         />
@@ -175,6 +204,8 @@ export function UserDelegatesTable({
                     />
                 </div>
             </section>
+
+            <DelegateClaimPanel claim={claim} onClose={handleCloseClaim} />
         </div>
     );
 }

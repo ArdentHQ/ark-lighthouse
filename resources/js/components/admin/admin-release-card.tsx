@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { toast } from 'sonner';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
@@ -11,6 +10,11 @@ import type { AdminRelease } from '@/types';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;
+    onEdit: () => void;
+};
+
+type ContinueEditingButtonProperties = {
+    onClick: () => void;
 };
 
 type ReleaseCardSectionProperties = {
@@ -212,11 +216,11 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
     );
 }
 
-function ContinueEditingButton() {
+function ContinueEditingButton({ onClick }: ContinueEditingButtonProperties) {
     return (
         <button
             type="button"
-            onClick={() => toast('Will be implemented')}
+            onClick={onClick}
             className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
         >
             Continue editing
@@ -224,7 +228,10 @@ function ContinueEditingButton() {
     );
 }
 
-export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
+export function AdminReleaseCard({
+    release,
+    onEdit,
+}: AdminReleaseCardProperties) {
     const isDraft = release.status === 'draft';
 
     return (
@@ -260,7 +267,10 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                         </div>
                         <div className="flex items-center gap-3">
                             <Divider className="h-4 max-lg:hidden" />
-                            <ReleaseActionsMenu release={release} />
+                            <ReleaseActionsMenu
+                                release={release}
+                                onEdit={onEdit}
+                            />
                         </div>
                     </div>
                 </div>
@@ -270,12 +280,12 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                 <ReleaseDetailRows release={release} />
                 {isDraft && (
                     <div className="mt-2 flex justify-end dashed-border-top pt-2 md:hidden">
-                        <ContinueEditingButton />
+                        <ContinueEditingButton onClick={onEdit} />
                     </div>
                 )}
                 <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
                     <ReleaseActivation release={release} />
-                    {isDraft && <ContinueEditingButton />}
+                    {isDraft && <ContinueEditingButton onClick={onEdit} />}
                     {release.published_at !== null && (
                         <span className="shrink-0">
                             <span className="text-gray-500">Published</span>{' '}

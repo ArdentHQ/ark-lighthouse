@@ -117,6 +117,21 @@ describe('regenerate', function () {
         $this->get(route('delegates.claim.show', $delegate))
             ->assertInertia(fn (Assert $page) => $page->where('challenge.isVerified', false));
     });
+
+    it('should send the user back to the claim panel they asked for a new message from', function () {
+        $delegate = claimableDelegate();
+        $panelUrl = route('delegates.index', ['claim' => $delegate->username]);
+        $this->actingAs(User::factory()->create())->get($panelUrl);
+        $previousMessage = pendingClaimMessage($delegate);
+
+        $this->travel(1)->minute();
+
+        $this->from($panelUrl)
+            ->post(route('delegates.claim.challenge', $delegate))
+            ->assertRedirect($panelUrl);
+
+        expect(pendingClaimMessage($delegate))->not->toBe($previousMessage);
+    });
 });
 
 describe('verify', function () {
@@ -210,6 +225,78 @@ describe('verify', function () {
         ])->assertSessionHasErrors([
             'signature' => 'This message has expired. Generate a new message and sign it again.',
         ]);
+    });
+
+    it('should claim the delegate for a logged in user and send them back to where they claimed it', function () {
+        $user = User::factory()->create();
+        $delegate = claimableDelegate();
+        $panelUrl = route('delegates.index', ['search' => 'bold', 'claim' => $delegate->username]);
+        $this->actingAs($user)->get($panelUrl);
+
+        $this->from($panelUrl)
+            ->post(route('delegates.claim.verify', $delegate), [
+                'signature' => signArkMessage(pendingClaimMessage($delegate))['signature'],
+            ])
+            ->assertRedirect($panelUrl)
+            ->assertSessionHasNoErrors()
+            ->assertSessionMissing('claim.challenges.'.$delegate->id)
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Delegate linked',
+                'message' => "boldninja is now linked to your account. You'll receive updates and alerts for it.",
+            ]);
+
+        expect($user->delegates()->pluck('delegates.id')->all())->toBe([$delegate->id]);
+    });
+
+    it('should keep the delegates a logged in user already claimed when they claim more one after another', function () {
+        $user = User::factory()->create();
+        $alreadyClaimed = Delegate::factory()->claimed($user)->create();
+        $first = claimableDelegate();
+        $secondKey = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2';
+        $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondKey)['publicKey']]);
+        $this->actingAs($user)
+            ->get(route('delegates.index', ['claim' => $first->username]))
+            ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $first->username));
+
+        verifyClaimOwnership($first);
+
+        $this->get(route('delegates.index', ['claim' => $second->username]))
+            ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $second->username));
+        $this->post(route('delegates.claim.verify', $second), [
+            'signature' => signArkMessage(pendingClaimMessage($second), $secondKey)['signature'],
+        ])->assertSessionHasNoErrors();
+
+        expect($user->delegates()->pluck('delegates.id')->sort()->values()->all())
+            ->toBe([$alreadyClaimed->id, $first->id, $second->id]);
+    });
+
+    it('should not claim the same delegate twice for a logged in user', function () {
+        $user = User::factory()->create();
+        $delegate = claimableDelegate();
+        $user->delegates()->attach($delegate);
+        $this->actingAs($user)->get(route('delegates.claim.show', $delegate));
+
+        $this->post(route('delegates.claim.verify', $delegate), [
+            'signature' => signArkMessage(pendingClaimMessage($delegate))['signature'],
+        ])->assertRedirect(route('delegates.claim.show', $delegate));
+
+        expect($user->delegates()->count())->toBe(1);
+    });
+
+    it('should not claim the delegate for a logged in user when the signature does not match', function () {
+        $user = User::factory()->create();
+        $delegate = claimableDelegate();
+        $this->actingAs($user)->get(route('delegates.claim.show', $delegate));
+
+        $this->post(route('delegates.claim.verify', $delegate), [
+            'signature' => signArkMessage(
+                pendingClaimMessage($delegate),
+                privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2',
+            )['signature'],
+        ])->assertSessionHasErrors('signature');
+
+        expect($user->delegates()->exists())->toBeFalse();
     });
 });
 

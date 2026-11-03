@@ -43,6 +43,11 @@ export type AdminRelease = {
     type: ReleaseType;
     status: ReleaseStatus;
     summary: string;
+    github_url: string | null;
+    notes: string | null;
+    notify_delegates: boolean;
+    milestone_heights: number[];
+    milestones: MilestoneActivation[];
     published_at: string | null;
     activation_height: number | null;
     activates_at: string | null;

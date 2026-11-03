@@ -104,6 +104,20 @@ readonly class ClaimChallenge
         return $this->expiresAt->isPast();
     }
 
+    /**
+     * The challenge as the claim step renders it, without the signature.
+     *
+     * @return array{message: string, expiresAt: string, isVerified: bool}
+     */
+    public function toArray(): array
+    {
+        return [
+            'message' => $this->message,
+            'expiresAt' => $this->expiresAt->toIso8601String(),
+            'isVerified' => $this->isVerified(),
+        ];
+    }
+
     private static function sessionKey(Delegate $delegate): string
     {
         return 'claim.challenges.'.$delegate->id;

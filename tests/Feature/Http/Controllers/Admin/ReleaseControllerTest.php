@@ -263,6 +263,62 @@ it('should reject the same milestone twice', function () {
         ->assertSessionHasErrors('milestone_heights.1');
 });
 
+it('should update a published release without publishing it again', function () {
+    fakeGitHubRelease('3.6.2', body: '## Updated');
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $publishedAt = now()->subDay()->startOfSecond();
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => $publishedAt]);
+    $release->milestones()->attach(30_000_800);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload([
+            'title' => 'Renamed release',
+            'milestone_heights' => [30_000_800],
+        ]))
+        ->assertRedirect(route('admin.releases'))
+        ->assertSessionHasNoErrors();
+
+    expect($release->refresh())
+        ->title->toBe('Renamed release')
+        ->changelog->toBe('## Updated')
+        ->published_at->toEqual($publishedAt)
+        ->and($release->milestones()->pluck('height')->all())->toBe([30_000_800]);
+});
+
+it('should keep a milestone the chain has passed when updating a published release', function () {
+    fakeGitHubRelease('3.6.2');
+    Milestone::factory()->create(['height' => 29_000_000]);
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+    $release->milestones()->attach(29_000_000);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(['milestone_heights' => [29_000_000]]))
+        ->assertSessionHasNoErrors();
+
+    expect($release->milestones()->pluck('height')->all())->toBe([29_000_000]);
+});
+
+it('should not update a draft as a published release', function () {
+    fakeGitHubRelease('3.6.2');
+    $release = Release::factory()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload())
+        ->assertConflict();
+
+    expect($release->refresh()->published_at)->toBeNull();
+});
+
+it('should forbid users without admin access from updating releases', function () {
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'title' => 'Original']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(['title' => 'Changed']))
+        ->assertForbidden();
+
+    expect($release->refresh()->title)->toBe('Original');
+});
+
 it('should list drafts first, then the most recently published releases', function () {
     $older = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
     $newer = Release::factory()->published()->create(['published_at' => now()->subDay()]);
@@ -302,6 +358,14 @@ it('should describe a release by its earliest milestone and its confirmations', 
             'type' => 'network_upgrade',
             'status' => 'published',
             'summary' => 'Upgrade before the milestone.',
+            'github_url' => $release->github_url,
+            'notes' => $release->notes,
+            'notify_delegates' => true,
+            'milestone_heights' => [30_000_800, 30_002_000],
+            'milestones' => [
+                ['height' => 30_000_800, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String()],
+                ['height' => 30_002_000, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_016_000)->toIso8601String()],
+            ],
             'published_at' => $release->published_at?->toIso8601String(),
             'activation_height' => 30_000_800,
             'activates_at' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),

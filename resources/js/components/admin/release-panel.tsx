@@ -1,5 +1,5 @@
 import { useForm, useHttp } from '@inertiajs/react';
-import type { ComponentProps, ReactNode, SubmitEvent } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import FileTextCheckIcon from '@/../images/icons/file-text-check.svg?react';
@@ -7,6 +7,8 @@ import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { ReleaseMilestoneField } from '@/components/admin/release-milestone-field';
 import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
 import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
+import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
+import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { AuthInput } from '@/components/auth/auth-input';
 import { FieldHint } from '@/components/auth/field-hint';
 import InputError from '@/components/input-error';
@@ -18,24 +20,29 @@ import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { useGitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
+import { formatCalendarDate } from '@/lib/dates';
 import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
-import type { MilestoneActivation, ReleasePreview, ReleaseType } from '@/types';
-import { preview, store } from '@/routes/admin/releases';
-import { store as storeDraft } from '@/routes/admin/releases/drafts';
+import type {
+    AdminRelease,
+    MilestoneActivation,
+    ReleasePreview,
+    ReleaseType,
+} from '@/types';
+import { preview, publish, store, update } from '@/routes/admin/releases';
+import {
+    store as storeDraft,
+    update as updateDraft,
+} from '@/routes/admin/releases/drafts';
 import type { RouteDefinition } from '@/wayfinder';
 
-type CreateReleasePanelProperties = {
+type ReleasePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onSaved: () => void;
+    onSaved?: () => void;
     verifiedDelegateCount: number;
     availableMilestones: MilestoneActivation[];
-};
-
-type PreviewedRelease = {
-    release: ComponentProps<typeof ReleasePreviewDialog>['release'];
-    content: ReleasePreview;
+    release?: AdminRelease;
 };
 
 type ReleaseFormData = {
@@ -61,6 +68,19 @@ type ReleaseTypeOptionProperties = {
     onSelect: (value: ReleaseType) => void;
 };
 
+type ReleaseStatusCardProperties = {
+    release: AdminRelease;
+    verifiedDelegateCount: number;
+};
+
+type ReleaseNotifyOptionProperties = {
+    id: string;
+    title: string;
+    description: string;
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+};
+
 type ReleaseFieldHintProperties = {
     children: ReactNode;
 };
@@ -69,8 +89,8 @@ type ReleaseUrlStatusProperties = {
     check: GitHubReleaseCheck;
 };
 
-const genericPublishError =
-    'Something went wrong while publishing this release. Please try again.';
+const genericSaveError =
+    'Something went wrong while saving this release. Please try again.';
 
 const previewFailureMessage =
     'The preview could not be loaded. Please try again.';
@@ -159,38 +179,119 @@ function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
     );
 }
 
-export function CreateReleasePanel({
+function ReleaseStatusCard({
+    release,
+    verifiedDelegateCount,
+}: ReleaseStatusCardProperties) {
+    const isPublished = release.published_at !== null;
+
+    return (
+        <div
+            className={cn(
+                'flex items-start justify-between gap-4 rounded-lg border bg-linear-to-l from-white from-35% to-97% px-4 py-3 sm:rounded-xl',
+                isPublished
+                    ? 'border-green-200 to-green-100'
+                    : 'border-gray-300 to-gray-200',
+            )}
+        >
+            <div className="flex flex-col gap-0.5">
+                <p className="text-sm leading-5 font-medium text-gray-900">
+                    Status:{' '}
+                    {release.published_at === null
+                        ? 'Draft'
+                        : `Published ${formatCalendarDate(release.published_at)}`}
+                </p>
+                <p className="text-xs leading-4 text-gray-700">
+                    {!isPublished
+                        ? 'Not visible to delegates. No notifications have been sent.'
+                        : release.notify_delegates
+                          ? `Email sent to ${verifiedDelegateCount === 1 ? '1 verified delegate' : `${verifiedDelegateCount} verified delegates`}`
+                          : 'No email was sent to delegates.'}
+                </p>
+            </div>
+            <ReleaseStatusBadge status={release.status} />
+        </div>
+    );
+}
+
+function ReleaseNotifyOption({
+    id,
+    title,
+    description,
+    checked,
+    onCheckedChange,
+}: ReleaseNotifyOptionProperties) {
+    return (
+        <label
+            htmlFor={id}
+            className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl"
+        >
+            <span className="flex flex-col gap-0.5">
+                <span className="text-sm leading-5 font-medium text-gray-900">
+                    {title}
+                </span>
+                <span className="text-xs leading-4 text-gray-700">
+                    {description}
+                </span>
+            </span>
+            <Checkbox
+                id={id}
+                checked={checked}
+                onCheckedChange={(state) => onCheckedChange(state === true)}
+            />
+        </label>
+    );
+}
+
+export function ReleasePanel({
     open,
     onOpenChange,
     onSaved,
     verifiedDelegateCount,
     availableMilestones,
-}: CreateReleasePanelProperties) {
+    release,
+}: ReleasePanelProperties) {
     const fieldId = useId();
+    const isPublished = release?.status === 'published';
     const form = useForm<ReleaseFormData>({
-        github_url: '',
-        version: '',
-        title: '',
-        type: 'regular',
-        milestone_heights: availableMilestones
-            .slice(0, 1)
-            .map((milestone) => milestone.height),
-        notes: '',
-        notify_delegates: true,
+        github_url: release?.github_url ?? '',
+        version: release?.version ?? '',
+        title: release?.title ?? '',
+        type: release?.type ?? 'regular',
+        milestone_heights:
+            release?.milestone_heights ??
+            availableMilestones
+                .slice(0, 1)
+                .map((milestone) => milestone.height),
+        notes: release?.notes ?? '',
+        notify_delegates: release?.notify_delegates ?? true,
     });
 
     // A reload returns no milestones while the network is unreachable, so
     // keep the last loaded ones to leave the selection visible.
-    const [milestones, setMilestones] = useState(availableMilestones);
+    const [loadedMilestones, setLoadedMilestones] =
+        useState(availableMilestones);
     const [publishError, setPublishError] = useState<string>();
+    const [isNotifyingChanges, setIsNotifyingChanges] = useState(false);
     const previewRequest = useHttp<Record<string, never>, ReleasePreview>();
     const [previewedRelease, setPreviewedRelease] =
         useState<PreviewedRelease>();
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-    if (availableMilestones.length > 0 && availableMilestones !== milestones) {
-        setMilestones(availableMilestones);
+    if (
+        availableMilestones.length > 0 &&
+        availableMilestones !== loadedMilestones
+    ) {
+        setLoadedMilestones(availableMilestones);
     }
+
+    const milestones = [
+        ...(release?.milestones ?? []),
+        ...loadedMilestones.filter(
+            (milestone) =>
+                !release?.milestone_heights.includes(milestone.height),
+        ),
+    ].toSorted((first, second) => first.height - second.height);
 
     const releaseCheck = useGitHubReleaseCheck(form.data.github_url);
     const releaseUrlError =
@@ -260,14 +361,14 @@ export function CreateReleasePanel({
                     return;
                 }
 
-                setPreviewedRelease({ release, content: result });
+                setPreviewedRelease({ release, preview: result });
                 setIsPreviewOpen(true);
             })
             .catch(() => toast.error(failureMessage));
     }
 
     function submitRelease(
-        route: RouteDefinition<'post'>,
+        route: RouteDefinition<'post'> | RouteDefinition<'put'>,
         successMessage: string,
     ): void {
         form.submit(route, {
@@ -276,17 +377,17 @@ export function CreateReleasePanel({
             onError: (submitErrors) =>
                 setPublishError(Object.values(submitErrors)[0]),
             onHttpException: () => {
-                setPublishError(genericPublishError);
+                setPublishError(genericSaveError);
 
                 return false;
             },
             onNetworkError: () => {
-                setPublishError(genericPublishError);
+                setPublishError(genericSaveError);
 
                 return false;
             },
             onSuccess: () => {
-                onSaved();
+                onSaved?.();
                 onOpenChange(false);
                 toast.success(successMessage);
             },
@@ -295,11 +396,21 @@ export function CreateReleasePanel({
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>): void {
         event.preventDefault();
-        submitRelease(store(), 'Release published');
+
+        if (release === undefined) {
+            submitRelease(store(), 'Release published');
+        } else if (isPublished) {
+            submitRelease(update(release.id), 'Release updated');
+        } else {
+            submitRelease(publish(release.id), 'Release published');
+        }
     }
 
     function handleSaveDraft(): void {
-        submitRelease(storeDraft(), 'Draft saved');
+        submitRelease(
+            release === undefined ? storeDraft() : updateDraft(release.id),
+            'Draft saved',
+        );
     }
 
     return (
@@ -307,10 +418,17 @@ export function CreateReleasePanel({
             <SidePanel
                 open={open}
                 onOpenChange={onOpenChange}
-                title="Create release"
-                description="Add release details, choose the release type, and configure notifications."
+                title={isPublished ? 'Edit release' : 'Create release'}
+                description={
+                    isPublished
+                        ? 'Changes will be visible to delegates immediately after saving.'
+                        : 'Add release details, choose the release type, and configure notifications.'
+                }
                 onSubmit={handleSubmit}
-                footerClassName="grid h-auto grid-cols-3 sm:flex sm:h-17"
+                footerClassName={cn(
+                    'grid h-auto sm:flex sm:h-17',
+                    isPublished ? 'grid-cols-2' : 'grid-cols-3',
+                )}
                 footer={
                     <>
                         <Button
@@ -332,27 +450,36 @@ export function CreateReleasePanel({
                                     Cancel
                                 </Button>
                             </SheetClose>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                disabled={!canSaveDraft}
-                                onClick={handleSaveDraft}
-                                aria-label="Save as draft"
-                                className="max-sm:order-2"
-                            >
-                                <span className="sm:hidden">Draft</span>
-                                <span className="max-sm:hidden">
-                                    Save as draft
-                                </span>
-                            </Button>
+                            {!isPublished && (
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    disabled={!canSaveDraft}
+                                    onClick={handleSaveDraft}
+                                    aria-label="Save as draft"
+                                    className="max-sm:order-2"
+                                >
+                                    <span className="sm:hidden">Draft</span>
+                                    <span className="max-sm:hidden">
+                                        Save as draft
+                                    </span>
+                                </Button>
+                            )}
                             <Button
                                 type="submit"
                                 disabled={!canPublish}
-                                className="max-sm:order-4 max-sm:col-span-3"
+                                className={cn(
+                                    'max-sm:order-4',
+                                    isPublished
+                                        ? 'max-sm:col-span-2'
+                                        : 'max-sm:col-span-3',
+                                )}
                             >
-                                {form.data.notify_delegates
-                                    ? 'Publish & send'
-                                    : 'Publish'}
+                                {isPublished
+                                    ? 'Save changes'
+                                    : form.data.notify_delegates
+                                      ? 'Publish & send'
+                                      : 'Publish'}
                             </Button>
                         </div>
                     </>
@@ -360,6 +487,12 @@ export function CreateReleasePanel({
             >
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-3 px-6">
+                        {release !== undefined && (
+                            <ReleaseStatusCard
+                                release={release}
+                                verifiedDelegateCount={verifiedDelegateCount}
+                            />
+                        )}
                         <ReleaseField
                             label="GitHub release URL"
                             htmlFor={`${fieldId}-github-url`}
@@ -482,35 +615,37 @@ export function CreateReleasePanel({
                                 error={milestoneError}
                             />
                         )}
-                        <label
-                            htmlFor={`${fieldId}-notify`}
-                            className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl"
-                        >
-                            <span className="flex flex-col gap-0.5">
-                                <span className="text-sm leading-5 font-medium text-gray-900">
-                                    Email verified delegates when published
-                                </span>
-                                <span className="text-xs leading-4 text-gray-700">
-                                    {verifiedDelegateCount === 1
-                                        ? '1 verified delegate will receive this release.'
-                                        : `${verifiedDelegateCount} verified delegates will receive this release.`}
-                                </span>
-                            </span>
-                            <Checkbox
+                        {isPublished ? (
+                            <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
+                                title="Notify delegates about these changes"
+                                description="Send an email to verified delegates after saving."
+                                checked={isNotifyingChanges}
+                                onCheckedChange={setIsNotifyingChanges}
+                            />
+                        ) : (
+                            <ReleaseNotifyOption
+                                id={`${fieldId}-notify`}
+                                title="Email verified delegates when published"
+                                description={
+                                    verifiedDelegateCount === 1
+                                        ? '1 verified delegate will receive this release.'
+                                        : `${verifiedDelegateCount} verified delegates will receive this release.`
+                                }
                                 checked={form.data.notify_delegates}
                                 onCheckedChange={(checked) =>
-                                    form.setData(
-                                        'notify_delegates',
-                                        checked === true,
-                                    )
+                                    form.setData('notify_delegates', checked)
                                 }
                             />
-                        </label>
+                        )}
                         {publishError !== undefined && (
                             <Notification
                                 variant="error"
-                                title="Failed to publish release"
+                                title={
+                                    isPublished
+                                        ? 'Failed to save release'
+                                        : 'Failed to publish release'
+                                }
                                 onDismiss={() => setPublishError(undefined)}
                                 className="rounded-lg"
                             >
@@ -525,7 +660,7 @@ export function CreateReleasePanel({
                     open={isPreviewOpen}
                     onOpenChange={setIsPreviewOpen}
                     release={previewedRelease.release}
-                    preview={previewedRelease.content}
+                    preview={previewedRelease.preview}
                 />
             )}
         </>
