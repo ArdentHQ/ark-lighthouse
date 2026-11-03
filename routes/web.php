@@ -15,6 +15,7 @@ use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DelegateController;
 use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ReleaseUpgradeController;
 use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,8 @@ Route::controller(DelegateClaimController::class)
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::post('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'store'])->name('releases.upgrades.store');
+    Route::delete('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'destroy'])->name('releases.upgrades.destroy');
 });
 
 Route::get('delegates', DelegateController::class)
