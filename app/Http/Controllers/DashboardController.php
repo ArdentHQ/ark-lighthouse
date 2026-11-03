@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\DashboardMilestones;
 use App\Data\DashboardNews;
 use App\Data\PendingUpgrade;
 use App\Enums\UserPermission;
@@ -40,6 +41,7 @@ class DashboardController extends Controller
                 ->orderBy('username')
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
+            'milestones' => DashboardMilestones::toArray(),
             'news' => DashboardNews::toArray($request),
         ]);
     }
