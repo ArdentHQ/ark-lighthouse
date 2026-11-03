@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useHttp } from '@inertiajs/react';
+import { useRef, useState } from 'react';
 import type { ComponentType, SVGProps } from 'react';
+import { toast } from 'sonner';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EditIcon from '@/../images/icons/edit.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
 import ViewIcon from '@/../images/icons/view.svg?react';
+import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
+import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
 import { UnpublishReleaseDialog } from '@/components/admin/unpublish-release-dialog';
 import {
     DropdownMenu,
@@ -14,24 +18,32 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { AdminRelease } from '@/types';
+import { delegateView } from '@/routes/admin/releases';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;
+    onEdit: () => void;
 };
 
 type ReleaseActionsMenuItemProperties = {
     icon: ComponentType<SVGProps<SVGSVGElement>>;
     label: string;
+    disabled?: boolean;
     onSelect?: () => void;
 };
+
+const delegateViewFailureMessage =
+    'The delegate view could not be loaded. Please try again.';
 
 function ReleaseActionsMenuItem({
     icon: Icon,
     label,
+    disabled,
     onSelect,
 }: ReleaseActionsMenuItemProperties) {
     return (
         <DropdownMenuItem
+            disabled={disabled}
             onSelect={onSelect}
             className="mx-1 my-0.5 w-41 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700"
         >
@@ -43,14 +55,48 @@ function ReleaseActionsMenuItem({
     );
 }
 
-export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
+export function ReleaseActionsMenu({
+    release,
+    onEdit,
+}: ReleaseActionsMenuProperties) {
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
+    const delegateViewRequest = useHttp<
+        Record<string, never>,
+        PreviewedRelease
+    >();
+    const [delegateViewData, setDelegateViewData] =
+        useState<PreviewedRelease>();
+    const [isDelegateViewOpen, setIsDelegateViewOpen] = useState(false);
     const isDraft = release.status === 'draft';
+
+    function handleViewAsDelegate(): void {
+        if (delegateViewRequest.processing) {
+            return;
+        }
+
+        delegateViewRequest
+            .submit(delegateView(release.id))
+            .then((result: PreviewedRelease | undefined) => {
+                if (result === undefined) {
+                    toast.error(delegateViewFailureMessage);
+
+                    return;
+                }
+
+                setDelegateViewData(result);
+                setIsDelegateViewOpen(true);
+            })
+            .catch(() => toast.error(delegateViewFailureMessage));
+    }
 
     return (
         <>
             <DropdownMenu modal={false}>
-                <DropdownMenuTrigger className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                <DropdownMenuTrigger
+                    ref={triggerRef}
+                    className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                >
                     <OptionsIcon aria-hidden="true" />
                     <span className="sr-only">
                         Actions for release {release.version}
@@ -64,11 +110,14 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                         <ReleaseActionsMenuItem
                             icon={ViewIcon}
                             label="View as delegate"
+                            disabled={delegateViewRequest.processing}
+                            onSelect={handleViewAsDelegate}
                         />
                     )}
                     <ReleaseActionsMenuItem
                         icon={EditIcon}
                         label="Edit release"
+                        onSelect={onEdit}
                     />
                     {!isDraft && (
                         <ReleaseActionsMenuItem
@@ -86,6 +135,18 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                 open={isUnpublishOpen}
                 onOpenChange={setIsUnpublishOpen}
             />
+            {delegateViewData !== undefined && (
+                <ReleasePreviewDialog
+                    open={isDelegateViewOpen}
+                    onOpenChange={setIsDelegateViewOpen}
+                    release={delegateViewData.release}
+                    preview={delegateViewData.preview}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        triggerRef.current?.focus();
+                    }}
+                />
+            )}
         </>
     );
 }
