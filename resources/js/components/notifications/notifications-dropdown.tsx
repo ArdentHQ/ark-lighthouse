@@ -60,9 +60,10 @@ export function NotificationsDropdown() {
                 align="end"
                 alignOffset={-16}
                 sideOffset={22}
-                className="flex w-[calc(100vw-2rem)] max-w-91.5 flex-col gap-3 rounded-xl border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)]"
+                collisionPadding={7}
+                className="flex w-[calc(100vw-0.875rem)] flex-col gap-3 rounded-lg border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)] sm:w-91.5 sm:rounded-xl"
             >
-                <div className="flex items-end justify-between px-4">
+                <div className="flex items-end justify-between px-2 sm:px-4">
                     <p className="text-base leading-6 font-semibold text-gray-900">
                         Notifications
                     </p>
@@ -111,12 +112,12 @@ function NotificationsDropdownBody({
             <ul
                 aria-busy="true"
                 aria-label="Loading notifications"
-                className="overflow-hidden rounded-lg border border-gray-300"
+                className="overflow-hidden rounded border border-gray-300 sm:rounded-lg"
             >
                 {Array.from({ length: LATEST_COUNT }, (_, index) => (
                     <li
                         key={index}
-                        className="flex gap-3 px-4 py-3 not-last:border-b not-last:border-gray-300"
+                        className="flex gap-3 p-3 not-last:border-b not-last:border-gray-300 sm:px-4"
                     >
                         <Skeleton className="size-7 rounded-lg bg-gray-200" />
                         <div className="flex flex-1 flex-col gap-1.5 py-0.5">
@@ -138,7 +139,7 @@ function NotificationsDropdownBody({
     }
 
     return (
-        <ul className="overflow-hidden rounded-lg border border-gray-300">
+        <ul className="overflow-hidden rounded border border-gray-300 sm:rounded-lg">
             {state.notifications.map((notification) => (
                 <NotificationItem
                     key={notification.id}
