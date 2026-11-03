@@ -1,11 +1,11 @@
 import type { ComponentType, SVGProps } from 'react';
 import BoxIcon from '@/../images/icons/box.svg?react';
-import CheckIcon from '@/../images/icons/check.svg?react';
+import CheckIcon from '@/../images/icons/check-large.svg?react';
 import FlagCheckIcon from '@/../images/icons/flag-check.svg?react';
 import MilestoneFlagIcon from '@/../images/icons/milestone-flag.svg?react';
 import UserLogoutIcon from '@/../images/icons/user-logout.svg?react';
-import WarningIcon from '@/../images/icons/warning.svg?react';
-import WrenchIcon from '@/../images/icons/wrench.svg?react';
+import WarningIcon from '@/../images/icons/warning-large.svg?react';
+import WrenchIcon from '@/../images/icons/wrench-large.svg?react';
 import { cn } from '@/lib/utils';
 import type { NotificationKind } from '@/types';
 
