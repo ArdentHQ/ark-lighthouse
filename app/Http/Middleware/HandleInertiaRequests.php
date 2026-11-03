@@ -55,7 +55,6 @@ class HandleInertiaRequests extends Middleware
                 ->unique()
                 ->values()
                 ->all(),
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 }

@@ -20,7 +20,7 @@ import {
     releases as adminReleases,
 } from '@/routes/admin';
 import { index as delegatesIndex } from '@/routes/delegates';
-import { edit as editProfile } from '@/routes/profile';
+import { edit as editSettings } from '@/routes/settings';
 
 type NavigationItem = {
     title: string;
@@ -39,7 +39,7 @@ const guestNavigationItems: NavigationItem[] = [
 const userNavigationItems: NavigationItem[] = [
     { title: 'Dashboard', href: dashboard() },
     { title: 'Delegates', href: delegatesIndex() },
-    { title: 'Settings', href: editProfile() },
+    { title: 'Settings', href: editSettings() },
 ];
 
 const adminNavigationItems: NavigationItem[] = [
