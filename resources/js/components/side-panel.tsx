@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
 import CloseIcon from '@/../images/icons/close.svg?react';
 import {
@@ -67,20 +68,14 @@ export function SidePanel({
                 </SheetClose>
             </header>
             {progress}
-            {toolbar}
-            <div
-                className={cn(
-                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pt-3 pb-6',
-                    bodyClassName,
-                )}
-            >
+            <SidePanelBody toolbar={toolbar} className={bodyClassName}>
                 {description !== undefined && (
                     <SheetDescription className="px-6 text-sm leading-5 text-gray-700">
                         {description}
                     </SheetDescription>
                 )}
                 {children}
-            </div>
+            </SidePanelBody>
             {footer !== undefined && (
                 <footer
                     className={cn(
@@ -120,5 +115,51 @@ export function SidePanel({
                 )}
             </SheetContent>
         </Sheet>
+    );
+}
+
+type SidePanelBodyProperties = {
+    toolbar?: ReactNode;
+    className?: string;
+    children: ReactNode;
+};
+
+/**
+ * The scrollable body, with the toolbar above it divided off once the body
+ * scrolls under it. Lives inside the sheet so the scroll state resets every
+ * time the panel opens.
+ */
+function SidePanelBody({
+    toolbar,
+    className,
+    children,
+}: SidePanelBodyProperties) {
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    return (
+        <>
+            {toolbar !== undefined && (
+                <div className="relative shrink-0">
+                    {toolbar}
+                    {isScrolled && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-x-3.5 bottom-0 h-px bg-gray-300"
+                        />
+                    )}
+                </div>
+            )}
+            <div
+                onScroll={(event) =>
+                    setIsScrolled(event.currentTarget.scrollTop > 0)
+                }
+                className={cn(
+                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pt-3 pb-6',
+                    className,
+                )}
+            >
+                {children}
+            </div>
+        </>
     );
 }
