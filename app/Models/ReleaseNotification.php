@@ -15,9 +15,8 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 
 /**
- * An email to an account about a release, recorded once for each delegate
- * it covered. Kept as history: every send adds rows, including re-sends of
- * an updated release.
+ * One row for each delegate an email covered. Kept as history: every send
+ * adds rows, including re-sends of an updated release.
  *
  * @property int $id
  * @property int $user_id
@@ -57,9 +56,6 @@ class ReleaseNotification extends Model
     }
 
     /**
-     * Emails whose recipient still owns the delegate, so a delegate isn't
-     * counted as contacted through an account that no longer manages it.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
