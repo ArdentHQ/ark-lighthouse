@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000));
@@ -115,6 +116,21 @@ it('should publish a release', function () {
         ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });
+
+it('should email delegates about a published release when asked', function (bool $notify, int $expected) {
+    Mail::fake();
+    fakeGitHubRelease('3.6.2');
+    Delegate::factory()->claimed()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['notify_delegates' => $notify]))
+        ->assertSessionHasNoErrors();
+
+    Mail::assertQueuedCount($expected);
+})->with([
+    'notify' => [true, 1],
+    'do not notify' => [false, 0],
+]);
 
 it('should forbid users without admin access from publishing releases', function () {
     $this->actingAs(User::factory()->create())

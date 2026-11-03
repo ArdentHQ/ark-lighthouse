@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\ReleaseType;
+use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000));
 
@@ -39,6 +41,22 @@ it('should publish a draft with the submitted details', function () {
         ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });
+
+it('should email delegates about a published draft when asked', function (bool $notify, int $expected) {
+    Mail::fake();
+    fakeGitHubRelease('3.7.0');
+    Delegate::factory()->claimed()->create();
+    $release = Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.publish', $release), publishPayload(['notify_delegates' => $notify]))
+        ->assertSessionHasNoErrors();
+
+    Mail::assertQueuedCount($expected);
+})->with([
+    'notify' => [true, 1],
+    'do not notify' => [false, 0],
+]);
 
 it('should keep the milestones linked to the draft available when publishing it', function () {
     fakeGitHubRelease('3.7.0');
@@ -87,6 +105,8 @@ it('should not publish a release twice', function () {
 });
 
 it('should not publish a release that another request published first', function () {
+    Mail::fake();
+    Delegate::factory()->claimed()->create();
     $release = Release::factory()->create(['version' => '3.7.0', 'title' => 'Original']);
     $publishedAt = now()->subMinute()->startOfSecond();
     Http::fake([
@@ -104,6 +124,8 @@ it('should not publish a release that another request published first', function
     expect($release->refresh())
         ->published_at->toEqual($publishedAt)
         ->title->toBe('Original');
+
+    Mail::assertNothingQueued();
 });
 
 it('should forbid users without admin access from publishing drafts', function () {

@@ -19,6 +19,27 @@ readonly class MilestoneActivation
     }
 
     /**
+     * The activation of the lowest of the given heights, or null when there are
+     * none or the block rate is unavailable.
+     *
+     * @param  list<int>  $heights
+     */
+    public static function nearest(array $heights): ?self
+    {
+        if ($heights === []) {
+            return null;
+        }
+
+        $blockRate = BlockRate::current();
+
+        if ($blockRate === null) {
+            return null;
+        }
+
+        return self::estimate(min($heights), $blockRate);
+    }
+
+    /**
      * @return array{height: int, activatesAt: string}
      */
     public function toArray(): array

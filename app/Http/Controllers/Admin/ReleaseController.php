@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Releases\NotifyDelegatesOfRelease;
 use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
 use App\Data\ReleaseStats;
@@ -51,9 +52,9 @@ class ReleaseController extends Controller
         ]);
     }
 
-    public function store(StoreReleaseRequest $request): RedirectResponse
+    public function store(StoreReleaseRequest $request, NotifyDelegatesOfRelease $notifyDelegates): RedirectResponse
     {
-        DB::transaction(function () use ($request): void {
+        $release = DB::transaction(function () use ($request): Release {
             $release = Release::create([
                 ...$request->safe()->except('milestone_heights'),
                 'changelog' => $request->gitHubRelease()->changelog,
@@ -61,7 +62,13 @@ class ReleaseController extends Controller
             ]);
 
             $release->milestones()->attach($request->validated('milestone_heights'));
+
+            return $release;
         });
+
+        if ($release->notify_delegates) {
+            $notifyDelegates->handle($release);
+        }
 
         return to_route('admin.releases');
     }

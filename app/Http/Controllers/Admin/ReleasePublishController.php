@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Releases\NotifyDelegatesOfRelease;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PublishReleaseRequest;
 use App\Models\Release;
@@ -12,9 +13,9 @@ use Illuminate\Support\Facades\DB;
 
 class ReleasePublishController extends Controller
 {
-    public function __invoke(PublishReleaseRequest $request, Release $release): RedirectResponse
+    public function __invoke(PublishReleaseRequest $request, Release $release, NotifyDelegatesOfRelease $notifyDelegates): RedirectResponse
     {
-        DB::transaction(function () use ($request, $release): void {
+        $isPublished = DB::transaction(function () use ($request, $release): bool {
             $published = Release::query()
                 ->whereKey($release->id)
                 ->whereNull('published_at')
@@ -24,10 +25,18 @@ class ReleasePublishController extends Controller
                     'published_at' => now(),
                 ]);
 
-            if ($published > 0) {
-                $release->milestones()->sync($request->validated('milestone_heights'));
+            if ($published === 0) {
+                return false;
             }
+
+            $release->milestones()->sync($request->validated('milestone_heights'));
+
+            return true;
         });
+
+        if ($isPublished && $release->refresh()->notify_delegates) {
+            $notifyDelegates->handle($release);
+        }
 
         return to_route('admin.releases');
     }
