@@ -111,7 +111,7 @@ function NotificationsToolbar({
     onFilterChange,
 }: NotificationsToolbarProperties) {
     return (
-        <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex shrink-0 flex-col items-center gap-2 px-6 pt-4 pb-2 sm:flex-row sm:justify-between">
             <div
                 role="tablist"
                 aria-label="Filter notifications"
@@ -131,7 +131,16 @@ function NotificationsToolbar({
                                 : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900',
                         )}
                     >
-                        {FILTER_LABELS[option]} {formatNumber(counts[option])}
+                        {FILTER_LABELS[option]}
+                        <span
+                            className={
+                                option === filter
+                                    ? 'text-gray-900'
+                                    : 'text-gray-500'
+                            }
+                        >
+                            {formatNumber(counts[option])}
+                        </span>
                     </button>
                 ))}
             </div>
@@ -144,7 +153,7 @@ function NotificationsToolbar({
             >
                 <SelectTrigger
                     aria-label="Filter notifications"
-                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:w-50 md:hidden [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
                 >
                     <SelectValue />
                 </SelectTrigger>
