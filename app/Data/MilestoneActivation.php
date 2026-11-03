@@ -19,9 +19,6 @@ readonly class MilestoneActivation
     }
 
     /**
-     * The activation of the lowest of the given heights, or null when there are
-     * none or the block rate is unavailable.
-     *
      * @param  list<int>  $heights
      */
     public static function nearest(array $heights): ?self

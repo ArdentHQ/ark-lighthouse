@@ -17,11 +17,6 @@ use Illuminate\Support\Facades\Mail;
 
 class NotifyDelegatesOfRelease
 {
-    /**
-     * Email every verified user managing an unresigned delegate. Network
-     * upgrades are mandatory, so only regular releases respect the user's
-     * preference.
-     */
     public function handle(Release $release): void
     {
         $activation = MilestoneActivation::nearest(array_values($release->milestones->map(fn (Milestone $milestone): int => $milestone->height)->all()));
