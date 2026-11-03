@@ -6,6 +6,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Data\GitHubRelease;
 use App\Enums\ReleaseType;
+use App\Models\Release;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -40,6 +41,17 @@ class PreviewReleaseRequest extends FormRequest
     public function after(): array
     {
         return [$this->validateGitHubRelease(...)];
+    }
+
+    /**
+     * The release being edited, whose own version and milestones don't count
+     * as taken.
+     */
+    protected function editedRelease(): ?Release
+    {
+        $release = $this->route('release');
+
+        return $release instanceof Release ? $release : null;
     }
 
     public function gitHubRelease(): GitHubRelease

@@ -22,6 +22,7 @@ import { delegateView } from '@/routes/admin/releases';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;
+    onEdit: () => void;
 };
 
 type ReleaseActionsMenuItemProperties = {
@@ -54,7 +55,10 @@ function ReleaseActionsMenuItem({
     );
 }
 
-export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
+export function ReleaseActionsMenu({
+    release,
+    onEdit,
+}: ReleaseActionsMenuProperties) {
     const triggerRef = useRef<HTMLButtonElement>(null);
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
     const delegateViewRequest = useHttp<
@@ -113,6 +117,7 @@ export function ReleaseActionsMenu({ release }: ReleaseActionsMenuProperties) {
                     <ReleaseActionsMenuItem
                         icon={EditIcon}
                         label="Edit release"
+                        onSelect={onEdit}
                     />
                     {!isDraft && (
                         <ReleaseActionsMenuItem
