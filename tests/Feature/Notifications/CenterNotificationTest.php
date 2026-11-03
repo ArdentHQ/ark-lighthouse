@@ -80,3 +80,24 @@ it('shares no unread notifications with admins', function () {
         ->get(route('admin.overview'))
         ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 0));
 });
+
+it('titles each kind of notification', function (NotificationKind $kind, string $title) {
+    $user = User::factory()->create();
+    $user->notify(new CenterNotification($kind, 'message'));
+
+    $this->actingAs($user)
+        ->getJson(route('notifications.index'))
+        ->assertJsonPath('notifications.0.title', $title);
+})->with([
+    [NotificationKind::NetworkUpgrade, 'Network upgrade'],
+    [NotificationKind::RegularRelease, 'Regular release'],
+    [NotificationKind::MilestoneScheduled, 'Milestone scheduled'],
+    [NotificationKind::MilestoneTimeUpdated, 'Milestone time updated'],
+    [NotificationKind::MilestoneIn24Hours, 'Milestone in 24 hours'],
+    [NotificationKind::MilestoneActivated, 'Milestone activated'],
+    [NotificationKind::UpgradeThresholdReached, 'Upgrade threshold reached'],
+    [NotificationKind::MissedBlock, 'Missed block'],
+    [NotificationKind::MissedBlocks, 'Missed blocks'],
+    [NotificationKind::ForgingResumed, 'Forging resumed'],
+    [NotificationKind::DelegateLeftActiveSet, 'Delegate left active set'],
+]);
