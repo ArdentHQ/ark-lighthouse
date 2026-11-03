@@ -3,6 +3,7 @@ import { QuickFilters } from '@/components/quick-filters';
 import { SearchInput } from '@/components/search-input';
 import { StatusTabs } from '@/components/status-tabs';
 import type { ListSearchState } from '@/hooks/use-list-search';
+import { cn } from '@/lib/utils';
 import type {
     DelegateFilter,
     DelegateStatus,
@@ -18,9 +19,11 @@ type DelegatesFilterPanelProperties = {
     searchState: ListSearchState;
     status: DelegateStatus | null;
     statusCounts: DelegateStatusCounts;
-    filterOptions: DelegateFilter[];
-    filterLabels: Record<DelegateFilter, string>;
-    filters: DelegateFilter[];
+    quickFilters?: {
+        options: DelegateFilter[];
+        labels: Record<DelegateFilter, string>;
+        selected: DelegateFilter[];
+    };
     route: ListRoute;
     query: ListQuery;
 };
@@ -39,9 +42,7 @@ export function DelegatesFilterPanel({
     searchState,
     status,
     statusCounts,
-    filterOptions,
-    filterLabels,
-    filters,
+    quickFilters,
     route,
     query,
 }: DelegatesFilterPanelProperties) {
@@ -76,16 +77,21 @@ export function DelegatesFilterPanel({
                 }
             />
             <div className="flex flex-col gap-3 px-4 pt-3 pb-4 sm:flex-row sm:items-center sm:gap-8 md:flex-col md:items-stretch md:gap-3 md:px-6 md:pt-3 md:pb-3 xl:flex-row xl:items-center xl:justify-between">
-                <QuickFilters
-                    options={filterOptions}
-                    labels={filterLabels}
-                    selected={filters}
-                    onChange={handleFiltersChange}
-                />
+                {quickFilters && (
+                    <QuickFilters
+                        options={quickFilters.options}
+                        labels={quickFilters.labels}
+                        selected={quickFilters.selected}
+                        onChange={handleFiltersChange}
+                    />
+                )}
                 <form
                     role="search"
                     onSubmit={searchState.handleSubmit}
-                    className="min-w-0 flex-1 xl:max-w-120"
+                    className={cn(
+                        'min-w-0 flex-1',
+                        quickFilters && 'xl:max-w-120',
+                    )}
                 >
                     <SearchInput
                         id={searchId}

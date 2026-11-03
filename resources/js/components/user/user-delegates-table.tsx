@@ -13,7 +13,6 @@ import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
 import type {
     DelegateClaim,
-    DelegateFilter,
     DelegateStatus,
     DelegateStatusCounts,
     ListQuery,
@@ -30,16 +29,7 @@ type UserDelegatesTableProperties = {
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;
-    filters: DelegateFilter[];
     claim: DelegateClaim | null;
-};
-
-const filterOptions: DelegateFilter[] = ['standby', 'unclaimed'];
-
-const filterLabels: Record<DelegateFilter, string> = {
-    standby: 'Not forging',
-    not_confirmed: 'Not confirmed',
-    unclaimed: 'Unclaimed',
 };
 
 export function UserDelegatesTable({
@@ -49,7 +39,6 @@ export function UserDelegatesTable({
     direction,
     search,
     status,
-    filters,
     claim,
 }: UserDelegatesTableProperties) {
     const query: ListQuery = {
@@ -57,7 +46,6 @@ export function UserDelegatesTable({
         direction,
         search: search || undefined,
         status: status ?? undefined,
-        filters: filters.length > 0 ? filters : undefined,
     };
 
     const searchState = useListSearch({
@@ -69,9 +57,9 @@ export function UserDelegatesTable({
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
     const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
-    const hasFilters = status !== null || filters.length > 0;
+    const hasFilters = status !== null;
     const clearFiltersHref = delegatesIndex.url({
-        query: { ...query, status: undefined, filters: undefined },
+        query: { ...query, status: undefined },
     });
 
     const handleClaim = (delegate: UserDelegate) => {
@@ -113,9 +101,6 @@ export function UserDelegatesTable({
                 searchState={searchState}
                 status={status}
                 statusCounts={statusCounts}
-                filterOptions={filterOptions}
-                filterLabels={filterLabels}
-                filters={filters}
                 route={delegatesIndex}
                 query={query}
             />
