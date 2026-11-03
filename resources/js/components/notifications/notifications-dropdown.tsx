@@ -47,7 +47,7 @@ export function NotificationsDropdown() {
                 {hasUnread && (
                     <span
                         aria-hidden="true"
-                        className="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-red-400"
+                        className="absolute top-0 right-0.5 size-1.5 rounded-full bg-red-400 ring-3 ring-red-100"
                     />
                 )}
             </DropdownMenuTrigger>
