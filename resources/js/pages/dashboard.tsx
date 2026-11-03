@@ -1,12 +1,15 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
 import { MilestonesBlock } from '@/components/dashboard/milestones-block';
 import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { NewsFeed } from '@/components/dashboard/news-feed';
 import { NodeGuides } from '@/components/dashboard/node-guides';
+import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
 import type {
     ClaimedDelegate,
+    DashboardEarlierRelease,
     DashboardMilestone,
     DashboardNews,
     PendingUpgrade,
@@ -17,6 +20,7 @@ type DashboardProperties = {
     delegates: ClaimedDelegate[];
     latestVersion: string | null;
     milestones: DashboardMilestone[];
+    earlierReleases: DashboardEarlierRelease[];
     news: DashboardNews;
 };
 
@@ -25,6 +29,7 @@ export default function Dashboard({
     delegates,
     latestVersion,
     milestones,
+    earlierReleases,
     news,
 }: DashboardProperties) {
     setLayoutProps({ topSpacing: 'medium' });
@@ -65,7 +70,16 @@ export default function Dashboard({
                                 latestVersion={latestVersion}
                             />
                         )}
-                        <MilestonesBlock milestones={milestones} />
+                        <ReleaseTimelineTabs
+                            milestones={
+                                <MilestonesBlock milestones={milestones} />
+                            }
+                            earlierReleases={
+                                <EarlierReleasesBlock
+                                    releases={earlierReleases}
+                                />
+                            }
+                        />
                     </div>
 
                     <aside
