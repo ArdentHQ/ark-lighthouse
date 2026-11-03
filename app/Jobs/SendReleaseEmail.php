@@ -11,8 +11,10 @@ use App\Models\Release;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Support\Facades\Mail;
 
+#[DeleteWhenMissingModels]
 class SendReleaseEmail implements ShouldQueue
 {
     use Queueable;

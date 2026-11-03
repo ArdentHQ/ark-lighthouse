@@ -11,8 +11,10 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Support\Str;
 
+#[DeleteWhenMissingModels]
 class NotifyDelegatesOfRelease implements ShouldQueue
 {
     use Queueable;
