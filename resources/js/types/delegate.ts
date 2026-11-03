@@ -45,3 +45,11 @@ export type ClaimChallenge = {
     expiresAt: string;
     isVerified: boolean;
 };
+
+export type ClaimedDelegate = {
+    username: string;
+    rank: number | null;
+    status: DelegateStatus;
+    explorer_url: string;
+    confirmed_version: string | null;
+};

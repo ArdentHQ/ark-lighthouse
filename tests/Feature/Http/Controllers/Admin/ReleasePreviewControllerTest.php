@@ -79,9 +79,9 @@ it('should show the top active delegates as sample delegates', function () {
         ->postJson(route('admin.releases.preview'), previewPayload())
         ->assertOk()
         ->assertJsonPath('delegates', [
-            ['username' => 'first', 'rank' => 1],
-            ['username' => 'second', 'rank' => 2],
-            ['username' => 'third', 'rank' => 3],
+            ['username' => 'first', 'rank' => 1, 'isUpdated' => false],
+            ['username' => 'second', 'rank' => 2, 'isUpdated' => false],
+            ['username' => 'third', 'rank' => 3, 'isUpdated' => false],
         ]);
 
     expect($response->json('email'))

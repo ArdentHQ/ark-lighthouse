@@ -22,6 +22,13 @@ return [
             trim(...),
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
+        'x_handle' => 'arkecosystem',
+        'blog_url' => 'https://arkscic.com/blog',
+        'node_guides' => [
+            ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/deployment/relay'],
+            ['title' => 'Delegate handbook and FAQ', 'url' => 'https://ark.dev/docs/core/intro'],
+            ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+        ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
             'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             DelegateUpgradeSeeder::class,
             DelegateObservationSeeder::class,
             PeerSeeder::class,
+            NewsPostSeeder::class,
         ]);
     }
 }

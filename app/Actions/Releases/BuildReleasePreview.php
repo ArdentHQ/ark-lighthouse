@@ -8,7 +8,6 @@ use App\Data\MilestoneActivation;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
-use Illuminate\Support\Str;
 
 class BuildReleasePreview
 {
@@ -16,7 +15,7 @@ class BuildReleasePreview
 
     /**
      * @param  list<int>  $milestoneHeights
-     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, rank: int|null}>, email: string}
+     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, rank: int|null, isUpdated: bool}>, email: string}
      */
     public function handle(Release $release, array $milestoneHeights): array
     {
@@ -26,20 +25,16 @@ class BuildReleasePreview
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();
 
         return [
-            'notes' => $this->markdown($release->notes ?? ''),
-            'changelog' => $this->markdown($release->changelog ?? ''),
+            'notes' => $release->notesHtml(),
+            'changelog' => $release->changelogHtml(),
             'activation' => $activation?->toArray(),
             'isActivationUnavailable' => $milestoneHeights !== [] && $activation === null,
             'delegates' => array_values($delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'rank' => $delegate->rank,
+                'isUpdated' => false,
             ])->all()),
             'email' => new ReleasePublished($release, $delegates, $activation, route('dashboard'))->render(),
         ];
-    }
-
-    private function markdown(string $markdown): string
-    {
-        return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 }

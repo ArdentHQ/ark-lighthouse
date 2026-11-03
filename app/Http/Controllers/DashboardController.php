@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\DashboardNews;
+use App\Data\PendingUpgrade;
 use App\Enums\UserPermission;
+use App\Http\Resources\ClaimedDelegateResource;
+use App\Models\Release;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +30,17 @@ class DashboardController extends Controller
             return to_route('admin.overview');
         }
 
-        return Inertia::render('dashboard');
+        return Inertia::render('dashboard', [
+            'upgrade' => PendingUpgrade::forUser($user),
+            'delegates' => ClaimedDelegateResource::collection($user->delegates()
+                ->select('delegates.*')
+                ->withConfirmedVersion()
+                ->orderByRaw('rank is null')
+                ->orderBy('rank')
+                ->orderBy('username')
+                ->get())->resolve($request),
+            'latestVersion' => Release::latestPublishedVersion(),
+            'news' => DashboardNews::toArray($request),
+        ]);
     }
 }

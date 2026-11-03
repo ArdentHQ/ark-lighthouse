@@ -1,0 +1,216 @@
+import { useState } from 'react';
+import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
+import UserGroupIcon from '@/../images/icons/user-group.svg?react';
+import { ClaimedDelegateActionsMenu } from '@/components/dashboard/claimed-delegate-actions-menu';
+import { DelegateVersionBadge } from '@/components/dashboard/delegate-version-badge';
+import { DelegateCard } from '@/components/delegates/delegate-card';
+import { DelegateCardField } from '@/components/delegates/delegate-card-field';
+import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
+import { cn, formatRank } from '@/lib/utils';
+import type { ClaimedDelegate, SortDirection } from '@/types';
+
+type MyDelegatesTableProperties = {
+    delegates: ClaimedDelegate[];
+    latestVersion: string | null;
+};
+
+type MyDelegatesRowProperties = {
+    delegate: ClaimedDelegate;
+    latestVersion: string | null;
+};
+
+function sortByRank(
+    delegates: ClaimedDelegate[],
+    direction: SortDirection,
+): ClaimedDelegate[] {
+    const ranked = delegates.filter((delegate) => delegate.rank !== null);
+    const unranked = delegates.filter((delegate) => delegate.rank === null);
+    const sign = direction === 'asc' ? 1 : -1;
+
+    return [
+        ...ranked.toSorted(
+            (first, second) => sign * ((first.rank ?? 0) - (second.rank ?? 0)),
+        ),
+        ...unranked,
+    ];
+}
+
+function MyDelegatesTableRow({
+    delegate,
+    latestVersion,
+}: MyDelegatesRowProperties) {
+    return (
+        <tr className="group relative isolate">
+            <td className="py-3 pl-6 text-gray-700">
+                <span
+                    aria-hidden="true"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100"
+                />
+                <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
+                {formatRank(delegate.rank)}
+            </td>
+            <td className="py-3 pr-4 text-gray-900">
+                <span className="block truncate">{delegate.username}</span>
+            </td>
+            <td className="py-3">
+                <DelegateStatusBadge status={delegate.status} />
+            </td>
+            <td className="py-3">
+                <DelegateVersionBadge
+                    version={delegate.confirmed_version}
+                    latestVersion={latestVersion}
+                />
+            </td>
+            <td className="py-3 pr-6">
+                <div className="flex justify-end">
+                    <ClaimedDelegateActionsMenu delegate={delegate} />
+                </div>
+            </td>
+        </tr>
+    );
+}
+
+function MyDelegatesCard({
+    delegate,
+    latestVersion,
+}: MyDelegatesRowProperties) {
+    return (
+        <DelegateCard
+            className="rounded-lg"
+            headerClassName="max-sm:py-3"
+            title={
+                <span className="flex min-w-0 items-center gap-3">
+                    {delegate.rank !== null && (
+                        <span className="border-r border-gray-300 pr-3 text-gray-700">
+                            #{formatRank(delegate.rank)}
+                        </span>
+                    )}
+                    <span className="truncate text-gray-900">
+                        {delegate.username}
+                    </span>
+                </span>
+            }
+            action={<ClaimedDelegateActionsMenu delegate={delegate} />}
+        >
+            <dl className="grid gap-4 px-4 pt-3 pb-4 sm:grid-cols-2 sm:gap-3">
+                <DelegateCardField
+                    label="Status"
+                    labelClassName="text-sm leading-5"
+                >
+                    <DelegateStatusBadge status={delegate.status} />
+                </DelegateCardField>
+                <DelegateCardField
+                    label="Current version"
+                    labelClassName="text-sm leading-5"
+                >
+                    <DelegateVersionBadge
+                        version={delegate.confirmed_version}
+                        latestVersion={latestVersion}
+                    />
+                </DelegateCardField>
+            </dl>
+        </DelegateCard>
+    );
+}
+
+export function MyDelegatesTable({
+    delegates,
+    latestVersion,
+}: MyDelegatesTableProperties) {
+    const [direction, setDirection] = useState<SortDirection>('asc');
+
+    const sortedDelegates = sortByRank(delegates, direction);
+    const nextDirection: SortDirection = direction === 'asc' ? 'desc' : 'asc';
+
+    function handleToggleDirection(): void {
+        setDirection(nextDirection);
+    }
+
+    return (
+        <section
+            aria-labelledby="my-delegates-heading"
+            className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0"
+        >
+            <h2
+                id="my-delegates-heading"
+                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 md:px-4 md:py-2 md:text-lg md:leading-7.5"
+            >
+                <span className="flex size-4 items-center justify-center md:size-5">
+                    <UserGroupIcon
+                        aria-hidden="true"
+                        className="w-full text-blue-600"
+                    />
+                </span>
+                My delegates
+            </h2>
+
+            <DelegateTable className="max-md:hidden">
+                <DelegateTableHead rowClassName="border-b">
+                    <th
+                        scope="col"
+                        aria-sort={
+                            direction === 'asc' ? 'ascending' : 'descending'
+                        }
+                        className="w-25.5 py-2 pl-6 font-semibold"
+                    >
+                        <button
+                            type="button"
+                            onClick={handleToggleDirection}
+                            aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
+                            className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        >
+                            Rank
+                            <span className="flex shrink-0 p-1 text-gray-700">
+                                <ArrowDownIcon
+                                    aria-hidden="true"
+                                    className={cn(
+                                        direction === 'asc' && 'rotate-180',
+                                    )}
+                                />
+                            </span>
+                        </button>
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                        Delegate
+                    </th>
+                    <th scope="col" className="w-[20%] py-2 font-semibold">
+                        Status
+                    </th>
+                    <th scope="col" className="w-[24%] py-2 font-semibold">
+                        Current version
+                    </th>
+                    <th
+                        scope="col"
+                        className="w-24 py-2 pr-6 text-right font-semibold"
+                    >
+                        Action
+                    </th>
+                </DelegateTableHead>
+                <tbody>
+                    {sortedDelegates.map((delegate) => (
+                        <MyDelegatesTableRow
+                            key={delegate.username}
+                            delegate={delegate}
+                            latestVersion={latestVersion}
+                        />
+                    ))}
+                </tbody>
+            </DelegateTable>
+
+            <div className="h-1 max-md:hidden" />
+
+            <ul className="flex flex-col gap-3 md:hidden">
+                {sortedDelegates.map((delegate) => (
+                    <MyDelegatesCard
+                        key={delegate.username}
+                        delegate={delegate}
+                        latestVersion={latestVersion}
+                    />
+                ))}
+            </ul>
+        </section>
+    );
+}
