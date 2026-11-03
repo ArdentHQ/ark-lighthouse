@@ -40,36 +40,22 @@ it('should send each group of emails five minutes after the previous one', funct
     ]);
 });
 
-it('should replace the send id so only the latest send goes out', function () {
-    Delegate::factory()->claimed()->create();
-    $release = Release::factory()->published()->create();
-
-    new NotifyDelegatesOfRelease($release)->handle();
-    new NotifyDelegatesOfRelease($release)->handle();
-
-    [$previous, $latest] = Queue::pushed(SendReleaseEmail::class)->values()->all();
-
-    expect($release->refresh()->notification_send_id)->toBe($latest->sendId)
-        ->not->toBe($previous->sendId);
-});
-
 it('should start over when the release is sent again mid-way, skipping the emails still waiting', function () {
     Mail::fake();
     fakeBlockRate();
     Delegate::factory()->count(3)->claimed()->create();
     $release = Release::factory()->published()->create();
-    $runFromQueue = fn (SendReleaseEmail $job) => unserialize(serialize($job))->handle();
 
     new NotifyDelegatesOfRelease($release)->handle();
     $firstSend = Queue::pushed(SendReleaseEmail::class)->values();
-    $runFromQueue($firstSend->first());
+    runQueuedEmail($firstSend->first());
 
     new NotifyDelegatesOfRelease($release)->handle();
-    $firstSend->skip(1)->each($runFromQueue);
+    $firstSend->skip(1)->each(runQueuedEmail(...));
 
     Mail::assertSentCount(1);
 
-    Queue::pushed(SendReleaseEmail::class)->values()->slice(3)->each($runFromQueue);
+    Queue::pushed(SendReleaseEmail::class)->values()->slice(3)->each(runQueuedEmail(...));
 
     Mail::assertSentCount(4);
 });
@@ -81,7 +67,6 @@ it('should not email about a release unpublished before the send started', funct
     new NotifyDelegatesOfRelease($release)->handle();
 
     Queue::assertNothingPushed();
-    expect($release->refresh()->notification_send_id)->toBeNull();
 });
 
 it('should not email users without a verified email or an unresigned delegate', function () {

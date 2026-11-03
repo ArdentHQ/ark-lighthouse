@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Enums\ReleaseType;
-use App\Jobs\SendReleaseEmail;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Milestone;
@@ -11,25 +10,21 @@ use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
-beforeEach(function () {
-    Mail::fake();
-    $this->sendId = (string) Str::uuid();
-    $this->release = Release::factory()->published()->create(['notification_send_id' => $this->sendId]);
-});
+beforeEach(fn () => Mail::fake());
 
 it('should email the user about their unresigned delegates by rank', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create(['username' => 'second', 'rank' => 12]);
     Delegate::factory()->claimed($user)->create(['username' => 'first', 'rank' => 3]);
     Delegate::factory()->claimed($user)->resigned()->create(['username' => 'resigned']);
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
 
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
+    runQueuedEmail($email);
 
-    Mail::assertSentCount(1);
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($user->email)
-        && $mail->release->is($this->release)
+        && $mail->release->is($release)
         && $mail->delegates->pluck('username')->all() === ['first', 'second']);
 });
 
@@ -39,58 +34,48 @@ it('should show the activation of the milestones linked when the email is sent',
     Milestone::factory()->create(['height' => 30_005_400]);
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
-    $job = new SendReleaseEmail($this->release, $user, $this->sendId);
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+    $release->milestones()->attach([30_010_800, 30_005_400]);
 
-    $this->release->milestones()->attach([30_010_800, 30_005_400]);
-    $job->handle();
+    runQueuedEmail($email);
 
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->activation?->height === 30_005_400);
 });
 
-it('should record the email for each emailed delegate, keeping earlier ones', function () {
+it('should record the email for each emailed delegate, keeping earlier sends', function () {
     $user = User::factory()->create();
     $emailed = Delegate::factory()->claimed($user)->create();
     Delegate::factory()->claimed($user)->resigned()->create();
     Delegate::factory()->claimed()->create();
+    $release = Release::factory()->published()->create();
 
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
+    runQueuedEmail(queueReleaseEmail($release, $user));
+    runQueuedEmail(queueReleaseEmail($release, $user));
 
-    expect(ReleaseNotification::query()->whereBelongsTo($this->release)->pluck('delegate_id')->all())->toBe([$emailed->id, $emailed->id]);
+    expect(ReleaseNotification::query()->pluck('delegate_id')->all())->toBe([$emailed->id, $emailed->id]);
 });
 
-it('should skip an email whose release was sent again or unpublished before its turn', function (?string $currentSendId) {
+it('should not email about a release unpublished before their turn', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
-    $this->release->forceFill(['notification_send_id' => $currentSendId])->save();
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+    $release->update(['published_at' => null]);
 
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
+    runQueuedEmail($email);
 
     Mail::assertNothingSent();
     expect(ReleaseNotification::query()->exists())->toBeFalse();
-})->with([
-    'sent again' => fn () => (string) Str::uuid(),
-    'unpublished' => null,
-]);
-
-it('should skip an email whose release is a draft even when its send id matches', function () {
-    $user = User::factory()->create();
-    Delegate::factory()->claimed($user)->create();
-    $this->release->forceFill(['published_at' => null])->save();
-
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
-
-    Mail::assertNothingSent();
 });
 
 it('should respect a release preference turned off before their turn for regular releases only', function (ReleaseType $type, int $expected) {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
-    $this->release->update(['type' => $type]);
-    $job = new SendReleaseEmail($this->release, $user, $this->sendId);
-
+    $email = queueReleaseEmail(Release::factory()->published()->create(['type' => $type]), $user);
     $user->forceFill(['notify_releases' => false])->save();
-    $job->handle();
+
+    runQueuedEmail($email);
 
     Mail::assertSentCount($expected);
 })->with([
@@ -100,9 +85,11 @@ it('should respect a release preference turned off before their turn for regular
 
 it('should not email a user whose delegates all resigned before their turn', function () {
     $user = User::factory()->create();
-    Delegate::factory()->claimed($user)->resigned()->create();
+    $delegate = Delegate::factory()->claimed($user)->create();
+    $email = queueReleaseEmail(Release::factory()->published()->create(), $user);
+    $delegate->update(['is_resigned' => true]);
 
-    new SendReleaseEmail($this->release, $user, $this->sendId)->handle();
+    runQueuedEmail($email);
 
     Mail::assertNothingSent();
 });

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Enums\DelegateStatus;
 use App\Models\Delegate;
+use App\Models\Release;
+use App\Models\ReleaseNotification;
 use Illuminate\Support\Facades\Cache;
 
 it('should be active when ranked within the active delegate count', function (int $rank) {
@@ -57,4 +59,25 @@ it('should release its claim when the claiming user is deleted', function () {
     $delegate->users()->sole()->delete();
 
     expect($delegate->fresh()->isClaimed())->toBeFalse();
+});
+
+it('should only count an email about the latest published release as notified', function () {
+    $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
+    $latest = Release::factory()->published()->create();
+    $emailedAboutPrevious = Delegate::factory()->notified($previous)->create();
+    $emailedAboutLatest = Delegate::factory()->notified($latest)->create();
+
+    expect($emailedAboutPrevious->isNotified())->toBeFalse()
+        ->and($emailedAboutLatest->isNotified())->toBeTrue()
+        ->and(Delegate::factory()->create()->isNotified())->toBeFalse();
+});
+
+it('should report when it was last emailed about any release', function () {
+    $this->freezeSecond();
+    $delegate = Delegate::factory()->create();
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(5)]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(2)]);
+
+    expect($delegate->lastNotifiedAt())->toEqual(now()->subDays(2))
+        ->and(Delegate::factory()->create()->lastNotifiedAt())->toBeNull();
 });
