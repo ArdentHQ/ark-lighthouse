@@ -232,7 +232,7 @@ function NotificationsPanelBody({
             <ul
                 aria-busy="true"
                 aria-label="Loading notifications"
-                className="rounded-xl border border-gray-300"
+                className="shrink-0 rounded-xl border border-gray-300"
             >
                 {Array.from({ length: LOADING_ROWS }, (_, index) => (
                     <li
@@ -260,7 +260,7 @@ function NotificationsPanelBody({
     }
 
     return (
-        <ul className="overflow-hidden rounded-xl border border-gray-300">
+        <ul className="shrink-0 overflow-hidden rounded-xl border border-gray-300">
             {notifications.map((notification) => (
                 <NotificationItem
                     key={notification.id}
