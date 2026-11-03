@@ -33,6 +33,7 @@ class DelegateController extends Controller
 
         $query = Delegate::query()
             ->with('users')
+            ->withNotificationSummary()
             ->when($status, fn (Builder $query, DelegateStatus $status) => $query->withStatus($status))
             ->filteredBy($filters);
 

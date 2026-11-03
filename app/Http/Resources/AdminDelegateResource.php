@@ -22,7 +22,7 @@ class AdminDelegateResource extends DelegateResource
             'is_notified' => $this->isNotified(),
             'email' => $firstClaimer?->email,
             'last_seen' => $firstClaimer?->last_login_at?->diffForHumans(),
-            'last_contacted' => $this->notified_at?->diffForHumans(),
+            'last_contacted' => $this->lastNotifiedAt()?->diffForHumans(),
             'observed_version' => $this->observed_version,
         ];
     }

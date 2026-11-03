@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Support\Facades\Cache;
@@ -105,6 +106,20 @@ it('should expose the claim and notification details needed by the table', funct
         );
 });
 
+it('should only count emails about the latest published release as notified', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
+    Release::factory()->published()->create();
+    Delegate::factory()->claimed()->notified($previous)->create(['rank' => 1]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_notified', false)
+            ->whereNot('delegates.data.0.last_contacted', null),
+        );
+});
+
 it('should expose the contact and activity details needed by the delegate panel', function () {
     $this->freezeTime();
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);
@@ -113,7 +128,9 @@ it('should expose the contact and activity details needed by the delegate panel'
         'email' => 'owner@example.com',
         'last_login_at' => now()->subDays(3),
     ]);
-    Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
+    $delegate = Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(5)]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(2)]);
     Delegate::factory()->create(['rank' => 2]);
 
     $this->actingAs($this->admin)

@@ -9,12 +9,21 @@ use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
-use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 
 beforeEach(function () {
-    Queue::fake();
+    Bus::fake();
     fakeBlockRate(height: 30_000_000);
 });
+
+/**
+ * @return Collection<int, SendReleaseEmail>
+ */
+function queuedReleaseEmails(): Collection
+{
+    return collect(Bus::dispatchedBatches())->flatMap(fn ($batch) => $batch->jobs);
+}
 
 it('should queue an email for each user managing an unresigned delegate', function () {
     $user = User::factory()->create();
@@ -24,23 +33,48 @@ it('should queue an email for each user managing an unresigned delegate', functi
 
     new NotifyDelegatesOfRelease($release)->handle();
 
-    Queue::assertPushed(SendReleaseEmail::class, 1);
-    Queue::assertPushed(SendReleaseEmail::class, fn (SendReleaseEmail $job) => $job->user->is($user) && $job->release->is($release));
+    expect(queuedReleaseEmails())->toHaveCount(1)
+        ->and(queuedReleaseEmails()->sole()->user->is($user))->toBeTrue()
+        ->and(queuedReleaseEmails()->sole()->release->is($release))->toBeTrue()
+        ->and(queuedReleaseEmails()->sole()->isUpdate)->toBeFalse();
 });
 
-it('should send each batch of emails five minutes after the previous one', function () {
+it('should send each group of emails five minutes after the previous one', function () {
     $this->freezeSecond();
     Delegate::factory()->count(201)->claimed()->create();
 
     new NotifyDelegatesOfRelease(Release::factory()->published()->create())->handle();
 
-    $sendTimes = Queue::pushed(SendReleaseEmail::class)->countBy(fn (SendReleaseEmail $job): string => $job->delay->toDateTimeString());
+    $sendTimes = queuedReleaseEmails()->countBy(fn (SendReleaseEmail $job): string => $job->delay->toDateTimeString());
 
     expect($sendTimes->all())->toBe([
         now()->toDateTimeString() => 100,
         now()->addMinutes(5)->toDateTimeString() => 100,
         now()->addMinutes(10)->toDateTimeString() => 1,
     ]);
+});
+
+it('should keep sending the rest of the emails when one fails', function () {
+    Delegate::factory()->claimed()->create();
+
+    new NotifyDelegatesOfRelease(Release::factory()->published()->create())->handle();
+
+    expect(collect(Bus::dispatchedBatches())->sole()->allowsFailures())->toBeTrue();
+});
+
+it('should cancel the emails still waiting from the previous send', function () {
+    Delegate::factory()->claimed()->create();
+    $release = Release::factory()->published()->create();
+
+    new NotifyDelegatesOfRelease($release)->handle();
+    $previousBatchId = $release->refresh()->notification_batch_id;
+
+    new NotifyDelegatesOfRelease($release, isUpdate: true)->handle();
+
+    expect(Bus::findBatch($previousBatchId)->cancelled())->toBeTrue()
+        ->and($release->refresh()->notification_batch_id)->not->toBe($previousBatchId)
+        ->and(Bus::findBatch($release->notification_batch_id)->cancelled())->toBeFalse()
+        ->and(queuedReleaseEmails()->last()->isUpdate)->toBeTrue();
 });
 
 it('should include the activation of the nearest milestone', function () {
@@ -52,7 +86,7 @@ it('should include the activation of the nearest milestone', function () {
 
     new NotifyDelegatesOfRelease($release)->handle();
 
-    Queue::assertPushed(SendReleaseEmail::class, fn (SendReleaseEmail $job) => $job->activation?->height === 30_005_400);
+    expect(queuedReleaseEmails()->sole()->activation?->height)->toBe(30_005_400);
 });
 
 it('should not email users without a verified email or an unresigned delegate', function () {
@@ -62,7 +96,7 @@ it('should not email users without a verified email or an unresigned delegate', 
 
     new NotifyDelegatesOfRelease(Release::factory()->published()->create())->handle();
 
-    Queue::assertNothingPushed();
+    Bus::assertNothingBatched();
 });
 
 it('should respect the release preference for regular releases only', function (ReleaseType $type, int $expected) {
@@ -70,7 +104,7 @@ it('should respect the release preference for regular releases only', function (
 
     new NotifyDelegatesOfRelease(Release::factory()->published()->create(['type' => $type]))->handle();
 
-    Queue::assertPushed(SendReleaseEmail::class, $expected);
+    expect(queuedReleaseEmails())->toHaveCount($expected);
 })->with([
     'regular release' => [ReleaseType::Regular, 0],
     'network upgrade' => [ReleaseType::NetworkUpgrade, 1],

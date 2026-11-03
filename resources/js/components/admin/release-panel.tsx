@@ -400,7 +400,16 @@ export function ReleasePanel({
         if (release === undefined) {
             submitRelease(store(), 'Release published');
         } else if (isPublished) {
-            submitRelease(update(release.id), 'Release updated');
+            form.transform((data) => ({
+                ...data,
+                notify_update: isNotifyingChanges,
+            }));
+            submitRelease(
+                update(release.id),
+                isNotifyingChanges
+                    ? 'Release updated & email sent'
+                    : 'Release updated',
+            );
         } else {
             submitRelease(publish(release.id), 'Release published');
         }

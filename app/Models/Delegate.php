@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\DelegateFilter;
 use App\Enums\DelegateStatus;
 use App\Models\Concerns\SearchesColumns;
+use Carbon\CarbonInterface;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -25,9 +26,9 @@ use Illuminate\Support\Facades\Cache;
  * @property string $public_key
  * @property int|null $rank
  * @property bool $is_resigned
- * @property Carbon|null $notified_at
  * @property string|null $observed_ip
  * @property string|null $observed_version
+ * @property CarbonInterface|null $last_notified_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -188,8 +189,29 @@ class Delegate extends Model
         return [
             'rank' => 'integer',
             'is_resigned' => 'boolean',
-            'notified_at' => 'datetime',
+            'last_notified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return HasMany<ReleaseNotification, $this>
+     */
+    public function releaseNotifications(): HasMany
+    {
+        return $this->hasMany(ReleaseNotification::class);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withNotificationSummary(Builder $query): void
+    {
+        $latestReleaseId = Release::latestPublished()?->id;
+
+        $query
+            ->withExists(['releaseNotifications as is_notified' => fn (Builder $query) => $query->where('release_id', $latestReleaseId)])
+            ->withMax('releaseNotifications as last_notified_at', 'created_at');
     }
 
     /**
@@ -263,11 +285,28 @@ class Delegate extends Model
     }
 
     /**
-     * Whether the delegate has been notified about the latest release.
+     * Whether the delegate has been emailed about the latest published release.
      */
     public function isNotified(): bool
     {
-        return $this->notified_at !== null;
+        $isNotified = $this->getAttribute('is_notified');
+
+        if (is_bool($isNotified)) {
+            return $isNotified;
+        }
+
+        $latestRelease = Release::latestPublished();
+
+        return $latestRelease !== null && $this->releaseNotifications()->whereBelongsTo($latestRelease)->exists();
+    }
+
+    public function lastNotifiedAt(): ?CarbonInterface
+    {
+        if (array_key_exists('last_notified_at', $this->getAttributes())) {
+            return $this->last_notified_at;
+        }
+
+        return $this->releaseNotifications()->latest()->first()?->created_at;
     }
 
     /**

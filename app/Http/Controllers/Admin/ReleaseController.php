@@ -13,6 +13,7 @@ use App\Enums\ReleaseFilter;
 use App\Enums\ReleaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
+use App\Http\Requests\Admin\UpdateReleaseRequest;
 use App\Http\Resources\ReleaseResource;
 use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
@@ -73,18 +74,22 @@ class ReleaseController extends Controller
         return to_route('admin.releases');
     }
 
-    public function update(StoreReleaseRequest $request, Release $release): RedirectResponse
+    public function update(UpdateReleaseRequest $request, Release $release): RedirectResponse
     {
         abort_if($release->published_at === null, 409);
 
         DB::transaction(function () use ($request, $release): void {
             $release->update([
-                ...$request->safe()->except('milestone_heights'),
+                ...$request->safe()->except('milestone_heights', 'notify_update'),
                 'changelog' => $request->gitHubRelease()->changelog,
             ]);
 
             $release->milestones()->sync($request->validated('milestone_heights'));
         });
+
+        if ($request->boolean('notify_update')) {
+            NotifyDelegatesOfRelease::dispatch($release, isUpdate: true);
+        }
 
         return to_route('admin.releases');
     }

@@ -66,6 +66,9 @@
                             <span class="version">{{ $release->version }}<span class="title-divider">|</span></span>{{ $release->title }}
                         </p>
                         <p class="description">{{ $release->type->description() }}</p>
+                        @if ($isUpdate)
+                            <p class="description">{{ __('The details of this release have changed since our last email.') }}</p>
+                        @endif
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" @class(['list', 'details', 'mobile-only' => $activation === null])>
                             @foreach ($details as $detail)
                                 <tr @class(['mobile-only' => $detail['isMobileOnly']])>

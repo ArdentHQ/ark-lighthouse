@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\ReleaseType;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -299,6 +300,23 @@ it('should update a published release without publishing it again', function () 
         ->published_at->toEqual($publishedAt)
         ->and($release->milestones()->pluck('height')->all())->toBe([30_000_800]);
 });
+
+it('should email delegates about an updated release only when asked', function (?bool $notifyUpdate, bool $isQueued) {
+    Queue::fake();
+    fakeGitHubRelease('3.6.2');
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(array_filter(['notify_update' => $notifyUpdate], fn (?bool $value): bool => $value !== null)))
+        ->assertSessionHasNoErrors();
+
+    expect(Queue::pushed(NotifyDelegatesOfRelease::class)->filter(fn (NotifyDelegatesOfRelease $job): bool => $job->isUpdate)->isNotEmpty())->toBe($isQueued)
+        ->and(Queue::pushed(NotifyDelegatesOfRelease::class))->toHaveCount((int) $isQueued);
+})->with([
+    'asked' => [true, true],
+    'declined' => [false, false],
+    'not asked' => [null, false],
+]);
 
 it('should keep a milestone the chain has passed when updating a published release', function () {
     fakeGitHubRelease('3.6.2');

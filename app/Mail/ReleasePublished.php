@@ -29,12 +29,15 @@ class ReleasePublished extends Mailable
         public readonly Collection $delegates,
         public readonly ?MilestoneActivation $activation,
         public readonly string $reviewUrl,
+        public readonly bool $isUpdate = false,
     ) {}
 
     public function envelope(): Envelope
     {
+        $subject = __(':version - :title', ['version' => $this->release->version, 'title' => $this->release->title]);
+
         return new Envelope(
-            subject: __(':version - :title', ['version' => $this->release->version, 'title' => $this->release->title]),
+            subject: $this->isUpdate ? __('Updated: :subject', ['subject' => $subject]) : $subject,
         );
     }
 
@@ -68,6 +71,7 @@ class ReleasePublished extends Mailable
             'delegates' => $this->delegates,
             'activation' => $this->activation,
             'reviewUrl' => $this->reviewUrl,
+            'isUpdate' => $this->isUpdate,
             'isNetworkUpgrade' => $this->release->type === ReleaseType::NetworkUpgrade,
             'appNamePrefix' => $appNamePrefix,
             'appNameSuffix' => $appNameSuffix,

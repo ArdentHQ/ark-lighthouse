@@ -10,7 +10,7 @@ use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
-function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null): ReleasePublished
+function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null, bool $isUpdate = false): ReleasePublished
 {
     return new ReleasePublished(
         new Release([
@@ -22,6 +22,7 @@ function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?
         new Collection([new Delegate(['username' => 'nova_node'])]),
         $activation,
         'https://lighthouse.test/dashboard',
+        $isUpdate,
     );
 }
 
@@ -51,4 +52,17 @@ it('should describe a regular release without an activation', function () {
 
 it('should inline styles for email clients that ignore stylesheets', function () {
     releasePublishedMail()->assertSeeInHtml('<a href="https://lighthouse.test/dashboard" target="_blank" class="button" style="', false);
+});
+
+it('should flag a resent release as updated', function () {
+    releasePublishedMail(isUpdate: true)
+        ->assertHasSubject('Updated: 3.6.2 - Block serialisation v3')
+        ->assertSeeInHtml('The details of this release have changed since our last email.')
+        ->assertSeeInText('The details of this release have changed since our last email.');
+});
+
+it('should not flag a first send as updated', function () {
+    releasePublishedMail()
+        ->assertHasSubject('3.6.2 - Block serialisation v3')
+        ->assertDontSeeInHtml('The details of this release have changed');
 });
