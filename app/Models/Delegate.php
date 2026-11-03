@@ -189,7 +189,6 @@ class Delegate extends Model
         return [
             'rank' => 'integer',
             'is_resigned' => 'boolean',
-            'last_notified_at' => 'datetime',
         ];
     }
 
@@ -211,7 +210,8 @@ class Delegate extends Model
 
         $query
             ->withExists(['releaseNotifications as is_notified' => fn (Builder $query) => $query->where('release_id', $latestReleaseId)])
-            ->withMax('releaseNotifications as last_notified_at', 'created_at');
+            ->withMax('releaseNotifications as last_notified_at', 'created_at')
+            ->withCasts(['last_notified_at' => 'datetime']);
     }
 
     /**
