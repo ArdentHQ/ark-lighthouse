@@ -6,15 +6,11 @@ use App\Enums\ReleaseType;
 use App\Jobs\NotifyDelegatesOfRelease;
 use App\Jobs\SendReleaseEmail;
 use App\Models\Delegate;
-use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
 
-beforeEach(function () {
-    Queue::fake();
-    fakeBlockRate(height: 30_000_000);
-});
+beforeEach(fn () => Queue::fake());
 
 it('should queue an email for each user managing an unresigned delegate', function () {
     $user = User::factory()->create();
@@ -64,18 +60,6 @@ it('should not email about a release unpublished before the send started', funct
 
     Queue::assertNothingPushed();
     expect($release->refresh()->notification_send_id)->toBeNull();
-});
-
-it('should include the activation of the nearest milestone', function () {
-    Milestone::factory()->create(['height' => 30_010_800]);
-    Milestone::factory()->create(['height' => 30_005_400]);
-    $release = Release::factory()->published()->create();
-    $release->milestones()->attach([30_010_800, 30_005_400]);
-    Delegate::factory()->claimed()->create();
-
-    new NotifyDelegatesOfRelease($release)->handle();
-
-    Queue::assertPushed(SendReleaseEmail::class, fn (SendReleaseEmail $job) => $job->activation?->height === 30_005_400);
 });
 
 it('should not email users without a verified email or an unresigned delegate', function () {

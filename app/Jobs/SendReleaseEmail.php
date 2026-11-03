@@ -23,7 +23,6 @@ class SendReleaseEmail implements ShouldQueue
     public function __construct(
         public readonly Release $release,
         public readonly User $user,
-        public readonly ?MilestoneActivation $activation,
         public readonly string $sendId,
     ) {}
 
@@ -43,7 +42,10 @@ class SendReleaseEmail implements ShouldQueue
             return;
         }
 
-        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, $this->activation, route('dashboard')));
+        /** @var list<int> $heights */
+        $heights = $this->release->milestones()->pluck('height')->all();
+
+        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, MilestoneActivation::nearest($heights), route('dashboard')));
 
         $this->release->notifications()->createMany(
             $delegates->map(fn (Delegate $delegate): array => ['delegate_id' => $delegate->id])->all(),
