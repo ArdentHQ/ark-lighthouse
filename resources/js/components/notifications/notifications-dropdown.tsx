@@ -47,8 +47,11 @@ export function NotificationsDropdown() {
                 {hasUnread && (
                     <span
                         aria-hidden="true"
-                        className="absolute top-0 right-0.5 size-1.5 rounded-full bg-red-400 ring-3 ring-red-100"
-                    />
+                        className="absolute top-0 right-0.5 flex size-1.5"
+                    >
+                        <span className="absolute -inset-0.75 animate-pulse rounded-full bg-red-100 motion-reduce:animate-none" />
+                        <span className="relative size-1.5 rounded-full bg-red-400" />
+                    </span>
                 )}
             </DropdownMenuTrigger>
             <DropdownMenuContent
