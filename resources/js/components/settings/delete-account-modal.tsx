@@ -1,8 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
-import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
+import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import { AuthInput } from '@/components/auth/auth-input';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
