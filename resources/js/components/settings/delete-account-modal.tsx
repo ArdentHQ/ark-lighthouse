@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
-import DeleteAccountWarning from '@/../images/delete-account-warning.svg?react';
+import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import { AuthInput } from '@/components/auth/auth-input';
 import { Modal } from '@/components/modal';
@@ -69,7 +69,7 @@ export function DeleteAccountModal({
         >
             <div className="flex flex-col gap-3">
                 <div className="flex flex-col items-center gap-4">
-                    <DeleteAccountWarning aria-hidden="true" />
+                    <WarningDiamond aria-hidden="true" />
                     <Notification
                         variant="warning"
                         title="What happens when you delete your account?"
