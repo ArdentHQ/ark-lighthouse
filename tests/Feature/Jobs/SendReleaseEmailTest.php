@@ -40,6 +40,16 @@ it('should mark the emailed delegates as notified', function () {
         ->and($otherUsers->refresh()->notified_at)->toBeNull();
 });
 
+it('should not email about a release that was unpublished before their turn', function () {
+    $user = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($user)->create(['notified_at' => null]);
+
+    new SendReleaseEmail(Release::factory()->create(), $user, null)->handle();
+
+    Mail::assertNothingSent();
+    expect($delegate->refresh()->notified_at)->toBeNull();
+});
+
 it('should not email a user whose delegates all resigned before their turn', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->resigned()->create();
