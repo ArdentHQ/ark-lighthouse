@@ -82,6 +82,10 @@ export function NotificationsPanel({
             title="Notifications"
             className="sm:max-w-none md:max-w-150"
             bodyClassName="px-6 pt-0"
+            onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement | null)?.focus();
+            }}
             toolbar={
                 <NotificationsToolbar
                     filter={filter}

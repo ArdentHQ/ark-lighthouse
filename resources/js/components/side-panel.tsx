@@ -18,6 +18,8 @@ type SidePanelProperties = {
     progress?: ReactNode;
     /** Stays in place under the title bar while the body scrolls. */
     toolbar?: ReactNode;
+    /** Where focus lands when the panel opens; the first focusable element by default. */
+    onOpenAutoFocus?: (event: Event) => void;
     /** Wraps the panel in a form so the footer buttons can submit it. */
     onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
     footer?: ReactNode;
@@ -38,6 +40,7 @@ export function SidePanel({
     description,
     progress,
     toolbar,
+    onOpenAutoFocus,
     onSubmit,
     footer,
     footerClassName,
@@ -94,6 +97,7 @@ export function SidePanel({
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
+                onOpenAutoFocus={onOpenAutoFocus}
                 {...(description === undefined && {
                     'aria-describedby': undefined,
                 })}
