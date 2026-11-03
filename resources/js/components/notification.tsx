@@ -93,9 +93,9 @@ export function Notification({
                     </button>
                 )}
             </p>
-            <p className={cn('px-4 text-xs leading-4', classNames.body)}>
+            <div className={cn('px-4 text-xs leading-4', classNames.body)}>
                 {children}
-            </p>
+            </div>
         </div>
     );
 }

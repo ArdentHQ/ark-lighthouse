@@ -1,19 +1,23 @@
+import DeleteIcon from '@/../images/icons/delete.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ClaimedDelegate } from '@/types';
 
 type ClaimedDelegateActionsMenuProperties = {
     delegate: ClaimedDelegate;
+    onUnclaim: () => void;
 };
 
 export function ClaimedDelegateActionsMenu({
     delegate,
+    onUnclaim,
 }: ClaimedDelegateActionsMenuProperties) {
     return (
         <DropdownMenu modal={false}>
@@ -42,6 +46,19 @@ export function ClaimedDelegateActionsMenu({
                         </span>
                         View on ARK Scan
                     </a>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="mx-0 my-0 bg-gray-300" />
+                <DropdownMenuItem
+                    onSelect={onUnclaim}
+                    className="mx-1 my-0.5 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-red-400 focus:bg-gray-100 focus:text-red-400"
+                >
+                    <span className="flex size-4 items-center justify-center">
+                        <DeleteIcon
+                            aria-hidden="true"
+                            className="text-red-400"
+                        />
+                    </span>
+                    Unclaim
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

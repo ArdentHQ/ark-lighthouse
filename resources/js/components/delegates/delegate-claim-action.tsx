@@ -16,19 +16,22 @@ type DelegateClaimActionProperties = {
     isClaimedByUser?: boolean;
     /** Claims the delegate in place instead of opening its claim page. */
     onClaim?: () => void;
+    onUnclaim?: () => void;
 };
 
 export function DelegateClaimAction({
     delegate,
     isClaimedByUser = false,
     onClaim,
+    onUnclaim,
 }: DelegateClaimActionProperties) {
     if (isClaimedByUser) {
         return (
             <DelegateActionButton
                 aria-label={`Unclaim ${delegate.username}`}
-                disabled
-                className="text-red-400"
+                disabled={onUnclaim === undefined}
+                onClick={onUnclaim}
+                className="text-red-400 not-disabled:hover:bg-red-100 not-disabled:hover:text-red-600"
             >
                 Unclaim
             </DelegateActionButton>
