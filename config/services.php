@@ -39,6 +39,11 @@ return [
         'token' => env('GITHUB_TOKEN'),
     ],
 
+    'x' => [
+        'api_url' => env('X_API_URL', 'https://api.x.com/2'),
+        'bearer_token' => env('X_BEARER_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
