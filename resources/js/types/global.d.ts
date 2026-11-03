@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             unclaimedDelegates: string[];
+            unreadNotificationsCount: number;
             [key: string]: unknown;
         };
     }
