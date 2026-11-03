@@ -3,6 +3,7 @@ import { QuickFilters } from '@/components/quick-filters';
 import { SearchInput } from '@/components/search-input';
 import { StatusTabs } from '@/components/status-tabs';
 import type { ListSearchState } from '@/hooks/use-list-search';
+import { cn } from '@/lib/utils';
 import type {
     DelegateFilter,
     DelegateStatus,
@@ -87,15 +88,19 @@ export function DelegatesFilterPanel({
                 <form
                     role="search"
                     onSubmit={searchState.handleSubmit}
-                    className="min-w-0 flex-1 xl:ml-auto xl:max-w-120"
+                    className={cn(
+                        'min-w-0 flex-1',
+                        quickFilters && 'xl:max-w-120',
+                    )}
                 >
                     <SearchInput
                         id={searchId}
                         label="Search delegates by name, address, or public key"
                         searchState={searchState}
                         placeholder="Search by delegate name or address..."
+                        compactPlaceholder="Search ..."
                         className="h-9 border-gray-400"
-                        inputClassName="text-base leading-5"
+                        inputClassName="text-sm leading-5 sm:text-base"
                     />
                 </form>
             </div>

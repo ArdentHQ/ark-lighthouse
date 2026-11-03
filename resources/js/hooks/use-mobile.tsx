@@ -1,35 +1,42 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 
-const mql =
-    typeof window === 'undefined'
+function mediaQueryFor(breakpoint: number): MediaQueryList | undefined {
+    return typeof window === 'undefined'
         ? undefined
-        : window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-
-function mediaQueryListener(callback: (event: MediaQueryListEvent) => void) {
-    if (!mql) {
-        return () => {};
-    }
-
-    mql.addEventListener('change', callback);
-
-    return () => {
-        mql.removeEventListener('change', callback);
-    };
-}
-
-function isSmallerThanBreakpoint(): boolean {
-    return mql?.matches ?? false;
+        : window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
 }
 
 function getServerSnapshot(): boolean {
     return false;
 }
 
-export function useIsMobile(): boolean {
+export function useIsMobile(breakpoint: number = MOBILE_BREAKPOINT): boolean {
+    const subscribe = useCallback(
+        (callback: (event: MediaQueryListEvent) => void) => {
+            const mql = mediaQueryFor(breakpoint);
+
+            if (!mql) {
+                return () => {};
+            }
+
+            mql.addEventListener('change', callback);
+
+            return () => {
+                mql.removeEventListener('change', callback);
+            };
+        },
+        [breakpoint],
+    );
+
+    const isSmallerThanBreakpoint = useCallback(
+        (): boolean => mediaQueryFor(breakpoint)?.matches ?? false,
+        [breakpoint],
+    );
+
     return useSyncExternalStore(
-        mediaQueryListener,
+        subscribe,
         isSmallerThanBreakpoint,
         getServerSnapshot,
     );
