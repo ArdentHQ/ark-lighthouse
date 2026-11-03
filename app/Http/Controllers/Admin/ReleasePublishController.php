@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Releases\NotifyDelegatesOfRelease;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PublishReleaseRequest;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Release;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class ReleasePublishController extends Controller
 {
-    public function __invoke(PublishReleaseRequest $request, Release $release, NotifyDelegatesOfRelease $notifyDelegates): RedirectResponse
+    public function __invoke(PublishReleaseRequest $request, Release $release): RedirectResponse
     {
         $isPublished = DB::transaction(function () use ($request, $release): bool {
             $published = Release::query()
@@ -35,7 +35,7 @@ class ReleasePublishController extends Controller
         });
 
         if ($isPublished && $release->refresh()->notify_delegates) {
-            $notifyDelegates->handle($release);
+            NotifyDelegatesOfRelease::dispatch($release);
         }
 
         return to_route('admin.releases');

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Releases\NotifyDelegatesOfRelease;
 use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
 use App\Data\ReleaseStats;
@@ -15,6 +14,7 @@ use App\Enums\ReleaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
 use App\Http\Resources\ReleaseResource;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -52,7 +52,7 @@ class ReleaseController extends Controller
         ]);
     }
 
-    public function store(StoreReleaseRequest $request, NotifyDelegatesOfRelease $notifyDelegates): RedirectResponse
+    public function store(StoreReleaseRequest $request): RedirectResponse
     {
         $release = DB::transaction(function () use ($request): Release {
             $release = Release::create([
@@ -67,7 +67,7 @@ class ReleaseController extends Controller
         });
 
         if ($release->notify_delegates) {
-            $notifyDelegates->handle($release);
+            NotifyDelegatesOfRelease::dispatch($release);
         }
 
         return to_route('admin.releases');
