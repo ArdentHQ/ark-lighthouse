@@ -2,7 +2,7 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
 import { AdminReleasesList } from '@/components/admin/admin-releases-list';
-import { CreateReleasePanel } from '@/components/admin/create-release-panel';
+import { ReleasePanel } from '@/components/admin/release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
@@ -36,6 +36,15 @@ export default function AdminReleases({
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
     const [savedCount, setSavedCount] = useState(0);
+    const [editedRelease, setEditedRelease] = useState<AdminRelease>();
+    const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
+    const [editCount, setEditCount] = useState(0);
+
+    function handleEditRelease(release: AdminRelease): void {
+        setEditedRelease(release);
+        setEditCount((count) => count + 1);
+        setIsEditPanelOpen(true);
+    }
 
     return (
         <>
@@ -64,9 +73,12 @@ export default function AdminReleases({
                     </Button>
                 </div>
                 <ReleaseStats stats={stats} />
-                <AdminReleasesList {...listProperties} />
+                <AdminReleasesList
+                    {...listProperties}
+                    onEditRelease={handleEditRelease}
+                />
             </div>
-            <CreateReleasePanel
+            <ReleasePanel
                 key={savedCount}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
@@ -74,6 +86,16 @@ export default function AdminReleases({
                 verifiedDelegateCount={verifiedDelegateCount}
                 availableMilestones={availableMilestones}
             />
+            {editedRelease !== undefined && (
+                <ReleasePanel
+                    key={editCount}
+                    open={isEditPanelOpen}
+                    onOpenChange={setIsEditPanelOpen}
+                    verifiedDelegateCount={verifiedDelegateCount}
+                    availableMilestones={availableMilestones}
+                    release={editedRelease}
+                />
+            )}
         </>
     );
 }

@@ -23,9 +23,9 @@ class StoreReleaseDraftRequest extends PreviewReleaseRequest
         return [
             ...$rules,
             'github_url' => $this->optional($rules['github_url']),
-            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')],
+            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')->ignore($this->editedRelease())],
             'title' => $this->optional($rules['title']),
-            'milestone_heights.*' => [...(array) $rules['milestone_heights.*'], 'distinct', Rule::exists('milestones', 'height'), Rule::unique('milestone_release', 'milestone_height')],
+            'milestone_heights.*' => [...(array) $rules['milestone_heights.*'], 'distinct', Rule::exists('milestones', 'height'), Rule::unique('milestone_release', 'milestone_height')->ignore($this->editedRelease()?->id, 'release_id')],
             'notes' => $this->optional($rules['notes']),
             'notify_delegates' => ['required', 'boolean'],
         ];
