@@ -20,13 +20,13 @@ class NotifyDelegatesOfRelease
     public function handle(Release $release): void
     {
         $activation = MilestoneActivation::nearest(array_values($release->milestones->map(fn (Milestone $milestone): int => $milestone->height)->all()));
-        $unresigned = fn (Builder|BelongsToMany $query) => $query->where('is_resigned', false);
+        $excludeResigned = fn (Builder|BelongsToMany $query) => $query->where('is_resigned', false);
 
         $users = User::query()
             ->whereNotNull('email_verified_at')
             ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
-            ->whereHas('delegates', $unresigned)
-            ->with(['delegates' => fn (BelongsToMany $query) => $unresigned($query)->orderBy('rank')])
+            ->whereHas('delegates', $excludeResigned)
+            ->with(['delegates' => fn (BelongsToMany $query) => $excludeResigned($query)->orderBy('rank')])
             ->get();
 
         $users->each(fn (User $user) => Mail::to($user)->queue(
