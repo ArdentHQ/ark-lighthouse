@@ -20,7 +20,7 @@ class BuildReleasePreview
      */
     public function handle(Release $release, array $milestoneHeights): array
     {
-        $activation = MilestoneActivation::nearest($milestoneHeights);
+        $activation = MilestoneActivation::earliestUpcoming($milestoneHeights);
 
         /** The admin previewing has no delegates of their own, so the top of the active set stands in. */
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();

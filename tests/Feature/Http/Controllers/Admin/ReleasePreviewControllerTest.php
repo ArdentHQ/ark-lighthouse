@@ -45,7 +45,7 @@ it('should render the notes and changelog as markdown without raw html', functio
         ->assertJsonPath('changelog', "<ul>\n<li>Faster sync</li>\n</ul>\n\n");
 });
 
-it('should estimate the activation of the nearest selected milestone', function () {
+it('should estimate the activation of the earliest selected milestone', function () {
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())

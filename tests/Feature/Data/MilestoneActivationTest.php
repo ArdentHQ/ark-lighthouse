@@ -23,3 +23,20 @@ it('should return the actual activation of a reached milestone', function () {
 
     expect(MilestoneActivation::estimate(29_000_000, BlockRate::current())->activatesAt->timestamp)->toBe(1_791_000_123);
 });
+
+it('should pick the earliest milestone the chain has not reached yet', function () {
+    fakeForgedBlock(height: 29_000_000, forgedAt: 1_791_000_123);
+
+    expect(MilestoneActivation::earliestUpcoming([30_021_600, 29_000_000, 30_010_800])?->height)->toBe(30_010_800);
+});
+
+it('should fall back to the earliest milestone once every milestone has passed', function () {
+    fakeForgedBlock(height: 29_000_000, forgedAt: 1_791_000_123);
+    fakeForgedBlock(height: 29_500_000, forgedAt: 1_795_000_000);
+
+    expect(MilestoneActivation::earliestUpcoming([29_500_000, 29_000_000])?->height)->toBe(29_000_000);
+});
+
+it('should not estimate an activation without milestones', function () {
+    expect(MilestoneActivation::earliestUpcoming([]))->toBeNull();
+});
