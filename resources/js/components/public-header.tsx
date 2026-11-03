@@ -4,6 +4,7 @@ import LogoutIcon from '@/../images/icons/logout.svg?react';
 import MenuIcon from '@/../images/icons/menu.svg?react';
 import UsersIcon from '@/../images/icons/users.svg?react';
 import AppLogo from '@/components/app-logo';
+import { NotificationsDropdown } from '@/components/notifications/notifications-dropdown';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -246,6 +247,12 @@ export function PublicHeader() {
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
+
+            {isLoggedIn && !isAdmin && (
+                <div className="flex items-center border-l border-gray-300 px-4 py-2">
+                    <NotificationsDropdown />
+                </div>
+            )}
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
                 {isLoggedIn ? (
