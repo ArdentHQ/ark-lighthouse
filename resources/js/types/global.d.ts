@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             unclaimedDelegates: string[];
+            unreadNotificationsCount: number;
             [key: string]: unknown;
         };
     }

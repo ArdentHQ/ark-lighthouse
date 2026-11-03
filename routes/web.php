@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftContro
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
 use App\Http\Controllers\Admin\ReleaseUnpublishController as AdminReleaseUnpublishController;
+use App\Http\Controllers\CenterNotificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DelegateController;
@@ -41,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::post('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'store'])->name('releases.upgrades.store');
     Route::delete('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'destroy'])->name('releases.upgrades.destroy');
+    Route::get('notifications', [CenterNotificationController::class, 'index'])->name('notifications.index');
 });
 
 Route::get('delegates', DelegateController::class)
