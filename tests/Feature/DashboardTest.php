@@ -348,3 +348,51 @@ it('lists no milestones when no published release has one', function () {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('milestones', []));
 });
+
+it('lists the published releases before the latest one, most recent first', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $older = Release::factory()->published()->create(['version' => '3.5.8', 'title' => 'Network upgrade groundwork', 'published_at' => now()->subDays(20)]);
+    $previous = Release::factory()->published()->create(['version' => '3.6.0', 'title' => 'Core preparation', 'published_at' => now()->subDays(10)]);
+    Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()]);
+    Release::factory()->create(['version' => '3.7.0']);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('earlierReleases', [
+            [
+                'id' => $previous->id,
+                'version' => '3.6.0',
+                'title' => 'Core preparation',
+                'githubUrl' => $previous->github_url,
+            ],
+            [
+                'id' => $older->id,
+                'version' => '3.5.8',
+                'title' => 'Network upgrade groundwork',
+                'githubUrl' => $older->github_url,
+            ],
+        ]));
+});
+
+it('lists at most five earlier releases', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    foreach (range(1, 7) as $daysAgo) {
+        Release::factory()->published()->create(['published_at' => now()->subDays($daysAgo)]);
+    }
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('earlierReleases', 5));
+});
+
+it('lists no earlier releases while only one release is published', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    Release::factory()->published()->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('earlierReleases', []));
+});

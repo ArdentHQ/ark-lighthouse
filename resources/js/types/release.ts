@@ -12,6 +12,13 @@ export type DashboardMilestone = {
     isReached: boolean;
 };
 
+export type DashboardEarlierRelease = {
+    id: number;
+    version: string;
+    title: string | null;
+    githubUrl: string | null;
+};
+
 export type ReleaseStats = {
     latestVersion: string | null;
     activeCount: number;

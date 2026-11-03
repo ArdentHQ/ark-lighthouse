@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\DashboardEarlierReleases;
 use App\Data\DashboardMilestones;
 use App\Data\DashboardNews;
 use App\Data\PendingUpgrade;
@@ -42,6 +43,7 @@ class DashboardController extends Controller
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
             'milestones' => DashboardMilestones::toArray(),
+            'earlierReleases' => DashboardEarlierReleases::toArray(),
             'news' => DashboardNews::toArray($request),
         ]);
     }
