@@ -6,6 +6,7 @@ use App\Enums\DelegateStatus;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 it('should be active when ranked within the active delegate count', function (int $rank) {
@@ -80,4 +81,14 @@ it('should report when it was last emailed about any release', function () {
 
     expect($delegate->lastNotifiedAt())->toEqual(now()->subDays(2))
         ->and(Delegate::factory()->create()->lastNotifiedAt())->toBeNull();
+});
+
+it('should not count emails to an account that no longer owns it', function () {
+    Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->notified()->create();
+
+    $delegate->users()->sync([User::factory()->create()->id]);
+
+    expect($delegate->isNotified())->toBeFalse()
+        ->and($delegate->lastNotifiedAt())->toBeNull();
 });

@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('release_notifications', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('delegate_id')->constrained()->cascadeOnDelete();
             $table->foreignId('release_id')->constrained()->cascadeOnDelete();
             $table->timestamps();

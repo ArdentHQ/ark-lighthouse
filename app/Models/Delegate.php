@@ -201,6 +201,14 @@ class Delegate extends Model
     }
 
     /**
+     * @return HasMany<ReleaseNotification, $this>
+     */
+    public function releaseNotificationsToCurrentOwners(): HasMany
+    {
+        return $this->releaseNotifications()->toCurrentOwner();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -209,8 +217,8 @@ class Delegate extends Model
         $latestReleaseId = Release::latestPublished()?->id;
 
         $query
-            ->withExists(['releaseNotifications as is_notified' => fn (Builder $query) => $query->where('release_id', $latestReleaseId)])
-            ->withMax('releaseNotifications as last_notified_at', 'created_at')
+            ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $query) => $query->where('release_id', $latestReleaseId)])
+            ->withMax('releaseNotificationsToCurrentOwners as last_notified_at', 'created_at')
             ->withCasts(['last_notified_at' => 'datetime']);
     }
 
@@ -304,7 +312,8 @@ class Delegate extends Model
     }
 
     /**
-     * Whether the delegate has been emailed about the latest published release.
+     * Whether a current owner of the delegate has been emailed about the latest
+     * published release.
      */
     public function isNotified(): bool
     {
@@ -316,7 +325,7 @@ class Delegate extends Model
 
         $latestRelease = Release::latestPublished();
 
-        return $latestRelease !== null && $this->releaseNotifications()->whereBelongsTo($latestRelease)->exists();
+        return $latestRelease !== null && $this->releaseNotificationsToCurrentOwners()->whereBelongsTo($latestRelease)->exists();
     }
 
     public function lastNotifiedAt(): ?CarbonInterface
@@ -325,7 +334,7 @@ class Delegate extends Model
             return $this->last_notified_at;
         }
 
-        return $this->releaseNotifications()->latest()->first()?->created_at;
+        return $this->releaseNotificationsToCurrentOwners()->latest()->first()?->created_at;
     }
 
     /**

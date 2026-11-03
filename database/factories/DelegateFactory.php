@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -39,14 +40,16 @@ class DelegateFactory extends Factory
     }
 
     /**
-     * Indicate that the delegate has been emailed about the release, or about
-     * the latest published one when none is given.
+     * Indicate that the delegate's owner has been emailed about the release,
+     * or about the latest published one when none is given.
      */
     public function notified(?Release $release = null): static
     {
-        return $this->afterCreating(fn (Delegate $delegate) => $delegate->releaseNotifications()->create([
-            'release_id' => ($release ?? Release::latestPublished() ?? Release::factory()->published()->create())->id,
-        ]));
+        return $this->afterCreating(fn (Delegate $delegate) => ReleaseNotification::factory()
+            ->for($delegate)
+            ->for($delegate->users()->first() ?? User::factory()->create())
+            ->for($release ?? Release::latestPublished() ?? Release::factory()->published()->create())
+            ->create());
     }
 
     /**

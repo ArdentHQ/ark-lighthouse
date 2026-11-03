@@ -53,7 +53,7 @@ class SendReleaseEmail implements ShouldQueue
         Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard')));
 
         $this->release->notifications()->createMany(
-            $delegates->map(fn (Delegate $delegate): array => ['delegate_id' => $delegate->id])->all(),
+            $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
         );
     }
 }

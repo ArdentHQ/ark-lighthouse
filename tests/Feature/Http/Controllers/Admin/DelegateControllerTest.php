@@ -120,6 +120,20 @@ it('should only count emails about the latest published release as notified', fu
         );
 });
 
+it('should not count emails to an account that no longer owns the delegate', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->notified()->create(['rank' => 1]);
+    $delegate->users()->sync([User::factory()->create()->id]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_notified', false)
+            ->where('delegates.data.0.last_contacted', null),
+        );
+});
+
 it('should expose the contact and activity details needed by the delegate panel', function () {
     $this->freezeTime();
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 2);

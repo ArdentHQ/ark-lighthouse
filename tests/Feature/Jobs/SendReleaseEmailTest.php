@@ -43,7 +43,7 @@ it('should show the activation of the milestones linked when the email is sent',
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->activation?->height === 30_005_400);
 });
 
-it('should record the email for each emailed delegate, keeping earlier sends', function () {
+it('should record the email to the user for each emailed delegate, keeping earlier sends', function () {
     $user = User::factory()->create();
     $emailed = Delegate::factory()->claimed($user)->create();
     Delegate::factory()->claimed($user)->resigned()->create();
@@ -53,7 +53,10 @@ it('should record the email for each emailed delegate, keeping earlier sends', f
     runQueuedEmail(queueReleaseEmail($release, $user));
     runQueuedEmail(queueReleaseEmail($release, $user));
 
-    expect(ReleaseNotification::query()->pluck('delegate_id')->all())->toBe([$emailed->id, $emailed->id]);
+    expect(ReleaseNotification::query()->get(['user_id', 'delegate_id'])->toArray())->toBe([
+        ['user_id' => $user->id, 'delegate_id' => $emailed->id],
+        ['user_id' => $user->id, 'delegate_id' => $emailed->id],
+    ]);
 });
 
 it('should not email about a release unpublished before their turn', function () {
