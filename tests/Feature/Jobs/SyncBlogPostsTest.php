@@ -102,6 +102,17 @@ it('should only fetch articles that are not stored yet', function () {
     expect(NewsPost::query()->from(NewsSource::Blog)->pluck('external_id')->sort()->values()->all())->toBe(['known-article', 'new-article']);
 });
 
+it('should change nothing when every listed article is already stored', function () {
+    $post = NewsPost::factory()->blog()->create(['external_id' => 'known-article']);
+
+    fakeBlog(blogListing(['known-article']));
+
+    SyncBlogPosts::dispatchSync();
+
+    Http::assertSentCount(1);
+    expect(NewsPost::sole()->updated_at->equalTo($post->updated_at))->toBeTrue();
+});
+
 it('should leave out an article that lacks a title, summary or date', function (array $article) {
     fakeBlog(blogListing(['broken-article', 'good-article']), [
         'broken-article' => blogArticle($article),
