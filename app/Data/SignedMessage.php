@@ -6,6 +6,7 @@ namespace App\Data;
 
 use ArkEcosystem\Crypto\Utils\Message;
 use Exception;
+use ValueError;
 
 /**
  * A signature pasted by the user, either as the bare hex value or as the full
@@ -64,7 +65,7 @@ readonly class SignedMessage
                 'signature' => $signature,
                 'message' => $message,
             ])->verify();
-        } catch (Exception) {
+        } catch (Exception|ValueError) {
             return false;
         }
     }
