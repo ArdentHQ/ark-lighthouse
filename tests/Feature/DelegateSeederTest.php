@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Data\SignedMessage;
 use App\Models\Delegate;
 use App\Models\User;
+use ArkEcosystem\Crypto\Utils\Message;
 use Database\Seeders\DelegateSeeder;
 use Illuminate\Support\Facades\Cache;
 
 it('should seed ranked and resigned delegates with an active set', function () {
     $this->seed(DelegateSeeder::class);
 
-    expect(Delegate::query()->count())->toBe(65)
+    expect(Delegate::query()->whereNotNull('rank')->count())->toBe(60)
         ->and(Delegate::query()->where('is_resigned', true)->count())->toBe(5)
         ->and(Delegate::query()->active()->count())->toBe(51);
 });
@@ -34,7 +36,7 @@ it('should only mock claims on existing delegates', function () {
 
     $this->seed(DelegateSeeder::class);
 
-    expect(Delegate::query()->count())->toBe(3)
+    expect(Delegate::query()->whereNotNull('rank')->count())->toBe(3)
         ->and(Delegate::query()->claimed()->pluck('rank')->sort()->values()->all())->toBe([1, 2]);
 });
 
@@ -46,4 +48,27 @@ it('should not mock claims once a delegate is claimed', function () {
     $this->seed(DelegateSeeder::class);
 
     expect(Delegate::query()->claimed()->count())->toBe(1);
+});
+
+it('should seed unranked delegates whose claim can be signed with a known passphrase', function () {
+    $this->seed(DelegateSeeder::class);
+
+    $delegate = Delegate::query()->where('username', 'signable_one')->sole();
+    $signed = Message::sign('ark-claim:signable_one', 'lighthouse signable delegate one')->toJson();
+
+    expect($delegate->address)->toBe('Aa76wJ6bdBdZQbx4Gy1meU22uPrxQ1sFz4')
+        ->and($delegate->rank)->toBeNull()
+        ->and($delegate->is_resigned)->toBeFalse()
+        ->and($delegate->isClaimed())->toBeFalse()
+        ->and(SignedMessage::fromInput($signed)->verify('ark-claim:signable_one', $delegate->public_key))->toBeTrue()
+        ->and(Delegate::query()->whereIn('username', array_keys(DelegateSeeder::SIGNABLE_DELEGATES))->count())->toBe(3);
+});
+
+it('should add the signable delegates to existing delegates only once', function () {
+    Delegate::factory()->create(['rank' => 1]);
+
+    $this->seed(DelegateSeeder::class);
+    $this->seed(DelegateSeeder::class);
+
+    expect(Delegate::query()->count())->toBe(4);
 });

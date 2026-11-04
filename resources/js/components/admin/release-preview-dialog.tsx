@@ -3,7 +3,6 @@ import { useState } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
 import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
 import CloseIcon from '@/../images/icons/close.svg?react';
-import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import UsersIcon from '@/../images/icons/users.svg?react';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import type { UpgradeBlockRelease } from '@/components/dashboard/upgrade-block';
@@ -135,17 +134,14 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                     </div>
                 </div>
                 <div className="flex w-87 flex-col gap-3 rounded-t-xl border-x border-t border-gray-300 p-2">
-                    <div className="flex gap-1 rounded-lg bg-gray-100 p-1 text-center text-sm leading-5 font-semibold">
-                        <span className="flex-1 rounded bg-white py-1">X</span>
-                        <span className="flex-1 py-1">Blog</span>
-                    </div>
-                    <p className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-2 text-sm leading-5 font-semibold">
-                        @arkecosystem
-                        <span className="flex items-center gap-2">
-                            Follow
-                            <ExternalLinkIcon className="size-3" />
-                        </span>
+                    <p className="px-4 py-2 text-lg leading-7.5 font-semibold">
+                        Latest from the blog
                     </p>
+                    <div className="flex flex-col gap-2 rounded-lg border border-gray-100 p-3">
+                        <span className="h-3 w-3/4 rounded bg-gray-100" />
+                        <span className="h-3 w-1/2 rounded bg-gray-100" />
+                        <span className="h-3 w-2/3 rounded bg-gray-100" />
+                    </div>
                 </div>
             </div>
         </div>

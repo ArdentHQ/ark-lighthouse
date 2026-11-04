@@ -47,6 +47,11 @@ export type ClaimChallenge = {
     isVerified: boolean;
 };
 
+export type DelegateClaim = {
+    delegate: Delegate;
+    challenge: ClaimChallenge;
+};
+
 export type ClaimedDelegate = {
     username: string;
     rank: number | null;

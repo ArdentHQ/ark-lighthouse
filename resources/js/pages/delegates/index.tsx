@@ -2,7 +2,7 @@ import { Head } from '@inertiajs/react';
 import { HighlightedText } from '@/components/highlighted-text';
 import { UserDelegatesTable } from '@/components/user/user-delegates-table';
 import type {
-    DelegateFilter,
+    DelegateClaim,
     DelegateStatus,
     DelegateStatusCounts,
     PaginatedResource,
@@ -17,7 +17,7 @@ type DelegatesProperties = {
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;
-    filters: DelegateFilter[];
+    claim: DelegateClaim | null;
 };
 
 export default function Delegates(tableProperties: DelegatesProperties) {

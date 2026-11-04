@@ -6,6 +6,5 @@ namespace App\Enums;
 
 enum NewsSource: string
 {
-    case X = 'x';
     case Blog = 'blog';
 }

@@ -32,6 +32,7 @@ Route::controller(DelegateClaimController::class)
             Route::post('verify', 'verify')->middleware('throttle:10,1')->name('verify');
             Route::post('account', 'storeAccount')->middleware(['guest', 'throttle:10,1'])->name('account');
         });
+        Route::delete('/', 'destroy')->middleware('auth')->name('destroy');
         Route::put('email', 'updateEmail')->middleware(['auth', 'throttle:6,1'])->name('email');
         Route::post('verification', 'resendVerification')->middleware(['auth', 'throttle:6,1'])->name('verification');
     });

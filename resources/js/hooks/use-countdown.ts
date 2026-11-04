@@ -15,6 +15,12 @@ export function useCountdown(deadline: string): number {
     const [secondsRemaining, setSecondsRemaining] = useState(() =>
         secondsUntil(deadline),
     );
+    const [countedDeadline, setCountedDeadline] = useState(deadline);
+
+    if (deadline !== countedDeadline) {
+        setCountedDeadline(deadline);
+        setSecondsRemaining(secondsUntil(deadline));
+    }
 
     useEffect(() => {
         const interval = window.setInterval(() => {

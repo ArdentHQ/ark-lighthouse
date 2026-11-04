@@ -3,6 +3,22 @@ export type MilestoneActivation = {
     activatesAt: string;
 };
 
+export type DashboardMilestone = {
+    height: number;
+    version: string;
+    title: string | null;
+    summary: string;
+    activatesAt: string | null;
+    isReached: boolean;
+};
+
+export type DashboardEarlierRelease = {
+    id: number;
+    version: string;
+    title: string | null;
+    githubUrl: string | null;
+};
+
 export type ReleaseStats = {
     latestVersion: string | null;
     activeCount: number;
