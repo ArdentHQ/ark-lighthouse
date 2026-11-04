@@ -46,37 +46,6 @@ export function AdminDelegateDetails({
     open,
     onOpenChange,
 }: AdminDelegateDetailsProperties) {
-    const resendRequest = useHttp<Record<string, never>, ResendEmailResult>();
-
-    const canResend =
-        delegate !== null &&
-        delegate.is_claimed &&
-        delegate.status !== 'resigned' &&
-        targetVersion !== null;
-
-    const handleResend = () => {
-        if (delegate === null) {
-            return;
-        }
-
-        resendRequest
-            .submit(releaseEmail(delegate.username))
-            .then((result: ResendEmailResult | undefined) => {
-                if (result === undefined) {
-                    toast.error(resendFailureMessage);
-
-                    return;
-                }
-
-                showNotificationToast({
-                    title: result.title,
-                    message: result.message,
-                    variant: result.type,
-                });
-            })
-            .catch(() => toast.error(resendFailureMessage));
-    };
-
     return (
         <SidePanel
             open={open}
@@ -85,15 +54,11 @@ export function AdminDelegateDetails({
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
-                <Button
-                    type="button"
-                    variant="primary"
-                    disabled={!canResend || resendRequest.processing}
-                    className="max-sm:w-full"
-                    onClick={handleResend}
-                >
-                    Resend email
-                </Button>
+                <AdminDelegateDetailsResendButton
+                    key={delegate?.username}
+                    delegate={delegate}
+                    targetVersion={targetVersion}
+                />
             }
         >
             {delegate !== null && (
@@ -168,6 +133,61 @@ export function AdminDelegateDetails({
                 </>
             )}
         </SidePanel>
+    );
+}
+
+/**
+ * Keyed by delegate so each one has its own request: switching delegates
+ * while a resend is in flight starts the next one with a fresh button.
+ */
+function AdminDelegateDetailsResendButton({
+    delegate,
+    targetVersion,
+}: {
+    delegate: AdminDelegate | null;
+    targetVersion: string | null;
+}) {
+    const resendRequest = useHttp<Record<string, never>, ResendEmailResult>();
+
+    const canResend =
+        delegate !== null &&
+        delegate.is_claimed &&
+        delegate.status !== 'resigned' &&
+        targetVersion !== null;
+
+    const handleResend = () => {
+        if (delegate === null) {
+            return;
+        }
+
+        resendRequest
+            .submit(releaseEmail(delegate.username))
+            .then((result: ResendEmailResult | undefined) => {
+                if (result === undefined) {
+                    toast.error(resendFailureMessage);
+
+                    return;
+                }
+
+                showNotificationToast({
+                    title: result.title,
+                    message: result.message,
+                    variant: result.type,
+                });
+            })
+            .catch(() => toast.error(resendFailureMessage));
+    };
+
+    return (
+        <Button
+            type="button"
+            variant="primary"
+            disabled={!canResend || resendRequest.processing}
+            className="max-sm:w-full"
+            onClick={handleResend}
+        >
+            Resend email
+        </Button>
     );
 }
 
