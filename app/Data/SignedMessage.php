@@ -16,12 +16,6 @@ use Exception;
  */
 readonly class SignedMessage
 {
-    /**
-     * The crypto package slices `r`, `s` and `v` by position and expects `v`
-     * to carry the 27 offset, so anything else is rejected up front.
-     */
-    private const string SIGNATURE_PATTERN = '/^[0-9a-f]{128}(1b|1c)$/i';
-
     private function __construct(
         public string $signature,
         public ?string $message = null,
@@ -63,10 +57,6 @@ readonly class SignedMessage
         }
 
         $signature = str_starts_with(strtolower($this->signature), '0x') ? substr($this->signature, 2) : $this->signature;
-
-        if (preg_match(self::SIGNATURE_PATTERN, $signature) !== 1) {
-            return false;
-        }
 
         try {
             return Message::new([

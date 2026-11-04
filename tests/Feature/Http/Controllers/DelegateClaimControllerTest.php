@@ -133,7 +133,7 @@ describe('verify', function () {
             ->assertInertia(fn (Assert $page) => $page->where('challenge.isVerified', true));
     });
 
-    it('accepts a 0x prefixed signature as produced by ARK Vault', function () {
+    it('accepts a 0x prefixed signature', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
         $signature = '0x'.signArkMessage(pendingClaimMessage($delegate))['signature'];
