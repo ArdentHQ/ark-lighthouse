@@ -168,13 +168,14 @@ function NotificationsToolbar({
                         type="button"
                         role="tab"
                         aria-selected={option === filter}
+                        disabled={counts.all === 0}
                         onClick={() => onFilterChange(option)}
                         className={cn(
-                            'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm leading-5 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                            'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm leading-5 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
                             option === filter
                                 ? 'bg-white text-gray-900'
                                 : counts[option] === 0
-                                  ? 'text-gray-500 hover:bg-gray-300'
+                                  ? 'text-gray-500 enabled:hover:bg-gray-300'
                                   : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900',
                         )}
                     >
@@ -194,13 +195,14 @@ function NotificationsToolbar({
 
             <Select
                 value={filter}
+                disabled={counts.all === 0}
                 onValueChange={(value) =>
                     onFilterChange(value as NotificationsFilter)
                 }
             >
                 <SelectTrigger
                     aria-label="Filter notifications"
-                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
                 >
                     <SelectValue />
                 </SelectTrigger>
