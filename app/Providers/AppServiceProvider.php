@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureQueue(): void
     {
-        Queue::looping(fn () => Once::flush());
+        Queue::looping(Once::flush(...));
     }
 
     /**
