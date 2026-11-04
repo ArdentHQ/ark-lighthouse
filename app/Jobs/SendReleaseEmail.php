@@ -35,12 +35,29 @@ class SendReleaseEmail implements ShouldQueue
     ) {}
 
     /**
-     * Skipped once the release was sent again or unpublished. The draft check
-     * also covers a send that saved its id after the release was unpublished.
-     *
      * @throws Throwable
      */
     public function handle(): void
+    {
+        try {
+            $this->send();
+        } catch (Throwable $exception) {
+            Log::warning('Release email attempt failed', [...$this->logContext(), 'attempt' => $this->attempts(), 'error' => $exception->getMessage()]);
+
+            throw $exception;
+        }
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        Log::error('Release email was not sent', [...$this->logContext(), 'error' => $exception?->getMessage()]);
+    }
+
+    /**
+     * Skipped once the release was sent again or unpublished. The draft check
+     * also covers a send that saved its id after the release was unpublished.
+     */
+    private function send(): void
     {
         if ($this->release->status() === ReleaseStatus::Draft || $this->release->notification_send_id !== $this->sendId) {
             return;
@@ -65,22 +82,11 @@ class SendReleaseEmail implements ShouldQueue
 
         $mail = new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard'));
 
-        try {
-            Mail::to($this->user)->send($mail);
-        } catch (Throwable $exception) {
-            Log::warning('Release email attempt failed', [...$this->logContext(), 'attempt' => $this->attempts(), 'error' => $exception->getMessage()]);
-
-            throw $exception;
-        }
+        Mail::to($this->user)->send($mail);
 
         $this->release->notifications()->createMany(
             $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
         );
-    }
-
-    public function failed(?Throwable $exception): void
-    {
-        Log::error('Release email was not sent', [...$this->logContext(), 'error' => $exception?->getMessage()]);
     }
 
     /**

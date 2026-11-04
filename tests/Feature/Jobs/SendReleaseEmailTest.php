@@ -109,6 +109,25 @@ it('should log each failed attempt and the email given up on', function () {
     Log::shouldHaveReceived('error')->with('Release email was not sent', [...$context, 'error' => 'SMTP unavailable']);
 });
 
+it('should log a failed attempt whichever step fails', function () {
+    Log::spy();
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+    ReleaseNotification::creating(fn () => throw new RuntimeException('Database unavailable'));
+
+    expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
+
+    Log::shouldHaveReceived('warning')->with('Release email attempt failed', [
+        'release_id' => $release->id,
+        'user_id' => $user->id,
+        'send_id' => $email->sendId,
+        'attempt' => 1,
+        'error' => 'Database unavailable',
+    ]);
+});
+
 it('should not email about a release unpublished before their turn', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
