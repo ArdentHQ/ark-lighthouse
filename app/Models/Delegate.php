@@ -214,12 +214,26 @@ class Delegate extends Model
     #[Scope]
     protected function withNotificationSummary(Builder $query): void
     {
-        $latestReleaseId = Release::latestPublished()?->id;
+        $latestRelease = Release::latestPublished();
 
         $query
-            ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $query) => $query->where('release_id', $latestReleaseId)])
+            ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $notifications) => self::sinceLatestPublished($notifications, $latestRelease)])
             ->withMax('releaseNotificationsToCurrentOwners as last_notified_at', 'created_at')
             ->withCasts(['last_notified_at' => 'datetime']);
+    }
+
+    /**
+     * @param  Builder<ReleaseNotification>  $notifications
+     */
+    private static function sinceLatestPublished(Builder $notifications, ?Release $latestRelease): void
+    {
+        if ($latestRelease === null) {
+            $notifications->whereKey([]);
+
+            return;
+        }
+
+        $notifications->sincePublished($latestRelease);
     }
 
     /**
@@ -325,7 +339,7 @@ class Delegate extends Model
 
         $latestRelease = Release::latestPublished();
 
-        return $latestRelease !== null && $this->releaseNotificationsToCurrentOwners()->whereBelongsTo($latestRelease)->exists();
+        return $latestRelease !== null && $this->releaseNotificationsToCurrentOwners()->sincePublished($latestRelease)->exists();
     }
 
     public function lastNotifiedAt(): ?CarbonInterface

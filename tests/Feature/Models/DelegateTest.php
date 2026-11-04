@@ -73,6 +73,15 @@ it('should only count an email about the latest published release as notified', 
         ->and(Delegate::factory()->create()->isNotified())->toBeFalse();
 });
 
+it('should not count an email sent before the release was unpublished and published again', function () {
+    $release = Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->create();
+    ReleaseNotification::factory()->for($delegate)->for($delegate->users()->sole())->for($release)->create(['created_at' => now()->subDay()]);
+
+    expect($delegate->isNotified())->toBeFalse()
+        ->and(Delegate::query()->withNotificationSummary()->findOrFail($delegate->id)->isNotified())->toBeFalse();
+});
+
 it('should report when it was last emailed about any release', function () {
     $this->freezeSecond();
     $delegate = Delegate::factory()->create();

@@ -67,4 +67,16 @@ class ReleaseNotification extends Model
             ->whereColumn('delegate_user.delegate_id', 'release_notifications.delegate_id')
             ->whereColumn('delegate_user.user_id', 'release_notifications.user_id'));
     }
+
+    /**
+     * Emails about the release since it was last published, so emails sent
+     * before it was unpublished no longer count.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function sincePublished(Builder $query, Release $release): void
+    {
+        $query->whereBelongsTo($release)->where('created_at', '>=', $release->published_at);
+    }
 }
