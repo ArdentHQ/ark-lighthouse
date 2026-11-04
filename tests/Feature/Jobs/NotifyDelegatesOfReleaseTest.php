@@ -25,6 +25,15 @@ it('should queue an email for each user managing an unresigned delegate', functi
     Queue::assertPushed(SendReleaseEmail::class, fn (SendReleaseEmail $job) => $job->user->is($user) && $job->release->is($release));
 });
 
+it('should not count a send as an edit of the release', function () {
+    $this->freezeSecond();
+    $release = Release::factory()->published()->create(['updated_at' => now()->subDay()]);
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    expect($release->fresh()->updated_at)->toEqual(now()->subDay());
+});
+
 it('should send each group of emails five minutes after the previous one', function () {
     $this->freezeSecond();
     Delegate::factory()->count(201)->claimed()->create();

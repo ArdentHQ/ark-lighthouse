@@ -37,7 +37,7 @@ class NotifyDelegatesOfRelease implements ShouldQueue
         }
 
         $sendId = (string) Str::uuid();
-        $this->release->forceFill(['notification_send_id' => $sendId])->save();
+        Release::withoutTimestamps(fn () => $this->release->forceFill(['notification_send_id' => $sendId])->save());
 
         $startsAt = now();
 
@@ -46,7 +46,6 @@ class NotifyDelegatesOfRelease implements ShouldQueue
             ->when($this->release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
             ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false))
             ->lazyById(self::BATCH_SIZE)
-            ->values()
             ->each(fn (User $user, int $index) => SendReleaseEmail::dispatch($this->release, $user, $sendId)
                 ->delay($startsAt->copy()->addMinutes(intdiv($index, self::BATCH_SIZE) * self::BATCH_INTERVAL_MINUTES)));
     }
