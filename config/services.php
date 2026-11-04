@@ -1,6 +1,24 @@
 <?php
 
-$docsUrl = rtrim((string) env('ARK_DOCS_URL', 'https://ark.dev/docs'), '/');
+/**
+ * The guide links a deployment shows its node operators. Each network keeps its
+ * own documentation, so the whole list is the setting rather than a base address.
+ */
+$nodeGuides = json_decode((string) env('ARK_NODE_GUIDES', ''), true);
+
+if (! is_array($nodeGuides)) {
+    $nodeGuides = [
+        ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
+        ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
+        ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+        ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
+    ];
+}
+
+$nodeGuides = array_values(array_filter(
+    $nodeGuides,
+    fn (mixed $guide): bool => is_array($guide) && is_string($guide['title'] ?? null) && is_string($guide['url'] ?? null),
+));
 
 return [
 
@@ -37,13 +55,7 @@ return [
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
         'blog_url' => env('ARK_BLOG_URL', 'https://arkscic.com/blog'),
-        'docs_url' => $docsUrl,
-        'node_guides' => [
-            ['title' => 'Set up a relay or forger', 'url' => $docsUrl.'/core/installation/intro'],
-            ['title' => 'Securing your node', 'url' => $docsUrl.'/core/security/intro'],
-            ['title' => 'Backup and restore', 'url' => $docsUrl.'/core/deployment/snapshots'],
-            ['title' => 'Troubleshooting a forked node', 'url' => $docsUrl.'/core/support/troubleshooting'],
-        ],
+        'node_guides' => $nodeGuides,
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
             'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),

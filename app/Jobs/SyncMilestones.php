@@ -24,11 +24,13 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
-        $milestones = Http::acceptJson()
+        $file = Http::acceptJson()
             ->timeout(10)
             ->retry(3, 1000)
             ->get(config()->string('services.ark.milestones_url'))
             ->json();
+
+        $milestones = $this->milestoneList($file);
 
         if (! $this->isMilestoneList($milestones)) {
             throw new UnexpectedValueException('The milestones file is empty or malformed.');
@@ -47,6 +49,19 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
             Milestone::upsert(array_values($rows), ['height'], ['settings']);
             Milestone::query()->whereNotIn('height', array_keys($rows))->delete();
         });
+    }
+
+    /**
+     * A milestones file holds the list on its own. A network configuration file
+     * keeps the same list under a `milestones` key, so both give one job.
+     */
+    private function milestoneList(mixed $file): mixed
+    {
+        if (is_array($file) && ! array_is_list($file) && is_array($file['milestones'] ?? null)) {
+            return $file['milestones'];
+        }
+
+        return $file;
     }
 
     /**
