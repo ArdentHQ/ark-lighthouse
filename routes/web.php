@@ -42,7 +42,16 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::post('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'store'])->name('releases.upgrades.store');
     Route::delete('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'destroy'])->name('releases.upgrades.destroy');
-    Route::get('notifications', [CenterNotificationController::class, 'index'])->name('notifications.index');
+    Route::controller(CenterNotificationController::class)
+        ->prefix('notifications')
+        ->name('notifications.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('read', 'markAllAsRead')->name('read-all');
+            Route::post('{notification}/read', 'markAsRead')->name('read');
+            Route::delete('/', 'destroyAll')->name('destroy-all');
+            Route::delete('{notification}', 'destroy')->name('destroy');
+        });
 });
 
 Route::get('delegates', DelegateController::class)
