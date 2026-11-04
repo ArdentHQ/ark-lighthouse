@@ -1,9 +1,13 @@
 <?php
 
+use ArkEcosystem\Crypto\Helpers;
+use ArkEcosystem\Crypto\Identities\Address;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
-use ArkEcosystem\Crypto\Utils\Hash;
+use ArkEcosystem\Crypto\Utils\Message;
+use BitWasp\Buffertools\Buffer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use kornrunner\Keccak;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -11,18 +15,23 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 /**
- * Sign a message the way ARK Core and ARK Vault do: ECDSA (secp256k1) over the
- * SHA-256 hash of the message, DER encoded as hex.
+ * Sign a message the way Mainsail and ARK Vault do: an Ethereum style
+ * `personal_sign` signature (`r`, `s` and `v` as hex) over the Keccak-256 hash
+ * of the prefixed message.
  *
- * @return array{publicKey: string, signature: string}
+ * @return array{address: string, publicKey: string, signature: string}
  */
 function signArkMessage(string $message, string $privateKey = 'c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4'): array
 {
     $key = PrivateKey::fromHex($privateKey);
+    $signature = $key->sign(Buffer::hex(Keccak::hash(Message::MESSAGE_PREFIX.strlen($message).$message, 256)));
 
     return [
-        'publicKey' => $key->getPublicKey()->getHex(),
-        'signature' => $key->sign(Hash::sha256($message))->getHex(),
+        'address' => Address::fromPrivateKey($key),
+        'publicKey' => $key->publicKey,
+        'signature' => Helpers::gmpToHex($signature->getR())
+            .Helpers::gmpToHex($signature->getS())
+            .dechex($signature->getRecoveryId() + 27),
     ];
 }
 
