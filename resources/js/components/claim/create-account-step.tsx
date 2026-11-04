@@ -59,7 +59,7 @@ export function CreateAccountStep({
         <ClaimStep
             number={2}
             title="Create your account"
-            description="One account can manage multiple delegates."
+            description="One account can manage multiple validators."
             isRevealed={isRevealed}
         >
             <Form
@@ -207,7 +207,7 @@ export function CreateAccountStep({
                             <span className="text-blue-600 underline">
                                 Terms
                             </span>
-                            . We store your email and the delegate's public
+                            . We store your email and the validator's public
                             address.
                         </p>
                     </>

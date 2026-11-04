@@ -145,7 +145,7 @@ export function AdminReleasesList({
                                 ? {
                                       title: 'No releases yet',
                                       description:
-                                          'Create your first release to notify delegates about a Core update.',
+                                          'Create your first release to notify validators about a Core update.',
                                       illustration: NoReleasesYetIllustration,
                                   }
                                 : undefined

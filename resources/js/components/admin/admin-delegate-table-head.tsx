@@ -15,7 +15,7 @@ export function AdminDelegateTableHead({
         <DelegateTableHead>
             {rankHeader}
             <th scope="col" className="py-2 md-lg:w-48.75">
-                Delegate
+                Validator
             </th>
             <th scope="col" className="w-29 py-2 md-lg:w-auto">
                 Status

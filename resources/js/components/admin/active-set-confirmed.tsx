@@ -54,8 +54,8 @@ function ConfirmedCount({
             </p>
             <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
                 {allConfirmed
-                    ? 'All active delegates confirmed'
-                    : 'Active delegates confirmed'}
+                    ? 'All active validators confirmed'
+                    : 'Active validators confirmed'}
             </p>
         </div>
     );
@@ -173,7 +173,7 @@ function ActiveSetConfirmedLoading() {
                         <ValueSkeleton className="h-6 w-10 bg-gray-300 sm:h-8 sm:w-12" />
                     </p>
                     <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
-                        Active delegates confirmed
+                        Active validators confirmed
                     </p>
                 </div>
                 <div className="flex flex-col gap-0.5 rounded bg-green-100 px-4 py-2">
@@ -223,7 +223,7 @@ export function ActiveSetConfirmed({
         <ActiveSetConfirmedFrame
             footer={
                 <>
-                    {formatNumber(notConfirmed)} active delegates haven't
+                    {formatNumber(notConfirmed)} active validators haven't
                     confirmed; {formatNumber(unclaimed)} are unclaimed.
                 </>
             }

@@ -52,7 +52,7 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
                         Overview
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Track delegate update adoption and outreach progress.
+                        Track validator update adoption and outreach progress.
                     </p>
                 </section>
                 {properties.targetVersion !== null ? (

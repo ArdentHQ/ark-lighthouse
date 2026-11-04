@@ -28,14 +28,14 @@ export function DelegatesSearch({
         >
             <SearchInput
                 id="delegates-search"
-                label="Search delegates by name, address, or public key"
+                label="Search validators by name, address, or public key"
                 searchState={searchState}
-                placeholder="Search by delegate name or address..."
+                placeholder="Search by validator name or address..."
                 className="border-blue-200 py-2 sm:h-15"
                 inputClassName="text-sm leading-5 sm:text-base sm:leading-6"
             />
             <p className="px-4 text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
-                All registered delegates are listed, including delegates that
+                All registered validators are listed, including validators that
                 are not currently forging.
             </p>
         </form>

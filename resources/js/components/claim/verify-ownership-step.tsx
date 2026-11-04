@@ -47,7 +47,7 @@ export function VerifyOwnershipStep({
         <ClaimStep
             number={1}
             title="Verify ownership"
-            description="Sign a one-time message in ARK Vault to prove you control the address that registered this delegate."
+            description="Sign a one-time message in ARK Vault to prove you control the address that registered this validator."
         >
             <div className="flex flex-col gap-3 sm:gap-2">
                 <ClaimMessage
@@ -178,7 +178,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
                     <p className="flex justify-center gap-2 bg-gray-200 px-4 py-2 text-xs leading-4 font-medium sm:justify-end">
                         <span className="text-gray-700">
-                            Not your delegate?
+                            Not your validator?
                         </span>
                         <Link
                             href={home()}
@@ -236,7 +236,7 @@ function SigningInstructions() {
                         <span className="font-semibold text-gray-900">
                             ARK Vault
                         </span>{' '}
-                        - Open the address that registered this delegate and
+                        - Open the address that registered this validator and
                         sign the message.
                     </li>
                     <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1">

@@ -242,7 +242,7 @@ describe('verify', function () {
             ->assertSessionMissing('claim.challenges.'.$delegate->id)
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate linked',
+                'title' => 'Validator linked',
                 'message' => "boldninja is now linked to your account. You'll receive updates and alerts for it.",
             ]);
 
@@ -404,7 +404,7 @@ describe('resigned delegates', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertRedirect(route('home'))
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned delegates cannot be claimed.']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned validators cannot be claimed.']);
 
         expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
     });
@@ -440,7 +440,7 @@ describe('destroy', function () {
             ->assertRedirect(route('dashboard'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => 'Validator unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 
@@ -457,7 +457,7 @@ describe('destroy', function () {
             ->assertRedirect(route('delegates.index'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => 'Validator unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 

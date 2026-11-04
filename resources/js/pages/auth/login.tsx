@@ -23,7 +23,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
 
             <AuthCard
                 title="Welcome back"
-                description="Sign in to manage your delegate and alerts."
+                description="Sign in to manage your validator and alerts."
             >
                 {status && (
                     <p className="text-sm leading-5 font-medium text-green-700">
@@ -104,7 +104,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                         href={register()}
                                         className={linkClassName}
                                     >
-                                        Claim a delegate
+                                        Claim a validator
                                     </Link>
                                 </p>
                             </div>

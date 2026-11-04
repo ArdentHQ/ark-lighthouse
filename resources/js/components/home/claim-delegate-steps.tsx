@@ -14,9 +14,9 @@ type ClaimDelegateStepItemProperties = {
 const steps: ClaimDelegateStep[] = [
     {
         number: '01',
-        title: 'Find your delegate',
+        title: 'Find your validator',
         description:
-            'Search the list below and select the delegate you operate.',
+            'Search the list below and select the validator you operate.',
     },
     {
         number: '02',
@@ -28,7 +28,7 @@ const steps: ClaimDelegateStep[] = [
         number: '03',
         title: 'Set up notifications',
         description:
-            'Add your email to receive delegate updates and important alerts.',
+            'Add your email to receive validator updates and important alerts.',
     },
 ];
 
@@ -59,7 +59,7 @@ export function ClaimDelegateSteps() {
                         id="claim-delegate-heading"
                         className="text-lg leading-7.5 font-semibold text-gray-900 md:text-2xl md:leading-9"
                     >
-                        Claim your delegate
+                        Claim your validator
                     </h2>
                     <p className="text-xs leading-4 font-medium text-gray-700 sm:max-w-95 md:max-w-105 md:text-sm md:leading-5 md-lg:max-w-139.75 lg:max-w-none">
                         Verify ownership with a one-time signed message, then

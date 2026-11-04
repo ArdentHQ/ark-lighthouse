@@ -419,7 +419,7 @@ export function ReleaseMilestoneField({
                     />
                 </span>
                 {isListed
-                    ? 'The first upcoming milestone is shown on the delegate dashboard. After it activates, the next milestone becomes primary.'
+                    ? 'The first upcoming milestone is shown on the validator dashboard. After it activates, the next milestone becomes primary.'
                     : 'The next upcoming milestone was selected automatically. You can change it if needed.'}
             </p>
             <InputError message={error} className="mt-1" />

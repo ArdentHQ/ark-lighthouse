@@ -55,7 +55,7 @@ export function DelegateClaimAction({
                     </span>
                 </TooltipTrigger>
                 <TooltipContent>
-                    Resigned delegates cannot be claimed
+                    Resigned validators cannot be claimed
                 </TooltipContent>
             </Tooltip>
         );

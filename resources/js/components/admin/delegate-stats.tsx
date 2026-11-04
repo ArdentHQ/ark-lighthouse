@@ -40,9 +40,9 @@ function DelegateStat({ label, value, badge }: DelegateStatProperties) {
 export function DelegateStats({ stats }: DelegateStatsProperties) {
     return (
         <dl className="grid gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 sm:grid-cols-2 sm:rounded-xl md-lg:grid-cols-4">
-            <DelegateStat label="Total delegates" value={stats.total} />
+            <DelegateStat label="Total validators" value={stats.total} />
             <DelegateStat
-                label="Claimed delegates"
+                label="Claimed validators"
                 value={stats.claimed}
                 badge={shareOfTotal(stats.claimed, stats.total)}
             />
@@ -52,7 +52,7 @@ export function DelegateStats({ stats }: DelegateStatsProperties) {
                 badge="Need attention"
             />
             <DelegateStat
-                label="Unclaimed delegates"
+                label="Unclaimed validators"
                 value={stats.unclaimed}
                 badge={shareOfTotal(stats.unclaimed, stats.total)}
             />

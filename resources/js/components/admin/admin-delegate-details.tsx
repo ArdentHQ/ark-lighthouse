@@ -37,7 +37,7 @@ export function AdminDelegateDetails({
         <SidePanel
             open={open}
             onOpenChange={onOpenChange}
-            title="Delegate details"
+            title="Validator details"
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
@@ -71,7 +71,7 @@ export function AdminDelegateDetails({
                             <AdminDelegateDetailsField label="Last confirmed release">
                                 <NotAvailable />
                             </AdminDelegateDetailsField>
-                            <AdminDelegateDetailsField label="Delegate address">
+                            <AdminDelegateDetailsField label="Validator address">
                                 <span title={delegate.address}>
                                     {truncateMiddle(delegate.address, 5)}
                                 </span>
@@ -182,7 +182,7 @@ function AdminDelegateDetailsRelease({
                     Needs attention
                 </p>
                 <p className="text-xs leading-4 font-medium text-gray-700">
-                    {`This delegate hasn't confirmed Core ${targetVersion}.`}
+                    {`This validator hasn't confirmed Core ${targetVersion}.`}
                 </p>
             </div>
         </div>

@@ -29,7 +29,7 @@ const OPTIONAL_NOTIFICATIONS: {
         preference: 'notify_milestone_reminders',
         title: 'Milestone Reminder',
         description:
-            '24 hours before a milestone activates, send a reminder if any of your delegates is not on the required release yet',
+            '24 hours before a milestone activates, send a reminder if any of your validators is not on the required release yet',
     },
     {
         preference: 'notify_releases',

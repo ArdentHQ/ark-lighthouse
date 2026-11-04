@@ -98,7 +98,7 @@ const previewFailureMessage =
 const releaseTypeHints: Record<ReleaseType, string> = {
     regular: 'Standard release with no protocol activation requirement.',
     network_upgrade:
-        'Protocol upgrade that delegates must install before the activation height.',
+        'Protocol upgrade that validators must install before the activation height.',
 };
 
 function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
@@ -203,10 +203,10 @@ function ReleaseStatusCard({
                 </p>
                 <p className="text-xs leading-4 text-gray-700">
                     {!isPublished
-                        ? 'Not visible to delegates. No notifications have been sent.'
+                        ? 'Not visible to validators. No notifications have been sent.'
                         : release.notify_delegates
-                          ? `Email sent to ${verifiedDelegateCount === 1 ? '1 verified delegate' : `${verifiedDelegateCount} verified delegates`}`
-                          : 'No email was sent to delegates.'}
+                          ? `Email sent to ${verifiedDelegateCount === 1 ? '1 verified validator' : `${verifiedDelegateCount} verified validators`}`
+                          : 'No email was sent to validators.'}
                 </p>
             </div>
             <ReleaseStatusBadge status={release.status} />
@@ -407,7 +407,7 @@ export function ReleasePanel({
             submitRelease(
                 update(release.id),
                 isNotifyingChanges
-                    ? 'Release updated, emailing delegates'
+                    ? 'Release updated, emailing validators'
                     : 'Release updated',
             );
         } else {
@@ -430,7 +430,7 @@ export function ReleasePanel({
                 title={isPublished ? 'Edit release' : 'Create release'}
                 description={
                     isPublished
-                        ? 'Changes will be visible to delegates immediately after saving.'
+                        ? 'Changes will be visible to validators immediately after saving.'
                         : 'Add release details, choose the release type, and configure notifications.'
                 }
                 onSubmit={handleSubmit}
@@ -599,7 +599,7 @@ export function ReleasePanel({
                                     onChange={(notes) =>
                                         form.setData('notes', notes)
                                     }
-                                    placeholder="Write a message to delegates..."
+                                    placeholder="Write a message to validators..."
                                     aria-invalid={
                                         form.errors.notes ? true : undefined
                                     }
@@ -627,19 +627,19 @@ export function ReleasePanel({
                         {isPublished ? (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
-                                title="Notify delegates about these changes"
-                                description="Send an email to verified delegates after saving."
+                                title="Notify validators about these changes"
+                                description="Send an email to verified validators after saving."
                                 checked={isNotifyingChanges}
                                 onCheckedChange={setIsNotifyingChanges}
                             />
                         ) : (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
-                                title="Email verified delegates when published"
+                                title="Email verified validators when published"
                                 description={
                                     verifiedDelegateCount === 1
-                                        ? '1 verified delegate will receive this release.'
-                                        : `${verifiedDelegateCount} verified delegates will receive this release.`
+                                        ? '1 verified validator will receive this release.'
+                                        : `${verifiedDelegateCount} verified validators will receive this release.`
                                 }
                                 checked={form.data.notify_delegates}
                                 onCheckedChange={(checked) =>
