@@ -54,7 +54,7 @@ export function AdminDelegateDetails({
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
-                <AdminDelegateDetailsResendButton
+                <ResendButton
                     key={delegate?.username}
                     delegate={delegate}
                     targetVersion={targetVersion}
@@ -140,7 +140,7 @@ export function AdminDelegateDetails({
  * Keyed by delegate so each one has its own request: switching delegates
  * while a resend is in flight starts the next one with a fresh button.
  */
-function AdminDelegateDetailsResendButton({
+function ResendButton({
     delegate,
     targetVersion,
 }: {
