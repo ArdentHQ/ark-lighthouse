@@ -226,7 +226,7 @@ export function PublicHeader() {
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                         aria-label="Open menu"
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden"
                     >
                         <span className="flex size-4 items-center justify-center">
                             <MenuIcon aria-hidden="true" />
@@ -261,7 +261,7 @@ export function PublicHeader() {
                         as="button"
                         aria-label="Log out"
                         onClick={handleLogout}
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
                     >
                         <span className="flex size-4 items-center justify-center">
                             <LogoutIcon aria-hidden="true" />
