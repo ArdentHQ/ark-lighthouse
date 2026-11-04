@@ -19,7 +19,7 @@ it('guests are redirected to the login page', function () {
 });
 
 it('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));
@@ -42,12 +42,10 @@ it('shows no upgrade when nothing is published', function () {
         ->assertInertia(fn (Assert $page) => $page->component('dashboard')->where('upgrade', null));
 });
 
-it('shows no upgrade to users without delegates', function () {
-    Release::factory()->published()->create();
-
+it('sends users without a claimed delegate to the delegate list', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+        ->assertRedirect(route('delegates.index'));
 });
 
 it('shows the latest release with the delegates still to confirm it listed first', function () {
@@ -183,7 +181,7 @@ it('shows the two latest X posts and the latest blog post', function () {
         'published_at' => now()->subDay(),
     ]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('news.x.handle', 'arkecosystem')
@@ -202,7 +200,7 @@ it('shows the two latest X posts and the latest blog post', function () {
 });
 
 it('shows no blog post or X posts when none are stored', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('news.x.posts', [])
@@ -212,7 +210,7 @@ it('shows no blog post or X posts when none are stored', function () {
 it('lists the node guides', function () {
     Release::factory()->published()->create(['github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2']);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('news.guides', [

@@ -21,7 +21,8 @@ class DashboardController extends Controller
 {
     /**
      * Show the user dashboard, or the adoption overview for admins since they
-     * claim no delegates.
+     * claim no delegates. Users without a claimed delegate are sent to the
+     * delegate list to claim one first.
      */
     public function __invoke(Request $request): Response|RedirectResponse
     {
@@ -30,6 +31,10 @@ class DashboardController extends Controller
 
         if ($user->hasPermission(UserPermission::AccessAdmin)) {
             return to_route('admin.overview');
+        }
+
+        if ($user->delegates()->doesntExist()) {
+            return to_route('delegates.index');
         }
 
         return Inertia::render('dashboard', [

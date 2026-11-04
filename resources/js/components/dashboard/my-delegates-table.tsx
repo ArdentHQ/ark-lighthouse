@@ -9,6 +9,7 @@ import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separa
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
+import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-panel';
 import { cn, formatRank } from '@/lib/utils';
 import type { ClaimedDelegate, SortDirection } from '@/types';
 
@@ -20,6 +21,7 @@ type MyDelegatesTableProperties = {
 type MyDelegatesRowProperties = {
     delegate: ClaimedDelegate;
     latestVersion: string | null;
+    onUnclaim: () => void;
 };
 
 function sortByRank(
@@ -41,6 +43,7 @@ function sortByRank(
 function MyDelegatesTableRow({
     delegate,
     latestVersion,
+    onUnclaim,
 }: MyDelegatesRowProperties) {
     return (
         <tr className="group relative isolate">
@@ -66,7 +69,10 @@ function MyDelegatesTableRow({
             </td>
             <td className="py-3 pr-6">
                 <div className="flex justify-end">
-                    <ClaimedDelegateActionsMenu delegate={delegate} />
+                    <ClaimedDelegateActionsMenu
+                        delegate={delegate}
+                        onUnclaim={onUnclaim}
+                    />
                 </div>
             </td>
         </tr>
@@ -76,6 +82,7 @@ function MyDelegatesTableRow({
 function MyDelegatesCard({
     delegate,
     latestVersion,
+    onUnclaim,
 }: MyDelegatesRowProperties) {
     return (
         <DelegateCard
@@ -93,7 +100,12 @@ function MyDelegatesCard({
                     </span>
                 </span>
             }
-            action={<ClaimedDelegateActionsMenu delegate={delegate} />}
+            action={
+                <ClaimedDelegateActionsMenu
+                    delegate={delegate}
+                    onUnclaim={onUnclaim}
+                />
+            }
         >
             <dl className="grid gap-4 px-4 pt-3 pb-4 sm:grid-cols-2 sm:gap-3">
                 <DelegateCardField
@@ -121,6 +133,8 @@ export function MyDelegatesTable({
     latestVersion,
 }: MyDelegatesTableProperties) {
     const [direction, setDirection] = useState<SortDirection>('asc');
+    const [unclaimingDelegate, setUnclaimingDelegate] =
+        useState<ClaimedDelegate | null>(null);
 
     const sortedDelegates = sortByRank(delegates, direction);
     const nextDirection: SortDirection = direction === 'asc' ? 'desc' : 'asc';
@@ -195,6 +209,7 @@ export function MyDelegatesTable({
                             key={delegate.username}
                             delegate={delegate}
                             latestVersion={latestVersion}
+                            onUnclaim={() => setUnclaimingDelegate(delegate)}
                         />
                     ))}
                 </tbody>
@@ -208,9 +223,15 @@ export function MyDelegatesTable({
                         key={delegate.username}
                         delegate={delegate}
                         latestVersion={latestVersion}
+                        onUnclaim={() => setUnclaimingDelegate(delegate)}
                     />
                 ))}
             </ul>
+
+            <DelegateUnclaimPanel
+                delegate={unclaimingDelegate}
+                onClose={() => setUnclaimingDelegate(null)}
+            />
         </section>
     );
 }

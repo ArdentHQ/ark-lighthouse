@@ -1,12 +1,12 @@
 import { useForm } from '@inertiajs/react';
-import type { ReactNode, SubmitEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useState } from 'react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
@@ -28,11 +28,6 @@ type ClaimPanelProperties = {
 
 type DelegateDetailsProperties = {
     delegate: Delegate;
-};
-
-type DelegateDetailProperties = {
-    label: string;
-    children: ReactNode;
 };
 
 const SERVER_ERROR_MESSAGE =
@@ -242,17 +237,10 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
 
     return (
         <section aria-label="Delegate" className="flex flex-col">
-            <dl className="flex flex-col gap-2 rounded-t-lg border-x border-t border-gray-300 bg-white p-4 sm:rounded-t-xl">
-                <DelegateDetail label="Rank">
-                    {delegate.rank === null ? 'Unranked' : `#${delegate.rank}`}
-                </DelegateDetail>
-                <DelegateDetail label="Delegate">
-                    {delegate.username}
-                </DelegateDetail>
-                <DelegateDetail label="Status">
-                    <DelegateStatusBadge status={delegate.status} />
-                </DelegateDetail>
-            </dl>
+            <DelegateDetailList
+                delegate={delegate}
+                className="rounded-t-lg border-x border-t sm:rounded-t-xl"
+            />
             <div
                 className={cn(
                     'flex flex-col gap-1 rounded-b-lg border-x border-b px-4 pt-2 pb-3 text-sm leading-5 font-medium text-gray-700 sm:flex-row sm:justify-between sm:gap-4 sm:rounded-b-xl',
@@ -271,14 +259,5 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
                 </span>
             </div>
         </section>
-    );
-}
-
-function DelegateDetail({ label, children }: DelegateDetailProperties) {
-    return (
-        <div className="flex flex-col gap-0.5 text-sm leading-5 sm:flex-row sm:items-center sm:justify-between">
-            <dt className="text-gray-700">{label}</dt>
-            <dd className="flex font-semibold text-gray-900">{children}</dd>
-        </div>
     );
 }
