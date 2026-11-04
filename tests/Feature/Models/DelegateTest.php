@@ -62,15 +62,16 @@ it('should release its claim when the claiming user is deleted', function () {
     expect($delegate->fresh()->isClaimed())->toBeFalse();
 });
 
-it('should only count an email about the latest published release as notified', function () {
+it('should only count an email about the given release as notified', function () {
     $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
     $latest = Release::factory()->published()->create();
     $emailedAboutPrevious = Delegate::factory()->claimed()->notified($previous)->create();
     $emailedAboutLatest = Delegate::factory()->claimed()->notified($latest)->create();
 
-    expect($emailedAboutPrevious->isNotified())->toBeFalse()
-        ->and($emailedAboutLatest->isNotified())->toBeTrue()
-        ->and(Delegate::factory()->create()->isNotified())->toBeFalse();
+    expect(withNotificationSummary($emailedAboutPrevious, $latest)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($emailedAboutLatest, $latest)->is_notified)->toBeTrue()
+        ->and(withNotificationSummary(Delegate::factory()->create(), $latest)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($emailedAboutLatest, null)->is_notified)->toBeFalse();
 });
 
 it('should not count an email sent before the release was unpublished and published again', function () {
@@ -78,8 +79,7 @@ it('should not count an email sent before the release was unpublished and publis
     $delegate = Delegate::factory()->claimed()->create();
     ReleaseNotification::factory()->for($delegate)->for($delegate->users()->sole())->for($release)->create(['created_at' => now()->subDay()]);
 
-    expect($delegate->isNotified())->toBeFalse()
-        ->and(Delegate::query()->withNotificationSummary()->findOrFail($delegate->id)->isNotified())->toBeFalse();
+    expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse();
 });
 
 it('should report when it was last emailed about any release', function () {
@@ -88,16 +88,21 @@ it('should report when it was last emailed about any release', function () {
     ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(5)]);
     ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(2)]);
 
-    expect($delegate->lastNotifiedAt())->toEqual(now()->subDays(2))
-        ->and(Delegate::factory()->create()->lastNotifiedAt())->toBeNull();
+    expect(withNotificationSummary($delegate, null)->last_notified_at)->toEqual(now()->subDays(2))
+        ->and(withNotificationSummary(Delegate::factory()->create(), null)->last_notified_at)->toBeNull();
 });
 
 it('should not count emails to an account that no longer owns it', function () {
-    Release::factory()->published()->create();
+    $release = Release::factory()->published()->create();
     $delegate = Delegate::factory()->claimed()->notified()->create();
 
     $delegate->users()->sync([User::factory()->create()->id]);
 
-    expect($delegate->isNotified())->toBeFalse()
-        ->and($delegate->lastNotifiedAt())->toBeNull();
+    expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($delegate, $release)->last_notified_at)->toBeNull();
 });
+
+function withNotificationSummary(Delegate $delegate, ?Release $release): Delegate
+{
+    return Delegate::query()->withNotificationSummary($release)->findOrFail($delegate->id);
+}

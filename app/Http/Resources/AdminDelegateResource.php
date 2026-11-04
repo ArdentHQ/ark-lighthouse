@@ -19,10 +19,10 @@ class AdminDelegateResource extends DelegateResource
 
         return [
             ...parent::toArray($request),
-            'is_notified' => $this->isNotified(),
+            'is_notified' => $this->is_notified,
             'email' => $firstClaimer?->email,
             'last_seen' => $firstClaimer?->last_login_at?->diffForHumans(),
-            'last_contacted' => $this->lastNotifiedAt()?->diffForHumans(),
+            'last_contacted' => $this->last_notified_at?->diffForHumans(),
             'observed_version' => $this->observed_version,
         ];
     }

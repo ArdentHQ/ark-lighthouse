@@ -28,7 +28,8 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_resigned
  * @property string|null $observed_ip
  * @property string|null $observed_version
- * @property CarbonInterface|null $last_notified_at
+ * @property bool $is_notified Loaded by withNotificationSummary().
+ * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -209,15 +210,16 @@ class Delegate extends Model
     }
 
     /**
+     * Load whether a current owner was emailed about the release since it was
+     * last published, and when a current owner was last emailed about any.
+     *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withNotificationSummary(Builder $query): void
+    protected function withNotificationSummary(Builder $query, ?Release $release): void
     {
-        $latestRelease = Release::latestPublished();
-
         $query
-            ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $notifications) => self::sinceLatestPublished($notifications, $latestRelease)])
+            ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $notifications) => self::aboutRelease($notifications, $release)])
             ->withMax('releaseNotificationsToCurrentOwners as last_notified_at', 'created_at')
             ->withCasts(['last_notified_at' => 'datetime']);
     }
@@ -225,15 +227,15 @@ class Delegate extends Model
     /**
      * @param  Builder<ReleaseNotification>  $notifications
      */
-    private static function sinceLatestPublished(Builder $notifications, ?Release $latestRelease): void
+    private static function aboutRelease(Builder $notifications, ?Release $release): void
     {
-        if ($latestRelease === null) {
+        if ($release === null) {
             $notifications->whereKey([]);
 
             return;
         }
 
-        $notifications->sincePublished($latestRelease);
+        $notifications->sincePublished($release);
     }
 
     /**
@@ -323,32 +325,6 @@ class Delegate extends Model
         $usersExist = $this->getAttribute('users_exists');
 
         return is_bool($usersExist) ? $usersExist : $this->users()->exists();
-    }
-
-    /**
-     * Whether a current owner of the delegate has been emailed about the latest
-     * published release.
-     */
-    public function isNotified(): bool
-    {
-        $isNotified = $this->getAttribute('is_notified');
-
-        if (is_bool($isNotified)) {
-            return $isNotified;
-        }
-
-        $latestRelease = Release::latestPublished();
-
-        return $latestRelease !== null && $this->releaseNotificationsToCurrentOwners()->sincePublished($latestRelease)->exists();
-    }
-
-    public function lastNotifiedAt(): ?CarbonInterface
-    {
-        if (array_key_exists('last_notified_at', $this->getAttributes())) {
-            return $this->last_notified_at;
-        }
-
-        return $this->releaseNotificationsToCurrentOwners()->latest()->first()?->created_at;
     }
 
     /**
