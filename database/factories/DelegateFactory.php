@@ -42,8 +42,7 @@ class DelegateFactory extends Factory
 
     /**
      * Indicate that the delegate's owner has been emailed about the release,
-     * or about the latest published one when none is given. Chain it after
-     * claimed(), since the email goes to the owner.
+     * or about the latest published one when none is given.
      */
     public function notified(?Release $release = null): static
     {
