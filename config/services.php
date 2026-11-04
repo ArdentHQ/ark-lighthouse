@@ -29,6 +29,10 @@ return [
             ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
             ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
         ],
+        'webhook_tokens' => [
+            'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
+            'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),
+        ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
             'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),
