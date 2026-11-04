@@ -34,6 +34,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:6,1')
         ->name('user-password.update');
 
+    Route::delete('settings/two-factor', [SecurityController::class, 'disableTwoFactor'])
+        ->middleware('throttle:6,1')
+        ->name('two-factor.disable-confirmed');
+
     Route::put('settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
