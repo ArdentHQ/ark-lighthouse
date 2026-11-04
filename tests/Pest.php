@@ -1,7 +1,6 @@
 <?php
 
 use ArkEcosystem\Crypto\Helpers;
-use ArkEcosystem\Crypto\Identities\Address;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
 use ArkEcosystem\Crypto\Utils\Message;
 use BitWasp\Buffertools\Buffer;
@@ -19,7 +18,7 @@ pest()->extend(TestCase::class)
  * `personal_sign` signature (`r`, `s` and `v` as hex) over the Keccak-256 hash
  * of the prefixed message.
  *
- * @return array{address: string, publicKey: string, signature: string}
+ * @return array{publicKey: string, signature: string}
  */
 function signArkMessage(string $message, string $privateKey = 'c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4'): array
 {
@@ -27,7 +26,6 @@ function signArkMessage(string $message, string $privateKey = 'c1d4e5f6a7b8c9d0e
     $signature = $key->sign(Buffer::hex(Keccak::hash(Message::MESSAGE_PREFIX.strlen($message).$message, 256)));
 
     return [
-        'address' => Address::fromPrivateKey($key),
         'publicKey' => $key->publicKey,
         'signature' => Helpers::gmpToHex($signature->getR())
             .Helpers::gmpToHex($signature->getS())

@@ -133,7 +133,7 @@ describe('verify', function () {
             ->assertInertia(fn (Assert $page) => $page->where('challenge.isVerified', true));
     });
 
-    it('accepts a 0x prefixed signature with the address as signatory', function () {
+    it('accepts a 0x prefixed signature as produced by ARK Vault', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
         $signature = '0x'.signArkMessage(pendingClaimMessage($delegate))['signature'];
@@ -141,7 +141,7 @@ describe('verify', function () {
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => json_encode([
                 'message' => pendingClaimMessage($delegate),
-                'signatory' => $delegate->address,
+                'signatory' => $delegate->public_key,
                 'signature' => $signature,
             ]),
         ])->assertSessionHasNoErrors();
@@ -265,7 +265,7 @@ describe('storeAccount', function () {
     it('rejects a verified signature that belongs to another delegate', function () {
         $delegate = claimableDelegate();
         verifyClaimOwnership($delegate);
-        $delegate->update(['address' => signArkMessage('', privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2')['address']]);
+        $delegate->update(['public_key' => signArkMessage('', privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2')['publicKey']]);
 
         $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
             ->assertSessionHasErrors('challenge');

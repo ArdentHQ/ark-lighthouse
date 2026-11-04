@@ -62,7 +62,7 @@ class DelegateClaimController extends Controller
     }
 
     /**
-     * Verify the signature against the delegate's address and pending challenge.
+     * Verify the signature against the delegate's public key and pending challenge.
      */
     public function verify(VerifyDelegateClaimRequest $request, Delegate $delegate): RedirectResponse
     {
@@ -76,7 +76,7 @@ class DelegateClaimController extends Controller
 
         $signedMessage = SignedMessage::fromInput($request->string('signature')->toString());
 
-        if (! $signedMessage->verify($challenge->message, $delegate->address)) {
+        if (! $signedMessage->verify($challenge->message, $delegate->public_key)) {
             throw ValidationException::withMessages([
                 'signature' => __("Signature didn't match. Sign the message above with the wallet that registered :address, then paste the signature again.", [
                     'address' => Str::substr($delegate->address, 0, 5).'...'.Str::substr($delegate->address, -5),
@@ -100,7 +100,7 @@ class DelegateClaimController extends Controller
             $challenge === null
             || $challenge->signature === null
             || $challenge->isExpired()
-            || ! SignedMessage::fromInput($challenge->signature)->verify($challenge->message, $delegate->address)
+            || ! SignedMessage::fromInput($challenge->signature)->verify($challenge->message, $delegate->public_key)
         ) {
             throw ValidationException::withMessages([
                 'challenge' => __('Your ownership verification expired. Sign a new message to continue.'),
