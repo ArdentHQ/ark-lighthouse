@@ -142,6 +142,33 @@ class DelegateClaimController extends Controller
     }
 
     /**
+     * Unclaim the delegate from the user's account. Without a delegate left
+     * the dashboard is restricted, so the user is sent to the delegate list
+     * to claim another one.
+     */
+    public function destroy(Request $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+
+        $user->delegates()->detach($delegate);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'title' => __('Delegate unclaimed'),
+            'message' => __(':username was removed from your account.', ['username' => $delegate->username]),
+        ]);
+
+        if ($user->delegates()->doesntExist()) {
+            return to_route('delegates.index');
+        }
+
+        return back(fallback: route('dashboard'));
+    }
+
+    /**
      * Move the claiming account to a new email address and send the verification link there.
      * The link already sent stops working because it is signed for the previous address.
      */

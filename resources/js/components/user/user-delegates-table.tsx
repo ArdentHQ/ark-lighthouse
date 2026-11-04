@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+import { useState } from 'react';
 import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { DelegateClaimAction } from '@/components/delegates/delegate-claim-action';
 import { DelegateClaimPanel } from '@/components/delegates/delegate-claim-panel';
@@ -7,13 +8,13 @@ import { DelegateClaimTableHead } from '@/components/delegates/delegate-claim-ta
 import { DelegateClaimTableRow } from '@/components/delegates/delegate-claim-table-row';
 import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
 import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-panel';
 import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
 import { Pagination } from '@/components/pagination';
 import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
 import type {
     DelegateClaim,
-    DelegateFilter,
     DelegateStatus,
     DelegateStatusCounts,
     ListQuery,
@@ -30,16 +31,7 @@ type UserDelegatesTableProperties = {
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;
-    filters: DelegateFilter[];
     claim: DelegateClaim | null;
-};
-
-const filterOptions: DelegateFilter[] = ['standby', 'unclaimed'];
-
-const filterLabels: Record<DelegateFilter, string> = {
-    standby: 'Not forging',
-    not_confirmed: 'Not confirmed',
-    unclaimed: 'Unclaimed',
 };
 
 export function UserDelegatesTable({
@@ -49,7 +41,6 @@ export function UserDelegatesTable({
     direction,
     search,
     status,
-    filters,
     claim,
 }: UserDelegatesTableProperties) {
     const query: ListQuery = {
@@ -57,8 +48,10 @@ export function UserDelegatesTable({
         direction,
         search: search || undefined,
         status: status ?? undefined,
-        filters: filters.length > 0 ? filters : undefined,
     };
+
+    const [unclaimingDelegate, setUnclaimingDelegate] =
+        useState<UserDelegate | null>(null);
 
     const searchState = useListSearch({
         route: delegatesIndex,
@@ -69,9 +62,9 @@ export function UserDelegatesTable({
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
     const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
-    const hasFilters = status !== null || filters.length > 0;
+    const hasFilters = status !== null;
     const clearFiltersHref = delegatesIndex.url({
-        query: { ...query, status: undefined, filters: undefined },
+        query: { ...query, status: undefined },
     });
 
     const handleClaim = (delegate: UserDelegate) => {
@@ -113,9 +106,6 @@ export function UserDelegatesTable({
                 searchState={searchState}
                 status={status}
                 statusCounts={statusCounts}
-                filterOptions={filterOptions}
-                filterLabels={filterLabels}
-                filters={filters}
                 route={delegatesIndex}
                 query={query}
             />
@@ -163,6 +153,9 @@ export function UserDelegatesTable({
                                             delegate.is_claimed_by_user
                                         }
                                         onClaim={() => handleClaim(delegate)}
+                                        onUnclaim={() =>
+                                            setUnclaimingDelegate(delegate)
+                                        }
                                     />
                                 }
                             />
@@ -188,6 +181,9 @@ export function UserDelegatesTable({
                                         delegate.is_claimed_by_user
                                     }
                                     onClaim={() => handleClaim(delegate)}
+                                    onUnclaim={() =>
+                                        setUnclaimingDelegate(delegate)
+                                    }
                                 />
                             }
                         />
@@ -206,6 +202,10 @@ export function UserDelegatesTable({
             </section>
 
             <DelegateClaimPanel claim={claim} onClose={handleCloseClaim} />
+            <DelegateUnclaimPanel
+                delegate={unclaimingDelegate}
+                onClose={() => setUnclaimingDelegate(null)}
+            />
         </div>
     );
 }

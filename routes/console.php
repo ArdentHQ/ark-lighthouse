@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\ObserveDelegateVersions;
+use App\Jobs\SyncBlogPosts;
 use App\Jobs\SyncDelegates;
 use App\Jobs\SyncMilestones;
 use App\Jobs\SyncPeers;
@@ -13,6 +14,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::job(new SyncDelegates)->hourly();
+
+Schedule::job(new SyncBlogPosts)->hourly();
 
 Schedule::job(new SyncMilestones)->daily();
 

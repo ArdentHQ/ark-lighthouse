@@ -7,7 +7,6 @@ namespace App\Data;
 use App\Enums\NewsSource;
 use App\Http\Resources\NewsPostResource;
 use App\Models\NewsPost;
-use App\Models\Release;
 use Illuminate\Http\Request;
 
 /**
@@ -45,8 +44,7 @@ final readonly class DashboardNews
     }
 
     /**
-     * The configured guides, with the upgrade guide for the latest release
-     * second when one is published.
+     * The configured guides for running a node.
      *
      * @return list<array{title: string, url: string}>
      */
@@ -54,16 +52,7 @@ final readonly class DashboardNews
     {
         /** @var list<array{title: string, url: string}> $guides */
         $guides = config()->array('services.ark.node_guides');
-        $release = Release::latestPublished();
 
-        if ($release?->github_url === null) {
-            return $guides;
-        }
-
-        return [
-            ...array_slice($guides, 0, 1),
-            ['title' => __('Upgrade guide for :version', ['version' => $release->version]), 'url' => $release->github_url],
-            ...array_slice($guides, 1),
-        ];
+        return $guides;
     }
 }

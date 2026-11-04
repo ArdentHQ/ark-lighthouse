@@ -419,6 +419,76 @@ describe('resigned delegates', function () {
     })->with(['delegates.claim.challenge', 'delegates.claim.verify', 'delegates.claim.account']);
 });
 
+describe('destroy', function () {
+    it('should redirect guests to the login page', function () {
+        $delegate = Delegate::factory()->claimed()->create();
+
+        $this->delete(route('delegates.claim.destroy', $delegate))
+            ->assertRedirect(route('login'));
+
+        expect($delegate->users()->exists())->toBeTrue();
+    });
+
+    it('should unclaim the delegate and send the user back while they still have other delegates', function () {
+        $user = User::factory()->create();
+        $delegate = Delegate::factory()->claimed($user)->create(['username' => 'nova_node']);
+        $remaining = Delegate::factory()->claimed($user)->create();
+
+        $this->actingAs($user)
+            ->from(route('dashboard'))
+            ->delete(route('delegates.claim.destroy', $delegate))
+            ->assertRedirect(route('dashboard'))
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Delegate unclaimed',
+                'message' => 'nova_node was removed from your account.',
+            ]);
+
+        expect($user->delegates()->pluck('delegates.id')->all())->toBe([$remaining->id]);
+    });
+
+    it('should send the user to the delegate list once their last delegate is unclaimed', function () {
+        $user = User::factory()->create();
+        $delegate = Delegate::factory()->claimed($user)->create(['username' => 'nova_node']);
+
+        $this->actingAs($user)
+            ->from(route('dashboard'))
+            ->delete(route('delegates.claim.destroy', $delegate))
+            ->assertRedirect(route('delegates.index'))
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Delegate unclaimed',
+                'message' => 'nova_node was removed from your account.',
+            ]);
+
+        expect($user->delegates()->exists())->toBeFalse();
+    });
+
+    it('should keep the delegate claimed by other accounts', function () {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $delegate = Delegate::factory()->claimed($user)->create();
+        $otherUser->delegates()->attach($delegate);
+
+        $this->actingAs($user)
+            ->delete(route('delegates.claim.destroy', $delegate));
+
+        expect($delegate->users()->pluck('users.id')->all())->toBe([$otherUser->id]);
+    });
+
+    it('should forbid unclaiming a delegate the user has not claimed', function () {
+        $user = User::factory()->withDelegate()->create();
+        $delegate = Delegate::factory()->claimed()->create();
+
+        $this->actingAs($user)
+            ->delete(route('delegates.claim.destroy', $delegate))
+            ->assertForbidden();
+
+        expect($delegate->users()->exists())->toBeTrue()
+            ->and($user->delegates()->count())->toBe(1);
+    });
+});
+
 describe('updateEmail', function () {
     it('moves the account to the new email and sends a fresh verification link there', function () {
         Notification::fake();

@@ -52,7 +52,7 @@ it('should list every delegate ranked with unranked delegates last by default', 
             ->where('direction', 'asc')
             ->where('search', '')
             ->where('status', null)
-            ->where('filters', []),
+            ->missing('filters'),
         );
 });
 
@@ -104,40 +104,24 @@ it('should only list the delegates in the requested status', function (string $s
     'resigned' => ['resigned', ['resigned']],
 ]);
 
-it('should only list the delegates matching the requested quick filters', function (array $filters, array $usernames) {
+it('should ignore any requested quick filters', function () {
     seedUserDelegates($this->user);
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['filters' => $filters]))
+        ->get(route('delegates.index', ['filters' => ['standby', 'not_confirmed', 'unclaimed']]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('filters', $filters)
-            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === $usernames),
-        );
-})->with([
-    'not forging' => [['standby'], ['standby_claimed', 'standby_unranked']],
-    'unclaimed' => [['unclaimed'], ['active_unclaimed', 'resigned', 'standby_unranked']],
-    'not forging or unclaimed' => [['standby', 'unclaimed'], ['active_unclaimed', 'standby_claimed', 'resigned', 'standby_unranked']],
-]);
-
-it('should ignore the admin only not confirmed filter', function () {
-    seedUserDelegates($this->user);
-
-    $this->actingAs($this->user)
-        ->get(route('delegates.index', ['filters' => ['not_confirmed', 'unclaimed']]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('filters', ['unclaimed'])
-            ->where('delegates.meta.total', 3),
+            ->missing('filters')
+            ->where('delegates.meta.total', 5),
         );
 });
 
-it('should ignore unknown statuses and filters', function () {
+it('should ignore unknown statuses', function () {
     seedUserDelegates($this->user);
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['status' => 'unknown', 'filters' => ['unknown']]))
+        ->get(route('delegates.index', ['status' => 'unknown']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('status', null)
-            ->where('filters', [])
             ->where('delegates.meta.total', 5),
         );
 });
