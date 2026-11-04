@@ -103,23 +103,3 @@ export function formatDayMonth(date: string): string {
 
     return `${parts.day} ${parts.month}`;
 }
-
-export function formatTimeAgo(date: string, now: number): string {
-    const hours = Math.floor(
-        (now - new Date(date).getTime()) / hourInMilliseconds,
-    );
-
-    if (hours < 1) {
-        return 'Just now';
-    }
-
-    if (hours < 24) {
-        return `${hours}h ago`;
-    }
-
-    if (hours < 48) {
-        return 'Yesterday';
-    }
-
-    return formatDayMonth(date);
-}
