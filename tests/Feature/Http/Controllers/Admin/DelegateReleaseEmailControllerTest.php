@@ -23,10 +23,9 @@ it('should email the verified owners of the delegate about the latest published 
     $latest = Release::factory()->published()->create();
 
     $this->actingAs(User::factory()->admin()->create())
-        ->from(route('admin.delegates'))
         ->post(route('admin.delegates.release-email', $delegate))
-        ->assertRedirect(route('admin.delegates'))
-        ->assertInertiaFlash('toast.title', 'Email sent');
+        ->assertOk()
+        ->assertJson(['type' => 'success', 'title' => 'Email sent']);
 
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($owner->email) && $mail->release->is($latest));
     Mail::assertSentCount(1);
@@ -71,7 +70,8 @@ it('should tell the admin when no owner can receive the email', function () {
 
     $this->actingAs(User::factory()->admin()->create())
         ->post(route('admin.delegates.release-email', $delegate))
-        ->assertInertiaFlash('toast.title', 'Email not sent');
+        ->assertOk()
+        ->assertJson(['type' => 'error', 'title' => 'Email not sent']);
 
     Mail::assertNothingSent();
 });

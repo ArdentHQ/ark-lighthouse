@@ -9,12 +9,11 @@ use App\Jobs\SendReleaseEmail;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Inertia\Inertia;
+use Illuminate\Http\JsonResponse;
 
 class DelegateReleaseEmailController extends Controller
 {
-    public function __invoke(Delegate $delegate): RedirectResponse
+    public function __invoke(Delegate $delegate): JsonResponse
     {
         $release = Release::latestPublished();
 
@@ -23,20 +22,18 @@ class DelegateReleaseEmailController extends Controller
         $recipients = $delegate->users()->receivingReleaseEmails($release)->get();
 
         if ($recipients->isEmpty()) {
-            Inertia::flash('toast', [
+            return response()->json([
                 'type' => 'error',
                 'title' => __('Email not sent'),
                 'message' => __('No owner of :delegate can receive release emails. They may be unverified or opted out.', ['delegate' => $delegate->username]),
             ]);
-
-            return back();
         }
 
         $sendId = $release->currentNotificationSend();
 
         $recipients->each(fn (User $user) => SendReleaseEmail::dispatch($release, $user, $sendId));
 
-        Inertia::flash('toast', [
+        return response()->json([
             'type' => 'success',
             'title' => __('Email sent'),
             'message' => trans_choice(
@@ -45,7 +42,5 @@ class DelegateReleaseEmailController extends Controller
                 ['delegate' => $delegate->username, 'version' => $release->version],
             ),
         ]);
-
-        return back();
     }
 }

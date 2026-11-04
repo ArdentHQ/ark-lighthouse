@@ -175,7 +175,6 @@ export function AdminDelegatesTable({
                 targetVersion={targetVersion}
                 open={details.isOpen}
                 onOpenChange={details.setIsOpen}
-                reloadProps={['delegates']}
             />
         </div>
     );

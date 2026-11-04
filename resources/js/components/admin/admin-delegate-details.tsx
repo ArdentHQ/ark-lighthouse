@@ -1,11 +1,11 @@
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
+import { useHttp } from '@inertiajs/react';
 import { toast } from 'sonner';
 import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { formatRank, truncateMiddle } from '@/lib/utils';
@@ -17,7 +17,12 @@ type AdminDelegateDetailsProperties = {
     targetVersion: string | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    reloadProps: string[];
+};
+
+type ResendEmailResult = {
+    type: 'success' | 'error';
+    title: string;
+    message: string;
 };
 
 type AdminDelegateDetailsSectionProperties = {
@@ -40,9 +45,8 @@ export function AdminDelegateDetails({
     targetVersion,
     open,
     onOpenChange,
-    reloadProps,
 }: AdminDelegateDetailsProperties) {
-    const [isResending, setIsResending] = useState(false);
+    const resendRequest = useHttp<Record<string, never>, ResendEmailResult>();
 
     const canResend =
         delegate !== null &&
@@ -55,27 +59,22 @@ export function AdminDelegateDetails({
             return;
         }
 
-        router.post(
-            releaseEmail(delegate.username),
-            {},
-            {
-                only: reloadProps,
-                preserveScroll: true,
-                preserveState: true,
-                onStart: () => setIsResending(true),
-                onFinish: () => setIsResending(false),
-                onHttpException: () => {
+        resendRequest
+            .submit(releaseEmail(delegate.username))
+            .then((result: ResendEmailResult | undefined) => {
+                if (result === undefined) {
                     toast.error(resendFailureMessage);
 
-                    return false;
-                },
-                onNetworkError: () => {
-                    toast.error(resendFailureMessage);
+                    return;
+                }
 
-                    return false;
-                },
-            },
-        );
+                showNotificationToast({
+                    title: result.title,
+                    message: result.message,
+                    variant: result.type,
+                });
+            })
+            .catch(() => toast.error(resendFailureMessage));
     };
 
     return (
@@ -89,7 +88,7 @@ export function AdminDelegateDetails({
                 <Button
                     type="button"
                     variant="primary"
-                    disabled={!canResend || isResending}
+                    disabled={!canResend || resendRequest.processing}
                     className="max-sm:w-full"
                     onClick={handleResend}
                 >
