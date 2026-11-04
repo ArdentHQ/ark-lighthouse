@@ -90,7 +90,7 @@ it('should store each listed article with its details', function () {
 });
 
 it('should only fetch articles that are not stored yet', function () {
-    NewsPost::factory()->blog()->create(['external_id' => 'known-article']);
+    NewsPost::factory()->create(['external_id' => 'known-article']);
 
     fakeBlog(blogListing(['known-article', 'new-article']), [
         'new-article' => blogArticle(['title' => 'New', 'summary' => 'Summary', 'date' => '3rd Nov 2026']),
@@ -103,7 +103,7 @@ it('should only fetch articles that are not stored yet', function () {
 });
 
 it('should change nothing when every listed article is already stored', function () {
-    $post = NewsPost::factory()->blog()->create(['external_id' => 'known-article']);
+    $post = NewsPost::factory()->create(['external_id' => 'known-article']);
 
     fakeBlog(blogListing(['known-article']));
 
@@ -147,7 +147,7 @@ it('should fail when the blog page lists no articles', function () {
 });
 
 it('should keep stored articles when the blog fails to load', function () {
-    $post = NewsPost::factory()->blog()->create();
+    $post = NewsPost::factory()->create();
 
     Sleep::fake();
     Http::preventStrayRequests();

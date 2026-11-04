@@ -13,11 +13,6 @@ export type NodeGuide = {
 };
 
 export type DashboardNews = {
-    x: {
-        handle: string;
-        url: string;
-        posts: NewsPost[];
-    };
     blog: {
         url: string;
         post: NewsPost | null;

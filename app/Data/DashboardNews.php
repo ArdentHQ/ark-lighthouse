@@ -10,31 +10,22 @@ use App\Models\NewsPost;
 use Illuminate\Http\Request;
 
 /**
- * The latest posts from ARK's X account and blog, with guides for running a
- * node, as shown beside the user dashboard.
+ * The latest article from ARK's blog, with guides for running a node, as
+ * shown beside the user dashboard.
  */
 final readonly class DashboardNews
 {
-    private const int X_POST_LIMIT = 2;
-
     /**
      * @return array{
-     *     x: array{handle: string, url: string, posts: list<array<string, mixed>>},
      *     blog: array{url: string, post: array<string, mixed>|null},
      *     guides: list<array{title: string, url: string}>,
      * }
      */
     public static function toArray(Request $request): array
     {
-        $handle = config()->string('services.ark.x_handle');
         $latestBlogPost = NewsPost::latestFrom(NewsSource::Blog, 1)->first();
 
         return [
-            'x' => [
-                'handle' => $handle,
-                'url' => "https://x.com/{$handle}",
-                'posts' => array_values(NewsPostResource::collection(NewsPost::latestFrom(NewsSource::X, self::X_POST_LIMIT))->resolve($request)),
-            ],
             'blog' => [
                 'url' => config()->string('services.ark.blog_url'),
                 'post' => $latestBlogPost === null ? null : new NewsPostResource($latestBlogPost)->resolve($request),
