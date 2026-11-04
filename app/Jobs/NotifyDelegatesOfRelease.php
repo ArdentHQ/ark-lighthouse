@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Data\BlockRate;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
 use App\Models\Release;
@@ -39,6 +40,7 @@ class NotifyDelegatesOfRelease implements ShouldQueue
         $sendId = (string) Str::uuid();
         $this->release->forceFill(['notification_send_id' => $sendId])->save();
 
+        $blockRate = $this->release->milestones()->exists() ? BlockRate::current() : null;
         $startsAt = now();
 
         User::query()
@@ -47,7 +49,7 @@ class NotifyDelegatesOfRelease implements ShouldQueue
             ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false))
             ->lazyById(self::BATCH_SIZE)
             ->values()
-            ->each(fn (User $user, int $index) => SendReleaseEmail::dispatch($this->release, $user, $sendId)
+            ->each(fn (User $user, int $index) => SendReleaseEmail::dispatch($this->release, $user, $sendId, $blockRate)
                 ->delay($startsAt->copy()->addMinutes(intdiv($index, self::BATCH_SIZE) * self::BATCH_INTERVAL_MINUTES)));
     }
 }

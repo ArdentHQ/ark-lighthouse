@@ -10,8 +10,11 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Once;
 
 beforeEach(fn () => Mail::fake());
 
@@ -56,6 +59,23 @@ it('should show the activation of the milestones linked when the email is sent',
 
     runQueuedEmail($email);
 
+    Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->activation?->height === 30_005_400);
+});
+
+it('should estimate the activation from the block rate measured when the send started', function () {
+    fakeBlockRate(height: 30_000_000);
+    Milestone::factory()->create(['height' => 30_005_400]);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $release->milestones()->attach(30_005_400);
+    $email = queueReleaseEmail($release, $user);
+    Cache::flush();
+    Once::flush();
+
+    runQueuedEmail($email);
+
+    Http::assertSentCount(2);
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->activation?->height === 30_005_400);
 });
 

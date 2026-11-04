@@ -25,19 +25,20 @@ readonly class MilestoneActivation
      *
      * @param  list<int>  $heights
      */
-    public static function earliestUpcoming(array $heights): ?self
+    public static function earliestUpcoming(array $heights, ?BlockRate $blockRate = null): ?self
     {
         if ($heights === []) {
             return null;
         }
 
-        $blockRate = BlockRate::current();
+        $blockRate ??= BlockRate::current();
 
         if ($blockRate === null) {
             return null;
         }
 
-        $upcoming = array_filter($heights, fn (int $height): bool => $height > $blockRate->height);
+        $height = $blockRate->heightAt(CarbonImmutable::now());
+        $upcoming = array_filter($heights, fn (int $milestone): bool => $milestone > $height);
 
         return self::estimate(min($upcoming === [] ? $heights : $upcoming), $blockRate);
     }
