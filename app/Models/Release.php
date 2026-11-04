@@ -68,6 +68,28 @@ class Release extends Model
         return $this->hasMany(ReleaseNotification::class);
     }
 
+    /**
+     * Emails queued by an earlier send no longer match the saved id, so they
+     * skip themselves. A send is not an edit, so updated_at stays.
+     */
+    public function startNotificationSend(): string
+    {
+        $sendId = (string) Str::uuid();
+
+        self::withoutTimestamps(fn () => $this->forceFill(['notification_send_id' => $sendId])->save());
+
+        return $sendId;
+    }
+
+    /**
+     * Joins the send in progress, since starting a new one would cancel the
+     * emails it still has queued.
+     */
+    public function currentNotificationSend(): string
+    {
+        return $this->notification_send_id ?? $this->startNotificationSend();
+    }
+
     public function status(): ReleaseStatus
     {
         return $this->published_at === null ? ReleaseStatus::Draft : ReleaseStatus::Published;

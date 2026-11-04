@@ -101,8 +101,10 @@ it('should expose the claim and notification details needed by the table', funct
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0.is_claimed', true)
             ->where('delegates.data.0.is_notified', true)
+            ->where('delegates.data.0.emails_sent', 1)
             ->where('delegates.data.1.is_claimed', false)
-            ->where('delegates.data.1.is_notified', false),
+            ->where('delegates.data.1.is_notified', false)
+            ->where('delegates.data.1.emails_sent', 0),
         );
 });
 
@@ -116,6 +118,7 @@ it('should only count emails about the latest published release as notified', fu
         ->get(route('admin.delegates'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0.is_notified', false)
+            ->where('delegates.data.0.emails_sent', 0)
             ->whereNot('delegates.data.0.last_contacted', null),
         );
 });

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Enums\ReleaseType;
 use App\Enums\UserPermission;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -75,6 +78,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function delegates(): BelongsToMany
     {
         return $this->belongsToMany(Delegate::class)->withTimestamps();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function receivingReleaseEmails(Builder $query, Release $release): void
+    {
+        $query
+            ->whereNotNull('email_verified_at')
+            ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
+            ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
     }
 
     /**
