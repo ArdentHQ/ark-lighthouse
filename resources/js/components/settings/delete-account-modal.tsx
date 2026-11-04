@@ -1,0 +1,104 @@
+import { useForm } from '@inertiajs/react';
+import type { SubmitEvent } from 'react';
+import { useId } from 'react';
+import DeleteIcon from '@/../images/icons/delete.svg?react';
+import WarningDiamond from '@/../images/warning-diamond.svg?react';
+import { AuthInput } from '@/components/auth/auth-input';
+import { Modal } from '@/components/modal';
+import { Notification } from '@/components/notification';
+import { Button } from '@/components/ui/button';
+import { DialogClose } from '@/components/ui/dialog';
+import { destroy } from '@/routes/profile';
+
+const CONFIRMATION_WORD = 'DELETE';
+
+type DeleteAccountModalProperties = {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+};
+
+export function DeleteAccountModal({
+    open,
+    onOpenChange,
+}: DeleteAccountModalProperties) {
+    const fieldId = useId();
+    const form = useForm({ confirmation: '' });
+
+    const canSubmit =
+        form.data.confirmation === CONFIRMATION_WORD && !form.processing;
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (!isOpen) {
+            form.reset();
+            form.clearErrors();
+        }
+
+        onOpenChange(isOpen);
+    };
+
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        form.submit(destroy());
+    };
+
+    return (
+        <Modal
+            open={open}
+            onOpenChange={handleOpenChange}
+            title="Delete Account"
+            description="Permanently delete your account and all associated personal data. This action cannot be undone."
+            onSubmit={handleSubmit}
+            footer={
+                <>
+                    <DialogClose asChild>
+                        <Button type="button" variant="secondary">
+                            Cancel
+                        </Button>
+                    </DialogClose>
+                    <Button
+                        type="submit"
+                        variant="destructive"
+                        disabled={!canSubmit}
+                    >
+                        <DeleteIcon aria-hidden="true" />
+                        Delete Account
+                    </Button>
+                </>
+            }
+        >
+            <div className="flex flex-col gap-3">
+                <div className="flex flex-col items-center gap-4">
+                    <WarningDiamond aria-hidden="true" />
+                    <Notification
+                        variant="warning"
+                        title="What happens when you delete your account?"
+                        className="w-full rounded-xl"
+                    >
+                        Your account will be permanently deleted. Your delegates
+                        will be unclaimed unless another account has claimed
+                        them too.
+                    </Notification>
+                </div>
+                <div className="flex flex-col gap-1">
+                    <label
+                        htmlFor={`${fieldId}-confirmation`}
+                        className="text-sm leading-5 font-medium text-gray-700"
+                    >
+                        Type {CONFIRMATION_WORD} to confirm
+                    </label>
+                    <AuthInput
+                        id={`${fieldId}-confirmation`}
+                        autoComplete="off"
+                        value={form.data.confirmation}
+                        onChange={(event) =>
+                            form.setData('confirmation', event.target.value)
+                        }
+                        placeholder={CONFIRMATION_WORD}
+                        error={form.errors.confirmation}
+                    />
+                </div>
+            </div>
+        </Modal>
+    );
+}
