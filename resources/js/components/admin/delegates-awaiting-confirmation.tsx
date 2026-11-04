@@ -116,6 +116,7 @@ export function DelegatesAwaitingConfirmation({
                 targetVersion={targetVersion}
                 open={details.isOpen}
                 onOpenChange={details.setIsOpen}
+                reloadProps={['awaitingConfirmation']}
             />
         </section>
     );

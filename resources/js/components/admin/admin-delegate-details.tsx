@@ -17,6 +17,7 @@ type AdminDelegateDetailsProperties = {
     targetVersion: string | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    reloadProps: string[];
 };
 
 type AdminDelegateDetailsSectionProperties = {
@@ -39,6 +40,7 @@ export function AdminDelegateDetails({
     targetVersion,
     open,
     onOpenChange,
+    reloadProps,
 }: AdminDelegateDetailsProperties) {
     const [isResending, setIsResending] = useState(false);
 
@@ -57,6 +59,7 @@ export function AdminDelegateDetails({
             releaseEmail(delegate.username),
             {},
             {
+                only: reloadProps,
                 preserveScroll: true,
                 preserveState: true,
                 onStart: () => setIsResending(true),
