@@ -11,25 +11,11 @@ use Illuminate\Database\Seeder;
 class NewsPostSeeder extends Seeder
 {
     /**
-     * Seed recent posts from ARK's X account and blog.
+     * Seed recent articles from ARK's blog.
      */
     public function run(): void
     {
         $posts = [
-            [
-                'source' => NewsSource::X,
-                'external_id' => 'core-release-announcement',
-                'body' => 'Network update: a new Core release is now available. Active delegates should upgrade before the next milestone activates.',
-                'url' => 'https://x.com/arkecosystem',
-                'published_at' => now()->subHours(4),
-            ],
-            [
-                'source' => NewsSource::X,
-                'external_id' => 'milestone-estimates-update',
-                'body' => 'New milestone estimates have been updated based on current block times.',
-                'url' => 'https://x.com/arkecosystem',
-                'published_at' => now()->subDay(),
-            ],
             [
                 'source' => NewsSource::Blog,
                 'external_id' => 'mainsail-hardens-up-consensus-safety-evm-performance-and-an-upcoming-testnet-reset',

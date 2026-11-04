@@ -1,8 +1,8 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
 import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
+import { LatestFromBlog } from '@/components/dashboard/latest-from-blog';
 import { MilestonesBlock } from '@/components/dashboard/milestones-block';
 import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
-import { NewsFeed } from '@/components/dashboard/news-feed';
 import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
@@ -86,7 +86,7 @@ export default function Dashboard({
                         aria-label="News and guides"
                         className="grid gap-3 md-lg:grid-cols-2 md-lg:items-start lg:ml-auto lg:w-87 lg:shrink-0 lg:grid-cols-1"
                     >
-                        <NewsFeed news={news} />
+                        <LatestFromBlog blog={news.blog} />
                         <NodeGuides guides={news.guides} />
                     </aside>
                 </div>

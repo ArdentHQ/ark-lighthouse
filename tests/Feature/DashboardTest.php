@@ -167,12 +167,9 @@ it('has no latest version while nothing is published', function () {
             ->where('delegates.0.confirmed_version', null));
 });
 
-it('shows the two latest X posts and the latest blog post', function () {
-    NewsPost::factory()->create(['body' => 'Oldest', 'published_at' => now()->subDays(3)]);
-    NewsPost::factory()->create(['body' => 'Newest', 'published_at' => now()->subHour()]);
-    NewsPost::factory()->create(['body' => 'Middle', 'published_at' => now()->subDay()]);
-    NewsPost::factory()->blog()->create(['title' => 'Older article', 'published_at' => now()->subWeek()]);
-    $article = NewsPost::factory()->blog()->create([
+it('shows the latest blog article only', function () {
+    NewsPost::factory()->create(['title' => 'Older article', 'published_at' => now()->subWeek()]);
+    $article = NewsPost::factory()->create([
         'title' => 'Mainsail Hardens Up',
         'body' => 'Crash-safe consensus.',
         'url' => 'https://arkscic.com/blog/mainsail-hardens-up',
@@ -184,11 +181,7 @@ it('shows the two latest X posts and the latest blog post', function () {
     $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('news.x.handle', 'arkecosystem')
-            ->where('news.x.url', 'https://x.com/arkecosystem')
-            ->where('news.x.posts.0.body', 'Newest')
-            ->where('news.x.posts.1.body', 'Middle')
-            ->count('news.x.posts', 2)
+            ->where('news.blog.url', 'https://arkscic.com/blog')
             ->where('news.blog.post', [
                 'title' => 'Mainsail Hardens Up',
                 'body' => 'Crash-safe consensus.',
@@ -196,15 +189,16 @@ it('shows the two latest X posts and the latest blog post', function () {
                 'image_url' => 'https://arkscic.com/storage/765/mainsail-hardens-up.png',
                 'reading_minutes' => 4,
                 'published_at' => $article->published_at->toIso8601String(),
-            ]));
+            ])
+            ->missing('news.x'));
 });
 
-it('shows no blog post or X posts when none are stored', function () {
+it('shows no blog article when none is stored', function () {
     $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('news.x.posts', [])
-            ->where('news.blog.post', null));
+            ->where('news.blog.post', null)
+            ->missing('news.x'));
 });
 
 it('lists the node guides', function () {

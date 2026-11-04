@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * A post from ARK's X account or blog.
+ * An article from ARK's blog.
  *
  * @property int $id
  * @property NewsSource $source

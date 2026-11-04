@@ -1,0 +1,94 @@
+import ArkBlogMarkIcon from '@/../images/icons/ark-blog-mark.svg?react';
+import { ExternalLink } from '@/components/external-link';
+import { formatDayMonth } from '@/lib/dates';
+import type { DashboardNews } from '@/types';
+
+type LatestFromBlogProperties = {
+    blog: DashboardNews['blog'];
+};
+
+export function LatestFromBlog({ blog }: LatestFromBlogProperties) {
+    return (
+        <section
+            aria-labelledby="latest-from-blog-heading"
+            className="flex flex-col gap-3 rounded-xl border border-gray-300 bg-white px-2 pt-3 pb-2"
+        >
+            <div className="flex flex-col gap-0.5 px-4">
+                <h2
+                    id="latest-from-blog-heading"
+                    className="text-lg leading-7.5 font-semibold text-gray-900"
+                >
+                    Latest from the blog
+                </h2>
+                <p className="text-xs leading-4 font-medium text-gray-700">
+                    News and updates from ARK.
+                </p>
+            </div>
+
+            <div className="flex flex-col gap-2">
+                {blog.post === null ? (
+                    <p className="rounded-lg border border-gray-300 px-4 py-3 text-sm leading-5 text-gray-700">
+                        No articles yet.
+                    </p>
+                ) : (
+                    <article className="flex flex-col overflow-hidden rounded-lg border border-gray-300">
+                        {blog.post.image_url !== null && (
+                            <img
+                                src={blog.post.image_url}
+                                alt=""
+                                className="h-35 w-full border-b border-gray-300 object-cover"
+                            />
+                        )}
+                        <div className="flex flex-col gap-1 bg-white px-4 pt-3 pb-4">
+                            <h3 className="line-clamp-2 text-base leading-6 font-semibold text-gray-900">
+                                {blog.post.title}
+                            </h3>
+                            <div className="flex flex-col gap-1.5">
+                                <p className="line-clamp-2 text-sm leading-5 text-gray-700">
+                                    {blog.post.body}
+                                </p>
+                                <div className="flex items-center justify-between gap-1.5">
+                                    <p className="flex items-center gap-1.5 text-xs leading-4 font-semibold text-gray-700">
+                                        <time dateTime={blog.post.published_at}>
+                                            {formatDayMonth(
+                                                blog.post.published_at,
+                                            )}
+                                        </time>
+                                        {blog.post.reading_minutes !== null && (
+                                            <>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="h-3 border-l border-gray-300"
+                                                />
+                                                <span>
+                                                    {blog.post.reading_minutes}{' '}
+                                                    min read
+                                                </span>
+                                            </>
+                                        )}
+                                    </p>
+                                    <ExternalLink href={blog.post.url}>
+                                        Read article
+                                    </ExternalLink>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                )}
+
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-100 py-2 pr-2 pl-3">
+                    <p className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900">
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-red-600">
+                            <ArkBlogMarkIcon
+                                aria-hidden="true"
+                                className="h-[15.5px] w-[19px] text-white"
+                            />
+                        </span>
+                        <span className="truncate">ARK Blog</span>
+                    </p>
+                    <ExternalLink href={blog.url}>All posts</ExternalLink>
+                </div>
+            </div>
+        </section>
+    );
+}
