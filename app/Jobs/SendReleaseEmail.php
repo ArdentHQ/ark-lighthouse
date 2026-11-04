@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
@@ -33,7 +32,6 @@ class SendReleaseEmail implements ShouldQueue
         public readonly Release $release,
         public readonly User $user,
         public readonly string $sendId,
-        public readonly ?BlockRate $blockRate = null,
     ) {}
 
     /**
@@ -65,7 +63,7 @@ class SendReleaseEmail implements ShouldQueue
         /** @var list<int> $heights */
         $heights = $this->release->milestones()->pluck('height')->all();
 
-        $mail = new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights, $this->blockRate), route('dashboard'));
+        $mail = new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard'));
 
         try {
             Mail::to($this->user)->send($mail);

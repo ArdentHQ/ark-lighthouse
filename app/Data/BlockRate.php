@@ -46,11 +46,6 @@ readonly class BlockRate
         );
     }
 
-    public function heightAt(CarbonImmutable $time): int
-    {
-        return $this->height + max(0, (int) floor($this->forgedAt->diffInSeconds($time) / $this->secondsPerBlock));
-    }
-
     /**
      * The time the block at the given height was forged, or the estimated
      * time it will be forged when the chain has not reached it yet.

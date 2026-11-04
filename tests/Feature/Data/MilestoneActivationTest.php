@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
@@ -36,13 +35,6 @@ it('should fall back to the earliest milestone once every milestone has passed',
     fakeForgedBlock(height: 29_500_000, forgedAt: 1_795_000_000);
 
     expect(MilestoneActivation::earliestUpcoming([29_500_000, 29_000_000])?->height)->toBe(29_000_000);
-});
-
-it('should leave out milestones the chain has passed since the block rate was measured', function () {
-    $blockRate = BlockRate::current();
-    $this->travelTo(CarbonImmutable::createFromTimestampUTC(1_800_000_000 + 8 * 1_000));
-
-    expect(MilestoneActivation::earliestUpcoming([30_000_500, 30_002_000], $blockRate)?->height)->toBe(30_002_000);
 });
 
 it('should not estimate an activation without milestones', function () {
