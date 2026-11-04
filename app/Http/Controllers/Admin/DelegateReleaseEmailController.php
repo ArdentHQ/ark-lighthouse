@@ -14,11 +14,6 @@ use Inertia\Inertia;
 
 class DelegateReleaseEmailController extends Controller
 {
-    /**
-     * Email the latest published release to the delegate's owners right away.
-     * It joins the send in progress, so the emails still queued by it keep
-     * going and an unpublish stops this one too.
-     */
     public function __invoke(Delegate $delegate): RedirectResponse
     {
         $release = Release::latestPublished();

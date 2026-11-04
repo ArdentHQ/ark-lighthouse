@@ -69,9 +69,8 @@ class Release extends Model
     }
 
     /**
-     * Start a new send of the release email. Emails queued by an earlier
-     * send no longer match the saved id, so they skip themselves. A send is
-     * not an edit, so it leaves updated_at alone.
+     * Emails queued by an earlier send no longer match the saved id, so they
+     * skip themselves. A send is not an edit, so updated_at stays.
      */
     public function startNotificationSend(): string
     {
@@ -83,8 +82,8 @@ class Release extends Model
     }
 
     /**
-     * Join the send in progress, so emails still queued by it keep going,
-     * or start one when there is none.
+     * Joins the send in progress, since starting a new one would cancel the
+     * emails it still has queued.
      */
     public function currentNotificationSend(): string
     {

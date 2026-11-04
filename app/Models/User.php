@@ -81,9 +81,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Users the release email can go to: verified, owning an unresigned
-     * delegate, and opted in unless the release is mandatory.
-     *
      * @param  Builder<self>  $query
      */
     #[Scope]
