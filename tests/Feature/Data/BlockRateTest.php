@@ -18,6 +18,21 @@ it('should estimate when a height is reached from the blocks forged in the past 
         ->and($blockRate->timeOfHeight(30_000_360)->timestamp)->toBe(1_800_003_600);
 });
 
+it('should estimate the rate on a network that counts block time in milliseconds', function () {
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.ark.io/api/blocks/last' => Http::response(['data' => ['number' => 24_000_000, 'timestamp' => '1800000000000']]),
+        'api.ark.io/api/blocks?limit=1&timestamp.from=1799913600000' => Http::response(['meta' => ['totalCount' => 8640]]),
+    ]);
+
+    $blockRate = BlockRate::current();
+
+    expect($blockRate)
+        ->height->toBe(24_000_000)
+        ->secondsPerBlock->toBe(10.0)
+        ->and($blockRate->timeOfHeight(24_000_360)->timestamp)->toBe(1_800_003_600);
+});
+
 it('should return the time a reached height was forged', function () {
     Http::preventStrayRequests();
     fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000);

@@ -8,14 +8,16 @@ use App\Models\Delegate;
 use App\Models\User;
 use ArkEcosystem\Crypto\Identities\Address;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
+use ArkEcosystem\Crypto\Networks\AbstractNetwork;
+use ArkEcosystem\Crypto\Networks\Devnet;
 use ArkEcosystem\Crypto\Networks\Mainnet;
+use ArkEcosystem\Crypto\Networks\Testnet;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
+use UnexpectedValueException;
 
 class DelegateSeeder extends Seeder
 {
-    private const int ACTIVE_COUNT = 51;
-
     private const int RANKED_COUNT = 60;
 
     private const int RESIGNED_COUNT = 5;
@@ -66,7 +68,7 @@ class DelegateSeeder extends Seeder
 
         Delegate::factory()->count(self::RESIGNED_COUNT)->resigned()->create();
 
-        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, self::ACTIVE_COUNT);
+        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, config()->integer('services.ark.active_set_size'));
     }
 
     /**
@@ -76,12 +78,25 @@ class DelegateSeeder extends Seeder
     {
         foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
             Delegate::query()->firstOrCreate(['username' => $username], [
-                'address' => Address::fromPassphrase($passphrase, Mainnet::new()),
+                'address' => Address::fromPassphrase($passphrase, $this->cryptoNetwork()),
                 'public_key' => PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex(),
                 'rank' => null,
                 'is_resigned' => false,
             ]);
         }
+    }
+
+    /**
+     * The crypto package network this deployment derives delegate addresses on.
+     */
+    private function cryptoNetwork(): AbstractNetwork
+    {
+        return match (strtolower(config()->string('services.ark.crypto_network'))) {
+            'mainnet' => Mainnet::new(),
+            'testnet' => Testnet::new(),
+            'devnet' => Devnet::new(),
+            default => throw new UnexpectedValueException('The configured crypto network is not a known one.'),
+        };
     }
 
     /**

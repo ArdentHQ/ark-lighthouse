@@ -64,6 +64,30 @@ it('should seed unranked delegates whose claim can be signed with a known passph
         ->and(Delegate::query()->whereIn('username', array_keys(DelegateSeeder::SIGNABLE_DELEGATES))->count())->toBe(3);
 });
 
+it('should seed the active set the deployment configures', function () {
+    config()->set('services.ark.active_set_size', 3);
+
+    $this->seed(DelegateSeeder::class);
+
+    expect(Delegate::query()->active()->count())->toBe(3)
+        ->and(Delegate::query()->standby()->count())->toBe(60);
+});
+
+it('should derive signable delegate addresses on the configured crypto network', function () {
+    config()->set('services.ark.crypto_network', 'devnet');
+
+    $this->seed(DelegateSeeder::class);
+
+    expect(Delegate::query()->where('username', 'signable_one')->sole()->address)
+        ->toBe('DPUKq4BcbSsh8dvfSuM13LvYJvfZRzfL6p');
+});
+
+it('should refuse a crypto network the crypto package does not know', function () {
+    config()->set('services.ark.crypto_network', 'mainsail');
+
+    expect(fn () => $this->seed(DelegateSeeder::class))->toThrow(UnexpectedValueException::class);
+});
+
 it('should add the signable delegates to existing delegates only once', function () {
     Delegate::factory()->create(['rank' => 1]);
 
