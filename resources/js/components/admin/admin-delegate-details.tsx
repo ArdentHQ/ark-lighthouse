@@ -1,3 +1,6 @@
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
@@ -6,6 +9,7 @@ import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badg
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { formatRank, truncateMiddle } from '@/lib/utils';
+import { releaseEmail } from '@/routes/admin/delegates';
 import type { AdminDelegate } from '@/types';
 
 type AdminDelegateDetailsProperties = {
@@ -27,12 +31,50 @@ type AdminDelegateDetailsFieldProperties = {
 
 const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
 
+const resendFailureMessage =
+    'Something went wrong while emailing this delegate.';
+
 export function AdminDelegateDetails({
     delegate,
     targetVersion,
     open,
     onOpenChange,
 }: AdminDelegateDetailsProperties) {
+    const [isResending, setIsResending] = useState(false);
+
+    const canResend =
+        delegate !== null &&
+        delegate.is_claimed &&
+        delegate.status !== 'resigned' &&
+        targetVersion !== null;
+
+    const handleResend = () => {
+        if (delegate === null) {
+            return;
+        }
+
+        router.post(
+            releaseEmail(delegate.username),
+            {},
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => setIsResending(true),
+                onFinish: () => setIsResending(false),
+                onHttpException: () => {
+                    toast.error(resendFailureMessage);
+
+                    return false;
+                },
+                onNetworkError: () => {
+                    toast.error(resendFailureMessage);
+
+                    return false;
+                },
+            },
+        );
+    };
+
     return (
         <SidePanel
             open={open}
@@ -41,7 +83,13 @@ export function AdminDelegateDetails({
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
-                <Button variant="primary" disabled className="max-sm:w-full">
+                <Button
+                    type="button"
+                    variant="primary"
+                    disabled={!canResend || isResending}
+                    className="max-sm:w-full"
+                    onClick={handleResend}
+                >
                     Resend email
                 </Button>
             }
