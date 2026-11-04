@@ -20,17 +20,16 @@ use kornrunner\Keccak;
  * The signature is an Ethereum style `personal_sign` signature (65 bytes of
  * `r`, `s` and `v` over the Keccak-256 hash of the prefixed message), so the
  * signer's address is recovered from it and compared to the expected address.
+ * The recovered address is the proof of ownership, so Vault's `signatory` is
+ * not needed.
  */
 readonly class SignedMessage
 {
     private const string SIGNATURE_PATTERN = '/^(?<r>[0-9a-f]{64})(?<s>[0-9a-f]{64})(?<v>[0-9a-f]{2})$/i';
 
-    private const string PUBLIC_KEY_PATTERN = '/^(0[23][0-9a-f]{64}|04[0-9a-f]{128})$/i';
-
     private function __construct(
         public string $signature,
         public ?string $message = null,
-        public ?string $signatory = null,
     ) {}
 
     public static function fromInput(string $input): self
@@ -44,18 +43,15 @@ readonly class SignedMessage
             return new self($input);
         }
 
-        $signatory = $decoded['signatory'] ?? $decoded['address'] ?? $decoded['publicKey'] ?? $decoded['publickey'] ?? null;
-
         return new self(
             signature: is_string($decoded['signature'] ?? null) ? $decoded['signature'] : '',
             message: is_string($decoded['message'] ?? null) ? $decoded['message'] : null,
-            signatory: is_string($signatory) ? $signatory : null,
         );
     }
 
     /**
      * Determine whether the owner of the address signed the message.
-     * A message or signatory embedded in Vault's JSON must match the expected values.
+     * A message embedded in Vault's JSON must match the expected message.
      */
     public function verify(string $message, string $address): bool
     {
@@ -65,11 +61,7 @@ readonly class SignedMessage
 
         $signerAddress = $this->recoverAddress($message);
 
-        if ($signerAddress === null || strcasecmp($signerAddress, $address) !== 0) {
-            return false;
-        }
-
-        return $this->signatory === null || strcasecmp($this->signatoryAddress() ?? '', $address) === 0;
+        return $signerAddress !== null && strcasecmp($signerAddress, $address) === 0;
     }
 
     private function recoverAddress(string $message): ?string
@@ -97,32 +89,6 @@ readonly class SignedMessage
             $hash = Buffer::hex(Keccak::hash(Message::MESSAGE_PREFIX.strlen($message).$message, 256));
 
             return Address::fromPublicKey(PublicKey::recover($hash, $signature)->publicKey);
-        } catch (Exception) {
-            return null;
-        }
-    }
-
-    /**
-     * Vault may identify the signer by its address or by its public key.
-     */
-    private function signatoryAddress(): ?string
-    {
-        if ($this->signatory === null) {
-            return null;
-        }
-
-        if (Address::validate($this->signatory)) {
-            return $this->signatory;
-        }
-
-        $publicKey = $this->withoutHexPrefix($this->signatory);
-
-        if (preg_match(self::PUBLIC_KEY_PATTERN, $publicKey) !== 1) {
-            return null;
-        }
-
-        try {
-            return Address::fromPublicKey($publicKey);
         } catch (Exception) {
             return null;
         }

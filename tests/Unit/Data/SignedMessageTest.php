@@ -36,32 +36,30 @@ it('accepts a recovery id with or without the 27 offset', function () {
     expect(SignedMessage::fromInput(substr($signature, 0, -2).sprintf('%02x', $recoveryId))->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeTrue();
 });
 
-it('verifies the full JSON response from ARK Vault', function (string $signatory) {
-    ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
+it('verifies the full JSON response from ARK Vault', function () {
+    ['publicKey' => $publicKey, 'signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
 
     $vaultResponse = json_encode([
         'message' => CLAIM_MESSAGE,
-        'signatory' => $signatory,
+        'signatory' => $publicKey,
         'signature' => '0x'.$signature,
     ], JSON_THROW_ON_ERROR);
 
     expect(SignedMessage::fromInput($vaultResponse)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeTrue();
-})->with([
-    'signed by address' => SIGNER_ADDRESS,
-    'signed by public key' => '02a9e9ffca444eb13c0c544db53b90ee69bb4d14d5708c26ee11ff46149bded83c',
-]);
+});
 
-it('accepts the signer under the keys used by other signers', function (string $signatoryField) {
-    ['publicKey' => $publicKey, 'signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
-
+it('relies on the recovered signer rather than the signatory in Vault JSON', function (string $signatory) {
     $input = json_encode([
         'message' => CLAIM_MESSAGE,
-        $signatoryField => $publicKey,
-        'signature' => $signature,
+        'signatory' => $signatory,
+        'signature' => signArkMessage(CLAIM_MESSAGE, privateKey: OTHER_PRIVATE_KEY)['signature'],
     ], JSON_THROW_ON_ERROR);
 
-    expect(SignedMessage::fromInput($input)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeTrue();
-})->with(['address', 'publicKey', 'publickey']);
+    expect(SignedMessage::fromInput($input)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeFalse();
+})->with([
+    'the expected address' => SIGNER_ADDRESS,
+    'the expected public key' => '02a9e9ffca444eb13c0c544db53b90ee69bb4d14d5708c26ee11ff46149bded83c',
+]);
 
 it('rejects a signature for a different message', function () {
     ['signature' => $signature] = signArkMessage('ark-claim:other:0x0:1792155604');
@@ -86,22 +84,6 @@ it('rejects Vault JSON that signed another message', function () {
 
     expect(SignedMessage::fromInput($input)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeFalse();
 });
-
-it('rejects Vault JSON that names another signatory', function (string $signatory) {
-    ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
-
-    $input = json_encode([
-        'message' => CLAIM_MESSAGE,
-        'signatory' => $signatory,
-        'signature' => $signature,
-    ], JSON_THROW_ON_ERROR);
-
-    expect(SignedMessage::fromInput($input)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeFalse();
-})->with([
-    'another address' => '0xbb48b4d059D901F0CE1325d1A37f9E14C6634499',
-    'another public key' => '025877220aaae6e54a6f974602d5995c0fe24a3ea7ddabd8644bec795b9da00743',
-    'not a key' => 'boldninja',
-]);
 
 it('rejects input that is not a signature', function (string $input) {
     expect(SignedMessage::fromInput($input)->verify(CLAIM_MESSAGE, SIGNER_ADDRESS))->toBeFalse();
