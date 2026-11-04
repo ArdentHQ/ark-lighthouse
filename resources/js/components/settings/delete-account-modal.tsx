@@ -52,7 +52,11 @@ export function DeleteAccountModal({
             footer={
                 <>
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            className="flex-1 md:flex-none"
+                        >
                             Cancel
                         </Button>
                     </DialogClose>
@@ -60,6 +64,7 @@ export function DeleteAccountModal({
                         type="submit"
                         variant="destructive"
                         disabled={!canSubmit}
+                        className="flex-1 md:flex-none"
                     >
                         <DeleteIcon aria-hidden="true" />
                         Delete Account
