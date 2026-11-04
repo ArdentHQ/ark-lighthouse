@@ -41,7 +41,7 @@ export function NotificationsDropdown() {
                         ? `Notifications, ${unreadNotificationsCount} unread`
                         : 'Notifications'
                 }
-                className="relative flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                className="relative flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
             >
                 <span className="flex size-4 items-center justify-center">
                     <BellIcon aria-hidden="true" />
