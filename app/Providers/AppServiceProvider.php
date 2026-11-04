@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Once;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureGates();
+        $this->configureQueue();
     }
 
     /**
@@ -41,6 +44,15 @@ class AppServiceProvider extends ServiceProvider
                 fn (User $user): bool => $user->hasPermission($permission),
             );
         }
+    }
+
+    /**
+     * Workers run for good, so values memoized with `once()` are cleared
+     * before each job instead of lasting the life of the worker.
+     */
+    protected function configureQueue(): void
+    {
+        Queue::looping(fn () => Once::flush());
     }
 
     /**
