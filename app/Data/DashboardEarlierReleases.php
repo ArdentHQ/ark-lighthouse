@@ -7,8 +7,8 @@ namespace App\Data;
 use App\Models\Release;
 
 /**
- * The published releases before the latest one, shown on the user dashboard
- * most recent first.
+ * The published releases shown on the user dashboard, most recent first. The
+ * latest one is left out while the upgrade card still offers it.
  */
 final readonly class DashboardEarlierReleases
 {
@@ -17,13 +17,13 @@ final readonly class DashboardEarlierReleases
     /**
      * @return list<array{id: int, version: string, title: string|null, githubUrl: string|null}>
      */
-    public static function toArray(): array
+    public static function toArray(bool $includeLatest): array
     {
         return array_values(Release::query()
             ->published()
             ->latest('published_at')
             ->latest('id')
-            ->skip(1)
+            ->skip($includeLatest ? 0 : 1)
             ->take(self::LIMIT)
             ->get()
             ->map(fn (Release $release): array => [

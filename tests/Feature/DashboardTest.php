@@ -375,6 +375,21 @@ it('lists the published releases before the latest one, most recent first', func
         ]));
 });
 
+it('lists the latest release first once every delegate is updated to it', function () {
+    $user = User::factory()->create();
+    $previous = Release::factory()->published()->create(['version' => '3.6.0', 'published_at' => now()->subDays(10)]);
+    $latest = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()]);
+    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $latest->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upgrade', null)
+            ->has('earlierReleases', 2)
+            ->where('earlierReleases.0.id', $latest->id)
+            ->where('earlierReleases.1.id', $previous->id));
+});
+
 it('lists at most five earlier releases', function () {
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();

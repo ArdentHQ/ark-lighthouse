@@ -32,8 +32,10 @@ class DashboardController extends Controller
             return to_route('admin.overview');
         }
 
+        $upgrade = PendingUpgrade::forUser($user);
+
         return Inertia::render('dashboard', [
-            'upgrade' => PendingUpgrade::forUser($user),
+            'upgrade' => $upgrade,
             'delegates' => ClaimedDelegateResource::collection($user->delegates()
                 ->select('delegates.*')
                 ->withConfirmedVersion()
@@ -43,7 +45,7 @@ class DashboardController extends Controller
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
             'milestones' => DashboardMilestones::toArray(),
-            'earlierReleases' => DashboardEarlierReleases::toArray(),
+            'earlierReleases' => DashboardEarlierReleases::toArray(includeLatest: $upgrade === null),
             'news' => DashboardNews::toArray($request),
         ]);
     }
