@@ -162,7 +162,7 @@ export function AdminDelegateDetails({
                                 {delegate.last_contacted ?? <NotAvailable />}
                             </AdminDelegateDetailsField>
                             <AdminDelegateDetailsField label="Emails sent">
-                                <NotAvailable />
+                                {delegate.emails_sent}
                             </AdminDelegateDetailsField>
                         </AdminDelegateDetailsCard>
                     </AdminDelegateDetailsSection>

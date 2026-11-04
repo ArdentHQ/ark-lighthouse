@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string|null $observed_ip
  * @property string|null $observed_version
  * @property bool $is_notified Loaded by withNotificationSummary().
+ * @property int $emails_sent Loaded by withNotificationSummary().
  * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -210,8 +211,9 @@ class Delegate extends Model
     }
 
     /**
-     * Load whether a current owner was emailed about the release since it was
-     * last published, and when a current owner was last emailed about any.
+     * Load whether and how often current owners were emailed about the
+     * release since it was last published, and when a current owner was last
+     * emailed about any.
      *
      * @param  Builder<self>  $query
      */
@@ -220,6 +222,7 @@ class Delegate extends Model
     {
         $query
             ->withExists(['releaseNotificationsToCurrentOwners as is_notified' => fn (Builder $notifications) => self::aboutRelease($notifications, $release)])
+            ->withCount(['releaseNotificationsToCurrentOwners as emails_sent' => fn (Builder $notifications) => self::aboutRelease($notifications, $release)])
             ->withMax('releaseNotificationsToCurrentOwners as last_notified_at', 'created_at')
             ->withCasts(['last_notified_at' => 'datetime']);
     }
