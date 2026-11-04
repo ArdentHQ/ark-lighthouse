@@ -1,9 +1,14 @@
 <?php
 
+use App\Jobs\NotifyDelegatesOfRelease;
+use App\Jobs\SendReleaseEmail;
+use App\Models\Release;
+use App\Models\User;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
 use ArkEcosystem\Crypto\Utils\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -67,4 +72,24 @@ function fakeForgedBlock(int $height, int $forgedAt): void
     Http::fake([
         "api.ark.io/api/blocks/{$height}" => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
     ]);
+}
+
+/**
+ * Queue the release emails the way publishing does and return the one for the user.
+ */
+function queueReleaseEmail(Release $release, User $user): SendReleaseEmail
+{
+    Queue::fake([SendReleaseEmail::class]);
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    return Queue::pushed(SendReleaseEmail::class, fn (SendReleaseEmail $job): bool => $job->user->is($user))->sole();
+}
+
+/**
+ * Run a queued email the way a worker does, reloading its models first.
+ */
+function runQueuedEmail(SendReleaseEmail $email): void
+{
+    unserialize(serialize($email))->handle();
 }

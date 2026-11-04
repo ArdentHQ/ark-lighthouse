@@ -209,6 +209,12 @@ p {
     color: #ec5c08;
 }
 
+.status-confirmed {
+    background-color: #f0fdf4;
+    border-color: #b0dbbc;
+    color: #307845;
+}
+
 .button-cell {
     border-radius: 4px;
     background-color: #007dff;

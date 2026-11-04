@@ -11,6 +11,11 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, logout } from '@/routes';
@@ -25,6 +30,8 @@ import { edit as editSettings } from '@/routes/settings';
 type NavigationItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']> | null;
+    /** Explains why the item is disabled. */
+    hint?: string;
 };
 
 type NavigationItemProperties = {
@@ -36,11 +43,19 @@ const guestNavigationItems: NavigationItem[] = [
     { title: 'Delegates', href: home() },
 ];
 
-const userNavigationItems: NavigationItem[] = [
-    { title: 'Dashboard', href: dashboard() },
-    { title: 'Delegates', href: delegatesIndex() },
-    { title: 'Settings', href: editSettings() },
-];
+function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
+    return [
+        hasDelegates
+            ? { title: 'Dashboard', href: dashboard() }
+            : {
+                  title: 'Dashboard',
+                  href: null,
+                  hint: 'Claim a delegate to access the dashboard.',
+              },
+        { title: 'Delegates', href: delegatesIndex() },
+        { title: 'Settings', href: editSettings() },
+    ];
+}
 
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
@@ -51,12 +66,15 @@ const adminNavigationItems: NavigationItem[] = [
 function navigationItemsFor(
     isAdmin: boolean,
     isLoggedIn: boolean,
+    hasDelegates: boolean,
 ): NavigationItem[] {
     if (isAdmin) {
         return adminNavigationItems;
     }
 
-    return isLoggedIn ? userNavigationItems : guestNavigationItems;
+    return isLoggedIn
+        ? userNavigationItems(hasDelegates)
+        : guestNavigationItems;
 }
 
 function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
@@ -64,13 +82,30 @@ function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
         'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
 
     if (item.href === null) {
-        return (
+        const disabledItem = (
             <span
                 aria-disabled="true"
-                className={cn(className, 'cursor-not-allowed opacity-50')}
+                tabIndex={item.hint === undefined ? undefined : 0}
+                className={cn(
+                    className,
+                    'cursor-not-allowed opacity-50 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                )}
             >
                 {item.title}
             </span>
+        );
+
+        if (item.hint === undefined) {
+            return disabledItem;
+        }
+
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>{disabledItem}</TooltipTrigger>
+                <TooltipContent className="max-w-none">
+                    {item.hint}
+                </TooltipContent>
+            </Tooltip>
         );
     }
 
@@ -122,7 +157,11 @@ export function PublicHeader() {
     const isAdmin = auth.permissions.canAccessAdmin;
     const isLoggedIn = Boolean(auth.user);
 
-    const navigationItems = navigationItemsFor(isAdmin, isLoggedIn);
+    const navigationItems = navigationItemsFor(
+        isAdmin,
+        isLoggedIn,
+        auth.delegatesCount > 0,
+    );
 
     const isOnDelegates = isCurrentUrl(home());
     const isOnLogin = isCurrentUrl(login());

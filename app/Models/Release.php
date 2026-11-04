@@ -28,6 +28,7 @@ use Illuminate\Support\Str;
  * @property string|null $notes
  * @property string|null $changelog
  * @property bool $notify_delegates
+ * @property string|null $notification_send_id
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -57,6 +58,36 @@ class Release extends Model
     public function upgrades(): HasMany
     {
         return $this->hasMany(DelegateUpgrade::class);
+    }
+
+    /**
+     * @return HasMany<ReleaseNotification, $this>
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(ReleaseNotification::class);
+    }
+
+    /**
+     * Emails queued by an earlier send no longer match the saved id, so they
+     * skip themselves. A send is not an edit, so updated_at stays.
+     */
+    public function startNotificationSend(): string
+    {
+        $sendId = (string) Str::uuid();
+
+        self::withoutTimestamps(fn () => $this->forceFill(['notification_send_id' => $sendId])->save());
+
+        return $sendId;
+    }
+
+    /**
+     * Joins the send in progress, since starting a new one would cancel the
+     * emails it still has queued.
+     */
+    public function currentNotificationSend(): string
+    {
+        return $this->notification_send_id ?? $this->startNotificationSend();
     }
 
     public function status(): ReleaseStatus

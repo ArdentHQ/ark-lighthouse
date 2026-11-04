@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Data\BlockRate;
+use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Http;
 
 it('should estimate when a height is reached from the blocks forged in the past day', function () {
@@ -80,4 +81,15 @@ it('should not retry a failed lookup within the same request', function () {
     BlockRate::current();
 
     Http::assertSentCount(1);
+});
+
+it('should retry a failed lookup in the next queued job', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+
+    BlockRate::current();
+    event(new Looping('redis', 'default'));
+    BlockRate::current();
+
+    Http::assertSentCount(2);
 });

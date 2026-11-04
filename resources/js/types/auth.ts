@@ -20,4 +20,5 @@ export type UserPermissions = {
 export type Auth = {
     user: User;
     permissions: UserPermissions;
+    delegatesCount: number;
 };

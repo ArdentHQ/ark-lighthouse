@@ -13,7 +13,9 @@ use App\Enums\ReleaseFilter;
 use App\Enums\ReleaseStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreReleaseRequest;
+use App\Http\Requests\Admin\UpdateReleaseRequest;
 use App\Http\Resources\ReleaseResource;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -53,7 +55,7 @@ class ReleaseController extends Controller
 
     public function store(StoreReleaseRequest $request): RedirectResponse
     {
-        DB::transaction(function () use ($request): void {
+        $release = DB::transaction(function () use ($request): Release {
             $release = Release::create([
                 ...$request->safe()->except('milestone_heights'),
                 'changelog' => $request->gitHubRelease()->changelog,
@@ -61,23 +63,33 @@ class ReleaseController extends Controller
             ]);
 
             $release->milestones()->attach($request->validated('milestone_heights'));
+
+            return $release;
         });
+
+        if ($release->notify_delegates) {
+            NotifyDelegatesOfRelease::dispatch($release);
+        }
 
         return to_route('admin.releases');
     }
 
-    public function update(StoreReleaseRequest $request, Release $release): RedirectResponse
+    public function update(UpdateReleaseRequest $request, Release $release): RedirectResponse
     {
         abort_if($release->published_at === null, 409);
 
         DB::transaction(function () use ($request, $release): void {
             $release->update([
-                ...$request->safe()->except('milestone_heights'),
+                ...$request->safe()->except('milestone_heights', 'notify_update'),
                 'changelog' => $request->gitHubRelease()->changelog,
             ]);
 
             $release->milestones()->sync($request->validated('milestone_heights'));
         });
+
+        if ($request->boolean('notify_update')) {
+            NotifyDelegatesOfRelease::dispatch($release);
+        }
 
         return to_route('admin.releases');
     }

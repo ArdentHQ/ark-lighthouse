@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Support\Facades\Cache;
@@ -100,8 +101,39 @@ it('should expose the claim and notification details needed by the table', funct
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0.is_claimed', true)
             ->where('delegates.data.0.is_notified', true)
+            ->where('delegates.data.0.emails_sent', 1)
             ->where('delegates.data.1.is_claimed', false)
-            ->where('delegates.data.1.is_notified', false),
+            ->where('delegates.data.1.is_notified', false)
+            ->where('delegates.data.1.emails_sent', 0),
+        );
+});
+
+it('should only count emails about the latest published release as notified', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
+    Release::factory()->published()->create();
+    Delegate::factory()->claimed()->notified($previous)->create(['rank' => 1]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_notified', false)
+            ->where('delegates.data.0.emails_sent', 0)
+            ->whereNot('delegates.data.0.last_contacted', null),
+        );
+});
+
+it('should not count emails to an account that no longer owns the delegate', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->notified()->create(['rank' => 1]);
+    $delegate->users()->sync([User::factory()->create()->id]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_notified', false)
+            ->where('delegates.data.0.last_contacted', null),
         );
 });
 
@@ -113,7 +145,9 @@ it('should expose the contact and activity details needed by the delegate panel'
         'email' => 'owner@example.com',
         'last_login_at' => now()->subDays(3),
     ]);
-    Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1, 'notified_at' => now()->subDays(2)]);
+    $delegate = Delegate::factory()->claimed($owner)->observedOn('3.13.0')->create(['rank' => 1]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(5)]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(2)]);
     Delegate::factory()->create(['rank' => 2]);
 
     $this->actingAs($this->admin)

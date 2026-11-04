@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\ReleaseType;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -11,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000));
@@ -115,6 +117,20 @@ it('should publish a release', function () {
         ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });
+
+it('should email delegates about a published release when asked', function (bool $notify, int $expected) {
+    Queue::fake();
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['notify_delegates' => $notify]))
+        ->assertSessionHasNoErrors();
+
+    Queue::assertCount($expected);
+})->with([
+    'notify' => [true, 1],
+    'do not notify' => [false, 0],
+]);
 
 it('should forbid users without admin access from publishing releases', function () {
     $this->actingAs(User::factory()->create())
@@ -284,6 +300,22 @@ it('should update a published release without publishing it again', function () 
         ->published_at->toEqual($publishedAt)
         ->and($release->milestones()->pluck('height')->all())->toBe([30_000_800]);
 });
+
+it('should email delegates about an updated release only when asked', function (?bool $notifyUpdate, bool $isQueued) {
+    Queue::fake();
+    fakeGitHubRelease('3.6.2');
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(array_filter(['notify_update' => $notifyUpdate], fn (?bool $value): bool => $value !== null)))
+        ->assertSessionHasNoErrors();
+
+    expect(Queue::pushed(NotifyDelegatesOfRelease::class))->toHaveCount((int) $isQueued);
+})->with([
+    'asked' => [true, true],
+    'declined' => [false, false],
+    'not asked' => [null, false],
+]);
 
 it('should keep a milestone the chain has passed when updating a published release', function () {
     fakeGitHubRelease('3.6.2');

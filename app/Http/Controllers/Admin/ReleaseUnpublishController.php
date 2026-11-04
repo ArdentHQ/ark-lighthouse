@@ -14,7 +14,7 @@ class ReleaseUnpublishController extends Controller
     {
         abort_if($release->published_at === null, 409);
 
-        $release->update(['published_at' => null]);
+        $release->forceFill(['published_at' => null, 'notification_send_id' => null])->save();
 
         return to_route('admin.releases');
     }

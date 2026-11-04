@@ -38,7 +38,7 @@ class DelegateSeeder extends Seeder
 
     /**
      * Seed fake delegates for local development without reaching the network,
-     * then mock claims and notifications on the active set. Each step is
+     * then mock claims on the active set. Each step is
      * skipped once its data exists, so it never mixes with delegates loaded
      * by the SyncDelegates job or with real claims.
      */
@@ -86,8 +86,8 @@ class DelegateSeeder extends Seeder
 
     /**
      * Claim all but 1 in every 9 active delegates for the seeded regular
-     * user, and mark every other claimed delegate as notified. The unclaimed
-     * ones are spread out so the top ranks show a mix of both.
+     * user. The unclaimed ones are spread out so the top ranks show a mix of
+     * both.
      */
     private function seedClaims(): void
     {
@@ -102,9 +102,5 @@ class DelegateSeeder extends Seeder
             ->values();
 
         $user->delegates()->attach($claimed);
-
-        Delegate::query()
-            ->whereKey($claimed->filter(fn (Delegate $delegate, int $index): bool => $index % 2 === 0)->modelKeys())
-            ->update(['notified_at' => now()]);
     }
 }

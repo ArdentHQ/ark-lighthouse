@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Releases;
 
-use App\Data\BlockRate;
 use App\Data\MilestoneActivation;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
@@ -20,7 +19,7 @@ class BuildReleasePreview
      */
     public function handle(Release $release, array $milestoneHeights): array
     {
-        $activation = $this->nearestActivation($milestoneHeights);
+        $activation = MilestoneActivation::earliestUpcoming($milestoneHeights);
 
         /** The admin previewing has no delegates of their own, so the top of the active set stands in. */
         $delegates = Delegate::query()->active()->orderBy('rank')->limit(self::SAMPLE_DELEGATES)->get();
@@ -37,23 +36,5 @@ class BuildReleasePreview
             ])->all()),
             'email' => new ReleasePublished($release, $delegates, $activation, route('dashboard'))->render(),
         ];
-    }
-
-    /**
-     * @param  list<int>  $heights
-     */
-    private function nearestActivation(array $heights): ?MilestoneActivation
-    {
-        if ($heights === []) {
-            return null;
-        }
-
-        $blockRate = BlockRate::current();
-
-        if ($blockRate === null) {
-            return null;
-        }
-
-        return MilestoneActivation::estimate(min($heights), $blockRate);
     }
 }

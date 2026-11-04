@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'permissions' => UserPermissions::forRole($user?->role),
+                'delegatesCount' => fn (): int => $user?->delegates()->count() ?? 0,
             ],
             'unclaimedDelegates' => fn (): array => $user === null ? [] : $user->unreadNotifications()
                 ->where('type', DelegateUnclaimedAfterResigning::class)

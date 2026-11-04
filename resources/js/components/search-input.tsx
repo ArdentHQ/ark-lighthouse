@@ -1,5 +1,6 @@
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import type { ListSearchState } from '@/hooks/use-list-search';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 type SearchInputProperties = {
@@ -7,6 +8,8 @@ type SearchInputProperties = {
     label: string;
     searchState: ListSearchState;
     placeholder: string;
+    /** Shown instead of the placeholder on screens narrower than 640px. */
+    compactPlaceholder?: string;
     className?: string;
     inputClassName?: string;
 };
@@ -16,10 +19,12 @@ export function SearchInput({
     label,
     searchState,
     placeholder,
+    compactPlaceholder,
     className,
     inputClassName,
 }: SearchInputProperties) {
     const { value, inputReference, handleChange, handleClear } = searchState;
+    const isCompact = useIsMobile(640);
 
     return (
         <div
@@ -37,7 +42,11 @@ export function SearchInput({
                 type="search"
                 value={value}
                 onChange={handleChange}
-                placeholder={placeholder}
+                placeholder={
+                    isCompact && compactPlaceholder !== undefined
+                        ? compactPlaceholder
+                        : placeholder
+                }
                 autoComplete="off"
                 spellCheck={false}
                 className={cn(

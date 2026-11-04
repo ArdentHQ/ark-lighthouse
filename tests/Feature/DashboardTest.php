@@ -19,7 +19,7 @@ it('guests are redirected to the login page', function () {
 });
 
 it('authenticated users can visit the dashboard', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     $this->actingAs($user);
 
     $response = $this->get(route('dashboard'));
@@ -42,12 +42,10 @@ it('shows no upgrade when nothing is published', function () {
         ->assertInertia(fn (Assert $page) => $page->component('dashboard')->where('upgrade', null));
 });
 
-it('shows no upgrade to users without delegates', function () {
-    Release::factory()->published()->create();
-
+it('sends users without a claimed delegate to the delegate list', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+        ->assertRedirect(route('delegates.index'));
 });
 
 it('shows the latest release with the delegates still to confirm it listed first', function () {
@@ -169,12 +167,9 @@ it('has no latest version while nothing is published', function () {
             ->where('delegates.0.confirmed_version', null));
 });
 
-it('shows the two latest X posts and the latest blog post', function () {
-    NewsPost::factory()->create(['body' => 'Oldest', 'published_at' => now()->subDays(3)]);
-    NewsPost::factory()->create(['body' => 'Newest', 'published_at' => now()->subHour()]);
-    NewsPost::factory()->create(['body' => 'Middle', 'published_at' => now()->subDay()]);
-    NewsPost::factory()->blog()->create(['title' => 'Older article', 'published_at' => now()->subWeek()]);
-    $article = NewsPost::factory()->blog()->create([
+it('shows the latest blog article only', function () {
+    NewsPost::factory()->create(['title' => 'Older article', 'published_at' => now()->subWeek()]);
+    $article = NewsPost::factory()->create([
         'title' => 'Mainsail Hardens Up',
         'body' => 'Crash-safe consensus.',
         'url' => 'https://arkscic.com/blog/mainsail-hardens-up',
@@ -183,14 +178,10 @@ it('shows the two latest X posts and the latest blog post', function () {
         'published_at' => now()->subDay(),
     ]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('news.x.handle', 'arkecosystem')
-            ->where('news.x.url', 'https://x.com/arkecosystem')
-            ->where('news.x.posts.0.body', 'Newest')
-            ->where('news.x.posts.1.body', 'Middle')
-            ->count('news.x.posts', 2)
+            ->where('news.blog.url', 'https://arkscic.com/blog')
             ->where('news.blog.post', [
                 'title' => 'Mainsail Hardens Up',
                 'body' => 'Crash-safe consensus.',
@@ -198,45 +189,30 @@ it('shows the two latest X posts and the latest blog post', function () {
                 'image_url' => 'https://arkscic.com/storage/765/mainsail-hardens-up.png',
                 'reading_minutes' => 4,
                 'published_at' => $article->published_at->toIso8601String(),
-            ]));
-});
-
-it('shows no blog post or X posts when none are stored', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('news.x.posts', [])
-            ->where('news.blog.post', null));
-});
-
-it('lists the upgrade guide for the latest published release second among the node guides', function () {
-    Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
-    Release::factory()->published()->create([
-        'version' => '3.6.2',
-        'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
-    ]);
-    Release::factory()->create(['version' => '3.7.0']);
-
-    $this->actingAs(User::factory()->create())
-        ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->count('news.guides', 4)
-            ->where('news.guides.0.title', 'Set up a relay or forger')
-            ->where('news.guides.1', [
-                'title' => 'Upgrade guide for 3.6.2',
-                'url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
             ])
-            ->where('news.guides.3.title', 'Troubleshooting a forked node'));
+            ->missing('news.x'));
 });
 
-it('lists only the standing node guides when no release is published', function () {
-    Release::factory()->create();
-
-    $this->actingAs(User::factory()->create())
+it('shows no blog article when none is stored', function () {
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->count('news.guides', 3)
-            ->where('news.guides.1.title', 'Delegate handbook and FAQ'));
+            ->where('news.blog.post', null)
+            ->missing('news.x'));
+});
+
+it('lists the node guides', function () {
+    Release::factory()->published()->create(['github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2']);
+
+    $this->actingAs(User::factory()->withDelegate()->create())
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('news.guides', [
+                ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
+                ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
+                ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
+                ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
+            ]));
 });
 
 it('lists the milestones of published releases with the upcoming ones nearest first', function () {
@@ -373,6 +349,21 @@ it('lists the published releases before the latest one, most recent first', func
                 'githubUrl' => $older->github_url,
             ],
         ]));
+});
+
+it('lists the latest release first once every delegate is updated to it', function () {
+    $user = User::factory()->create();
+    $previous = Release::factory()->published()->create(['version' => '3.6.0', 'published_at' => now()->subDays(10)]);
+    $latest = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()]);
+    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $latest->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upgrade', null)
+            ->has('earlierReleases', 2)
+            ->where('earlierReleases.0.id', $latest->id)
+            ->where('earlierReleases.1.id', $previous->id));
 });
 
 it('lists at most five earlier releases', function () {

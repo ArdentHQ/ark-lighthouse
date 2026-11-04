@@ -19,6 +19,30 @@ readonly class MilestoneActivation
     }
 
     /**
+     * The earliest milestone the chain hasn't reached yet, since delegates
+     * have to upgrade before it. Falls back to the earliest one once every
+     * milestone has passed.
+     *
+     * @param  list<int>  $heights
+     */
+    public static function earliestUpcoming(array $heights): ?self
+    {
+        if ($heights === []) {
+            return null;
+        }
+
+        $blockRate = BlockRate::current();
+
+        if ($blockRate === null) {
+            return null;
+        }
+
+        $upcoming = array_filter($heights, fn (int $height): bool => $height > $blockRate->height);
+
+        return self::estimate(min($upcoming === [] ? $heights : $upcoming), $blockRate);
+    }
+
+    /**
      * @return array{height: int, activatesAt: string}
      */
     public function toArray(): array
