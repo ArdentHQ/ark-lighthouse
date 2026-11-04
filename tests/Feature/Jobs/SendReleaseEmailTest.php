@@ -10,6 +10,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(fn () => Mail::fake());
@@ -72,6 +73,40 @@ it('should record the email to the user for each emailed delegate, keeping earli
         ['user_id' => $user->id, 'delegate_id' => $emailed->id],
         ['user_id' => $user->id, 'delegate_id' => $emailed->id],
     ]);
+});
+
+it('should email the user once when a failed send is retried', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+    $mailer = Mail::getFacadeRoot();
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP unavailable'));
+
+    expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
+    expect(ReleaseNotification::query()->exists())->toBeFalse();
+
+    Mail::swap($mailer);
+    runQueuedEmail($email);
+
+    Mail::assertSentCount(1);
+    expect(ReleaseNotification::query()->count())->toBe(1);
+});
+
+it('should log each failed attempt and the email given up on', function () {
+    Log::spy();
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP unavailable'));
+
+    expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
+    $email->failed(new RuntimeException('SMTP unavailable'));
+
+    $context = ['release_id' => $release->id, 'user_id' => $user->id, 'send_id' => $email->sendId];
+    Log::shouldHaveReceived('warning')->with('Release email attempt failed', [...$context, 'attempt' => 1, 'error' => 'SMTP unavailable']);
+    Log::shouldHaveReceived('error')->with('Release email was not sent', [...$context, 'error' => 'SMTP unavailable']);
 });
 
 it('should not email about a release unpublished before their turn', function () {

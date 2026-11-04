@@ -14,10 +14,16 @@ use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
+use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 #[DeleteWhenMissingModels]
+#[Tries(3)]
+#[Backoff(60, 300)]
 class SendReleaseEmail implements ShouldQueue
 {
     use Queueable;
@@ -31,6 +37,8 @@ class SendReleaseEmail implements ShouldQueue
     /**
      * Skipped once the release was sent again or unpublished. The draft check
      * also covers a send that saved its id after the release was unpublished.
+     *
+     * @throws Throwable
      */
     public function handle(): void
     {
@@ -55,10 +63,31 @@ class SendReleaseEmail implements ShouldQueue
         /** @var list<int> $heights */
         $heights = $this->release->milestones()->pluck('height')->all();
 
-        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard')));
+        $mail = new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard'));
+
+        try {
+            Mail::to($this->user)->send($mail);
+        } catch (Throwable $exception) {
+            Log::warning('Release email attempt failed', [...$this->logContext(), 'attempt' => $this->attempts(), 'error' => $exception->getMessage()]);
+
+            throw $exception;
+        }
 
         $this->release->notifications()->createMany(
             $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
         );
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        Log::error('Release email was not sent', [...$this->logContext(), 'error' => $exception?->getMessage()]);
+    }
+
+    /**
+     * @return array{release_id: int, user_id: int, send_id: string}
+     */
+    private function logContext(): array
+    {
+        return ['release_id' => $this->release->id, 'user_id' => $this->user->id, 'send_id' => $this->sendId];
     }
 }
