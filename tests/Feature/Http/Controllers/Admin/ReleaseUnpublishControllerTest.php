@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
 
 it('should return a published release to draft', function () {
     $release = Release::factory()->published()->create();
@@ -14,6 +15,21 @@ it('should return a published release to draft', function () {
         ->assertRedirect(route('admin.releases'));
 
     expect($release->refresh()->published_at)->toBeNull();
+});
+
+it('should not resume the emails still waiting when the release is published again', function () {
+    Mail::fake();
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+    $email = queueReleaseEmail($release, $user);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.unpublish', $release));
+    $release->refresh()->update(['published_at' => now()]);
+    runQueuedEmail($email);
+
+    Mail::assertNothingSent();
 });
 
 it('should keep the confirmations of an unpublished release', function () {

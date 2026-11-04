@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Enums\DelegateStatus;
 use App\Models\Delegate;
+use App\Models\Release;
+use App\Models\ReleaseNotification;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
 it('should be active when ranked within the active delegate count', function (int $rank) {
@@ -58,3 +61,48 @@ it('should release its claim when the claiming user is deleted', function () {
 
     expect($delegate->fresh()->isClaimed())->toBeFalse();
 });
+
+it('should only count an email about the given release as notified', function () {
+    $previous = Release::factory()->published()->create(['published_at' => now()->subMonth()]);
+    $latest = Release::factory()->published()->create();
+    $emailedAboutPrevious = Delegate::factory()->claimed()->notified($previous)->create();
+    $emailedAboutLatest = Delegate::factory()->claimed()->notified($latest)->create();
+
+    expect(withNotificationSummary($emailedAboutPrevious, $latest)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($emailedAboutLatest, $latest)->is_notified)->toBeTrue()
+        ->and(withNotificationSummary(Delegate::factory()->create(), $latest)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($emailedAboutLatest, null)->is_notified)->toBeFalse();
+});
+
+it('should not count an email sent before the release was unpublished and published again', function () {
+    $release = Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->create();
+    ReleaseNotification::factory()->for($delegate)->for($delegate->users()->sole())->for($release)->create(['created_at' => now()->subDay()]);
+
+    expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse();
+});
+
+it('should report when it was last emailed about any release', function () {
+    $this->freezeSecond();
+    $delegate = Delegate::factory()->create();
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(5)]);
+    ReleaseNotification::factory()->for($delegate)->create(['created_at' => now()->subDays(2)]);
+
+    expect(withNotificationSummary($delegate, null)->last_notified_at)->toEqual(now()->subDays(2))
+        ->and(withNotificationSummary(Delegate::factory()->create(), null)->last_notified_at)->toBeNull();
+});
+
+it('should not count emails to an account that no longer owns it', function () {
+    $release = Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed()->notified()->create();
+
+    $delegate->users()->sync([User::factory()->create()->id]);
+
+    expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse()
+        ->and(withNotificationSummary($delegate, $release)->last_notified_at)->toBeNull();
+});
+
+function withNotificationSummary(Delegate $delegate, ?Release $release): Delegate
+{
+    return Delegate::query()->withNotificationSummary($release)->findOrFail($delegate->id);
+}

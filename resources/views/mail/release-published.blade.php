@@ -91,7 +91,11 @@
                                     <tr>
                                         <td @class(['list-cell', 'delegate-name', 'list-cell-divided' => ! $loop->last])>{{ $delegate->username }}</td>
                                         <td align="right" @class(['list-cell', 'list-cell-divided' => ! $loop->last])>
-                                            <span class="status">{{ __('Not confirmed') }}</span>
+                                            @if ($delegate->has_confirmed)
+                                                <span class="status status-confirmed">{{ __('Confirmed') }}</span>
+                                            @else
+                                                <span class="status">{{ __('Not confirmed') }}</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

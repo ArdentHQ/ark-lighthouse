@@ -17,15 +17,13 @@ it('should seed ranked and resigned delegates with an active set', function () {
         ->and(Delegate::query()->active()->count())->toBe(51);
 });
 
-it('should claim all but 1 in 9 active delegates for the regular user and notify half of them', function () {
+it('should claim all but 1 in 9 active delegates for the regular user', function () {
     $this->seed(DelegateSeeder::class);
 
     $user = User::query()->firstWhere('email', 'user@example.com');
 
     expect($user->delegates()->count())->toBe(45)
         ->and(Delegate::query()->claimed()->count())->toBe(45)
-        ->and(Delegate::query()->whereNotNull('notified_at')->count())->toBe(23)
-        ->and(Delegate::query()->unclaimed()->whereNotNull('notified_at')->exists())->toBeFalse()
         ->and(Delegate::query()->firstWhere('rank', 1)->users->modelKeys())->toBe([$user->id])
         ->and(Delegate::query()->firstWhere('rank', 3)->isClaimed())->toBeFalse();
 });
@@ -49,8 +47,7 @@ it('should not mock claims once a delegate is claimed', function () {
 
     $this->seed(DelegateSeeder::class);
 
-    expect(Delegate::query()->claimed()->count())->toBe(1)
-        ->and(Delegate::query()->whereNotNull('notified_at')->exists())->toBeFalse();
+    expect(Delegate::query()->claimed()->count())->toBe(1);
 });
 
 it('should seed unranked delegates whose claim can be signed with a known passphrase', function () {

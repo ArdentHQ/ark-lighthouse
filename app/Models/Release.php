@@ -28,6 +28,7 @@ use Illuminate\Support\Str;
  * @property string|null $notes
  * @property string|null $changelog
  * @property bool $notify_delegates
+ * @property string|null $notification_send_id
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -57,6 +58,14 @@ class Release extends Model
     public function upgrades(): HasMany
     {
         return $this->hasMany(DelegateUpgrade::class);
+    }
+
+    /**
+     * @return HasMany<ReleaseNotification, $this>
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(ReleaseNotification::class);
     }
 
     public function status(): ReleaseStatus

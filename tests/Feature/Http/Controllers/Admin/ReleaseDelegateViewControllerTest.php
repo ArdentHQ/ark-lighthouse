@@ -37,7 +37,7 @@ it('should show a published release as delegates see it', function () {
         ->assertJsonPath('preview.email', fn (string $email): bool => str_contains($email, 'Block serialisation v3'));
 });
 
-it('should estimate the activation of the nearest linked milestone', function () {
+it('should estimate the activation of the earliest linked milestone', function () {
     Milestone::factory()->create(['height' => 30_000_800]);
     Milestone::factory()->create(['height' => 30_002_000]);
     $release = Release::factory()->published()->create();

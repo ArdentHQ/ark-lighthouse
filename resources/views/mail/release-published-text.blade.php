@@ -9,7 +9,7 @@
 
 {!! __('Your delegates') !!}:
 @foreach ($delegates as $delegate)
-- {!! $delegate->username !!} ({!! __('Not confirmed') !!})
+- {!! $delegate->username !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
 @endif
 
