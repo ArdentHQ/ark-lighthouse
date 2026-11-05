@@ -28,7 +28,6 @@
         <env name="ARK_ACTIVE_SET_SIZE" value="51"/>
         <env name="ARK_API_URL" value="https://api.ark.io/api"/>
         <env name="ARK_CLAIM_MESSAGE_PREFIX" value="ark-claim"/>
-        <env name="ARK_CRYPTO_NETWORK" value="mainnet"/>
         <env name="ARK_DOCS_INSTALL_URL" value="https://docs.mainsailhq.com/mainsail/installation/using-the-install-script"/>
         <env name="ARK_DOCS_VALIDATOR_URL" value="https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator"/>
         <env name="ARK_DOCS_TROUBLESHOOTING_URL" value="https://docs.mainsailhq.com/mainsail/support/troubleshooting"/>
