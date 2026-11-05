@@ -52,8 +52,12 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * A milestones file holds the list on its own. A network configuration file
-     * keeps the same list under a `milestones` key, so both give one job.
+     * Take the milestone list out of whichever file the configured URL serves.
+     *
+     * ARK publishes a file that is nothing but that list. Mainsail publishes a
+     * whole network configuration, where the same list sits under a
+     * `milestones` key beside the genesis block and the network id. Unwrapping
+     * the second shape here lets one job read either network's file.
      */
     private function milestoneList(mixed $file): mixed
     {
