@@ -59,6 +59,15 @@ it('should return nothing when no blocks were forged in the past day', function 
     expect(BlockRate::current())->toBeNull();
 });
 
+it('should return nothing when the last block has no height or timestamp', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.ark.io/api/blocks/last' => Http::response(['data' => []])]);
+
+    expect(BlockRate::current())->toBeNull();
+
+    Http::assertSentCount(1);
+});
+
 it('should return nothing when the network cannot be reached', function () {
     Http::preventStrayRequests();
     Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
