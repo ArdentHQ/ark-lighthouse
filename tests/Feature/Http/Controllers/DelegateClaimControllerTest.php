@@ -120,7 +120,7 @@ describe('regenerate', function () {
 
     it('should send the user back to the claim panel they asked for a new message from', function () {
         $delegate = claimableDelegate();
-        $panelUrl = route('delegates.index', ['claim' => $delegate->username]);
+        $panelUrl = route('delegates.index', ['claim' => $delegate->address]);
         $this->actingAs(User::factory()->create())->get($panelUrl);
         $previousMessage = pendingClaimMessage($delegate);
 
@@ -230,7 +230,7 @@ describe('verify', function () {
     it('should claim the delegate for a logged in user and send them back to where they claimed it', function () {
         $user = User::factory()->create();
         $delegate = claimableDelegate();
-        $panelUrl = route('delegates.index', ['search' => 'bold', 'claim' => $delegate->username]);
+        $panelUrl = route('delegates.index', ['search' => 'bold', 'claim' => $delegate->address]);
         $this->actingAs($user)->get($panelUrl);
 
         $this->from($panelUrl)
@@ -256,12 +256,12 @@ describe('verify', function () {
         $secondKey = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2';
         $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondKey)['publicKey']]);
         $this->actingAs($user)
-            ->get(route('delegates.index', ['claim' => $first->username]))
+            ->get(route('delegates.index', ['claim' => $first->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $first->username));
 
         verifyClaimOwnership($first);
 
-        $this->get(route('delegates.index', ['claim' => $second->username]))
+        $this->get(route('delegates.index', ['claim' => $second->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $second->username));
         $this->post(route('delegates.claim.verify', $second), [
             'signature' => signArkMessage(pendingClaimMessage($second), $secondKey)['signature'],
@@ -322,6 +322,18 @@ describe('storeAccount', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('isClaimedByUser', true)
                 ->where('delegate.is_claimed', true));
+    });
+
+    it('names the account after the delegate address when it has no username', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $delegate->update(['username' => null]);
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasNoErrors();
+
+        expect(User::query()->sole()->name)->toBe($delegate->address);
     });
 
     it('requires the ownership to be verified first', function () {
@@ -445,6 +457,19 @@ describe('destroy', function () {
             ]);
 
         expect($user->delegates()->pluck('delegates.id')->all())->toBe([$remaining->id]);
+    });
+
+    it('should name an unclaimed delegate without a username by its address', function () {
+        $user = User::factory()->create();
+        $delegate = Delegate::factory()->claimed($user)->withoutUsername()->create(['address' => 'AUnnamed']);
+
+        $this->actingAs($user)
+            ->delete(route('delegates.claim.destroy', $delegate))
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Validator unclaimed',
+                'message' => 'AUnnamed was removed from your account.',
+            ]);
     });
 
     it('should send the user to the delegate list once their last delegate is unclaimed', function () {

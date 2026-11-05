@@ -18,7 +18,7 @@ class ClaimedDelegateResource extends JsonResource
      * `confirmed_version` of the newest published release the delegate
      * confirmed upgrading to.
      *
-     * @return array{username: string, rank: int|null, status: string, explorer_url: string, confirmed_version: string|null}
+     * @return array{username: string|null, address: string, rank: int|null, status: string, explorer_url: string, confirmed_version: string|null}
      */
     public function toArray(Request $request): array
     {
@@ -27,6 +27,7 @@ class ClaimedDelegateResource extends JsonResource
 
         return [
             'username' => $this->username,
+            'address' => $this->address,
             'rank' => $this->rank,
             'status' => $this->status()->value,
             'explorer_url' => config()->string('services.ark.explorer_url').'/addresses/'.$this->address,

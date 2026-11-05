@@ -96,7 +96,7 @@ class DelegateClaimController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'title' => __('Validator linked'),
-            'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->username]),
+            'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->displayName()]),
         ]);
 
         return back(fallback: route('delegates.claim.show', $delegate));
@@ -122,7 +122,7 @@ class DelegateClaimController extends Controller
 
         $user = DB::transaction(function () use ($request, $delegate): User {
             $user = User::create([
-                'name' => $delegate->username,
+                'name' => $delegate->displayName(),
                 'email' => $request->string('email')->toString(),
                 'password' => $request->string('password')->toString(),
             ]);
@@ -158,7 +158,7 @@ class DelegateClaimController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'title' => __('Validator unclaimed'),
-            'message' => __(':username was removed from your account.', ['username' => $delegate->username]),
+            'message' => __(':username was removed from your account.', ['username' => $delegate->displayName()]),
         ]);
 
         if ($user->delegates()->doesntExist()) {

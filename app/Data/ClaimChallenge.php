@@ -45,7 +45,7 @@ readonly class ClaimChallenge
         $issuedAt = CarbonImmutable::now();
 
         $challenge = new self(
-            message: sprintf('ark-claim:%s:%s:%d', $delegate->username, $delegate->address, $issuedAt->getTimestamp()),
+            message: sprintf('ark-claim:%s:%s:%d', $delegate->displayName(), $delegate->address, $issuedAt->getTimestamp()),
             expiresAt: $issuedAt->addMinutes(self::LIFETIME_MINUTES),
         );
 

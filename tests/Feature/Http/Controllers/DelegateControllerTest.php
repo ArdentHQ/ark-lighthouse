@@ -151,7 +151,7 @@ it('should open the claim panel with a message to sign for the requested delegat
     $delegate = Delegate::query()->where('username', $username)->sole();
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['claim' => $username]))
+        ->get(route('delegates.index', ['claim' => $delegate->address]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('claim.delegate.username', $username)
@@ -172,9 +172,10 @@ it('should open the claim panel with a message to sign for the requested delegat
 
 it('should drop a claim that can no longer be made while keeping the rest of the query', function (string $username) {
     seedUserDelegates($this->user);
+    $address = Delegate::query()->where('username', $username)->value('address') ?? 'unknown';
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['search' => 'a', 'page' => 2, 'claim' => $username]))
+        ->get(route('delegates.index', ['search' => 'a', 'page' => 2, 'claim' => $address]))
         ->assertRedirect(route('delegates.index', ['search' => 'a', 'page' => 2]));
 })->with([
     'already claimed by the user' => ['active_mine'],

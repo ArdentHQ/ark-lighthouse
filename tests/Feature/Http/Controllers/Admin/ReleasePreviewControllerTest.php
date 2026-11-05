@@ -70,18 +70,18 @@ it('should leave out the activation when no milestone is selected', function () 
 it('should show the top active delegates as sample delegates', function () {
     fakeGitHubRelease('3.6.2');
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->create(['username' => 'third', 'rank' => 3]);
-    Delegate::factory()->create(['username' => 'first', 'rank' => 1]);
-    Delegate::factory()->create(['username' => 'second', 'rank' => 2]);
+    Delegate::factory()->create(['username' => 'third', 'address' => 'AThird', 'rank' => 3, 'address' => 'AThird']);
+    Delegate::factory()->create(['username' => 'first', 'address' => 'AFirst', 'rank' => 1, 'address' => 'AFirst']);
+    Delegate::factory()->create(['username' => 'second', 'address' => 'ASecond', 'rank' => 2, 'address' => 'ASecond']);
     Delegate::factory()->create(['username' => 'fourth', 'rank' => 4]);
 
     $response = $this->actingAs(User::factory()->admin()->create())
         ->postJson(route('admin.releases.preview'), previewPayload())
         ->assertOk()
         ->assertJsonPath('delegates', [
-            ['username' => 'first', 'rank' => 1, 'isUpdated' => false],
-            ['username' => 'second', 'rank' => 2, 'isUpdated' => false],
-            ['username' => 'third', 'rank' => 3, 'isUpdated' => false],
+            ['username' => 'first', 'address' => 'AFirst', 'rank' => 1, 'isUpdated' => false],
+            ['username' => 'second', 'address' => 'ASecond', 'rank' => 2, 'isUpdated' => false],
+            ['username' => 'third', 'address' => 'AThird', 'rank' => 3, 'isUpdated' => false],
         ]);
 
     expect($response->json('email'))

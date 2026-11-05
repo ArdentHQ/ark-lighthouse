@@ -50,12 +50,12 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
                 'limit' => self::PAGE_LIMIT,
             ]);
 
-            /** @var list<array{username: string, address: string, publicKey: string, rank?: int, isResigned: bool}> $data */
+            /** @var list<array{username?: string|null, address: string, publicKey: string, rank?: int, isResigned: bool}> $data */
             $data = $response->json('data');
 
             foreach ($data as $delegate) {
                 $delegates[$delegate['address']] = [
-                    'username' => $delegate['username'],
+                    'username' => $delegate['username'] ?? null,
                     'address' => $delegate['address'],
                     'public_key' => $delegate['publicKey'],
                     'rank' => $delegate['rank'] ?? null,

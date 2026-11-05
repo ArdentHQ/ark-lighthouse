@@ -10,7 +10,7 @@ use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
-function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null): ReleasePublished
+function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null, ?Delegate $delegate = null): ReleasePublished
 {
     return new ReleasePublished(
         new Release([
@@ -19,7 +19,7 @@ function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?
             'type' => $type,
             'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
         ]),
-        new Collection([new Delegate(['username' => 'nova_node'])]),
+        new Collection([$delegate ?? new Delegate(['username' => 'nova_node'])]),
         $activation,
         'https://lighthouse.test/dashboard',
     );
@@ -34,6 +34,12 @@ it('should send a plain text version alongside the html', function () {
             'nova_node (Not confirmed)',
             'Review update: https://lighthouse.test/dashboard',
         ]);
+});
+
+it('should list a delegate without a username by its address', function () {
+    releasePublishedMail(delegate: new Delegate(['address' => 'AUnnamed']))
+        ->assertSeeInHtml('AUnnamed')
+        ->assertSeeInText('AUnnamed (Not confirmed)');
 });
 
 it('should preview the activation in the inbox', function () {

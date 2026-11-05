@@ -7,9 +7,9 @@ use App\Models\User;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Inertia\Testing\AssertableInertia as Assert;
 
-function notifyUnclaimedDelegate(User $user, string $username = 'alpha'): void
+function notifyUnclaimedDelegate(User $user, ?string $username = 'alpha', string $address = 'AAlpha'): void
 {
-    $user->notify(new DelegateUnclaimedAfterResigning(Delegate::factory()->resigned()->make(['username' => $username])));
+    $user->notify(new DelegateUnclaimedAfterResigning(Delegate::factory()->resigned()->make(['username' => $username, 'address' => $address])));
 }
 
 it('shares the delegates that were unclaimed', function () {
@@ -21,6 +21,17 @@ it('shares the delegates that were unclaimed', function () {
         ->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('unclaimedDelegates', ['alpha', 'bravo']),
+        );
+});
+
+it('shares the address of unclaimed delegates without a username', function () {
+    $user = User::factory()->create();
+    notifyUnclaimedDelegate($user, null, 'AUnnamed');
+
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('unclaimedDelegates', ['AUnnamed']),
         );
 });
 

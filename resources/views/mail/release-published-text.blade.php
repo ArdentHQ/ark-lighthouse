@@ -9,7 +9,7 @@
 
 {!! __('Your validators') !!}:
 @foreach ($delegates as $delegate)
-- {!! $delegate->username !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
+- {!! $delegate->displayName() !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
 @endif
 

@@ -84,6 +84,23 @@ it('should store delegates from every page', function () {
     $this->assertDatabaseHas('delegates', ['username' => 'charlie', 'rank' => 3]);
 });
 
+it('should store delegates registered without a username', function () {
+    Http::preventStrayRequests();
+    $unnamed = apiDelegate('bravo', 2);
+    unset($unnamed['username']);
+    Http::fake([
+        ...nodeConfiguration(),
+        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+            [apiDelegate('alpha', 1), $unnamed],
+        )),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    $this->assertDatabaseHas('delegates', ['username' => 'alpha', 'rank' => 1]);
+    $this->assertDatabaseHas('delegates', ['username' => null, 'address' => 'Abravoaddress', 'rank' => 2]);
+});
+
 it('should store the active delegate count from the network configuration', function () {
     Http::preventStrayRequests();
     Http::fake([
@@ -222,5 +239,5 @@ it('should unclaim delegates that resigned since the last sync and notify their 
         ->and($resigning->fresh()->isClaimed())->toBeFalse()
         ->and($owner->unreadNotifications->sole())
         ->type->toBe(DelegateUnclaimedAfterResigning::class)
-        ->data->toBe(['username' => 'alpha']);
+        ->data->toBe(['username' => 'alpha', 'address' => 'Aalphaaddress']);
 });

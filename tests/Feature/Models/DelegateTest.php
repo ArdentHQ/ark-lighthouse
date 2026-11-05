@@ -9,6 +9,25 @@ use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
+it('should be named after its username, or its address without one', function (?string $username, string $displayName) {
+    $delegate = Delegate::factory()->make(['username' => $username, 'address' => 'AStandsInForName']);
+
+    expect($delegate->displayName())->toBe($displayName);
+})->with([
+    'with a username' => ['nova_node', 'nova_node'],
+    'without a username' => [null, 'AStandsInForName'],
+]);
+
+it('should order delegates by username with unnamed ones last by address', function () {
+    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedTwo']);
+    Delegate::factory()->create(['username' => 'bravo']);
+    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedOne']);
+    Delegate::factory()->create(['username' => 'alpha']);
+
+    expect(Delegate::query()->orderByName()->get()->map->displayName()->all())
+        ->toBe(['alpha', 'bravo', 'AUnnamedOne', 'AUnnamedTwo']);
+});
+
 it('should be active when ranked within the active delegate count', function (int $rank) {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
 
