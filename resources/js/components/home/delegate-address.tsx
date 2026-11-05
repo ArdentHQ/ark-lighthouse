@@ -8,9 +8,8 @@ type DelegateAddressProperties = {
     className?: string;
 };
 
-/** The icons shrink to 12px between the md and md-lg breakpoints. */
-const compactIconClassName =
-    'md:max-md-lg:size-3 md:max-md-lg:[&>svg]:size-full';
+/** The icons shrink to 12px once the delegates show as table rows. */
+const compactIconClassName = 'md:size-3 md:[&>svg]:size-full';
 
 const iconButtonClassName =
     'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
