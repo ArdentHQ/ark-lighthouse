@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\NotificationKind;
 use App\Enums\ReleaseType;
 use App\Enums\UserPermission;
 use App\Enums\UserRole;
@@ -13,7 +14,9 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -88,6 +91,16 @@ class User extends Authenticatable implements MustVerifyEmail
             ->whereNotNull('email_verified_at')
             ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
             ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+    }
+
+    /**
+     * The notifications listed in the user's notification center, newest first.
+     *
+     * @return MorphMany<DatabaseNotification, $this>
+     */
+    public function centerNotifications(): MorphMany
+    {
+        return $this->notifications()->whereIn('type', NotificationKind::values());
     }
 
     /**

@@ -56,6 +56,9 @@ class HandleInertiaRequests extends Middleware
                 ->unique()
                 ->values()
                 ->all(),
+            'unreadNotificationsCount' => fn (): int => $user === null || $user->isAdmin()
+                ? 0
+                : $user->centerNotifications()->whereNull('read_at')->count(),
         ];
     }
 }
