@@ -2,6 +2,10 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import CheckIcon from '@/../images/icons/check.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { Divider } from '@/components/divider';
 import { showNotificationToast } from '@/components/notification-toast';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
@@ -50,7 +54,7 @@ type UpgradeConfirmationRowProperties = {
     mode: ConfirmationMode;
     isSelected: boolean;
     isDisabled: boolean;
-    onToggle: (username: string) => void;
+    onToggle: (address: string) => void;
 };
 
 const SAVE_FAILED_TOAST = {
@@ -60,7 +64,7 @@ const SAVE_FAILED_TOAST = {
 } as const;
 
 function confirmedToast(
-    usernames: string[],
+    names: string[],
     isEveryDelegateUpdated: boolean,
     delegateCount: number,
 ) {
@@ -69,7 +73,7 @@ function confirmedToast(
             title: 'All validators updated',
             message:
                 delegateCount === 1
-                    ? `${usernames[0]} has been marked as updated.`
+                    ? `${names[0]} has been marked as updated.`
                     : `All ${delegateCount} validators have been marked as updated.`,
         };
     }
@@ -77,21 +81,21 @@ function confirmedToast(
     return {
         title: 'Update confirmed',
         message:
-            usernames.length === 1
-                ? `${usernames[0]} was marked as updated.`
-                : `${usernames.length} validators were marked as updated.`,
+            names.length === 1
+                ? `${names[0]} was marked as updated.`
+                : `${names.length} validators were marked as updated.`,
     };
 }
 
-function removedToast(usernames: string[]) {
-    return usernames.length === 1
+function removedToast(names: string[]) {
+    return names.length === 1
         ? {
               title: 'Confirmation removed',
-              message: `${usernames[0]} is no longer marked as updated.`,
+              message: `${names[0]} is no longer marked as updated.`,
           }
         : {
               title: 'Confirmations removed',
-              message: `${usernames.length} validators are no longer marked as updated.`,
+              message: `${names.length} validators are no longer marked as updated.`,
           };
 }
 
@@ -235,7 +239,7 @@ function UpgradeConfirmationRow({
                 <Checkbox
                     checked={isSelected || isConfirmedAlready}
                     disabled={isDisabled}
-                    onCheckedChange={() => onToggle(delegate.username)}
+                    onCheckedChange={() => onToggle(delegate.address)}
                     className={cn(
                         'border-2 border-gray-300',
                         isConfirmedAlready &&
@@ -250,7 +254,7 @@ function UpgradeConfirmationRow({
                         !isSelected && !isDisabled && 'text-gray-900',
                     )}
                 >
-                    {delegate.username}
+                    <DelegateName delegate={delegate} />
                 </span>
                 {delegate.rank !== null && (
                     <span className="hidden items-center gap-2 text-gray-700 sm:flex">
@@ -272,26 +276,26 @@ function UpgradeConfirmations({
     releaseId,
 }: UpgradeConfirmationsProperties) {
     const [mode, setMode] = useState<ConfirmationMode>('confirm');
-    const [selectedUsernames, setSelectedUsernames] = useState<string[]>([]);
+    const [selectedAddresses, setSelectedAddresses] = useState<string[]>([]);
     const [isSaving, setIsSaving] = useState(false);
 
     const updatedCount = delegates.filter(
         (delegate) => delegate.isUpdated,
     ).length;
-    const hasSelection = selectedUsernames.length > 0;
+    const hasSelection = selectedAddresses.length > 0;
     const canSave = releaseId !== undefined && hasSelection && !isSaving;
 
-    const handleToggle = (username: string) => {
-        setSelectedUsernames((usernames) =>
-            usernames.includes(username)
-                ? usernames.filter((selected) => selected !== username)
-                : [...usernames, username],
+    const handleToggle = (address: string) => {
+        setSelectedAddresses((addresses) =>
+            addresses.includes(address)
+                ? addresses.filter((selected) => selected !== address)
+                : [...addresses, address],
         );
     };
 
     const handleChangeMode = (nextMode: ConfirmationMode) => {
         setMode(nextMode);
-        setSelectedUsernames([]);
+        setSelectedAddresses([]);
     };
 
     const handleFailure = () => {
@@ -305,7 +309,10 @@ function UpgradeConfirmations({
             return;
         }
 
-        const usernames = selectedUsernames;
+        const addresses = selectedAddresses;
+        const names = delegates
+            .filter((delegate) => addresses.includes(delegate.address))
+            .map(delegateName);
         const route =
             mode === 'confirm'
                 ? ReleaseUpgradeController.store(releaseId)
@@ -313,17 +320,17 @@ function UpgradeConfirmations({
         const toast =
             mode === 'confirm'
                 ? confirmedToast(
-                      usernames,
-                      updatedCount + usernames.length === delegates.length,
+                      names,
+                      updatedCount + addresses.length === delegates.length,
                       delegates.length,
                   )
-                : removedToast(usernames);
+                : removedToast(names);
 
         setIsSaving(true);
 
         router.visit(route.url, {
             method: route.method,
-            data: { delegates: usernames },
+            data: { delegates: addresses },
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
@@ -373,11 +380,11 @@ function UpgradeConfirmations({
                 <ul className="flex flex-col gap-1">
                     {delegates.map((delegate) => (
                         <UpgradeConfirmationRow
-                            key={delegate.username}
+                            key={delegate.address}
                             delegate={delegate}
                             mode={mode}
-                            isSelected={selectedUsernames.includes(
-                                delegate.username,
+                            isSelected={selectedAddresses.includes(
+                                delegate.address,
                             )}
                             isDisabled={
                                 isSaving ||
@@ -416,7 +423,7 @@ function UpgradeConfirmations({
                             onClick={handleSave}
                             className="flex-1 sm:flex-none"
                         >
-                            {selectedUsernames.length > 1
+                            {selectedAddresses.length > 1
                                 ? 'Remove confirmations'
                                 : 'Remove confirmation'}
                         </Button>

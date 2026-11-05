@@ -109,7 +109,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
     return (
         <Form
-            {...verify.form(delegate.username)}
+            {...verify.form(delegate.address)}
             options={{ preserveScroll: true }}
             onStart={() => setHasServerError(false)}
             onHttpException={() => {

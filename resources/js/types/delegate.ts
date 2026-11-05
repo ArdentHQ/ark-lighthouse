@@ -1,7 +1,7 @@
 export type DelegateStatus = 'active' | 'standby' | 'resigned';
 
 export type Delegate = {
-    username: string;
+    username: string | null;
     address: string;
     rank: number | null;
     status: DelegateStatus;
@@ -52,7 +52,8 @@ export type DelegateClaim = {
 };
 
 export type ClaimedDelegate = {
-    username: string;
+    username: string | null;
+    address: string;
     rank: number | null;
     status: DelegateStatus;
     explorer_url: string;

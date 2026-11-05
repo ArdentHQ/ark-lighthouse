@@ -69,7 +69,7 @@ export function UserDelegatesTable({
 
     const handleClaim = (delegate: UserDelegate) => {
         router.get(
-            delegatesIndex.url({ mergeQuery: { claim: delegate.username } }),
+            delegatesIndex.url({ mergeQuery: { claim: delegate.address } }),
             {},
             {
                 only: ['claim'],

@@ -1,4 +1,5 @@
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateAddress } from '@/components/home/delegate-address';
@@ -25,7 +26,11 @@ export function DelegateClaimTableRow({
                 {formatRank(delegate.rank)}
             </td>
             <td className="py-3 pr-4 align-top text-gray-900">
-                <span className="block truncate">{delegate.username}</span>
+                <DelegateName
+                    delegate={delegate}
+                    fallback="N/A"
+                    className="block truncate"
+                />
                 <DelegateAddress
                     delegate={delegate}
                     className="text-xs leading-4 text-gray-700 lg:hidden"

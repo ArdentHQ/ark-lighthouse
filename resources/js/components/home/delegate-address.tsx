@@ -1,5 +1,6 @@
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import { CopyButton } from '@/components/copy-button';
+import { delegateName } from '@/components/delegates/delegate-name';
 import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
@@ -24,14 +25,14 @@ export function DelegateAddress({
                 <CopyButton
                     value={delegate.address}
                     successMessage="Address copied"
-                    aria-label={`Copy address of ${delegate.username}`}
+                    aria-label={`Copy address of ${delegateName(delegate)}`}
                     className={iconButtonClassName}
                 />
                 <a
                     href={delegate.explorer_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`View ${delegate.username} on the explorer`}
+                    aria-label={`View ${delegateName(delegate)} on the explorer`}
                     className={iconButtonClassName}
                 >
                     <span className="flex size-4 items-center justify-center">

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { cn } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
 type DelegateDetailListProperties = {
-    delegate: Pick<Delegate, 'username' | 'rank' | 'status'>;
+    delegate: Pick<Delegate, 'username' | 'address' | 'rank' | 'status'>;
     className?: string;
 };
 
@@ -31,7 +32,7 @@ export function DelegateDetailList({
                 {delegate.rank === null ? 'Unranked' : `#${delegate.rank}`}
             </DelegateDetail>
             <DelegateDetail label="Validator">
-                {delegate.username}
+                <DelegateName delegate={delegate} />
             </DelegateDetail>
             <DelegateDetail label="Status">
                 <DelegateStatusBadge status={delegate.status} />
