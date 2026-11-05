@@ -16,6 +16,4 @@
 {!! __('Review update') !!}: {!! $reviewUrl !!}
 {!! __('View full release notes') !!}: {!! $release->github_url !!}
 
---
-{!! __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) !!}
-{!! __('Manage notification preferences') !!}: {!! route('profile.edit') !!}
+@include('mail.partials.footer-text')

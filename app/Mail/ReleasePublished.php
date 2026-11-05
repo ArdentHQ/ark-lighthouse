@@ -6,6 +6,7 @@ namespace App\Mail;
 
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
+use App\Mail\Concerns\RendersMailLayout;
 use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Bus\Queueable;
@@ -14,12 +15,10 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\File;
-use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
 class ReleasePublished extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable, RendersMailLayout, SerializesModels;
 
     /**
      * @param  Collection<int, Delegate>  $delegates
@@ -38,22 +37,9 @@ class ReleasePublished extends Mailable
         );
     }
 
-    /**
-     * Media queries can't be inlined and are dropped from the stylesheet, so
-     * they live in the template's <style> tag instead.
-     */
     public function content(): Content
     {
-        $data = $this->viewData();
-
-        return new Content(
-            text: 'mail.release-published-text',
-            with: $data,
-            htmlString: (new CssToInlineStyles)->convert(
-                view('mail.release-published', $data)->render(),
-                File::get(resource_path('css/mail/release-published.css')),
-            ),
-        );
+        return $this->layoutContent('mail.release-published', 'mail.release-published-text', $this->viewData());
     }
 
     /**
@@ -61,16 +47,12 @@ class ReleasePublished extends Mailable
      */
     private function viewData(): array
     {
-        [$appNamePrefix, $appNameSuffix] = array_pad(explode(' ', config()->string('app.name'), 2), 2, '');
-
         return [
             'release' => $this->release,
             'delegates' => $this->delegates,
             'activation' => $this->activation,
             'reviewUrl' => $this->reviewUrl,
             'isNetworkUpgrade' => $this->release->type === ReleaseType::NetworkUpgrade,
-            'appNamePrefix' => $appNamePrefix,
-            'appNameSuffix' => $appNameSuffix,
             'details' => $this->details(),
             'preheader' => $this->preheader(),
         ];

@@ -41,7 +41,7 @@ it('should show which of the user\'s delegates already confirmed the release', f
 
     $mail = Mail::sent(ReleasePublished::class)->sole();
     $mail->assertSeeInOrderInText(['pending (Not confirmed)', 'upgraded (Confirmed)']);
-    $mail->assertSeeInOrderInHtml(['pending', 'Not confirmed', 'upgraded', 'status-confirmed', 'Confirmed']);
+    $mail->assertSeeInOrderInHtml(['pending', 'Not confirmed', 'upgraded', 'status-success', 'Confirmed']);
 });
 
 it('should show the activation of the milestones linked when the email is sent', function () {
