@@ -43,6 +43,12 @@ const OPTIONAL_NOTIFICATIONS: {
         description:
             'Receive an alert when one of your validators misses a scheduled block.',
     },
+    {
+        preference: 'notify_active_set_changes',
+        title: 'Active set changes',
+        description:
+            'Receive an alert when one of your delegates joins or leaves the active set.',
+    },
 ];
 
 /**
