@@ -4,14 +4,10 @@ use App\Jobs\NotifyDelegatesOfRelease;
 use App\Jobs\SendReleaseEmail;
 use App\Models\Release;
 use App\Models\User;
-use ArkEcosystem\Crypto\Helpers;
-use ArkEcosystem\Crypto\Identities\PrivateKey;
 use ArkEcosystem\Crypto\Utils\Message;
-use BitWasp\Buffertools\Buffer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use kornrunner\Keccak;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -19,23 +15,15 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 /**
- * Sign a message the way Mainsail and ARK Vault do: an Ethereum style
- * `personal_sign` signature (`r`, `s` and `v` as hex) over the Keccak-256 hash
- * of the prefixed message.
+ * Sign a message with the ARK crypto package, as ARK Vault does on Mainsail.
  *
  * @return array{publicKey: string, signature: string}
  */
-function signArkMessage(string $message, string $privateKey = 'c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4'): array
+function signArkMessage(string $message, string $passphrase = 'lighthouse test delegate'): array
 {
-    $key = PrivateKey::fromHex($privateKey);
-    $signature = $key->sign(Buffer::hex(Keccak::hash(Message::MESSAGE_PREFIX.strlen($message).$message, 256)));
+    $signed = Message::sign($message, $passphrase);
 
-    return [
-        'publicKey' => $key->publicKey,
-        'signature' => Helpers::gmpToHex($signature->getR())
-            .Helpers::gmpToHex($signature->getS())
-            .dechex($signature->getRecoveryId() + 27),
-    ];
+    return ['publicKey' => $signed->publicKey, 'signature' => $signed->signature];
 }
 
 /**

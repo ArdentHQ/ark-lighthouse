@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Data;
 
 use ArkEcosystem\Crypto\Utils\Message;
-use ValueError;
 
 /**
  * A signature pasted by the user, either as the bare hex value or as the full
@@ -56,14 +55,10 @@ readonly class SignedMessage
             return false;
         }
 
-        try {
-            return Message::new([
-                'publicKey' => $publicKey,
-                'signature' => $this->signature,
-                'message' => $message,
-            ])->verify();
-        } catch (ValueError) {
-            return false;
-        }
+        return Message::new([
+            'publicKey' => $publicKey,
+            'signature' => $this->signature,
+            'message' => $message,
+        ])->verify();
     }
 }

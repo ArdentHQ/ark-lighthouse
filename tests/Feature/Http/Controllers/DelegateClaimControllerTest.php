@@ -190,7 +190,7 @@ describe('verify', function () {
         $this->get(route('delegates.claim.show', $delegate));
         $signature = signArkMessage(
             pendingClaimMessage($delegate),
-            privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2',
+            passphrase: 'lighthouse other delegate',
         )['signature'];
 
         $this->post(route('delegates.claim.verify', $delegate), ['signature' => $signature])
@@ -251,8 +251,8 @@ describe('verify', function () {
         $user = User::factory()->create();
         $alreadyClaimed = Delegate::factory()->claimed($user)->create();
         $first = claimableDelegate();
-        $secondKey = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2';
-        $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondKey)['publicKey']]);
+        $secondPassphrase = 'lighthouse other delegate';
+        $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondPassphrase)['publicKey']]);
         $this->actingAs($user)
             ->get(route('delegates.index', ['claim' => $first->username]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $first->username));
@@ -262,7 +262,7 @@ describe('verify', function () {
         $this->get(route('delegates.index', ['claim' => $second->username]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $second->username));
         $this->post(route('delegates.claim.verify', $second), [
-            'signature' => signArkMessage(pendingClaimMessage($second), $secondKey)['signature'],
+            'signature' => signArkMessage(pendingClaimMessage($second), $secondPassphrase)['signature'],
         ])->assertSessionHasNoErrors();
 
         expect($user->delegates()->pluck('delegates.id')->sort()->values()->all())
@@ -290,7 +290,7 @@ describe('verify', function () {
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage(
                 pendingClaimMessage($delegate),
-                privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2',
+                passphrase: 'lighthouse other delegate',
             )['signature'],
         ])->assertSessionHasErrors('signature');
 
@@ -352,7 +352,7 @@ describe('storeAccount', function () {
     it('rejects a verified signature that belongs to another delegate', function () {
         $delegate = claimableDelegate();
         verifyClaimOwnership($delegate);
-        $delegate->update(['public_key' => signArkMessage('', privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2')['publicKey']]);
+        $delegate->update(['public_key' => signArkMessage('', passphrase: 'lighthouse other delegate')['publicKey']]);
 
         $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
             ->assertSessionHasErrors('challenge');

@@ -52,7 +52,7 @@ it('rejects a signature for a different message', function () {
 });
 
 it('rejects a signature made with a different key', function () {
-    ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE, privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2');
+    ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE, passphrase: 'lighthouse other delegate');
     ['publicKey' => $delegatePublicKey] = signArkMessage(CLAIM_MESSAGE);
 
     expect(SignedMessage::fromInput($signature)->verify(CLAIM_MESSAGE, $delegatePublicKey))->toBeFalse();
@@ -90,10 +90,17 @@ it('rejects input that is not a signature', function (string $input) {
     'not hex' => 'not-a-signature',
     'too short' => 'deadbeef',
     'DER encoded ECDSA' => '3045022100c17c9158f8c7f82faeabd2c514da1a3936a7ae2762cff56245327bfe521415f8022071242b92f50f07e037b6d668757bb88b8fbe9d66ae48e8eaa3b3ffddcdfb2242',
-    'recovery id without the 27 offset' => str_repeat('1', 128).'00',
+    'well formed but not signed by the key' => str_repeat('1', 128).'1b',
     'JSON without a signature' => '{"message": "'.CLAIM_MESSAGE.'"}',
     'JSON with a non-string signature' => '{"signature": 3045}',
 ]);
+
+it('accepts a recovery id without the 27 offset', function () {
+    ['publicKey' => $publicKey, 'signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
+    $recoveryId = str_pad(dechex(hexdec(substr($signature, -2)) - 27), 2, '0', STR_PAD_LEFT);
+
+    expect(SignedMessage::fromInput(substr($signature, 0, -2).$recoveryId)->verify(CLAIM_MESSAGE, $publicKey))->toBeTrue();
+});
 
 it('rejects a signature when the public key is not on the curve', function () {
     ['signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
