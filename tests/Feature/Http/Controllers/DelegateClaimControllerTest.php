@@ -65,7 +65,7 @@ describe('show', function () {
                     'is_claimed' => false,
                 ])
                 ->where('challenge', [
-                    'message' => 'ark-claim:boldninja:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp(),
+                    'message' => 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp(),
                     'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                     'isVerified' => false,
                 ]),
@@ -153,7 +153,7 @@ describe('verify', function () {
         $this->travelTo(CarbonImmutable::createFromTimestamp(1798761600));
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
-        $signature = 'd8bfadc5f4bf50e7eb34b4d5ae20d44c173d5e65965b6a1da15c2405a8da5724fe6ab049372c5d4c6c35404464dc7dc007f2337415f966e2da661a70d5b6d46d';
+        $signature = '0adfeca7ad99dbc5c18ce4c5b780d30a0ce93c239036aa6fe87f0751c1be759f72abab16d9cef5a52664d338f4dd91125d7c20d64e5fda6a21b7fbc506cac1b2';
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => json_encode([
@@ -218,7 +218,7 @@ describe('verify', function () {
 
     it('rejects a signature when no message was requested in this session', function () {
         $delegate = claimableDelegate();
-        $message = 'ark-claim:boldninja:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp();
+        $message = 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp();
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage($message)['signature'],
