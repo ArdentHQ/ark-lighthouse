@@ -24,7 +24,7 @@ it('should show the core guide links when the deployment sets none', function ()
 });
 
 it('should show the guide links the deployment sets and drop the unreadable ones', function () {
-    $_SERVER['ARK_NODE_GUIDES'] = '[{"title":"Network endpoints","url":"https://docs.mainsailhq.com/mainsail/installation/networks"},{"title":"Broken","url":42}]';
+    $_SERVER['ARK_NODE_GUIDES'] = 'Network endpoints=https://docs.mainsailhq.com/mainsail/installation/networks;Broken';
     $guides = networkConfig()['ark']['node_guides'];
     unset($_SERVER['ARK_NODE_GUIDES']);
 
@@ -35,7 +35,7 @@ it('should show the guide links the deployment sets and drop the unreadable ones
 });
 
 it('should fall back to the core guide links when the deployment sets something unreadable', function () {
-    $_SERVER['ARK_NODE_GUIDES'] = 'not json';
+    $_SERVER['ARK_NODE_GUIDES'] = 'no equals sign here';
     $guides = networkConfig()['ark']['node_guides'];
     unset($_SERVER['ARK_NODE_GUIDES']);
 

@@ -1,12 +1,22 @@
 <?php
 
 /**
- * The guide links a deployment shows its node operators. Each network keeps its
- * own documentation, so the whole list is the setting rather than a base address.
+ * The guide links a deployment shows its node operators, as `Title=URL` pairs
+ * split on `;`. Each network keeps its own documentation, so the whole list is
+ * the setting rather than a base address.
  */
-$nodeGuides = json_decode((string) env('ARK_NODE_GUIDES', ''), true);
+$nodeGuides = array_values(array_filter(array_map(
+    static function (string $guide): ?array {
+        [$title, $url] = array_pad(explode('=', $guide, 2), 2, '');
 
-if (! is_array($nodeGuides)) {
+        return trim($title) === '' || trim($url) === ''
+            ? null
+            : ['title' => trim($title), 'url' => trim($url)];
+    },
+    explode(';', (string) env('ARK_NODE_GUIDES', '')),
+), fn (?array $guide): bool => $guide !== null));
+
+if ($nodeGuides === []) {
     $nodeGuides = [
         ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
         ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
@@ -14,11 +24,6 @@ if (! is_array($nodeGuides)) {
         ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
     ];
 }
-
-$nodeGuides = array_values(array_filter(
-    $nodeGuides,
-    fn (mixed $guide): bool => is_array($guide) && is_string($guide['title'] ?? null) && is_string($guide['url'] ?? null),
-));
 
 return [
 

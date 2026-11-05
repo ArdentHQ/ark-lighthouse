@@ -39,15 +39,14 @@ it('should describe the Mainsail network', function () {
 });
 
 it('should list the Mainsail guide links in a form the app reads', function () {
-    $guides = json_decode(environmentValues(base_path('.env.mainsail.example'))['ARK_NODE_GUIDES'], true);
+    $guides = explode(';', environmentValues(base_path('.env.mainsail.example'))['ARK_NODE_GUIDES']);
 
-    expect($guides)->toHaveCount(4)
-        ->and(array_column($guides, 'title'))->toBe([
-            'Set up a relay or forger',
-            'Configuring your node',
-            'Network endpoints',
-            'Troubleshooting a forked node',
-        ])
-        ->and(array_all($guides, fn (array $guide): bool => str_starts_with($guide['url'], 'https://docs.mainsailhq.com/')))
+    expect(array_map(fn (string $guide): string => explode('=', $guide, 2)[0], $guides))->toBe([
+        'Set up a relay or forger',
+        'Configuring your node',
+        'Network endpoints',
+        'Troubleshooting a forked node',
+    ])
+        ->and(array_all($guides, fn (string $guide): bool => str_contains($guide, '=https://docs.mainsailhq.com/')))
         ->toBeTrue();
 });
