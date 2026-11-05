@@ -5,7 +5,7 @@ import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { useClipboard } from '@/hooks/use-clipboard';
-import { truncateMiddle } from '@/lib/utils';
+import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
 type DelegateSummaryProperties = {
@@ -60,8 +60,15 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                 </div>
             </div>
 
-            <div className="flex flex-col rounded bg-white md:rounded-lg">
-                <div className="flex items-center gap-2 px-4 py-3">
+            <div className="flex flex-col gap-0.5">
+                <div
+                    className={cn(
+                        'flex items-center gap-2 rounded-t bg-white px-4 py-3 md:rounded-t-lg',
+                        delegate.is_claimed
+                            ? 'rounded-b-xs'
+                            : 'rounded-b md:rounded-b-lg',
+                    )}
+                >
                     <span className="flex min-w-0 items-center gap-1.5 text-sm leading-5 font-semibold sm:gap-2 md:text-base md:leading-6">
                         <span className="text-gray-700">Address</span>
                         <span className="truncate text-gray-900">
@@ -105,7 +112,7 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                     </a>
                 </div>
                 {delegate.is_claimed && (
-                    <p className="flex gap-2 border-t border-gray-200 px-4 py-2 text-xs leading-4 text-gray-700">
+                    <p className="flex gap-2 rounded-t-xs rounded-b bg-white px-4 py-2 text-xs leading-4 font-medium text-gray-700 md:rounded-b-lg">
                         <InfoOutlineIcon
                             aria-hidden="true"
                             className="mt-0.5 size-3 shrink-0"
