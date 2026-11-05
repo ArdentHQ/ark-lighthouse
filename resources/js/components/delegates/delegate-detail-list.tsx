@@ -30,7 +30,7 @@ export function DelegateDetailList({
             <DelegateDetail label="Rank">
                 {delegate.rank === null ? 'Unranked' : `#${delegate.rank}`}
             </DelegateDetail>
-            <DelegateDetail label="Delegate">
+            <DelegateDetail label="Validator">
                 {delegate.username}
             </DelegateDetail>
             <DelegateDetail label="Status">

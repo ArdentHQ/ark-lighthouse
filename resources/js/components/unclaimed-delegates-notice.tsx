@@ -32,7 +32,7 @@ export function UnclaimedDelegatesNotice() {
                     className="mt-0.5 size-4 shrink-0"
                 />
                 <span>
-                    You resigned your {isPlural ? 'delegates' : 'delegate'}{' '}
+                    You resigned your {isPlural ? 'validators' : 'validator'}{' '}
                     {unclaimedDelegates.map((username, index) => (
                         <Fragment key={username}>
                             {index > 0 &&

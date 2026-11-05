@@ -33,7 +33,7 @@ type ReleaseActionsMenuItemProperties = {
 };
 
 const delegateViewFailureMessage =
-    'The delegate view could not be loaded. Please try again.';
+    'The validator view could not be loaded. Please try again.';
 
 function ReleaseActionsMenuItem({
     icon: Icon,
@@ -109,7 +109,7 @@ export function ReleaseActionsMenu({
                     {!isDraft && (
                         <ReleaseActionsMenuItem
                             icon={ViewIcon}
-                            label="View as delegate"
+                            label="View as validator"
                             disabled={delegateViewRequest.processing}
                             onSelect={handleViewAsDelegate}
                         />

@@ -23,7 +23,7 @@ const SLIDES: Slide[] = [
             { text: 'a mandatory update' },
         ],
         description:
-            'We email every delegate the moment a consensus-critical release ships, so an upgrade never depends on someone reading the right channel.',
+            'We email every validator the moment a consensus-critical release ships, so an upgrade never depends on someone reading the right channel.',
         image: slideIllustration,
         compactImage: slideIllustrationCompact,
     },
@@ -43,7 +43,7 @@ const SLIDES: Slide[] = [
             { text: 'for every node you run' },
         ],
         description:
-            'Claim each of your delegates and mark them updated individually. The network is checked against what you tell us, so nothing rests on a single click.',
+            'Claim each of your validators and mark them updated individually. The network is checked against what you tell us, so nothing rests on a single click.',
         image: slideIllustration,
         compactImage: slideIllustrationCompact,
     },

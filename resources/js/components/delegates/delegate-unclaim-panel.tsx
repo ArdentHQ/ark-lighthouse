@@ -82,7 +82,7 @@ function UnclaimPanel({
 
     const handleFailure = () => {
         showNotificationToast({
-            title: "Couldn't unclaim delegate",
+            title: "Couldn't unclaim validator",
             message: `${delegate.username} is still linked to your account. Please try again.`,
             variant: 'error',
         });
@@ -108,12 +108,12 @@ function UnclaimPanel({
             title={
                 isLastDelegate
                     ? `Unclaim ${delegate.username}?`
-                    : 'Unclaim delegate?'
+                    : 'Unclaim validator?'
             }
             description={
                 isLastDelegate
-                    ? "This is the last delegate on your account. Once it's unclaimed, you won't get any release or delegate alerts."
-                    : "You'll no longer track this delegate from your account."
+                    ? "This is the last validator on your account. Once it's unclaimed, you won't get any release or validator alerts."
+                    : "You'll no longer track this validator from your account."
             }
             footer={
                 <>
@@ -133,7 +133,7 @@ function UnclaimPanel({
                         onClick={handleUnclaim}
                         className="max-sm:flex-1"
                     >
-                        Unclaim delegate
+                        Unclaim validator
                     </Button>
                 </>
             }
@@ -150,7 +150,7 @@ function UnclaimPanel({
                 ) : (
                     <>
                         <section
-                            aria-label="Delegate"
+                            aria-label="Validator"
                             className="flex flex-col"
                         >
                             <DelegateDetailList
@@ -173,11 +173,11 @@ function UnclaimPanel({
                                 <li>
                                     You'll stop receiving notifications, update
                                     reminders, and missed block alerts for this
-                                    delegate.
+                                    validator.
                                 </li>
                                 <li>
-                                    The delegate and its node on the ARK network
-                                    won't be affected.
+                                    The validator and its node on the ARK
+                                    network won't be affected.
                                 </li>
                                 <li>You can claim it again anytime.</li>
                             </ul>
@@ -193,7 +193,7 @@ function LastDelegateNotice({ username }: UnclaimNoticeProperties) {
     return (
         <>
             <Notification
-                title="Your account will have no delegates"
+                title="Your account will have no validators"
                 variant="warning"
                 className="overflow-hidden rounded-xl"
             >
@@ -203,8 +203,8 @@ function LastDelegateNotice({ username }: UnclaimNoticeProperties) {
                     <li>Missed block alerts</li>
                 </ul>
                 <p>
-                    Your account stays active. Claim a delegate again anytime to
-                    turn these back on.
+                    Your account stays active. Claim a validator again anytime
+                    to turn these back on.
                 </p>
             </Notification>
             <Notification

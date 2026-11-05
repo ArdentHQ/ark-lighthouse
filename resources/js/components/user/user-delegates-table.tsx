@@ -61,7 +61,7 @@ export function UserDelegatesTable({
 
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
-    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const delegatesLabel = total === 1 ? 'validator' : 'validators';
     const hasFilters = status !== null;
     const clearFiltersHref = delegatesIndex.url({
         query: { ...query, status: undefined },
@@ -91,7 +91,7 @@ export function UserDelegatesTable({
 
     const emptyState = (
         <AdminListEmptyState
-            noun="delegates"
+            noun="validators"
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -192,7 +192,7 @@ export function UserDelegatesTable({
 
                 <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
                     <Pagination
-                        label="Delegates pagination"
+                        label="Validators pagination"
                         resource={delegates}
                         perPageOptions={perPageOptions}
                         route={delegatesIndex}

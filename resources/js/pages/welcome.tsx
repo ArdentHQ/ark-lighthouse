@@ -19,7 +19,7 @@ export default function Welcome({
 }: WelcomeProperties) {
     return (
         <>
-            <Head title="Delegates" />
+            <Head title="Validators" />
             <div className="flex flex-col gap-6 md:gap-8">
                 <HomeHero />
                 <ClaimDelegateSteps />

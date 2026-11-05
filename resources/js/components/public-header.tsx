@@ -40,7 +40,7 @@ type NavigationItemProperties = {
 };
 
 const guestNavigationItems: NavigationItem[] = [
-    { title: 'Delegates', href: home() },
+    { title: 'Validators', href: home() },
 ];
 
 function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
@@ -50,16 +50,16 @@ function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
             : {
                   title: 'Dashboard',
                   href: null,
-                  hint: 'Claim a delegate to access the dashboard.',
+                  hint: 'Claim a validator to access the dashboard.',
               },
-        { title: 'Delegates', href: delegatesIndex() },
+        { title: 'Validators', href: delegatesIndex() },
         { title: 'Settings', href: editProfile() },
     ];
 }
 
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
-    { title: 'Delegates', href: adminDelegates() },
+    { title: 'Validators', href: adminDelegates() },
     { title: 'Releases', href: adminReleases() },
 ];
 
@@ -216,7 +216,7 @@ export function PublicHeader() {
                                 <span className="flex size-4 items-center justify-center">
                                     <UsersIcon aria-hidden="true" />
                                 </span>
-                                Delegates
+                                Validators
                             </Link>
                         </Button>
                     )}

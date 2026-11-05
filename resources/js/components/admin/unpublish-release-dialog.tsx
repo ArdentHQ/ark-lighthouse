@@ -45,7 +45,7 @@ export function UnpublishReleaseDialog({
                     onOpenChange(false);
                     showNotificationToast({
                         title: 'Release unpublished',
-                        message: `Core ${release.version} is now a draft and is no longer visible to delegates.`,
+                        message: `Core ${release.version} is now a draft and is no longer visible to validators.`,
                         variant: 'success',
                     });
                 },
@@ -81,7 +81,7 @@ export function UnpublishReleaseDialog({
                     </header>
                     <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-6 pb-6 md:flex-none md:pt-3">
                         <DialogDescription className="w-full text-sm leading-5 text-gray-700">
-                            This release will no longer be visible to delegates
+                            This release will no longer be visible to validators
                             after you unpublish it.
                         </DialogDescription>
                         <div className="flex w-full flex-col items-center gap-4">

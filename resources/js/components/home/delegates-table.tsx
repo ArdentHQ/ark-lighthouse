@@ -29,7 +29,7 @@ export function DelegatesTable({
 }: DelegatesTableProperties) {
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
-    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const delegatesLabel = total === 1 ? 'validator' : 'validators';
 
     return (
         <section
@@ -104,7 +104,7 @@ export function DelegatesTable({
 
                 <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
                     <Pagination
-                        label="Delegates pagination"
+                        label="Validators pagination"
                         resource={delegates}
                         perPageOptions={perPageOptions}
                         route={home}
@@ -119,10 +119,10 @@ export function DelegatesTable({
 function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
     return (
         <div className="flex flex-col items-center gap-0.5 text-center text-sm leading-5">
-            <p className="font-semibold text-gray-900">No delegates found</p>
+            <p className="font-semibold text-gray-900">No validators found</p>
             {search !== '' && (
                 <p className="font-normal break-words text-gray-700">
-                    No delegates match "{search}". Try another name or address.
+                    No validators match "{search}". Try another name or address.
                 </p>
             )}
         </div>

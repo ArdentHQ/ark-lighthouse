@@ -44,7 +44,7 @@ export default function Settings({
                         </HighlightedText>
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Email preferences, account security and the delegates
+                        Email preferences, account security and the validators
                         linked to your account.
                     </p>
                 </section>
@@ -135,7 +135,7 @@ export default function Settings({
                     >
                         <SettingsRow
                             title="Delete Account"
-                            description="Unclaims all your delegates and stops every email. This can't be undone."
+                            description="Unclaims all your validators and stops every email. This can't be undone."
                             action={
                                 <Button
                                     onClick={() => setIsDeletingAccount(true)}

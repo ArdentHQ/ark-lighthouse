@@ -158,7 +158,7 @@ export function MyDelegatesTable({
                         className="w-full text-blue-600"
                     />
                 </span>
-                My delegates
+                My validators
             </h2>
 
             <DelegateTable className="max-md:hidden">
@@ -188,7 +188,7 @@ export function MyDelegatesTable({
                         </button>
                     </th>
                     <th scope="col" className="py-2 font-semibold">
-                        Delegate
+                        Validator
                     </th>
                     <th scope="col" className="w-[20%] py-2 font-semibold">
                         Status

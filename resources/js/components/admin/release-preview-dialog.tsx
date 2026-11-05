@@ -105,7 +105,7 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                     </HighlightedText>
                 </p>
                 <p className="text-sm leading-5 font-medium text-gray-500">
-                    Track releases, delegate updates, and upcoming milestones.
+                    Track releases, validator updates, and upcoming milestones.
                 </p>
             </section>
             <UpgradeBlock
@@ -120,14 +120,14 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                 <div className="flex flex-1 flex-col rounded-t-xl border-x border-t border-gray-300">
                     <p className="flex items-center gap-2 px-4 py-2 text-lg leading-7.5 font-semibold">
                         <UsersIcon className="size-5" />
-                        My delegates
+                        My validators
                     </p>
                     <div className="flex justify-between border-t border-gray-300 bg-gray-100 px-6 py-2 text-sm leading-5 font-semibold">
                         <span className="flex items-center gap-1">
                             Rank
                             <ArrowDownIcon className="size-3 rotate-180" />
                         </span>
-                        <span>Delegate</span>
+                        <span>Validator</span>
                         <span>Status</span>
                         <span>Current version</span>
                         <span>Action</span>
@@ -197,7 +197,7 @@ function ReleasePreviewContent({
                             Preview as
                         </p>
                         <DialogDescription className="text-sm leading-5 text-gray-700">
-                            See how this release will appear on the delegate
+                            See how this release will appear on the validator
                             dashboard and in email.
                         </DialogDescription>
                     </div>
@@ -207,7 +207,7 @@ function ReleasePreviewContent({
                     >
                         <PreviewAudienceTab
                             audience="delegate"
-                            label="Delegate"
+                            label="Validator"
                             selected={audience === 'delegate'}
                             onSelect={setAudience}
                         />

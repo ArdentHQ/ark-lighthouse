@@ -83,7 +83,7 @@ function NetworkStatsLoading() {
     return (
         <StatList aria-busy className="sm:grid-cols-3">
             <NetworkStat
-                label="Claimed active delegates"
+                label="Claimed active validators"
                 value={value}
                 footer="in the active set"
             />
@@ -117,7 +117,7 @@ export function NetworkStats({ stats }: NetworkStatsProperties) {
     return (
         <StatList className="sm:grid-cols-3">
             <NetworkStat
-                label="Claimed active delegates"
+                label="Claimed active validators"
                 value={`${formatNumber(claimedActive)} of ${formatNumber(activeTotal)}`}
                 footer="in the active set"
             />
