@@ -99,5 +99,6 @@ it('titles each kind of notification', function (NotificationKind $kind, string 
     [NotificationKind::MissedBlock, 'Missed block'],
     [NotificationKind::MissedBlocks, 'Missed blocks'],
     [NotificationKind::ForgingResumed, 'Forging resumed'],
+    [NotificationKind::DelegateJoinedActiveSet, 'Delegate joined active set'],
     [NotificationKind::DelegateLeftActiveSet, 'Delegate left active set'],
 ]);
