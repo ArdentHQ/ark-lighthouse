@@ -75,9 +75,9 @@ export function DeleteAccountModal({
                         title="What happens when you delete your account?"
                         className="w-full rounded-xl"
                     >
-                        Your account will be permanently deleted. Your delegates
-                        will be unclaimed unless another account has claimed
-                        them too.
+                        Your account will be permanently deleted. Your
+                        validators will be unclaimed unless another account has
+                        claimed them too.
                     </Notification>
                 </div>
                 <div className="flex flex-col gap-1">

@@ -462,7 +462,7 @@ function ConfirmationsOverview({
             <div
                 ref={chartReference}
                 role="img"
-                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active delegates confirmed Core ${version} since ${formatDay(days[0].date)}.`}
+                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active validators confirmed Core ${version} since ${formatDay(days[0].date)}.`}
                 className="text-gray-700"
                 style={{ height: CHART_HEIGHT * scale }}
             >

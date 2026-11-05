@@ -62,7 +62,7 @@ export function DelegatesFilterPanel({
     return (
         <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
             <StatusTabs
-                label="Delegate status"
+                label="Validator status"
                 tabs={statusTabs}
                 labels={statusLabels}
                 counts={statusCounts}
@@ -95,9 +95,9 @@ export function DelegatesFilterPanel({
                 >
                     <SearchInput
                         id={searchId}
-                        label="Search delegates by name, address, or public key"
+                        label="Search validators by name, address, or public key"
                         searchState={searchState}
-                        placeholder="Search by delegate name or address..."
+                        placeholder="Search by validator name or address..."
                         compactPlaceholder="Search ..."
                         className="h-9 border-gray-400"
                         inputClassName="text-sm leading-5 sm:text-base"

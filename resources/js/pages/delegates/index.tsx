@@ -23,17 +23,17 @@ type DelegatesProperties = {
 export default function Delegates(tableProperties: DelegatesProperties) {
     return (
         <>
-            <Head title="Delegates" />
+            <Head title="Validators" />
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
                     <h1 className="text-4xl leading-13 font-semibold">
                         <HighlightedText className="px-3">
                             Claim
                         </HighlightedText>{' '}
-                        Delegate
+                        Validator
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Find the delegate you operate and verify ownership to
+                        Find the validator you operate and verify ownership to
                         link it to your account.
                     </p>
                 </section>

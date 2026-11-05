@@ -66,11 +66,11 @@ function confirmedToast(
 ) {
     if (isEveryDelegateUpdated) {
         return {
-            title: 'All delegates updated',
+            title: 'All validators updated',
             message:
                 delegateCount === 1
                     ? `${usernames[0]} has been marked as updated.`
-                    : `All ${delegateCount} delegates have been marked as updated.`,
+                    : `All ${delegateCount} validators have been marked as updated.`,
         };
     }
 
@@ -79,7 +79,7 @@ function confirmedToast(
         message:
             usernames.length === 1
                 ? `${usernames[0]} was marked as updated.`
-                : `${usernames.length} delegates were marked as updated.`,
+                : `${usernames.length} validators were marked as updated.`,
     };
 }
 
@@ -91,7 +91,7 @@ function removedToast(usernames: string[]) {
           }
         : {
               title: 'Confirmations removed',
-              message: `${usernames.length} delegates are no longer marked as updated.`,
+              message: `${usernames.length} validators are no longer marked as updated.`,
           };
 }
 
@@ -343,7 +343,7 @@ function UpgradeConfirmations({
                 <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
                     <span className="font-semibold">
                         {mode === 'confirm'
-                            ? 'Mark your delegates as updated'
+                            ? 'Mark your validators as updated'
                             : 'Edit update confirmations'}
                     </span>
                     {mode === 'confirm' ? (
@@ -456,8 +456,8 @@ export function UpgradeBlock({
                         )}
                     >
                         {notUpdatedCount === 1
-                            ? "1 of your delegates hasn't been marked as updated"
-                            : `${notUpdatedCount} of your delegates haven't been marked as updated`}
+                            ? "1 of your validators hasn't been marked as updated"
+                            : `${notUpdatedCount} of your validators haven't been marked as updated`}
                     </span>
                     <Divider
                         className={cn(

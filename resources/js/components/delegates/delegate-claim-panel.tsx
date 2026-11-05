@@ -34,7 +34,7 @@ const SERVER_ERROR_MESSAGE =
     'Signature could not be verified. Check the value and try again.';
 
 const signingSteps = [
-    'Open the address that registered this delegate.',
+    'Open the address that registered this validator.',
     'Click the three-dot menu (⋮) and select Sign Message.',
     'Sign the message shown above and paste the signature back.',
 ];
@@ -108,7 +108,7 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
         <SidePanel
             open={isOpen}
             onOpenChange={handleOpenChange}
-            title="Claim delegate"
+            title="Claim validator"
             onSubmit={handleSubmit}
             bodyClassName="pt-4"
             footer={
@@ -236,7 +236,7 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
     const isClaimedByOthers = delegate.is_claimed;
 
     return (
-        <section aria-label="Delegate" className="flex flex-col">
+        <section aria-label="Validator" className="flex flex-col">
             <DelegateDetailList
                 delegate={delegate}
                 className="rounded-t-lg border-x border-t sm:rounded-t-xl"
@@ -251,8 +251,8 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
             >
                 <p className="sm:max-w-90">
                     {isClaimedByOthers
-                        ? 'This delegate is already linked to another account. You can still link it to yours by verifying ownership.'
-                        : 'Verify ownership to claim this delegate'}
+                        ? 'This validator is already linked to another account. You can still link it to yours by verifying ownership.'
+                        : 'Verify ownership to claim this validator'}
                 </p>
                 <span className="flex shrink-0">
                     <DelegateClaimBadge isClaimed={isClaimedByOthers} />

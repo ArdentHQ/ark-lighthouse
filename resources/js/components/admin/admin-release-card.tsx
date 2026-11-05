@@ -44,7 +44,7 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     return (
         <div
             role="progressbar"
-            aria-label="Confirmed delegates"
+            aria-label="Confirmed validators"
             aria-valuemin={0}
             aria-valuemax={release.active_count}
             aria-valuenow={release.confirmed}
@@ -126,7 +126,7 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                             Contact {formatNumber(unconfirmed)} unconfirmed
                             <span className="max-md:sr-only">
                                 {' '}
-                                {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                                {unconfirmed === 1 ? 'validator' : 'validators'}
                             </span>
                         </a>
                     </div>

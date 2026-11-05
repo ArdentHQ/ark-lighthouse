@@ -30,17 +30,17 @@ export default function AdminDelegates({
 }: AdminDelegatesProperties) {
     return (
         <>
-            <Head title="Delegates" />
+            <Head title="Validators" />
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
                     <h1 className="text-4xl leading-13 font-semibold">
                         <HighlightedText className="px-3">
-                            Delegates
+                            Validators
                         </HighlightedText>
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        View and manage registered delegates, claims, and update
-                        confirmations.
+                        View and manage registered validators, claims, and
+                        update confirmations.
                     </p>
                 </section>
                 <DelegateStats stats={stats} />

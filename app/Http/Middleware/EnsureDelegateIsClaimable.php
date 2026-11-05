@@ -23,7 +23,7 @@ class EnsureDelegateIsClaimable
         $delegate = $request->route('delegate');
 
         if ($delegate instanceof Delegate && $delegate->is_resigned) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned delegates cannot be claimed.')]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned validators cannot be claimed.')]);
 
             return to_route('home');
         }

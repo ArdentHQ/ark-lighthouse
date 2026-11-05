@@ -43,9 +43,8 @@ it('should list the Mainsail guide links in a form the app reads', function () {
 
     expect(array_map(fn (string $guide): string => explode('=', $guide, 2)[0], $guides))->toBe([
         'Set up a relay or forger',
-        'Configuring your node',
-        'Network endpoints',
-        'Troubleshooting a forked node',
+        'Becoming a validator',
+        'Troubleshooting a node',
     ])
         ->and(array_all($guides, fn (string $guide): bool => str_contains($guide, '=https://docs.mainsailhq.com/')))
         ->toBeTrue();

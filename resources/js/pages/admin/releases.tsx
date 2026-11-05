@@ -59,7 +59,7 @@ export default function AdminReleases({
                         </h1>
                         <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
                             Publish upgrade notices for Core releases and track
-                            which delegates have confirmed.
+                            which validators have confirmed.
                         </p>
                     </section>
                     <Button

@@ -95,7 +95,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __('Delegate linked'),
+            'title' => __('Validator linked'),
             'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->username]),
         ]);
 
@@ -157,7 +157,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __('Delegate unclaimed'),
+            'title' => __('Validator unclaimed'),
             'message' => __(':username was removed from your account.', ['username' => $delegate->username]),
         ]);
 

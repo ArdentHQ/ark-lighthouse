@@ -46,7 +46,7 @@ export default function Dashboard({
                         </HighlightedText>
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Track releases, delegate updates, and upcoming
+                        Track releases, validator updates, and upcoming
                         milestones.
                     </p>
                 </section>

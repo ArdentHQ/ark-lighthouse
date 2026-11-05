@@ -44,7 +44,7 @@ export function DelegatesAwaitingConfirmation({
                 id="awaiting-confirmation-heading"
                 className="text-base leading-6 font-semibold text-gray-900 md:px-6 md:text-lg md:leading-7.5"
             >
-                Delegates awaiting confirmation
+                Validators awaiting confirmation
             </h2>
 
             <div className="flex flex-col gap-3 md:gap-0">
@@ -63,7 +63,7 @@ export function DelegatesAwaitingConfirmation({
                                     colSpan={7}
                                     className="px-6 py-3 text-center text-gray-900"
                                 >
-                                    No delegates awaiting confirmation
+                                    No validators awaiting confirmation
                                 </td>
                             </tr>
                         )}
@@ -79,7 +79,7 @@ export function DelegatesAwaitingConfirmation({
 
                 {isEmpty && (
                     <p className="text-center text-sm leading-5 font-semibold text-gray-900 md:hidden">
-                        No delegates awaiting confirmation
+                        No validators awaiting confirmation
                     </p>
                 )}
 
@@ -127,8 +127,8 @@ function DelegatesAwaitingConfirmationFooter({
 }: DelegatesAwaitingConfirmationFooterProperties) {
     const notConfirmedLabel =
         total === 1
-            ? 'active delegate has not confirmed'
-            : 'active delegates have not confirmed';
+            ? 'active validator has not confirmed'
+            : 'active validators have not confirmed';
 
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm leading-5 font-semibold text-gray-700 md:border-t md:border-gray-300 md:px-6 md:pt-3">

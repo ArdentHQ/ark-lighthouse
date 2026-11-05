@@ -43,7 +43,7 @@ export default function DelegateClaim({
                             aria-hidden="true"
                             className="size-2.5 rotate-90"
                         />
-                        Back to Delegates
+                        Back to Validators
                     </Link>
 
                     <div className="flex flex-col gap-4">
@@ -52,10 +52,10 @@ export default function DelegateClaim({
                                 <HighlightedText className="px-2">
                                     Claim
                                 </HighlightedText>
-                                Delegate
+                                Validator
                             </h1>
                             <p className="text-sm leading-5 font-medium text-gray-700">
-                                Verify that you operate this delegate to get
+                                Verify that you operate this validator to get
                                 alerts for missed blocks, required node
                                 upgrades, and security advisories.
                             </p>
