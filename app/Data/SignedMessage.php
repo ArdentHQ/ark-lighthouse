@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Data;
 
 use ArkEcosystem\Crypto\Utils\Message;
-use Exception;
 use ValueError;
 
 /**
@@ -57,15 +56,13 @@ readonly class SignedMessage
             return false;
         }
 
-        $signature = str_starts_with(strtolower($this->signature), '0x') ? substr($this->signature, 2) : $this->signature;
-
         try {
             return Message::new([
                 'publicKey' => $publicKey,
-                'signature' => $signature,
+                'signature' => $this->signature,
                 'message' => $message,
             ])->verify();
-        } catch (Exception|ValueError) {
+        } catch (ValueError) {
             return false;
         }
     }

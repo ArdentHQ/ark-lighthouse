@@ -12,12 +12,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/ArkEcosystem/php-crypto.git",
-                "reference": "5781b3fd1e970c8e12c27879b694acda1cd37e68"
+                "reference": "e0e4d8559fb4b1ab3d8a9c2d80de3d05f0fe2e62"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/5781b3fd1e970c8e12c27879b694acda1cd37e68",
-                "reference": "5781b3fd1e970c8e12c27879b694acda1cd37e68",
+                "url": "https://api.github.com/repos/ArkEcosystem/php-crypto/zipball/e0e4d8559fb4b1ab3d8a9c2d80de3d05f0fe2e62",
+                "reference": "e0e4d8559fb4b1ab3d8a9c2d80de3d05f0fe2e62",
                 "shasum": ""
             },
             "require": {
@@ -69,7 +69,7 @@
                 "issues": "https://github.com/ArkEcosystem/php-crypto/issues",
                 "source": "https://github.com/ArkEcosystem/php-crypto/tree/feat/mainsail"
             },
-            "time": "2026-10-23T09:41:31+00:00"
+            "time": "2026-11-05T11:31:53+00:00"
         },
         {
             "name": "bacon/bacon-qr-code",
