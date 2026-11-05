@@ -8,8 +8,8 @@ type DelegateAddressProperties = {
     className?: string;
 };
 
-/** The icons shrink to 12px once the delegates show as table rows. */
-const compactIconClassName = 'md:size-3 md:[&>svg]:size-full';
+/** The icons shrink to 12px on tablet widths, from 768 up to 1024. */
+const compactIconClassName = 'md:max-lg:size-3 md:max-lg:[&>svg]:size-full';
 
 const iconButtonClassName =
     'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
