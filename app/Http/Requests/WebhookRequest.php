@@ -38,6 +38,19 @@ class WebhookRequest extends FormRequest
     {
         return [
             'event' => ['required', Rule::enum(WebhookEvent::class)],
+            ...match ($this->event()) {
+                WebhookEvent::DelegateRegistered, WebhookEvent::DelegateResigned => $this->transactionRules(),
+                WebhookEvent::RoundCreated => $this->roundRules(),
+            },
+        ];
+    }
+
+    /**
+     * @return array<string, array<mixed>>
+     */
+    private function transactionRules(): array
+    {
+        return [
             'data.network' => ['required', 'integer', Rule::in([new Mainnet()->pubKeyHash(), new Devnet()->pubKeyHash()])],
             'data.senderPublicKey' => ['required', 'string', 'regex:/^0[23][0-9a-f]{64}$/i'],
             'data.asset.delegate.username' => [
@@ -45,6 +58,21 @@ class WebhookRequest extends FormRequest
                 'string',
                 'max:255',
             ],
+        ];
+    }
+
+    /**
+     * A new round carries the wallet of every delegate forging in it.
+     *
+     * @return array<string, array<mixed>>
+     */
+    private function roundRules(): array
+    {
+        return [
+            'data' => ['required', 'list'],
+            'data.*.address' => ['required', 'string', 'distinct'],
+            'data.*.attributes.attributes.delegate.voteBalance' => ['required', 'string', 'regex:/^\d+$/'],
+            'data.*.attributes.attributes.delegate.round' => ['required', 'integer'],
         ];
     }
 
@@ -63,5 +91,29 @@ class WebhookRequest extends FormRequest
     public function network(): AbstractNetwork
     {
         return $this->integer('data.network') === new Devnet()->pubKeyHash() ? new Devnet : new Mainnet;
+    }
+
+    /**
+     * The round the delegates of a new round are forging in.
+     */
+    public function round(): int
+    {
+        return $this->integer('data.0.attributes.attributes.delegate.round');
+    }
+
+    /**
+     * The addresses of the delegates forging in a new round, by most vote
+     * balance first.
+     *
+     * @return list<string>
+     */
+    public function roundDelegates(): array
+    {
+        /** @var list<array{address: string, attributes: array{attributes: array{delegate: array{voteBalance: string}}}}> $wallets */
+        $wallets = $this->validated('data');
+
+        usort($wallets, fn (array $first, array $second): int => (int) $second['attributes']['attributes']['delegate']['voteBalance'] <=> (int) $first['attributes']['attributes']['delegate']['voteBalance']);
+
+        return array_column($wallets, 'address');
     }
 }
