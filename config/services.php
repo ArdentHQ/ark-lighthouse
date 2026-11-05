@@ -60,6 +60,9 @@ return [
 
         /** Prefix of the message a delegate owner signs to claim a delegate. */
         'claim_message_prefix' => (string) env('ARK_CLAIM_MESSAGE_PREFIX', 'ark-claim'),
+
+        /** Crypto package network used to derive addresses: mainnet, testnet or devnet. */
+        'crypto_network' => (string) env('ARK_CRYPTO_NETWORK', 'mainnet'),
     ],
 
     'github' => [
