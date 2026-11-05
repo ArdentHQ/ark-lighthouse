@@ -70,9 +70,9 @@ it('should leave out the activation when no milestone is selected', function () 
 it('should show the top active delegates as sample delegates', function () {
     fakeGitHubRelease('3.6.2');
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->create(['username' => 'third', 'address' => 'AThird', 'rank' => 3, 'address' => 'AThird']);
-    Delegate::factory()->create(['username' => 'first', 'address' => 'AFirst', 'rank' => 1, 'address' => 'AFirst']);
-    Delegate::factory()->create(['username' => 'second', 'address' => 'ASecond', 'rank' => 2, 'address' => 'ASecond']);
+    Delegate::factory()->create(['username' => 'third', 'address' => 'AThird', 'rank' => 3]);
+    Delegate::factory()->create(['username' => 'first', 'address' => 'AFirst', 'rank' => 1]);
+    Delegate::factory()->create(['username' => 'second', 'address' => 'ASecond', 'rank' => 2]);
     Delegate::factory()->create(['username' => 'fourth', 'rank' => 4]);
 
     $response = $this->actingAs(User::factory()->admin()->create())

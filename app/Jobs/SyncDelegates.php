@@ -55,7 +55,7 @@ class SyncDelegates implements ShouldBeUnique, ShouldQueue
 
             foreach ($data as $delegate) {
                 $delegates[$delegate['address']] = [
-                    'username' => $delegate['username'] ?? null,
+                    'username' => filled($delegate['username'] ?? null) ? $delegate['username'] : null,
                     'address' => $delegate['address'],
                     'public_key' => $delegate['publicKey'],
                     'rank' => $delegate['rank'] ?? null,
