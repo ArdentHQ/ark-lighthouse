@@ -206,8 +206,8 @@ it('should store validators from a network that spells its fields differently', 
             'data' => ['constants' => ['roundValidators' => 53]],
         ]),
         'https://api.ark.io/api/validators?page=1&limit=100' => Http::response(delegatesPage([
-            ['username' => 'alpha', 'address' => '0xalpha', 'publicKey' => '02alphapublickey', 'attributes' => ['validatorRank' => 1, 'validatorResigned' => false]],
-            ['username' => 'bravo', 'address' => '0xbravo', 'publicKey' => '02bravopublickey', 'attributes' => ['validatorResigned' => true]],
+            ['address' => '0xalpha', 'publicKey' => '02alphapublickey', 'attributes' => ['username' => 'alpha', 'validatorRank' => 1, 'validatorResigned' => false]],
+            ['address' => '0xbravo', 'publicKey' => '02bravopublickey', 'attributes' => ['username' => 'bravo', 'validatorResigned' => true]],
         ])),
     ]);
 

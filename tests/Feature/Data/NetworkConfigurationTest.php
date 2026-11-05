@@ -26,6 +26,13 @@ it('should ask the node for its validator list under the configured path', funct
     expect(NetworkConfiguration::validatorsEndpoint())->toBe('validators');
 });
 
+it('should read a validator name under either spelling', function () {
+    expect(NetworkConfiguration::name(['username' => 'alpha']))->toBe('alpha')
+        ->and(NetworkConfiguration::name(['attributes' => ['username' => 'genesis_31']]))->toBe('genesis_31')
+        ->and(NetworkConfiguration::name(['username' => '']))->toBeNull()
+        ->and(NetworkConfiguration::name([]))->toBeNull();
+});
+
 it('should read a validator rank under either spelling', function () {
     expect(NetworkConfiguration::rank(['rank' => 4]))->toBe(4)
         ->and(NetworkConfiguration::rank(['attributes' => ['validatorRank' => 7]]))->toBe(7)

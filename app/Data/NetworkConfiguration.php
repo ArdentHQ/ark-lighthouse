@@ -50,6 +50,19 @@ final class NetworkConfiguration
     }
 
     /**
+     * The name a validator registered under, or null when it registered without
+     * one. Core puts it on the entry itself, Mainsail among its attributes.
+     *
+     * @param  array<array-key, mixed>  $entry
+     */
+    public static function name(array $entry): ?string
+    {
+        $name = $entry['username'] ?? self::attribute($entry, 'username');
+
+        return is_string($name) && $name !== '' ? $name : null;
+    }
+
+    /**
      * The rank of a validator in a validator list entry. Core puts it on the
      * entry itself, Mainsail among its attributes.
      *
