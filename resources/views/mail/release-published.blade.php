@@ -125,7 +125,7 @@
                     <td class="footer">
                         <p>
                             {{ __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) }}<br>
-                            <a href="{{ route('profile.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
+                            <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
                         </p>
                     </td>
                 </tr>
