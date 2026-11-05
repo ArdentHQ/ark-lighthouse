@@ -86,19 +86,24 @@ it('should store delegates from every page', function () {
 
 it('should store delegates registered without a username', function () {
     Http::preventStrayRequests();
-    $unnamed = apiDelegate('bravo', 2);
-    unset($unnamed['username']);
+    $missing = apiDelegate('bravo', 2);
+    unset($missing['username']);
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1), $unnamed],
-        )),
+        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage([
+            apiDelegate('alpha', 1),
+            $missing,
+            [...apiDelegate('charlie', 3), 'username' => null],
+            [...apiDelegate('delta', 4), 'username' => ''],
+            [...apiDelegate('echo', 5), 'username' => '  '],
+        ])),
     ]);
 
     SyncDelegates::dispatchSync();
 
     $this->assertDatabaseHas('delegates', ['username' => 'alpha', 'rank' => 1]);
-    $this->assertDatabaseHas('delegates', ['username' => null, 'address' => 'Abravoaddress', 'rank' => 2]);
+    expect(Delegate::query()->whereNull('username')->orderBy('rank')->pluck('address')->all())
+        ->toBe(['Abravoaddress', 'Acharlieaddress', 'Adeltaaddress', 'Aechoaddress']);
 });
 
 it('should store the active delegate count from the network configuration', function () {
