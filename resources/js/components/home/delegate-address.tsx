@@ -8,6 +8,10 @@ type DelegateAddressProperties = {
     className?: string;
 };
 
+/** The icons shrink to 12px between the md and md-lg breakpoints. */
+const compactIconClassName =
+    'md:max-md-lg:size-3 md:max-md-lg:[&>svg]:size-full';
+
 const iconButtonClassName =
     'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
 
@@ -26,6 +30,7 @@ export function DelegateAddress({
                     successMessage="Address copied"
                     aria-label={`Copy address of ${delegate.username}`}
                     className={iconButtonClassName}
+                    iconClassName={compactIconClassName}
                 />
                 <a
                     href={delegate.explorer_url}
@@ -34,7 +39,12 @@ export function DelegateAddress({
                     aria-label={`View ${delegate.username} on the explorer`}
                     className={iconButtonClassName}
                 >
-                    <span className="flex size-4 items-center justify-center">
+                    <span
+                        className={cn(
+                            'flex size-4 items-center justify-center',
+                            compactIconClassName,
+                        )}
+                    >
                         <ExternalLinkIcon aria-hidden="true" />
                     </span>
                 </a>
