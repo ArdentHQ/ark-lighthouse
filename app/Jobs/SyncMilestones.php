@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use UnexpectedValueException;
 
 class SyncMilestones implements ShouldBeUnique, ShouldQueue
@@ -63,9 +64,15 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
             ->whereDoesntHave('releases', fn (Builder $releases) => $releases->published())
             ->delete();
 
-        $missing->clone()
-            ->whereNull('removed_at')
-            ->update(['removed_at' => now()]);
+        $newlyRemovedHeights = $missing->clone()->whereNull('removed_at')->pluck('height')->all();
+
+        if ($newlyRemovedHeights === []) {
+            return;
+        }
+
+        Milestone::query()->whereIn('height', $newlyRemovedHeights)->update(['removed_at' => now()]);
+
+        Log::warning('Milestones assigned to a published release were removed from the milestones file', ['heights' => $newlyRemovedHeights]);
     }
 
     /**
