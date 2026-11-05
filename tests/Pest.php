@@ -1,11 +1,16 @@
 <?php
 
+use App\Jobs\NotifyDelegatesOfRelease;
+use App\Jobs\SendReleaseEmail;
+use App\Models\Release;
+use App\Models\User;
 use ArkEcosystem\Crypto\Helpers;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
 use ArkEcosystem\Crypto\Utils\Message;
 use BitWasp\Buffertools\Buffer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use kornrunner\Keccak;
 use Tests\TestCase;
 
@@ -54,10 +59,44 @@ function fakeGitHubRelease(string $tag, ?string $name = null, string $body = '')
  */
 function fakeBlockRate(int $height = 30_000_000, int $forgedAt = 1_800_000_000, float $secondsPerBlock = 8.0): void
 {
+    $epoch = $forgedAt - 1_490_101_200;
+
     Http::fake([
-        'api.ark.io/api/blocks/last' => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
-        'api.ark.io/api/blocks/'.($height - 10_800) => Http::response([
-            'data' => ['timestamp' => ['unix' => $forgedAt - (int) round(10_800 * $secondsPerBlock)]],
+        'api.ark.io/api/blocks/last' => Http::response([
+            'data' => ['height' => $height, 'timestamp' => ['epoch' => $epoch, 'unix' => $forgedAt]],
+        ]),
+        'api.ark.io/api/blocks?limit=1&timestamp.from='.($epoch - 86_400) => Http::response([
+            'meta' => ['totalCount' => (int) round(86_400 / $secondsPerBlock)],
         ]),
     ]);
+}
+
+/**
+ * Fake the ARK API so the block at the given height was forged at the given time.
+ */
+function fakeForgedBlock(int $height, int $forgedAt): void
+{
+    Http::fake([
+        "api.ark.io/api/blocks/{$height}" => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
+    ]);
+}
+
+/**
+ * Queue the release emails the way publishing does and return the one for the user.
+ */
+function queueReleaseEmail(Release $release, User $user): SendReleaseEmail
+{
+    Queue::fake([SendReleaseEmail::class]);
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    return Queue::pushed(SendReleaseEmail::class, fn (SendReleaseEmail $job): bool => $job->user->is($user))->sole();
+}
+
+/**
+ * Run a queued email the way a worker does, reloading its models first.
+ */
+function runQueuedEmail(SendReleaseEmail $email): void
+{
+    unserialize(serialize($email))->handle();
 }

@@ -2,7 +2,7 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
 import { AdminReleasesList } from '@/components/admin/admin-releases-list';
-import { CreateReleasePanel } from '@/components/admin/create-release-panel';
+import { ReleasePanel } from '@/components/admin/release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,16 @@ export default function AdminReleases({
     ...listProperties
 }: AdminReleasesProperties) {
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
-    const [publishedCount, setPublishedCount] = useState(0);
+    const [savedCount, setSavedCount] = useState(0);
+    const [editedRelease, setEditedRelease] = useState<AdminRelease>();
+    const [isEditPanelOpen, setIsEditPanelOpen] = useState(false);
+    const [editCount, setEditCount] = useState(0);
+
+    function handleEditRelease(release: AdminRelease): void {
+        setEditedRelease(release);
+        setEditCount((count) => count + 1);
+        setIsEditPanelOpen(true);
+    }
 
     return (
         <>
@@ -50,7 +59,7 @@ export default function AdminReleases({
                         </h1>
                         <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
                             Publish upgrade notices for Core releases and track
-                            which delegates have confirmed.
+                            which validators have confirmed.
                         </p>
                     </section>
                     <Button
@@ -64,16 +73,29 @@ export default function AdminReleases({
                     </Button>
                 </div>
                 <ReleaseStats stats={stats} />
-                <AdminReleasesList {...listProperties} />
+                <AdminReleasesList
+                    {...listProperties}
+                    onEditRelease={handleEditRelease}
+                />
             </div>
-            <CreateReleasePanel
-                key={publishedCount}
+            <ReleasePanel
+                key={savedCount}
                 open={isCreatePanelOpen}
                 onOpenChange={setIsCreatePanelOpen}
-                onPublished={() => setPublishedCount((count) => count + 1)}
+                onSaved={() => setSavedCount((count) => count + 1)}
                 verifiedDelegateCount={verifiedDelegateCount}
                 availableMilestones={availableMilestones}
             />
+            {editedRelease !== undefined && (
+                <ReleasePanel
+                    key={editCount}
+                    open={isEditPanelOpen}
+                    onOpenChange={setIsEditPanelOpen}
+                    verifiedDelegateCount={verifiedDelegateCount}
+                    availableMilestones={availableMilestones}
+                    release={editedRelease}
+                />
+            )}
         </>
     );
 }

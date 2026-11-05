@@ -7,9 +7,9 @@
 @endforeach
 @if ($delegates->isNotEmpty())
 
-{!! __('Your delegates') !!}:
+{!! __('Your validators') !!}:
 @foreach ($delegates as $delegate)
-- {!! $delegate->username !!} ({!! __('Not confirmed') !!})
+- {!! $delegate->username !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
 @endif
 
@@ -17,5 +17,5 @@
 {!! __('View full release notes') !!}: {!! $release->github_url !!}
 
 --
-{!! __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) !!}
+{!! __('You\'re receiving this because you manage a claimed validator in :app.', ['app' => config('app.name')]) !!}
 {!! __('Manage notification preferences') !!}: {!! route('profile.edit') !!}

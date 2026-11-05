@@ -89,7 +89,7 @@ function NotUpgradedStat({
         <Stat
             label="Not yet upgraded"
             value={formatNumber(notUpgraded)}
-            footer={`active delegates on ${latestVersion}`}
+            footer={`active validators on ${latestVersion}`}
         />
     );
 }
@@ -143,7 +143,7 @@ export function ReleaseStats({ stats }: ReleaseStatsProperties) {
                 notUpgraded={notUpgraded}
             />
             <Stat
-                label="Claimed delegates"
+                label="Claimed validators"
                 value={
                     <StatValue
                         value={formatNumber(claimed)}

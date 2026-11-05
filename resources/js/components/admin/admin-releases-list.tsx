@@ -28,6 +28,7 @@ type AdminReleasesListProperties = {
     search: string;
     status: ReleaseStatus | null;
     filters: ReleaseFilter[];
+    onEditRelease: (release: AdminRelease) => void;
 };
 
 const tabs: StatusTab[] = ['all', 'published', 'draft'];
@@ -57,6 +58,7 @@ export function AdminReleasesList({
     search,
     status,
     filters,
+    onEditRelease,
 }: AdminReleasesListProperties) {
     const query: ListQuery = {
         per_page: releases.meta.per_page,
@@ -143,7 +145,7 @@ export function AdminReleasesList({
                                 ? {
                                       title: 'No releases yet',
                                       description:
-                                          'Create your first release to notify delegates about a Core update.',
+                                          'Create your first release to notify validators about a Core update.',
                                       illustration: NoReleasesYetIllustration,
                                   }
                                 : undefined
@@ -154,7 +156,11 @@ export function AdminReleasesList({
             ) : (
                 <ul aria-label="Releases" className="flex flex-col gap-3">
                     {releases.data.map((release) => (
-                        <AdminReleaseCard key={release.id} release={release} />
+                        <AdminReleaseCard
+                            key={release.id}
+                            release={release}
+                            onEdit={() => onEditRelease(release)}
+                        />
                     ))}
                 </ul>
             )}

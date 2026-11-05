@@ -3,6 +3,22 @@ export type MilestoneActivation = {
     activatesAt: string;
 };
 
+export type DashboardMilestone = {
+    height: number;
+    version: string;
+    title: string | null;
+    summary: string;
+    activatesAt: string | null;
+    isReached: boolean;
+};
+
+export type DashboardEarlierRelease = {
+    id: number;
+    version: string;
+    title: string | null;
+    githubUrl: string | null;
+};
+
 export type ReleaseStats = {
     latestVersion: string | null;
     activeCount: number;
@@ -23,10 +39,15 @@ export type ReleaseFilter = 'network_upgrade' | 'regular' | 'all_confirmed';
 export type AdminRelease = {
     id: number;
     version: string;
-    title: string;
+    title: string | null;
     type: ReleaseType;
     status: ReleaseStatus;
     summary: string;
+    github_url: string | null;
+    notes: string | null;
+    notify_delegates: boolean;
+    milestone_heights: number[];
+    milestones: MilestoneActivation[];
     published_at: string | null;
     activation_height: number | null;
     activates_at: string | null;
@@ -38,6 +59,21 @@ export type AdminRelease = {
 export type UpgradeDelegate = {
     username: string;
     rank: number | null;
+    isUpdated: boolean;
+};
+
+export type PendingUpgrade = {
+    release: {
+        id: number;
+        version: string;
+        title: string;
+        type: ReleaseType;
+        githubUrl: string;
+        notesHtml: string;
+        changelogHtml: string;
+    };
+    activation: MilestoneActivation | null;
+    delegates: UpgradeDelegate[];
 };
 
 export type ReleasePreview = {

@@ -22,6 +22,12 @@ return [
             trim(...),
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
+        'blog_url' => 'https://arkscic.com/blog',
+        'node_guides' => [
+            ['title' => 'Set up a relay or forger', 'url' => 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script'],
+            ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
+            ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
+        ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
             'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),

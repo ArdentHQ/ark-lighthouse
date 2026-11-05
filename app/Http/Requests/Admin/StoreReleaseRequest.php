@@ -24,7 +24,7 @@ class StoreReleaseRequest extends PreviewReleaseRequest
 
         return [
             ...$rules,
-            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')],
+            'version' => [...(array) $rules['version'], Rule::unique('releases', 'version')->ignore($this->editedRelease())],
             'milestone_heights.*' => [...(array) $rules['milestone_heights.*'], 'distinct', $this->availableMilestone(...)],
             'notify_delegates' => ['required', 'boolean'],
         ];
@@ -60,6 +60,13 @@ class StoreReleaseRequest extends PreviewReleaseRequest
 
     private function availableMilestone(string $attribute, mixed $height, Closure $fail): void
     {
+        $editedRelease = $this->editedRelease();
+
+        /** A published release keeps its milestones after the chain passes them. */
+        if ($editedRelease?->published_at !== null && $editedRelease->milestones()->where('height', $height)->exists()) {
+            return;
+        }
+
         $blockRate = BlockRate::current();
 
         if ($blockRate === null) {
@@ -67,7 +74,7 @@ class StoreReleaseRequest extends PreviewReleaseRequest
         }
 
         $isAvailable = Milestone::query()
-            ->availableAbove($blockRate->height)
+            ->availableAbove($blockRate->height, $this->editedRelease())
             ->where('height', $height)
             ->exists();
 

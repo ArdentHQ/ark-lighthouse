@@ -41,28 +41,26 @@ class DelegateClaimController extends Controller
 
         return Inertia::render('delegates/claim', [
             'delegate' => DelegateResource::make($delegate)->resolve($request),
-            'challenge' => [
-                'message' => $challenge->message,
-                'expiresAt' => $challenge->expiresAt->toIso8601String(),
-                'isVerified' => $challenge->isVerified(),
-            ],
+            'challenge' => $challenge->toArray(),
             'isClaimedByUser' => $request->user()?->delegates()->whereKey($delegate)->exists() ?? false,
             'resendAvailableAt' => $this->resendAvailableAt($request)?->toIso8601String(),
         ]);
     }
 
     /**
-     * Replace the delegate's challenge with a new message to sign.
+     * Replace the delegate's challenge with a new message to sign, keeping the
+     * user on the page the claim was shown on.
      */
     public function regenerate(Request $request, Delegate $delegate): RedirectResponse
     {
         ClaimChallenge::issue($request->session(), $delegate);
 
-        return to_route('delegates.claim.show', $delegate);
+        return back(fallback: route('delegates.claim.show', $delegate));
     }
 
     /**
      * Verify the signature against the delegate's public key and pending challenge.
+     * A logged in user already has an account, so the delegate is claimed right away.
      */
     public function verify(VerifyDelegateClaimRequest $request, Delegate $delegate): RedirectResponse
     {
@@ -84,9 +82,24 @@ class DelegateClaimController extends Controller
             ]);
         }
 
-        $challenge->markAsVerified($request->session(), $delegate, $signedMessage->signature);
+        $user = $request->user();
 
-        return to_route('delegates.claim.show', $delegate);
+        if ($user === null) {
+            $challenge->markAsVerified($request->session(), $delegate, $signedMessage->signature);
+
+            return to_route('delegates.claim.show', $delegate);
+        }
+
+        $user->delegates()->syncWithoutDetaching([$delegate->getKey()]);
+        ClaimChallenge::forget($request->session(), $delegate);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'title' => __('Validator linked'),
+            'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->username]),
+        ]);
+
+        return back(fallback: route('delegates.claim.show', $delegate));
     }
 
     /**
@@ -126,6 +139,33 @@ class DelegateClaimController extends Controller
         $request->session()->regenerate();
 
         return to_route('delegates.claim.show', $delegate);
+    }
+
+    /**
+     * Unclaim the delegate from the user's account. Without a delegate left
+     * the dashboard is restricted, so the user is sent to the delegate list
+     * to claim another one.
+     */
+    public function destroy(Request $request, Delegate $delegate): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+
+        $user->delegates()->detach($delegate);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'title' => __('Validator unclaimed'),
+            'message' => __(':username was removed from your account.', ['username' => $delegate->username]),
+        ]);
+
+        if ($user->delegates()->doesntExist()) {
+            return to_route('delegates.index');
+        }
+
+        return back(fallback: route('dashboard'));
     }
 
     /**

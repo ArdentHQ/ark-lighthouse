@@ -12,7 +12,7 @@ export function AdoptionEmptyState() {
                         No published release yet
                     </h2>
                     <p className="text-gray-700">
-                        Publish a release to start tracking delegate
+                        Publish a release to start tracking validator
                         confirmations and on-chain adoption.
                     </p>
                 </div>

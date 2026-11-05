@@ -17,16 +17,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
  * @property string $version
- * @property string $title
- * @property string $github_url
+ * @property string|null $title
+ * @property string|null $github_url
  * @property ReleaseType $type
- * @property string $notes
- * @property string $changelog
+ * @property string|null $notes
+ * @property string|null $changelog
  * @property bool $notify_delegates
+ * @property string|null $notification_send_id
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -58,9 +60,44 @@ class Release extends Model
         return $this->hasMany(DelegateUpgrade::class);
     }
 
+    /**
+     * @return HasMany<ReleaseNotification, $this>
+     */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(ReleaseNotification::class);
+    }
+
     public function status(): ReleaseStatus
     {
         return $this->published_at === null ? ReleaseStatus::Draft : ReleaseStatus::Published;
+    }
+
+    /**
+     * The team notes as HTML, with raw HTML and unsafe links stripped.
+     */
+    public function notesHtml(): string
+    {
+        return self::markdownToHtml($this->notes ?? '');
+    }
+
+    /**
+     * The GitHub changelog as HTML, with raw HTML and unsafe links stripped.
+     */
+    public function changelogHtml(): string
+    {
+        return self::markdownToHtml($this->changelog ?? '');
+    }
+
+    /**
+     * The first line of the team notes as plain text, so Markdown syntax
+     * doesn't show in the one-line summary.
+     */
+    public function summary(): string
+    {
+        $firstLine = array_find(array_map(trim(...), explode("\n", $this->notes ?? '')), fn (string $line): bool => $line !== '') ?? '';
+
+        return trim(html_entity_decode(strip_tags(Str::markdown($firstLine, ['html_input' => 'strip'])), ENT_QUOTES | ENT_HTML5));
     }
 
     public static function latestPublished(): ?self
@@ -101,6 +138,11 @@ class Release extends Model
             ReleaseStatus::Published => $query->published(),
             ReleaseStatus::Draft => $query->draft(),
         };
+    }
+
+    private static function markdownToHtml(string $markdown): string
+    {
+        return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     /**

@@ -19,12 +19,14 @@ void createInertiaApp({
             case name === 'auth/reset-password':
             case name.startsWith('admin/'):
             case name === 'settings/index':
+            case name === 'dashboard':
                 return PublicLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             case name === 'delegates/claim':
+            case name === 'delegates/index':
                 return PublicLayout;
             default:
                 return AppLayout;

@@ -85,13 +85,17 @@
                 <tr>
                     <td class="section section-divided">
                         @if ($delegates->isNotEmpty())
-                            <p class="delegates-label">{{ __('Your delegates') }}</p>
+                            <p class="delegates-label">{{ __('Your validators') }}</p>
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="list">
                                 @foreach ($delegates as $delegate)
                                     <tr>
                                         <td @class(['list-cell', 'delegate-name', 'list-cell-divided' => ! $loop->last])>{{ $delegate->username }}</td>
                                         <td align="right" @class(['list-cell', 'list-cell-divided' => ! $loop->last])>
-                                            <span class="status">{{ __('Not confirmed') }}</span>
+                                            @if ($delegate->has_confirmed)
+                                                <span class="status status-confirmed">{{ __('Confirmed') }}</span>
+                                            @else
+                                                <span class="status">{{ __('Not confirmed') }}</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
@@ -120,7 +124,7 @@
                 <tr>
                     <td class="footer">
                         <p>
-                            {{ __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) }}<br>
+                            {{ __('You\'re receiving this because you manage a claimed validator in :app.', ['app' => config('app.name')]) }}<br>
                             <a href="{{ route('profile.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
                         </p>
                     </td>

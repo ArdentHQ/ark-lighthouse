@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import WarningIcon from '@/../images/icons/warning.svg?react';
+import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
@@ -9,6 +10,11 @@ import type { AdminRelease } from '@/types';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;
+    onEdit: () => void;
+};
+
+type ContinueEditingButtonProperties = {
+    onClick: () => void;
 };
 
 type ReleaseCardSectionProperties = {
@@ -38,7 +44,7 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     return (
         <div
             role="progressbar"
-            aria-label="Confirmed delegates"
+            aria-label="Confirmed validators"
             aria-valuemin={0}
             aria-valuemax={release.active_count}
             aria-valuenow={release.confirmed}
@@ -120,7 +126,7 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                             Contact {formatNumber(unconfirmed)} unconfirmed
                             <span className="max-md:sr-only">
                                 {' '}
-                                {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                                {unconfirmed === 1 ? 'validator' : 'validators'}
                             </span>
                         </a>
                     </div>
@@ -186,7 +192,10 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
                     <>
                         not set
                         {release.status === 'draft' && (
-                            <span className="text-gray-500"> (optional)</span>
+                            <span className="text-gray-500 max-sm:ml-1 max-sm:text-gray-700">
+                                {' '}
+                                (optional)
+                            </span>
                         )}
                     </>
                 ) : (
@@ -207,7 +216,22 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
     );
 }
 
-export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
+function ContinueEditingButton({ onClick }: ContinueEditingButtonProperties) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className="shrink-0 cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+        >
+            Continue editing
+        </button>
+    );
+}
+
+export function AdminReleaseCard({
+    release,
+    onEdit,
+}: AdminReleaseCardProperties) {
     const isDraft = release.status === 'draft';
 
     return (
@@ -218,8 +242,13 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                         <h2 className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:gap-3 sm:text-lg sm:leading-7.5">
                             <span className="shrink-0">{release.version}</span>
                             <Divider className="h-4" />
-                            <span className="min-w-0 sm:truncate">
-                                {release.title}
+                            <span
+                                className={cn(
+                                    'min-w-0 sm:truncate',
+                                    release.title === null && 'text-gray-700',
+                                )}
+                            >
+                                {release.title ?? 'Untitled release'}
                             </span>
                         </h2>
                         <p className="text-xs leading-4 text-gray-700 max-sm:line-clamp-2 sm:truncate sm:text-sm sm:leading-5">
@@ -228,20 +257,35 @@ export function AdminReleaseCard({ release }: AdminReleaseCardProperties) {
                                 : release.summary}
                         </p>
                     </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-3">
-                        <ReleaseTypeBadge
-                            type={release.type}
-                            isCompactOnMobile
-                        />
-                        <ReleaseStatusBadge status={release.status} />
+                    <div className="flex shrink-0 items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <ReleaseTypeBadge
+                                type={release.type}
+                                isCompactOnMobile
+                            />
+                            <ReleaseStatusBadge status={release.status} />
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Divider className="h-4 max-lg:hidden" />
+                            <ReleaseActionsMenu
+                                release={release}
+                                onEdit={onEdit}
+                            />
+                        </div>
                     </div>
                 </div>
                 {!isDraft && <ReleaseConfirmations release={release} />}
             </div>
             <div className="border-t border-gray-300 px-4 py-2 text-sm leading-5 font-medium text-gray-700 md:px-6">
                 <ReleaseDetailRows release={release} />
+                {isDraft && (
+                    <div className="mt-2 flex justify-end dashed-border-top pt-2 md:hidden">
+                        <ContinueEditingButton onClick={onEdit} />
+                    </div>
+                )}
                 <div className="flex items-center justify-between gap-4 max-md-lg:gap-1 max-md:hidden">
                     <ReleaseActivation release={release} />
+                    {isDraft && <ContinueEditingButton onClick={onEdit} />}
                     {release.published_at !== null && (
                         <span className="shrink-0">
                             <span className="text-gray-500">Published</span>{' '}

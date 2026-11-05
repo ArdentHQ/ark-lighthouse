@@ -6,12 +6,12 @@ export function HomeHero() {
             <h1 className="flex flex-wrap gap-x-2 text-[32px] leading-11.5 font-bold text-gray-900 md:gap-x-4 md:text-5xl md:leading-17 lg:text-6xl lg:leading-21">
                 <span>Find Your</span>{' '}
                 <HighlightedText className="pr-2.25 pl-3 md:pr-3.5 lg:pl-3.75">
-                    Delegate
+                    Validator
                 </HighlightedText>
             </h1>
 
             <p className="max-w-170 text-sm leading-5 text-gray-700 md:text-lg md:leading-7.5">
-                Claim your delegate to receive Core update notices, milestone
+                Claim your validator to receive Core update notices, milestone
                 alerts, and other important information for node operators.
             </p>
         </section>

@@ -6,6 +6,8 @@ namespace Database\Seeders;
 
 use App\Models\Delegate;
 use App\Models\User;
+use ArkEcosystem\Crypto\Identities\Address;
+use ArkEcosystem\Crypto\Identities\PrivateKey;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 
@@ -20,8 +22,22 @@ class DelegateSeeder extends Seeder
     private const string CLAIMING_USER_EMAIL = 'user@example.com';
 
     /**
+     * Unranked delegates whose keys come from a known passphrase, so a claim
+     * can be signed locally. Import the passphrase into ARK Vault, or print
+     * the JSON to paste into the signature field with:
+     * `php artisan tinker --execute 'echo ArkEcosystem\Crypto\Utils\Message::sign("<message>", "<passphrase>")->toJson();'`
+     *
+     * @var array<string, string>
+     */
+    public const array SIGNABLE_DELEGATES = [
+        'signable_one' => 'lighthouse signable delegate one',
+        'signable_two' => 'lighthouse signable delegate two',
+        'signable_three' => 'lighthouse signable delegate three',
+    ];
+
+    /**
      * Seed fake delegates for local development without reaching the network,
-     * then mock claims and notifications on the active set. Each step is
+     * then mock claims on the active set. Each step is
      * skipped once its data exists, so it never mixes with delegates loaded
      * by the SyncDelegates job or with real claims.
      */
@@ -30,6 +46,8 @@ class DelegateSeeder extends Seeder
         if (! Delegate::query()->exists()) {
             $this->seedDelegates();
         }
+
+        $this->seedSignableDelegates();
 
         if (! Delegate::query()->claimed()->exists()) {
             $this->seedClaims();
@@ -51,9 +69,24 @@ class DelegateSeeder extends Seeder
     }
 
     /**
+     * Seed the delegates with known passphrases, skipping any that already exist.
+     */
+    private function seedSignableDelegates(): void
+    {
+        foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
+            Delegate::query()->firstOrCreate(['username' => $username], [
+                'address' => Address::fromPassphrase($passphrase),
+                'public_key' => PrivateKey::fromPassphrase($passphrase)->publicKey,
+                'rank' => null,
+                'is_resigned' => false,
+            ]);
+        }
+    }
+
+    /**
      * Claim all but 1 in every 9 active delegates for the seeded regular
-     * user, and mark every other claimed delegate as notified. The unclaimed
-     * ones are spread out so the top ranks show a mix of both.
+     * user. The unclaimed ones are spread out so the top ranks show a mix of
+     * both.
      */
     private function seedClaims(): void
     {
@@ -68,9 +101,5 @@ class DelegateSeeder extends Seeder
             ->values();
 
         $user->delegates()->attach($claimed);
-
-        Delegate::query()
-            ->whereKey($claimed->filter(fn (Delegate $delegate, int $index): bool => $index % 2 === 0)->modelKeys())
-            ->update(['notified_at' => now()]);
     }
 }

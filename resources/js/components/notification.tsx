@@ -35,7 +35,7 @@ const VARIANT_CLASS_NAMES: Record<
     info: {
         container: 'bg-blue-50',
         title: 'bg-blue-100 text-blue-700',
-        body: 'text-gray-700',
+        body: 'text-gray-900',
     },
     warning: {
         container: 'bg-yellow-50',
@@ -93,9 +93,9 @@ export function Notification({
                     </button>
                 )}
             </p>
-            <p className={cn('px-4 text-xs leading-4', classNames.body)}>
+            <div className={cn('px-4 text-xs leading-4', classNames.body)}>
                 {children}
-            </p>
+            </div>
         </div>
     );
 }

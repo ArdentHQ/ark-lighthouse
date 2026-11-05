@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\ReleaseType;
+use App\Jobs\NotifyDelegatesOfRelease;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -11,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000));
@@ -115,6 +117,20 @@ it('should publish a release', function () {
         ->changelog->toBe('## Changes')
         ->published_at->toEqual(now());
 });
+
+it('should email delegates about a published release when asked', function (bool $notify, int $expected) {
+    Queue::fake();
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.store'), releasePayload(['notify_delegates' => $notify]))
+        ->assertSessionHasNoErrors();
+
+    Queue::assertCount($expected);
+})->with([
+    'notify' => [true, 1],
+    'do not notify' => [false, 0],
+]);
 
 it('should forbid users without admin access from publishing releases', function () {
     $this->actingAs(User::factory()->create())
@@ -263,6 +279,78 @@ it('should reject the same milestone twice', function () {
         ->assertSessionHasErrors('milestone_heights.1');
 });
 
+it('should update a published release without publishing it again', function () {
+    fakeGitHubRelease('3.6.2', body: '## Updated');
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $publishedAt = now()->subDay()->startOfSecond();
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => $publishedAt]);
+    $release->milestones()->attach(30_000_800);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload([
+            'title' => 'Renamed release',
+            'milestone_heights' => [30_000_800],
+        ]))
+        ->assertRedirect(route('admin.releases'))
+        ->assertSessionHasNoErrors();
+
+    expect($release->refresh())
+        ->title->toBe('Renamed release')
+        ->changelog->toBe('## Updated')
+        ->published_at->toEqual($publishedAt)
+        ->and($release->milestones()->pluck('height')->all())->toBe([30_000_800]);
+});
+
+it('should email delegates about an updated release only when asked', function (?bool $notifyUpdate, bool $isQueued) {
+    Queue::fake();
+    fakeGitHubRelease('3.6.2');
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(array_filter(['notify_update' => $notifyUpdate], fn (?bool $value): bool => $value !== null)))
+        ->assertSessionHasNoErrors();
+
+    expect(Queue::pushed(NotifyDelegatesOfRelease::class))->toHaveCount((int) $isQueued);
+})->with([
+    'asked' => [true, true],
+    'declined' => [false, false],
+    'not asked' => [null, false],
+]);
+
+it('should keep a milestone the chain has passed when updating a published release', function () {
+    fakeGitHubRelease('3.6.2');
+    Milestone::factory()->create(['height' => 29_000_000]);
+    $release = Release::factory()->published()->create(['version' => '3.6.2']);
+    $release->milestones()->attach(29_000_000);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(['milestone_heights' => [29_000_000]]))
+        ->assertSessionHasNoErrors();
+
+    expect($release->milestones()->pluck('height')->all())->toBe([29_000_000]);
+});
+
+it('should not update a draft as a published release', function () {
+    fakeGitHubRelease('3.6.2');
+    $release = Release::factory()->create(['version' => '3.6.2']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->put(route('admin.releases.update', $release), releasePayload())
+        ->assertConflict();
+
+    expect($release->refresh()->published_at)->toBeNull();
+});
+
+it('should forbid users without admin access from updating releases', function () {
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'title' => 'Original']);
+
+    $this->actingAs(User::factory()->create())
+        ->put(route('admin.releases.update', $release), releasePayload(['title' => 'Changed']))
+        ->assertForbidden();
+
+    expect($release->refresh()->title)->toBe('Original');
+});
+
 it('should list drafts first, then the most recently published releases', function () {
     $older = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
     $newer = Release::factory()->published()->create(['published_at' => now()->subDay()]);
@@ -302,6 +390,14 @@ it('should describe a release by its earliest milestone and its confirmations', 
             'type' => 'network_upgrade',
             'status' => 'published',
             'summary' => 'Upgrade before the milestone.',
+            'github_url' => $release->github_url,
+            'notes' => $release->notes,
+            'notify_delegates' => true,
+            'milestone_heights' => [30_000_800, 30_002_000],
+            'milestones' => [
+                ['height' => 30_000_800, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String()],
+                ['height' => 30_002_000, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_016_000)->toIso8601String()],
+            ],
             'published_at' => $release->published_at?->toIso8601String(),
             'activation_height' => 30_000_800,
             'activates_at' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
@@ -309,6 +405,17 @@ it('should describe a release by its earliest milestone and its confirmations', 
             'active_count' => 3,
             'required_confirmations' => 2,
         ]));
+});
+
+it('should list a draft saved with only a version', function () {
+    Release::factory()->create(['title' => null, 'github_url' => null, 'notes' => null, 'changelog' => null]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.data.0.title', null)
+            ->where('releases.data.0.summary', '')
+            ->where('releases.data.0.status', 'draft'));
 });
 
 it('should decode special characters in the summary', function () {

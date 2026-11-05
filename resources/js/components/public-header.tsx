@@ -11,6 +11,11 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, logout } from '@/routes';
@@ -19,10 +24,14 @@ import {
     overview as adminOverview,
     releases as adminReleases,
 } from '@/routes/admin';
+import { index as delegatesIndex } from '@/routes/delegates';
+import { edit as editProfile } from '@/routes/profile';
 
 type NavigationItem = {
     title: string;
     href: NonNullable<InertiaLinkProps['href']> | null;
+    /** Explains why the item is disabled. */
+    hint?: string;
 };
 
 type NavigationItemProperties = {
@@ -31,27 +40,72 @@ type NavigationItemProperties = {
 };
 
 const guestNavigationItems: NavigationItem[] = [
-    { title: 'Delegates', href: home() },
+    { title: 'Validators', href: home() },
 ];
+
+function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
+    return [
+        hasDelegates
+            ? { title: 'Dashboard', href: dashboard() }
+            : {
+                  title: 'Dashboard',
+                  href: null,
+                  hint: 'Claim a validator to access the dashboard.',
+              },
+        { title: 'Validators', href: delegatesIndex() },
+        { title: 'Settings', href: editProfile() },
+    ];
+}
 
 const adminNavigationItems: NavigationItem[] = [
     { title: 'Overview', href: adminOverview() },
-    { title: 'Delegates', href: adminDelegates() },
+    { title: 'Validators', href: adminDelegates() },
     { title: 'Releases', href: adminReleases() },
 ];
 
-function AdminNavigationItem({ item, isActive }: NavigationItemProperties) {
+function navigationItemsFor(
+    isAdmin: boolean,
+    isLoggedIn: boolean,
+    hasDelegates: boolean,
+): NavigationItem[] {
+    if (isAdmin) {
+        return adminNavigationItems;
+    }
+
+    return isLoggedIn
+        ? userNavigationItems(hasDelegates)
+        : guestNavigationItems;
+}
+
+function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
     const className =
         'rounded border border-transparent px-3 py-1.5 text-sm leading-5 font-semibold text-gray-700';
 
     if (item.href === null) {
-        return (
+        const disabledItem = (
             <span
                 aria-disabled="true"
-                className={cn(className, 'cursor-not-allowed opacity-50')}
+                tabIndex={item.hint === undefined ? undefined : 0}
+                className={cn(
+                    className,
+                    'cursor-not-allowed opacity-50 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                )}
             >
                 {item.title}
             </span>
+        );
+
+        if (item.hint === undefined) {
+            return disabledItem;
+        }
+
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>{disabledItem}</TooltipTrigger>
+                <TooltipContent className="max-w-none">
+                    {item.hint}
+                </TooltipContent>
+            </Tooltip>
         );
     }
 
@@ -101,9 +155,13 @@ export function PublicHeader() {
     const { isCurrentUrl } = useCurrentUrl();
 
     const isAdmin = auth.permissions.canAccessAdmin;
-    const navigationItems = isAdmin
-        ? adminNavigationItems
-        : guestNavigationItems;
+    const isLoggedIn = Boolean(auth.user);
+
+    const navigationItems = navigationItemsFor(
+        isAdmin,
+        isLoggedIn,
+        auth.delegatesCount > 0,
+    );
 
     const isOnDelegates = isCurrentUrl(home());
     const isOnLogin = isCurrentUrl(login());
@@ -128,10 +186,10 @@ export function PublicHeader() {
                 </Link>
 
                 <nav aria-label="Main" className="hidden md:block">
-                    {isAdmin ? (
+                    {isLoggedIn ? (
                         <div className="flex items-center gap-2">
                             {navigationItems.map((item) => (
-                                <AdminNavigationItem
+                                <AccountNavigationItem
                                     key={item.title}
                                     item={item}
                                     isActive={isActive(item)}
@@ -158,7 +216,7 @@ export function PublicHeader() {
                                 <span className="flex size-4 items-center justify-center">
                                     <UsersIcon aria-hidden="true" />
                                 </span>
-                                Delegates
+                                Validators
                             </Link>
                         </Button>
                     )}
@@ -190,7 +248,7 @@ export function PublicHeader() {
             </div>
 
             <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4">
-                {isAdmin ? (
+                {isLoggedIn ? (
                     <Link
                         href={logout()}
                         as="button"
@@ -212,16 +270,12 @@ export function PublicHeader() {
                                 'bg-gray-200 text-gray-500 hover:bg-gray-200',
                         )}
                     >
-                        {auth.user ? (
-                            <Link href={dashboard()}>Dashboard</Link>
-                        ) : (
-                            <Link
-                                href={login()}
-                                aria-current={isOnLogin ? 'page' : undefined}
-                            >
-                                Log In
-                            </Link>
-                        )}
+                        <Link
+                            href={login()}
+                            aria-current={isOnLogin ? 'page' : undefined}
+                        >
+                            Log In
+                        </Link>
                     </Button>
                 )}
             </div>

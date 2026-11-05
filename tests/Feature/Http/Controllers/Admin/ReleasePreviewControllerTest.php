@@ -45,7 +45,7 @@ it('should render the notes and changelog as markdown without raw html', functio
         ->assertJsonPath('changelog', "<ul>\n<li>Faster sync</li>\n</ul>\n\n");
 });
 
-it('should estimate the activation of the nearest selected milestone', function () {
+it('should estimate the activation of the earliest selected milestone', function () {
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())
@@ -79,9 +79,9 @@ it('should show the top active delegates as sample delegates', function () {
         ->postJson(route('admin.releases.preview'), previewPayload())
         ->assertOk()
         ->assertJsonPath('delegates', [
-            ['username' => 'first', 'rank' => 1],
-            ['username' => 'second', 'rank' => 2],
-            ['username' => 'third', 'rank' => 3],
+            ['username' => 'first', 'rank' => 1, 'isUpdated' => false],
+            ['username' => 'second', 'rank' => 2, 'isUpdated' => false],
+            ['username' => 'third', 'rank' => 3, 'isUpdated' => false],
         ]);
 
     expect($response->json('email'))

@@ -9,6 +9,10 @@ export type Delegate = {
     is_claimed: boolean;
 };
 
+export type UserDelegate = Delegate & {
+    is_claimed_by_user: boolean;
+};
+
 export type AdminDelegate = Delegate & {
     is_notified: boolean;
     email: string | null;
@@ -40,4 +44,17 @@ export type ClaimChallenge = {
     message: string;
     expiresAt: string;
     isVerified: boolean;
+};
+
+export type DelegateClaim = {
+    delegate: Delegate;
+    challenge: ClaimChallenge;
+};
+
+export type ClaimedDelegate = {
+    username: string;
+    rank: number | null;
+    status: DelegateStatus;
+    explorer_url: string;
+    confirmed_version: string | null;
 };

@@ -47,7 +47,7 @@ export function VerifyEmailStep({
         >
             {isVerified ? (
                 <ClaimStatusCard
-                    title="Delegate claimed successfully"
+                    title="Validator claimed successfully"
                     description={`${delegate.username} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
                     actions={

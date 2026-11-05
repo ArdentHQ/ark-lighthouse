@@ -97,7 +97,7 @@ export function ObservedOnChain({
                     </TooltipTrigger>
                     <TooltipContent className="max-w-84">
                         Version data is estimated from recent block activity and
-                        may not be available for every delegate.
+                        may not be available for every validator.
                     </TooltipContent>
                 </Tooltip>
             </p>
