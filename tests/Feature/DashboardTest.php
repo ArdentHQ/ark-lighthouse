@@ -208,10 +208,9 @@ it('lists the node guides', function () {
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('news.guides', [
-                ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
-                ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
-                ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
-                ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
+                ['title' => 'Set up a relay or forger', 'url' => 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script'],
+                ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
+                ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
             ]));
 });
 

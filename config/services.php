@@ -24,10 +24,9 @@ return [
         ))),
         'blog_url' => 'https://arkscic.com/blog',
         'node_guides' => [
-            ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
-            ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
-            ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
-            ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
+            ['title' => 'Set up a relay or forger', 'url' => 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script'],
+            ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
+            ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
         ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
