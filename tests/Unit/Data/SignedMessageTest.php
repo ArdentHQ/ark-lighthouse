@@ -6,6 +6,12 @@ use App\Data\SignedMessage;
 
 const CLAIM_MESSAGE = 'ark-claim:boldninja:0xe67988410c1D14dd67D2090Ef5e787E9Fc26C5c0:1792155604';
 
+const VAULT_MESSAGE = 'ark-claim:qcartwright:AQa4i9GTZ79tHSf88pQw2mja8ox3f5LPLa:1793816201';
+
+const VAULT_PUBLIC_KEY = '022e8cd6b3ac3c029a382248cdb3418e70a4763743358d7d75b247fca328edba29';
+
+const VAULT_SIGNATURE = 'ea9a7dae75b85d5d149391f6bd86bd26ca7b906df7fee85cd0d702083f2b73945bc1a84bf84327a213e3a3fd177c3e56d0c295c3da3dc893924fdeec8bc365621b';
+
 it('verifies a signature produced by the ARK crypto package', function () {
     $signedMessage = SignedMessage::fromInput('0x2bdd0c58ff8a25f456065fb731c73308a25d0a09f351f23e3c7dd3882776d33d626b0cafc0b99dd7504b24f6ecd2e036a267c8e5e005f36dcbc03b2e33fa7fc31c');
 
@@ -14,6 +20,14 @@ it('verifies a signature produced by the ARK crypto package', function () {
         '0243333347c8cbf4e3cbc7a96964181d02a2b0c854faa2fef86b4b8d92afcf473d',
     ))->toBeTrue();
 });
+
+it('verifies a signature exported from ARK Vault', function (string $input) {
+    expect(SignedMessage::fromInput($input)->verify(VAULT_MESSAGE, VAULT_PUBLIC_KEY))->toBeTrue();
+})->with([
+    'full JSON' => json_encode(['message' => VAULT_MESSAGE, 'signatory' => VAULT_PUBLIC_KEY, 'signature' => '0x'.VAULT_SIGNATURE], JSON_THROW_ON_ERROR),
+    'bare signature' => VAULT_SIGNATURE,
+    'bare signature with a 0x prefix' => '0x'.VAULT_SIGNATURE,
+]);
 
 it('verifies a bare signature', function (string $prefix) {
     ['publicKey' => $publicKey, 'signature' => $signature] = signArkMessage(CLAIM_MESSAGE);
