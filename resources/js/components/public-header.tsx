@@ -26,7 +26,7 @@ import {
     releases as adminReleases,
 } from '@/routes/admin';
 import { index as delegatesIndex } from '@/routes/delegates';
-import { edit as editProfile } from '@/routes/profile';
+import { edit as editSettings } from '@/routes/settings';
 
 type NavigationItem = {
     title: string;
@@ -54,7 +54,7 @@ function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
                   hint: 'Claim a delegate to access the dashboard.',
               },
         { title: 'Delegates', href: delegatesIndex() },
-        { title: 'Settings', href: editProfile() },
+        { title: 'Settings', href: editSettings() },
     ];
 }
 

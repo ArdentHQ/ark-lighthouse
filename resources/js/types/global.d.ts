@@ -12,7 +12,6 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
             unclaimedDelegates: string[];
             unreadNotificationsCount: number;
             [key: string]: unknown;

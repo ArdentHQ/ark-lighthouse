@@ -59,7 +59,6 @@ class HandleInertiaRequests extends Middleware
             'unreadNotificationsCount' => fn (): int => $user === null || $user->isAdmin()
                 ? 0
                 : $user->centerNotifications()->whereNull('read_at')->count(),
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 }
