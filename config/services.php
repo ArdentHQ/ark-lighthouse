@@ -1,28 +1,15 @@
 <?php
 
 /**
- * The guide links a deployment shows its node operators, as `Title=URL` pairs
- * split on `;`. Each network keeps its own documentation, so the whole list is
- * the setting rather than a base address.
+ * The guide links a deployment shows its node operators. Each network keeps its
+ * own documentation, so a deployment sets the three addresses and the titles
+ * stay here.
  */
-$nodeGuides = array_values(array_filter(array_map(
-    static function (string $guide): ?array {
-        [$title, $url] = array_pad(explode('=', $guide, 2), 2, '');
-
-        return trim($title) === '' || trim($url) === ''
-            ? null
-            : ['title' => trim($title), 'url' => trim($url)];
-    },
-    explode(';', (string) env('ARK_NODE_GUIDES', '')),
-), fn (?array $guide): bool => $guide !== null));
-
-if ($nodeGuides === []) {
-    $nodeGuides = [
-        ['title' => 'Set up a relay or forger', 'url' => 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script'],
-        ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
-        ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
-    ];
-}
+$nodeGuides = [
+    ['title' => 'Set up a relay or forger', 'url' => (string) env('ARK_DOCS_INSTALL_URL', 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script')],
+    ['title' => 'Becoming a validator', 'url' => (string) env('ARK_DOCS_VALIDATOR_URL', 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator')],
+    ['title' => 'Troubleshooting a node', 'url' => (string) env('ARK_DOCS_TROUBLESHOOTING_URL', 'https://docs.mainsailhq.com/mainsail/support/troubleshooting')],
+];
 
 return [
 

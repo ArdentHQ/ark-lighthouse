@@ -38,14 +38,21 @@ it('should describe the Mainsail network', function () {
         ->and($mainsail['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('mainsail-claim');
 });
 
-it('should list the Mainsail guide links in a form the app reads', function () {
-    $guides = explode(';', environmentValues(base_path('.env.mainsail.example'))['ARK_NODE_GUIDES']);
+it('should list the Mainsail guide addresses', function () {
+    $mainsail = environmentValues(base_path('.env.mainsail.example'));
 
-    expect(array_map(fn (string $guide): string => explode('=', $guide, 2)[0], $guides))->toBe([
-        'Set up a relay or forger',
-        'Becoming a validator',
-        'Troubleshooting a node',
+    expect(array_values(array_filter(
+        array_keys($mainsail),
+        fn (string $key): bool => str_starts_with($key, 'ARK_DOCS_'),
+    )))->toBe([
+        'ARK_DOCS_INSTALL_URL',
+        'ARK_DOCS_VALIDATOR_URL',
+        'ARK_DOCS_TROUBLESHOOTING_URL',
     ])
-        ->and(array_all($guides, fn (string $guide): bool => str_contains($guide, '=https://docs.mainsailhq.com/')))
-        ->toBeTrue();
+        ->and($mainsail['ARK_DOCS_INSTALL_URL'])
+        ->toBe('https://docs.mainsailhq.com/mainsail/installation/using-the-install-script')
+        ->and($mainsail['ARK_DOCS_VALIDATOR_URL'])
+        ->toBe('https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator')
+        ->and($mainsail['ARK_DOCS_TROUBLESHOOTING_URL'])
+        ->toBe('https://docs.mainsailhq.com/mainsail/support/troubleshooting');
 });

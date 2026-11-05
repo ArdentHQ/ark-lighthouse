@@ -21,7 +21,7 @@
         <!--
             The ARK_* entries pin the network the suite runs against, so a
             developer can point .env at another network without turning the
-            tests red. The suite covers the core network.
+            tests red.
         -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
@@ -29,9 +29,11 @@
         <env name="ARK_API_URL" value="https://api.ark.io/api"/>
         <env name="ARK_CLAIM_MESSAGE_PREFIX" value="ark-claim"/>
         <env name="ARK_CRYPTO_NETWORK" value="mainnet"/>
+        <env name="ARK_DOCS_INSTALL_URL" value="https://docs.mainsailhq.com/mainsail/installation/using-the-install-script"/>
+        <env name="ARK_DOCS_VALIDATOR_URL" value="https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator"/>
+        <env name="ARK_DOCS_TROUBLESHOOTING_URL" value="https://docs.mainsailhq.com/mainsail/support/troubleshooting"/>
         <env name="ARK_EXPLORER_URL" value="https://live.arkscan.io"/>
         <env name="ARK_MILESTONES_URL" value="https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json"/>
-        <env name="ARK_NODE_GUIDES" value=""/>
         <env name="ARK_PEER_SOURCES" value="https://api.ark.io/api"/>
         <env name="ARK_RELAY_LOG_DISK" value="local"/>
         <env name="ARK_RELAY_LOG_PATH" value="core-logs/ark-mainnet-relay-current.log"/>

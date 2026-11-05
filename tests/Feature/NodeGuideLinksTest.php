@@ -16,28 +16,22 @@ function networkConfig(): array
     return $config;
 }
 
-it('should show the default guide links when the deployment sets none', function () {
-    expect(networkConfig()['ark']['node_guides'])
-        ->toHaveCount(3)
-        ->and(networkConfig()['ark']['node_guides'][0]['url'])
+it('should name the guide links itself when the deployment sets no addresses', function () {
+    $guides = networkConfig()['ark']['node_guides'];
+
+    expect(array_column($guides, 'title'))
+        ->toBe(['Set up a relay or forger', 'Becoming a validator', 'Troubleshooting a node'])
+        ->and($guides[0]['url'])
         ->toBe('https://docs.mainsailhq.com/mainsail/installation/using-the-install-script');
 });
 
-it('should show the guide links the deployment sets and drop the unreadable ones', function () {
-    $_SERVER['ARK_NODE_GUIDES'] = 'Network endpoints=https://docs.mainsailhq.com/mainsail/installation/networks;Broken';
+it('should take one guide address from the deployment and keep its title', function () {
+    $_SERVER['ARK_DOCS_VALIDATOR_URL'] = 'https://docs.example.com/become-a-validator';
     $guides = networkConfig()['ark']['node_guides'];
-    unset($_SERVER['ARK_NODE_GUIDES']);
+    unset($_SERVER['ARK_DOCS_VALIDATOR_URL']);
 
-    expect($guides)->toBe([[
-        'title' => 'Network endpoints',
-        'url' => 'https://docs.mainsailhq.com/mainsail/installation/networks',
-    ]]);
-});
-
-it('should fall back to the default guide links when the deployment sets something unreadable', function () {
-    $_SERVER['ARK_NODE_GUIDES'] = 'no equals sign here';
-    $guides = networkConfig()['ark']['node_guides'];
-    unset($_SERVER['ARK_NODE_GUIDES']);
-
-    expect($guides)->toHaveCount(3);
+    expect($guides[1])->toBe([
+        'title' => 'Becoming a validator',
+        'url' => 'https://docs.example.com/become-a-validator',
+    ]);
 });
