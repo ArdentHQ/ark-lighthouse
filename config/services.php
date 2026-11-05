@@ -45,7 +45,7 @@ return [
             trim(...),
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
-        'blog_url' => env('ARK_BLOG_URL', 'https://arkscic.com/blog'),
+        'blog_url' => 'https://arkscic.com/blog',
         'node_guides' => $nodeGuides,
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
@@ -60,9 +60,6 @@ return [
 
         /** Prefix of the message a delegate owner signs to claim a delegate. */
         'claim_message_prefix' => (string) env('ARK_CLAIM_MESSAGE_PREFIX', 'ark-claim'),
-
-        /** Crypto package network used to derive addresses: mainnet, testnet or devnet. */
-        'crypto_network' => (string) env('ARK_CRYPTO_NETWORK', 'mainnet'),
     ],
 
     'github' => [

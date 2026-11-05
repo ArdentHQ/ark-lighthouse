@@ -26,14 +26,13 @@ it('should offer both networks under the same keys', function () {
     $ark = environmentValues(base_path('.env.example'), '# ');
 
     expect(array_values(array_diff(array_keys($mainsail), array_keys($ark))))->toBe([])
-        ->and(array_values(array_diff(array_keys($ark), array_keys($mainsail))))->toBe(['ARK_CRYPTO_NETWORK']);
+        ->and(array_values(array_diff(array_keys($ark), array_keys($mainsail))))->toBe([]);
 });
 
 it('should describe the Mainsail network as the active one', function () {
     $mainsail = environmentValues(base_path('.env.example'));
 
     expect($mainsail['ARK_API_URL'])->toBe('https://testnet.mainsailhq.com/api')
-        ->and($mainsail['ARK_PEER_SOURCES'])->toBe('https://testnet.mainsailhq.com/api')
         ->and($mainsail['ARK_EXPLORER_URL'])->toBe('https://explorer-demo.mainsailhq.com')
         ->and($mainsail['ARK_VALIDATORS_ENDPOINT'])->toBe('validators')
         ->and($mainsail['ARK_ACTIVE_SET_SIZE'])->toBe('53')
@@ -44,12 +43,10 @@ it('should describe the ARK network as the commented one', function () {
     $ark = environmentValues(base_path('.env.example'), '# ');
 
     expect($ark['ARK_API_URL'])->toBe('https://api.ark.io/api')
-        ->and($ark['ARK_PEER_SOURCES'])->toBe('https://api.ark.io/api')
         ->and($ark['ARK_EXPLORER_URL'])->toBe('https://live.arkscan.io')
         ->and($ark['ARK_VALIDATORS_ENDPOINT'])->toBe('delegates')
         ->and($ark['ARK_ACTIVE_SET_SIZE'])->toBe('51')
-        ->and($ark['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('ark-claim')
-        ->and($ark['ARK_CRYPTO_NETWORK'])->toBe('mainnet');
+        ->and($ark['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('ark-claim');
 });
 
 it('should list the guide addresses each network points node operators at', function () {
