@@ -4,6 +4,11 @@ import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { AdminRelease } from '@/types';
@@ -136,6 +141,37 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
     );
 }
 
+function RemovedMilestonesWarning({ release }: ReleaseCardSectionProperties) {
+    const heights = release.removed_milestone_heights;
+
+    if (heights.length === 0) {
+        return null;
+    }
+
+    const blocks = heights
+        .map((height) => `block ${formatNumber(height)}`)
+        .join(', ');
+    const message =
+        heights.length === 1
+            ? `The milestone at ${blocks} was removed from the network milestones. Check whether this is intended.`
+            : `The milestones at ${blocks} were removed from the network milestones. Check whether this is intended.`;
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <button
+                    type="button"
+                    aria-label={message}
+                    className="inline-flex shrink-0 cursor-pointer rounded-xs text-yellow-600 outline-none transition-default hover:text-yellow-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                >
+                    <WarningIcon aria-hidden="true" className="size-[1em]" />
+                </button>
+            </TooltipTrigger>
+            <TooltipContent>{message}</TooltipContent>
+        </Tooltip>
+    );
+}
+
 function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
     if (release.activation_height === null) {
         return release.status === 'draft' ? (
@@ -153,8 +189,9 @@ function ReleaseActivation({ release }: ReleaseCardSectionProperties) {
         <span className="flex flex-wrap items-center gap-x-2 max-md-lg:gap-y-1">
             <span>
                 Activation height:{' '}
-                <span className="text-gray-900">
+                <span className="inline-flex items-center gap-1 text-gray-900">
                     block {formatNumber(release.activation_height)}
+                    <RemovedMilestonesWarning release={release} />
                 </span>
             </span>
             {release.activates_at !== null && (
@@ -199,7 +236,10 @@ function ReleaseDetailRows({ release }: ReleaseCardSectionProperties) {
                         )}
                     </>
                 ) : (
-                    formatNumber(release.activation_height)
+                    <span className="inline-flex items-center gap-1">
+                        <RemovedMilestonesWarning release={release} />
+                        {formatNumber(release.activation_height)}
+                    </span>
                 )}
             </ReleaseDetailRow>
             {release.activates_at !== null && (

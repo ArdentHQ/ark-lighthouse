@@ -47,6 +47,7 @@ export type AdminRelease = {
     notes: string | null;
     notify_delegates: boolean;
     milestone_heights: number[];
+    removed_milestone_heights: number[];
     milestones: MilestoneActivation[];
     published_at: string | null;
     activation_height: number | null;

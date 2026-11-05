@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Models\Milestone;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -40,13 +41,31 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
             $rows[$milestone['height']] = [
                 'height' => $milestone['height'],
                 'settings' => json_encode(array_diff_key($milestone, ['height' => true]), JSON_THROW_ON_ERROR),
+                'removed_at' => null,
             ];
         }
 
         DB::transaction(function () use ($rows): void {
-            Milestone::upsert(array_values($rows), ['height'], ['settings']);
-            Milestone::query()->whereNotIn('height', array_keys($rows))->delete();
+            Milestone::upsert(array_values($rows), ['height'], ['settings', 'removed_at']);
+
+            $this->removeMissingMilestones(array_keys($rows));
         });
+    }
+
+    /**
+     * @param  list<int>  $heights
+     */
+    private function removeMissingMilestones(array $heights): void
+    {
+        $missing = Milestone::query()->whereNotIn('height', $heights);
+
+        $missing->clone()
+            ->whereDoesntHave('releases', fn (Builder $releases) => $releases->published())
+            ->delete();
+
+        $missing->clone()
+            ->whereNull('removed_at')
+            ->update(['removed_at' => now()]);
     }
 
     /**

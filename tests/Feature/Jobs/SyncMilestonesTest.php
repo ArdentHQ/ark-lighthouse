@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Jobs\SyncMilestones;
 use App\Models\Milestone;
+use App\Models\Release;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\RequestException;
@@ -45,9 +46,10 @@ it('should update milestones whose settings changed', function () {
     expect($milestone->fresh()->settings)->toBe(['reward' => 200000000, 'aip11' => true]);
 });
 
-it('should remove milestones that are no longer in the file', function () {
+it('should remove milestones that are no longer in the file', function (Closure $link) {
     $kept = Milestone::factory()->create(['height' => 1]);
     $removed = Milestone::factory()->create(['height' => 999]);
+    $link($removed);
 
     fakeMilestones([['height' => 1, 'reward' => 0]]);
 
@@ -55,6 +57,44 @@ it('should remove milestones that are no longer in the file', function () {
 
     $this->assertModelExists($kept);
     $this->assertModelMissing($removed);
+})->with([
+    'unassigned' => [fn () => fn (Milestone $milestone) => null],
+    'assigned to a draft' => [fn () => fn (Milestone $milestone) => Release::factory()->create()->milestones()->attach($milestone->height)],
+]);
+
+it('should keep and flag a missing milestone assigned to a published release', function () {
+    $this->freezeSecond();
+    $milestone = Milestone::factory()->create(['height' => 999]);
+    Release::factory()->published()->create()->milestones()->attach(999);
+
+    fakeMilestones([['height' => 1, 'reward' => 0]]);
+
+    SyncMilestones::dispatchSync();
+
+    expect($milestone->fresh()->removed_at?->toIso8601String())->toBe(now()->toIso8601String());
+});
+
+it('should keep the time a milestone was first found missing', function () {
+    $milestone = Milestone::factory()->create(['height' => 999, 'removed_at' => now()->subDay()]);
+    Release::factory()->published()->create()->milestones()->attach(999);
+    $removedAt = $milestone->removed_at;
+
+    fakeMilestones([['height' => 1, 'reward' => 0]]);
+
+    SyncMilestones::dispatchSync();
+
+    expect($milestone->fresh()->removed_at?->toIso8601String())->toBe($removedAt?->toIso8601String());
+});
+
+it('should clear the flag when a missing milestone returns to the file', function () {
+    $milestone = Milestone::factory()->removed()->create(['height' => 999]);
+    Release::factory()->published()->create()->milestones()->attach(999);
+
+    fakeMilestones([['height' => 999, 'reward' => 0]]);
+
+    SyncMilestones::dispatchSync();
+
+    expect($milestone->fresh()->removed_at)->toBeNull();
 });
 
 it('should store a height once when the file repeats it', function () {
