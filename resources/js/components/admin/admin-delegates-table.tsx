@@ -1,4 +1,3 @@
-
 import { router } from '@inertiajs/react';
 import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
 import { AdminDelegateFilters } from '@/components/admin/admin-delegate-filters';
