@@ -1,19 +1,19 @@
 import { Form, Link } from '@inertiajs/react';
 
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import checkInboxIllustration from '@/../images/claim-check-inbox.svg';
+import delegateClaimedIllustration from '@/../images/claim-delegate-claimed.svg';
+import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ChangeEmailDialog } from '@/components/claim/change-email-dialog';
 import { ClaimStatusCard } from '@/components/claim/claim-status-card';
 import { ClaimStep } from '@/components/claim/claim-step';
-import type { Delegate } from '@/types';
-import { Notification } from '@/components/notification';
-import checkInboxIllustration from '@/../images/claim-check-inbox.svg';
-import { dashboard } from '@/routes';
-import delegateClaimedIllustration from '@/../images/claim-delegate-claimed.svg';
 import { delegateName } from '@/components/delegates/delegate-name';
+import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
-import spinnerIcon from '@/../images/icons/spinner.svg';
+import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import { useState } from 'react';
+import type { Delegate } from '@/types';
+import { dashboard } from '@/routes';
 import { verification } from '@/routes/delegates/claim';
 
 type VerifyEmailStepProperties = {

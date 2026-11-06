@@ -1,15 +1,15 @@
 import { router, usePage } from '@inertiajs/react';
 
-import { Button } from '@/components/ui/button';
-import type { Delegate } from '@/types';
-import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
-import { Notification } from '@/components/notification';
-import { SheetClose } from '@/components/ui/sheet';
-import { SidePanel } from '@/components/side-panel';
-import { delegateName } from '@/components/delegates/delegate-name';
-import { destroy } from '@/routes/delegates/claim';
-import { showNotificationToast } from '@/components/notification-toast';
 import { useState } from 'react';
+import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
+import { delegateName } from '@/components/delegates/delegate-name';
+import { Notification } from '@/components/notification';
+import { showNotificationToast } from '@/components/notification-toast';
+import { SidePanel } from '@/components/side-panel';
+import { Button } from '@/components/ui/button';
+import { SheetClose } from '@/components/ui/sheet';
+import type { Delegate } from '@/types';
+import { destroy } from '@/routes/delegates/claim';
 
 type UnclaimableDelegate = Pick<
     Delegate,
