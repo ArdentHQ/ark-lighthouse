@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Tests\Fixtures\TestDelegate;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0));
 
@@ -70,23 +71,27 @@ it('should leave out the activation when no milestone is selected', function () 
 it('should show the top active delegates as sample delegates', function () {
     fakeGitHubRelease('3.6.2');
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->create(['username' => 'third', 'address' => 'AThird', 'rank' => 3]);
-    Delegate::factory()->create(['username' => 'first', 'address' => 'AFirst', 'rank' => 1]);
-    Delegate::factory()->create(['username' => 'second', 'address' => 'ASecond', 'rank' => 2]);
-    Delegate::factory()->create(['username' => 'fourth', 'rank' => 4]);
+    $first = TestDelegate::Alpha;
+    $second = TestDelegate::Bravo;
+    $third = TestDelegate::Charlie;
+    $fourth = TestDelegate::Delta;
+    Delegate::factory()->create([...$third->attributes(), 'rank' => 3]);
+    Delegate::factory()->create([...$first->attributes(), 'rank' => 1]);
+    Delegate::factory()->create([...$second->attributes(), 'rank' => 2]);
+    Delegate::factory()->create([...$fourth->attributes(), 'rank' => 4]);
 
     $response = $this->actingAs(User::factory()->admin()->create())
         ->postJson(route('admin.releases.preview'), previewPayload())
         ->assertOk()
         ->assertJsonPath('delegates', [
-            ['username' => 'first', 'address' => 'AFirst', 'rank' => 1, 'isUpdated' => false],
-            ['username' => 'second', 'address' => 'ASecond', 'rank' => 2, 'isUpdated' => false],
-            ['username' => 'third', 'address' => 'AThird', 'rank' => 3, 'isUpdated' => false],
+            ['username' => $first->username(), 'address' => $first->address(), 'rank' => 1, 'isUpdated' => false],
+            ['username' => $second->username(), 'address' => $second->address(), 'rank' => 2, 'isUpdated' => false],
+            ['username' => $third->username(), 'address' => $third->address(), 'rank' => 3, 'isUpdated' => false],
         ]);
 
     expect($response->json('email'))
-        ->toContain('first', 'second', 'third')
-        ->not->toContain('fourth');
+        ->toContain($first->username(), $second->username(), $third->username())
+        ->not->toContain($fourth->username());
 });
 
 it('should flag the activation as unavailable when the network cannot be reached', function () {

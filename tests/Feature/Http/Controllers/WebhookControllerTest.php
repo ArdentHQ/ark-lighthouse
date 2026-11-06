@@ -86,7 +86,7 @@ it('should mark a resigned delegate as resigned, unclaim it and notify its owner
         ->and($owner->delegates->modelKeys())->toBe([$staying->id])
         ->and($owner->unreadNotifications->sole())
         ->type->toBe(DelegateUnclaimedAfterResigning::class)
-        ->data->toBe(['username' => 'darkhouse']);
+        ->data->toBe(['username' => 'darkhouse', 'address' => $resigning->address]);
 });
 
 it('should leave an unknown resigned delegate to the scheduled sync', function () {

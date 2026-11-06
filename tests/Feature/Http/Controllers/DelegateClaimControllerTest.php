@@ -151,7 +151,7 @@ describe('verify', function () {
     it('accepts a 0x prefixed signature', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
-        $signature = '0x'.signArkMessage(pendingClaimMessage($delegate))['signature'];
+        $signature = signArkMessage(pendingClaimMessage($delegate))['signature'];
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => json_encode([
