@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
-/**
- * Validators with real keys for tests that need known values. Each one is a
- * single wallet derived from its passphrase, so the public key is the same on
- * both networks and only the address format differs.
- */
 enum TestValidator: string
 {
     case Alpha = 'alpha';
@@ -17,10 +12,6 @@ enum TestValidator: string
     case Delta = 'delta';
     case Echo = 'echo';
 
-    /**
-     * Whether tests run against Mainsail rather than ARK Core, which decides
-     * the address format address() returns.
-     */
     public const bool IS_MAINSAIL = false;
 
     public function username(): string
@@ -45,8 +36,6 @@ enum TestValidator: string
     }
 
     /**
-     * The validator's columns, to pass to the delegate factory.
-     *
      * @return array{username: string, address: string, public_key: string}
      */
     public function attributes(): array
@@ -58,17 +47,11 @@ enum TestValidator: string
         ];
     }
 
-    /**
-     * The address on the network tests run against.
-     */
     public function address(): string
     {
         return self::IS_MAINSAIL ? $this->mainsailAddress() : $this->arkAddress();
     }
 
-    /**
-     * The address on ARK Core, as the crypto library derives it for testnet.
-     */
     public function arkAddress(): string
     {
         return match ($this) {
@@ -80,9 +63,6 @@ enum TestValidator: string
         };
     }
 
-    /**
-     * The checksummed address on Mainsail.
-     */
     public function mainsailAddress(): string
     {
         return match ($this) {
