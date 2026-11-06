@@ -37,7 +37,7 @@ readonly class PendingUpgrade implements JsonSerializable
             ->orderBy('is_updated')
             ->orderByRaw('rank is null')
             ->orderBy('rank')
-            ->orderBy('username')
+            ->orderByName()
             ->get();
 
         if ($delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'))) {
