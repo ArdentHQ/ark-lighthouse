@@ -64,7 +64,7 @@ describe('show', function () {
                     'is_claimed' => false,
                 ])
                 ->where('challenge', [
-                    'message' => 'ark-claim:boldninja:0xe67988410c1D14dd67D2090Ef5e787E9Fc26C5c0:'.now()->getTimestamp(),
+                    'message' => 'ark-claim:0xe67988410c1D14dd67D2090Ef5e787E9Fc26C5c0:'.now()->getTimestamp(),
                     'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                     'isVerified' => false,
                 ]),
@@ -119,7 +119,7 @@ describe('regenerate', function () {
 
     it('should send the user back to the claim panel they asked for a new message from', function () {
         $delegate = claimableDelegate();
-        $panelUrl = route('delegates.index', ['claim' => $delegate->username]);
+        $panelUrl = route('delegates.index', ['claim' => $delegate->address]);
         $this->actingAs(User::factory()->create())->get($panelUrl);
         $previousMessage = pendingClaimMessage($delegate);
 
@@ -151,7 +151,7 @@ describe('verify', function () {
     it('accepts a 0x prefixed signature', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
-        $signature = '0x'.signArkMessage(pendingClaimMessage($delegate))['signature'];
+        $signature = signArkMessage(pendingClaimMessage($delegate))['signature'];
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => json_encode([
@@ -216,7 +216,7 @@ describe('verify', function () {
 
     it('rejects a signature when no message was requested in this session', function () {
         $delegate = claimableDelegate();
-        $message = 'ark-claim:boldninja:0xe67988410c1D14dd67D2090Ef5e787E9Fc26C5c0:'.now()->getTimestamp();
+        $message = 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp();
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage($message)['signature'],
@@ -228,7 +228,7 @@ describe('verify', function () {
     it('should claim the delegate for a logged in user and send them back to where they claimed it', function () {
         $user = User::factory()->create();
         $delegate = claimableDelegate();
-        $panelUrl = route('delegates.index', ['search' => 'bold', 'claim' => $delegate->username]);
+        $panelUrl = route('delegates.index', ['search' => 'bold', 'claim' => $delegate->address]);
         $this->actingAs($user)->get($panelUrl);
 
         $this->from($panelUrl)
@@ -254,12 +254,12 @@ describe('verify', function () {
         $secondPassphrase = 'lighthouse other delegate';
         $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondPassphrase)['publicKey']]);
         $this->actingAs($user)
-            ->get(route('delegates.index', ['claim' => $first->username]))
+            ->get(route('delegates.index', ['claim' => $first->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $first->username));
 
         verifyClaimOwnership($first);
 
-        $this->get(route('delegates.index', ['claim' => $second->username]))
+        $this->get(route('delegates.index', ['claim' => $second->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $second->username));
         $this->post(route('delegates.claim.verify', $second), [
             'signature' => signArkMessage(pendingClaimMessage($second), $secondPassphrase)['signature'],
