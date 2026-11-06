@@ -8,7 +8,7 @@ it('should read the active set under the name the network reports it with', func
     expect(NetworkConfiguration::activeSetSize(['constants' => $constants]))->toBe($expected);
 })->with([
     'core' => [['activeDelegates' => 51], 51],
-    'mainsail' => [['roundValidators' => 53], 53],
+    'round validators' => [['roundValidators' => 53], 53],
     'active validators' => [['activeValidators' => 33], 33],
 ]);
 
@@ -61,10 +61,10 @@ it('should read the unix time a block was forged in either representation', func
 
 it('should count block time in the unit the network uses', function () {
     $core = ['timestamp' => ['epoch' => 300_000_000, 'unix' => 1_790_101_200]];
-    $mainsail = ['timestamp' => '1790101200480'];
+    $milliseconds = ['timestamp' => '1790101200480'];
 
     expect(NetworkConfiguration::chainUnitsPerSecond($core))->toBe(1)
-        ->and(NetworkConfiguration::chainUnitsPerSecond($mainsail))->toBe(1000)
+        ->and(NetworkConfiguration::chainUnitsPerSecond($milliseconds))->toBe(1000)
         ->and(NetworkConfiguration::chainTimestamp($core))->toBe(300_000_000)
-        ->and(NetworkConfiguration::chainTimestamp($mainsail))->toBe(1_790_101_200_480);
+        ->and(NetworkConfiguration::chainTimestamp($milliseconds))->toBe(1_790_101_200_480);
 });
