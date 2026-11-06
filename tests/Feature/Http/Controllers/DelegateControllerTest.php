@@ -170,6 +170,20 @@ it('should open the claim panel with a message to sign for the requested delegat
     'claimed by another user' => ['standby_claimed', true],
 ]);
 
+it('should name the message to sign with the prefix the deployment configures', function () {
+    config()->set('services.ark.claim_message_prefix', 'mainsail-claim');
+    $this->freezeTime();
+    seedUserDelegates($this->user);
+    $delegate = Delegate::query()->where('username', 'active_unclaimed')->sole();
+
+    $this->actingAs($this->user)
+        ->get(route('delegates.index', ['claim' => 'active_unclaimed']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('claim.challenge.message', sprintf('mainsail-claim:%s:%s:%d', 'active_unclaimed', $delegate->address, now()->getTimestamp())),
+        );
+});
+
 it('should drop a claim that can no longer be made while keeping the rest of the query', function (string $username) {
     seedUserDelegates($this->user);
 

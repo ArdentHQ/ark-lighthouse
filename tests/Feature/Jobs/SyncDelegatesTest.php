@@ -197,6 +197,46 @@ it('should leave existing delegates untouched when a page fails to load', functi
     expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(51);
 });
 
+it('should store validators from a network that spells its fields differently', function () {
+    config()->set('services.ark.validators_endpoint', 'validators');
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.ark.io/api/node/configuration' => Http::response([
+            'data' => ['constants' => ['roundValidators' => 53]],
+        ]),
+        'https://api.ark.io/api/validators?page=1&limit=100' => Http::response(delegatesPage([
+            ['address' => '0xalpha', 'publicKey' => '02alphapublickey', 'attributes' => ['username' => 'alpha', 'validatorRank' => 1, 'validatorResigned' => false]],
+            ['address' => '0xbravo', 'publicKey' => '02bravopublickey', 'attributes' => ['username' => 'bravo', 'validatorResigned' => true]],
+        ])),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(53);
+    $this->assertDatabaseHas('delegates', [
+        'username' => 'alpha',
+        'address' => '0xalpha',
+        'rank' => 1,
+        'is_resigned' => false,
+    ]);
+    $this->assertDatabaseHas('delegates', ['username' => 'bravo', 'rank' => null, 'is_resigned' => true]);
+});
+
+it('should keep the stored active set when the node reports none', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.ark.io/api/node/configuration' => Http::response(['data' => ['constants' => []]]),
+    ]);
+
+    expect(fn () => SyncDelegates::dispatchSync())->toThrow(UnexpectedValueException::class);
+
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(51)
+        ->and(Delegate::count())->toBe(0);
+});
+
 it('should be scheduled to run hourly', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => $event->description === SyncDelegates::class);
