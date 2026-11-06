@@ -39,7 +39,7 @@ export function ClaimMessageAction({
     if (isExpired) {
         return (
             <Link
-                href={regenerateChallenge(delegate.username)}
+                href={regenerateChallenge(delegate.address)}
                 as="button"
                 preserveScroll
                 onSuccess={onRegenerate}

@@ -1,17 +1,17 @@
 import { DelegateActionButton } from '@/components/delegates/delegate-action-button';
 
 type DelegateViewButtonProperties = {
-    username: string;
+    name: string;
     onClick?: () => void;
 };
 
 export function DelegateViewButton({
-    username,
+    name,
     onClick,
 }: DelegateViewButtonProperties) {
     return (
         <DelegateActionButton
-            aria-label={`View ${username}`}
+            aria-label={`View ${name}`}
             onClick={onClick}
             disabled={onClick === undefined}
             className="-mx-2 -my-0.5"
