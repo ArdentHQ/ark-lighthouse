@@ -53,6 +53,14 @@ class Delegate extends Model
     }
 
     /**
+     * The delegate's username, or its address when it registered without one.
+     */
+    public function displayName(): string
+    {
+        return $this->username ?? $this->address;
+    }
+
+    /**
      * The accounts that claimed the delegate.
      *
      * @return BelongsToMany<User, $this>
@@ -76,6 +84,20 @@ class Delegate extends Model
     protected function searchableColumns(): array
     {
         return ['username', 'address', 'public_key'];
+    }
+
+    /**
+     * Order delegates by username, with those registered without one last,
+     * ordered by address.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderByName(Builder $query): void
+    {
+        $query->orderByRaw('username is null')
+            ->orderBy('username')
+            ->orderBy('address');
     }
 
     /**
