@@ -5,6 +5,10 @@ import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confi
 import { DelegateNotificationBadge } from '@/components/delegates/delegate-notification-badge';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateViewButton } from '@/components/delegates/delegate-view-button';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { formatRank } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 
@@ -35,13 +39,13 @@ export function AdminDelegateTableCard({
                         className="h-4.25 w-px shrink-0 bg-gray-300"
                     />
                     <span className="truncate text-gray-900">
-                        {delegate.username}
+                        <DelegateName delegate={delegate} />
                     </span>
                 </span>
             }
             action={
                 <DelegateViewButton
-                    username={delegate.username}
+                    name={delegateName(delegate)}
                     onClick={onView && (() => onView(delegate))}
                 />
             }

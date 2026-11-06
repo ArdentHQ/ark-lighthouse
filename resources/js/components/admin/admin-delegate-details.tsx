@@ -8,6 +8,10 @@ import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badg
 import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';
@@ -93,7 +97,7 @@ export function AdminDelegateDetails({
                                 <CopyButton
                                     value={delegate.address}
                                     successMessage="Address copied"
-                                    aria-label={`Copy address of ${delegate.username}`}
+                                    aria-label={`Copy address of ${delegateName(delegate)}`}
                                     className={copyButtonClassName}
                                 />
                             </AdminDelegateDetailsField>
@@ -116,7 +120,7 @@ export function AdminDelegateDetails({
                                         <CopyButton
                                             value={delegate.email}
                                             successMessage="Email copied"
-                                            aria-label={`Copy email of ${delegate.username}`}
+                                            aria-label={`Copy email of ${delegateName(delegate)}`}
                                             className={copyButtonClassName}
                                         />
                                     </>
@@ -208,7 +212,7 @@ function AdminDelegateDetailsIdentity({
                     aria-hidden="true"
                     className="h-3 w-px shrink-0 bg-blue-200 sm:h-4"
                 />
-                <span className="truncate">{delegate.username}</span>
+                <DelegateName delegate={delegate} className="truncate" />
             </p>
             <span
                 aria-hidden="true"

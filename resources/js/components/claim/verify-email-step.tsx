@@ -9,6 +9,7 @@ import { ClaimStep } from '@/components/claim/claim-step';
 import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
+import { delegateName } from '@/components/delegates/delegate-name';
 import { useCountdown } from '@/hooks/use-countdown';
 import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
@@ -48,7 +49,7 @@ export function VerifyEmailStep({
             {isVerified ? (
                 <ClaimStatusCard
                     title="Delegate claimed successfully"
-                    description={`${delegate.username} is now linked to your account and ready to receive updates.`}
+                    description={`${delegateName(delegate)} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
                     actions={
                         <div className="flex sm:justify-end">
@@ -96,7 +97,7 @@ function CheckInboxCard({
     return (
         <>
             <Form
-                {...verification.form(delegate.username)}
+                {...verification.form(delegate.address)}
                 options={{ preserveScroll: true }}
                 onStart={() => setHasResendFailed(false)}
                 onSuccess={() => {

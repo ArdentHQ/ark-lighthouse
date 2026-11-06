@@ -8,6 +8,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { delegateName } from '@/components/delegates/delegate-name';
 import type { ClaimedDelegate } from '@/types';
 
 type ClaimedDelegateActionsMenuProperties = {
@@ -23,7 +24,9 @@ export function ClaimedDelegateActionsMenu({
         <DropdownMenu modal={false}>
             <DropdownMenuTrigger className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
                 <OptionsIcon aria-hidden="true" />
-                <span className="sr-only">Actions for {delegate.username}</span>
+                <span className="sr-only">
+                    Actions for {delegateName(delegate)}
+                </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"

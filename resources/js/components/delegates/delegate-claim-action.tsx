@@ -8,6 +8,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { delegateName } from '@/components/delegates/delegate-name';
 import type { Delegate } from '@/types';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
@@ -28,7 +29,7 @@ export function DelegateClaimAction({
     if (isClaimedByUser) {
         return (
             <DelegateActionButton
-                aria-label={`Unclaim ${delegate.username}`}
+                aria-label={`Unclaim ${delegateName(delegate)}`}
                 disabled={onUnclaim === undefined}
                 onClick={onUnclaim}
                 className="text-red-400 not-disabled:hover:bg-red-100 not-disabled:hover:text-red-600"
@@ -48,7 +49,7 @@ export function DelegateClaimAction({
                     >
                         <DelegateActionButton
                             disabled
-                            aria-label={`Claim ${delegate.username}`}
+                            aria-label={`Claim ${delegateName(delegate)}`}
                         >
                             Claim
                         </DelegateActionButton>
@@ -64,7 +65,7 @@ export function DelegateClaimAction({
     if (onClaim !== undefined) {
         return (
             <DelegateActionButton
-                aria-label={`Claim ${delegate.username}`}
+                aria-label={`Claim ${delegateName(delegate)}`}
                 onClick={onClaim}
             >
                 Claim
@@ -74,8 +75,8 @@ export function DelegateClaimAction({
 
     return (
         <Link
-            href={showDelegateClaim(delegate.username)}
-            aria-label={`Claim ${delegate.username}`}
+            href={showDelegateClaim(delegate.address)}
+            aria-label={`Claim ${delegateName(delegate)}`}
             className={delegateActionClassName}
         >
             Claim

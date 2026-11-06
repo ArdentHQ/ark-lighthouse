@@ -10,6 +10,7 @@ import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badg
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
 import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-panel';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { cn, formatRank } from '@/lib/utils';
 import type { ClaimedDelegate, SortDirection } from '@/types';
 
@@ -56,7 +57,7 @@ function MyDelegatesTableRow({
                 {formatRank(delegate.rank)}
             </td>
             <td className="py-3 pr-4 text-gray-900">
-                <span className="block truncate">{delegate.username}</span>
+                <DelegateName delegate={delegate} className="block truncate" />
             </td>
             <td className="py-3">
                 <DelegateStatusBadge status={delegate.status} />
@@ -96,7 +97,7 @@ function MyDelegatesCard({
                         </span>
                     )}
                     <span className="truncate text-gray-900">
-                        {delegate.username}
+                        <DelegateName delegate={delegate} />
                     </span>
                 </span>
             }
@@ -206,7 +207,7 @@ export function MyDelegatesTable({
                 <tbody>
                     {sortedDelegates.map((delegate) => (
                         <MyDelegatesTableRow
-                            key={delegate.username}
+                            key={delegate.address}
                             delegate={delegate}
                             latestVersion={latestVersion}
                             onUnclaim={() => setUnclaimingDelegate(delegate)}
@@ -220,7 +221,7 @@ export function MyDelegatesTable({
             <ul className="flex flex-col gap-3 md:hidden">
                 {sortedDelegates.map((delegate) => (
                     <MyDelegatesCard
-                        key={delegate.username}
+                        key={delegate.address}
                         delegate={delegate}
                         latestVersion={latestVersion}
                         onUnclaim={() => setUnclaimingDelegate(delegate)}

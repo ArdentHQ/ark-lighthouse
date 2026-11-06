@@ -6,10 +6,14 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
+import { delegateName } from '@/components/delegates/delegate-name';
 import type { Delegate } from '@/types';
 import { destroy } from '@/routes/delegates/claim';
 
-type UnclaimableDelegate = Pick<Delegate, 'username' | 'rank' | 'status'>;
+type UnclaimableDelegate = Pick<
+    Delegate,
+    'username' | 'address' | 'rank' | 'status'
+>;
 
 type DelegateUnclaimPanelProperties = {
     delegate: UnclaimableDelegate | null;
@@ -27,7 +31,7 @@ type UnclaimPanelProperties = RenderedUnclaim & {
 };
 
 type UnclaimNoticeProperties = {
-    username: string;
+    name: string;
 };
 
 /**
@@ -57,7 +61,7 @@ export function DelegateUnclaimPanel({
 
     return (
         <UnclaimPanel
-            key={renderedUnclaim.delegate.username}
+            key={renderedUnclaim.delegate.address}
             delegate={renderedUnclaim.delegate}
             isLastDelegate={renderedUnclaim.isLastDelegate}
             isOpen={delegate !== null}
@@ -83,7 +87,7 @@ function UnclaimPanel({
     const handleFailure = () => {
         showNotificationToast({
             title: "Couldn't unclaim delegate",
-            message: `${delegate.username} is still linked to your account. Please try again.`,
+            message: `${delegateName(delegate)} is still linked to your account. Please try again.`,
             variant: 'error',
         });
 
@@ -91,7 +95,7 @@ function UnclaimPanel({
     };
 
     const handleUnclaim = () => {
-        router.delete(destroy(delegate.username), {
+        router.delete(destroy(delegate.address), {
             preserveScroll: true,
             onStart: () => setIsUnclaiming(true),
             onFinish: () => setIsUnclaiming(false),
@@ -107,7 +111,7 @@ function UnclaimPanel({
             onOpenChange={handleOpenChange}
             title={
                 isLastDelegate
-                    ? `Unclaim ${delegate.username}?`
+                    ? `Unclaim ${delegateName(delegate)}?`
                     : 'Unclaim delegate?'
             }
             description={
@@ -145,7 +149,7 @@ function UnclaimPanel({
                             delegate={delegate}
                             className="rounded-lg border sm:rounded-xl"
                         />
-                        <LastDelegateNotice username={delegate.username} />
+                        <LastDelegateNotice name={delegateName(delegate)} />
                     </>
                 ) : (
                     <>
@@ -189,7 +193,7 @@ function UnclaimPanel({
     );
 }
 
-function LastDelegateNotice({ username }: UnclaimNoticeProperties) {
+function LastDelegateNotice({ name }: UnclaimNoticeProperties) {
     return (
         <>
             <Notification
@@ -212,7 +216,7 @@ function LastDelegateNotice({ username }: UnclaimNoticeProperties) {
                 variant="info"
                 className="overflow-hidden rounded-lg"
             >
-                This only changes your ARKLighthouse account. {username} and its
+                This only changes your ARKLighthouse account. {name} and its
                 node keep running on the ARK network as normal.
             </Notification>
         </>

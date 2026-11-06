@@ -5,6 +5,10 @@ import { DelegateNotificationBadge } from '@/components/delegates/delegate-notif
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateViewButton } from '@/components/delegates/delegate-view-button';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { formatRank } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 
@@ -28,7 +32,7 @@ export function AdminDelegateTableRow({
                 {formatRank(delegate.rank)}
             </td>
             <td className="truncate py-3 pr-4 text-gray-900">
-                {delegate.username}
+                <DelegateName delegate={delegate} />
             </td>
             <td className="py-3">
                 <span className="flex">
@@ -63,7 +67,7 @@ export function AdminDelegateTableRow({
             </td>
             <td className="py-3 pr-6 text-right">
                 <DelegateViewButton
-                    username={delegate.username}
+                    name={delegateName(delegate)}
                     onClick={onView && (() => onView(delegate))}
                 />
             </td>
