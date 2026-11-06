@@ -1,3 +1,19 @@
+
+import { router } from '@inertiajs/react';
+import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
+import { AdminDelegateFilters } from '@/components/admin/admin-delegate-filters';
+import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
+import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
+import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
+import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
+import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
+import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
+import { Pagination } from '@/components/pagination';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
+import { useListSearch } from '@/hooks/use-list-search';
+import { formatNumber } from '@/lib/utils';
 import type {
     AdminDelegate,
     DelegateFilter,
@@ -7,23 +23,7 @@ import type {
     PaginatedResource,
     SortDirection,
 } from '@/types';
-
-import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
-import { AdminDelegateFilters } from '@/components/admin/admin-delegate-filters';
-import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
-import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
-import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
-import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
-import { Checkbox } from '@/components/ui/checkbox';
-import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
-import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
-import { Pagination } from '@/components/pagination';
 import { delegates as adminDelegates } from '@/routes/admin';
-import { formatNumber } from '@/lib/utils';
-import { router } from '@inertiajs/react';
-import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
-import { useListSearch } from '@/hooks/use-list-search';
 
 type AdminDelegatesTableProperties = {
     delegates: PaginatedResource<AdminDelegate>;
