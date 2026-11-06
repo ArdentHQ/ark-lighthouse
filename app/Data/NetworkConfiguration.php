@@ -59,7 +59,7 @@ final class NetworkConfiguration
     {
         $name = $entry['username'] ?? self::attribute($entry, 'username');
 
-        return is_string($name) && $name !== '' ? $name : null;
+        return is_string($name) && trim($name) !== '' ? $name : null;
     }
 
     /**
