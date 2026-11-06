@@ -1,17 +1,5 @@
 <?php
 
-/**
- * The guide links a deployment shows its node operators. Each network keeps its
- * own documentation, so a deployment sets the three addresses and the titles
- * stay here. The fallbacks are the Mainsail documentation, the network a
- * deployment gets when it sets nothing.
- */
-$nodeGuides = [
-    ['title' => 'Set up a relay or forger', 'url' => (string) env('ARK_DOCS_INSTALL_URL', 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script')],
-    ['title' => 'Becoming a validator', 'url' => (string) env('ARK_DOCS_VALIDATOR_URL', 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator')],
-    ['title' => 'Troubleshooting a node', 'url' => (string) env('ARK_DOCS_TROUBLESHOOTING_URL', 'https://docs.mainsailhq.com/mainsail/support/troubleshooting')],
-];
-
 return [
 
     /*
@@ -47,7 +35,11 @@ return [
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
         'blog_url' => 'https://arkscic.com/blog',
-        'node_guides' => $nodeGuides,
+        'node_guides' => [
+            ['title' => 'Set up a relay or forger', 'url' => 'https://docs.mainsailhq.com/mainsail/installation/using-the-install-script'],
+            ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
+            ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
+        ],
         'webhook_tokens' => [
             'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
             'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),

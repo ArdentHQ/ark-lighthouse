@@ -19,19 +19,15 @@
     </source>
     <php>
         <!--
-            The ARK_* entries pin the network the suite runs against. The tests
-            fake the ARK addresses by name, so those entries stay on ARK. The
-            guide addresses follow the network this branch deploys. A developer
-            can point .env at another network without turning the tests red.
+            The ARK_* entries pin the network the suite runs against, which is
+            the active block of .env.example. A developer can point .env at
+            another network without turning the tests red.
         -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="ARK_ACTIVE_SET_SIZE" value="51"/>
         <env name="ARK_API_URL" value="https://api.ark.io/api"/>
         <env name="ARK_CLAIM_MESSAGE_PREFIX" value="ark-claim"/>
-        <env name="ARK_DOCS_INSTALL_URL" value="https://docs.mainsailhq.com/mainsail/installation/using-the-install-script"/>
-        <env name="ARK_DOCS_TROUBLESHOOTING_URL" value="https://docs.mainsailhq.com/mainsail/support/troubleshooting"/>
-        <env name="ARK_DOCS_VALIDATOR_URL" value="https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator"/>
         <env name="ARK_EXPLORER_URL" value="https://live.arkscan.io"/>
         <env name="ARK_MILESTONES_URL" value="https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json"/>
         <env name="ARK_PEER_SOURCES" value="https://api.ark.io/api"/>
