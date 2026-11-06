@@ -9,8 +9,9 @@ use App\Models\Delegate;
 use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Tests\Fixtures\TestDelegate;
 
-function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null): ReleasePublished
+function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null, ?Delegate $delegate = null): ReleasePublished
 {
     return new ReleasePublished(
         new Release([
@@ -19,7 +20,7 @@ function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?
             'type' => $type,
             'github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2',
         ]),
-        new Collection([new Delegate(['username' => 'nova_node'])]),
+        new Collection([$delegate ?? new Delegate(['username' => 'nova_node'])]),
         $activation,
         'https://lighthouse.test/dashboard',
     );
@@ -34,6 +35,14 @@ it('should send a plain text version alongside the html', function () {
             'nova_node (Not confirmed)',
             'Review update: https://lighthouse.test/dashboard',
         ]);
+});
+
+it('should list a delegate without a username by its address', function () {
+    $address = TestDelegate::Alpha->address();
+
+    releasePublishedMail(delegate: new Delegate(TestDelegate::Alpha->attributes(withUsername: false)))
+        ->assertSeeInHtml($address)
+        ->assertSeeInText($address.' (Not confirmed)');
 });
 
 it('should preview the activation in the inbox', function () {

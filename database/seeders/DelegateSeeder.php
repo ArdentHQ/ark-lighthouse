@@ -8,6 +8,7 @@ use App\Models\Delegate;
 use App\Models\User;
 use ArkEcosystem\Crypto\Identities\Address;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
+use Database\Factories\DelegateFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 
@@ -16,6 +17,12 @@ class DelegateSeeder extends Seeder
     private const int RANKED_COUNT = 60;
 
     private const int RESIGNED_COUNT = 5;
+
+    /**
+     * Every nth ranked delegate is seeded without a username, as delegates
+     * may register without one.
+     */
+    private const int UNNAMED_EVERY = 10;
 
     private const string CLAIMING_USER_EMAIL = 'user@example.com';
 
@@ -58,7 +65,9 @@ class DelegateSeeder extends Seeder
     private function seedDelegates(): void
     {
         foreach (range(1, self::RANKED_COUNT) as $rank) {
-            Delegate::factory()->create(['rank' => $rank]);
+            Delegate::factory()
+                ->when($rank % self::UNNAMED_EVERY === 0, fn (DelegateFactory $factory) => $factory->withoutUsername())
+                ->create(['rank' => $rank]);
         }
 
         Delegate::factory()->count(self::RESIGNED_COUNT)->resigned()->create();

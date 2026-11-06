@@ -85,6 +85,32 @@ it('should store delegates from every page', function () {
     $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Charlie->username(), 'rank' => 3]);
 });
 
+it('should store delegates registered without a username', function () {
+    Http::preventStrayRequests();
+    $missing = apiDelegate(TestDelegate::Bravo, 2);
+    unset($missing['username']);
+    Http::fake([
+        ...nodeConfiguration(),
+        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage([
+            apiDelegate(TestDelegate::Alpha, 1),
+            $missing,
+            [...apiDelegate(TestDelegate::Charlie, 3), 'username' => null],
+            [...apiDelegate(TestDelegate::Delta, 4), 'username' => ''],
+            [...apiDelegate(TestDelegate::Echo, 5), 'username' => '  '],
+        ])),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Alpha->username(), 'rank' => 1]);
+    expect(Delegate::query()->whereNull('username')->orderBy('rank')->pluck('address')->all())->toBe([
+        TestDelegate::Bravo->address(),
+        TestDelegate::Charlie->address(),
+        TestDelegate::Delta->address(),
+        TestDelegate::Echo->address(),
+    ]);
+});
+
 it('should store the active delegate count from the network configuration', function () {
     Http::preventStrayRequests();
     Http::fake([

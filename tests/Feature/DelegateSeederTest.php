@@ -14,7 +14,8 @@ it('should seed ranked and resigned delegates with an active set', function () {
 
     expect(Delegate::query()->whereNotNull('rank')->count())->toBe(60)
         ->and(Delegate::query()->where('is_resigned', true)->count())->toBe(5)
-        ->and(Delegate::query()->active()->count())->toBe(51);
+        ->and(Delegate::query()->active()->count())->toBe(51)
+        ->and(Delegate::query()->whereNull('username')->pluck('rank')->sort()->values()->all())->toBe([10, 20, 30, 40, 50, 60]);
 });
 
 it('should claim all but 1 in 9 active delegates for the regular user', function () {

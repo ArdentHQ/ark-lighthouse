@@ -12,7 +12,7 @@ enum TestDelegate: string
     case Delta = 'delta';
     case Echo = 'echo';
 
-    public const bool IS_MAINSAIL = false;
+    public const bool IS_MAINSAIL = true;
 
     public function username(): string
     {

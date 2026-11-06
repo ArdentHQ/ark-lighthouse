@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\TestDelegate;
 
 function claimableDelegate(): Delegate
 {
@@ -216,7 +217,7 @@ describe('verify', function () {
 
     it('rejects a signature when no message was requested in this session', function () {
         $delegate = claimableDelegate();
-        $message = 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp();
+        $message = 'ark-claim:0xe67988410c1D14dd67D2090Ef5e787E9Fc26C5c0:'.now()->getTimestamp();
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage($message)['signature'],
@@ -320,6 +321,18 @@ describe('storeAccount', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('isClaimedByUser', true)
                 ->where('delegate.is_claimed', true));
+    });
+
+    it('names the account after the delegate address when it has no username', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $delegate->update(['username' => null]);
+        verifyClaimOwnership($delegate);
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasNoErrors();
+
+        expect(User::query()->sole()->name)->toBe($delegate->address);
     });
 
     it('requires the ownership to be verified first', function () {
@@ -443,6 +456,19 @@ describe('destroy', function () {
             ]);
 
         expect($user->delegates()->pluck('delegates.id')->all())->toBe([$remaining->id]);
+    });
+
+    it('should name an unclaimed delegate without a username by its address', function () {
+        $user = User::factory()->create();
+        $delegate = Delegate::factory()->claimed($user)->create(TestDelegate::Alpha->attributes(withUsername: false));
+
+        $this->actingAs($user)
+            ->delete(route('delegates.claim.destroy', $delegate))
+            ->assertInertiaFlash('toast', [
+                'type' => 'success',
+                'title' => 'Validator unclaimed',
+                'message' => TestDelegate::Alpha->address().' was removed from your account.',
+            ]);
     });
 
     it('should send the user to the delegate list once their last delegate is unclaimed', function () {
