@@ -8,24 +8,28 @@ use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Tests\Fixtures\TestDelegate;
 
-it('should be named after its username, or its address without one', function (?string $username, string $displayName) {
-    $delegate = Delegate::factory()->make(['username' => $username, 'address' => 'AStandsInForName']);
+it('should be named after its username, or its address without one', function () {
+    $named = Delegate::factory()->make(TestDelegate::Alpha->attributes());
+    $unnamed = Delegate::factory()->make(TestDelegate::Alpha->attributes(withUsername: false));
 
-    expect($delegate->displayName())->toBe($displayName);
-})->with([
-    'with a username' => ['nova_node', 'nova_node'],
-    'without a username' => [null, 'AStandsInForName'],
-]);
+    expect($named->displayName())->toBe(TestDelegate::Alpha->username())
+        ->and($unnamed->displayName())->toBe(TestDelegate::Alpha->address());
+});
 
 it('should order delegates by username with unnamed ones last by address', function () {
-    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedTwo']);
-    Delegate::factory()->create(['username' => 'bravo']);
-    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedOne']);
-    Delegate::factory()->create(['username' => 'alpha']);
+    Delegate::factory()->create(TestDelegate::Delta->attributes(withUsername: false));
+    Delegate::factory()->create(TestDelegate::Charlie->attributes());
+    Delegate::factory()->create(TestDelegate::Alpha->attributes(withUsername: false));
+    Delegate::factory()->create(TestDelegate::Bravo->attributes());
 
-    expect(Delegate::query()->orderByName()->get()->map->displayName()->all())
-        ->toBe(['alpha', 'bravo', 'AUnnamedOne', 'AUnnamedTwo']);
+    expect(Delegate::query()->orderByName()->get()->map->displayName()->all())->toBe([
+        TestDelegate::Bravo->username(),
+        TestDelegate::Charlie->username(),
+        TestDelegate::Alpha->address(),
+        TestDelegate::Delta->address(),
+    ]);
 });
 
 it('should be active when ranked within the active delegate count', function (int $rank) {

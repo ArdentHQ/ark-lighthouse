@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\TestDelegate;
 
 function claimableDelegate(): Delegate
 {
@@ -459,14 +460,14 @@ describe('destroy', function () {
 
     it('should name an unclaimed delegate without a username by its address', function () {
         $user = User::factory()->create();
-        $delegate = Delegate::factory()->claimed($user)->withoutUsername()->create(['address' => 'AUnnamed']);
+        $delegate = Delegate::factory()->claimed($user)->create(TestDelegate::Alpha->attributes(withUsername: false));
 
         $this->actingAs($user)
             ->delete(route('delegates.claim.destroy', $delegate))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
                 'title' => 'Validator unclaimed',
-                'message' => 'AUnnamed was removed from your account.',
+                'message' => TestDelegate::Alpha->address().' was removed from your account.',
             ]);
     });
 
