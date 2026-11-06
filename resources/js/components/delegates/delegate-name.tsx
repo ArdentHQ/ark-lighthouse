@@ -1,18 +1,20 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { cn, truncateMiddle } from '@/lib/utils';
-import type { Delegate } from '@/types';
+
+type NamedDelegate = {
+    username: string | null;
+    address: string;
+};
 
 type DelegateNameProperties = Omit<
     ComponentPropsWithoutRef<'span'>,
     'children'
 > & {
-    delegate: Pick<Delegate, 'username' | 'address'>;
+    delegate: NamedDelegate;
     fallback?: ReactNode;
 };
 
-export function delegateName(
-    delegate: Pick<Delegate, 'username' | 'address'>,
-): string {
+export function delegateName(delegate: NamedDelegate): string {
     return delegate.username ?? delegate.address;
 }
 

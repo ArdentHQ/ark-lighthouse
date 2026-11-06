@@ -64,7 +64,7 @@ const SAVE_FAILED_TOAST = {
 } as const;
 
 function confirmedToast(
-    names: string[],
+    usernames: string[],
     isEveryDelegateUpdated: boolean,
     delegateCount: number,
 ) {
@@ -73,7 +73,7 @@ function confirmedToast(
             title: 'All validators updated',
             message:
                 delegateCount === 1
-                    ? `${names[0]} has been marked as updated.`
+                    ? `${usernames[0]} has been marked as updated.`
                     : `All ${delegateCount} validators have been marked as updated.`,
         };
     }
@@ -81,21 +81,21 @@ function confirmedToast(
     return {
         title: 'Update confirmed',
         message:
-            names.length === 1
-                ? `${names[0]} was marked as updated.`
-                : `${names.length} validators were marked as updated.`,
+            usernames.length === 1
+                ? `${usernames[0]} was marked as updated.`
+                : `${usernames.length} validators were marked as updated.`,
     };
 }
 
-function removedToast(names: string[]) {
-    return names.length === 1
+function removedToast(usernames: string[]) {
+    return usernames.length === 1
         ? {
               title: 'Confirmation removed',
-              message: `${names[0]} is no longer marked as updated.`,
+              message: `${usernames[0]} is no longer marked as updated.`,
           }
         : {
               title: 'Confirmations removed',
-              message: `${names.length} validators are no longer marked as updated.`,
+              message: `${usernames.length} validators are no longer marked as updated.`,
           };
 }
 
@@ -310,7 +310,7 @@ function UpgradeConfirmations({
         }
 
         const addresses = selectedAddresses;
-        const names = delegates
+        const usernames = delegates
             .filter((delegate) => addresses.includes(delegate.address))
             .map(delegateName);
         const route =
@@ -320,11 +320,11 @@ function UpgradeConfirmations({
         const toast =
             mode === 'confirm'
                 ? confirmedToast(
-                      names,
+                      usernames,
                       updatedCount + addresses.length === delegates.length,
                       delegates.length,
                   )
-                : removedToast(names);
+                : removedToast(usernames);
 
         setIsSaving(true);
 

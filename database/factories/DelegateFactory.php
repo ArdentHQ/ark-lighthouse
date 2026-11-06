@@ -25,7 +25,7 @@ class DelegateFactory extends Factory
     {
         return [
             'username' => fake()->unique()->userName(),
-            'address' => 'A'.fake()->unique()->regexify('[1-9A-HJ-NP-Za-km-z]{33}'),
+            'address' => '0x'.fake()->unique()->regexify('[0-9a-f]{40}'),
             'public_key' => fake()->randomElement(['02', '03']).fake()->unique()->regexify('[0-9a-f]{64}'),
             'rank' => fake()->unique()->numberBetween(1, 2000),
             'is_resigned' => false,

@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import type { Delegate } from '@/types';
 import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import type { Delegate } from '@/types';
 
 type DelegateDetailListProperties = {
     delegate: Pick<Delegate, 'username' | 'address' | 'rank' | 'status'>;

@@ -9,11 +9,13 @@ type CopyButtonProperties = Omit<
 > & {
     value: string;
     successMessage: string;
+    iconClassName?: string;
 };
 
 export function CopyButton({
     value,
     successMessage,
+    iconClassName,
     className,
     ...properties
 }: CopyButtonProperties) {
@@ -35,7 +37,12 @@ export function CopyButton({
             )}
             {...properties}
         >
-            <span className="flex size-4 items-center justify-center">
+            <span
+                className={cn(
+                    'flex size-4 items-center justify-center',
+                    iconClassName,
+                )}
+            >
                 <CopyIcon aria-hidden="true" className="-scale-x-100" />
             </span>
         </button>

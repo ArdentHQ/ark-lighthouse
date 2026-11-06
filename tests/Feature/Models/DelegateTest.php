@@ -8,24 +8,28 @@ use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Tests\Fixtures\TestDelegate;
 
-it('should be named after its username, or its address without one', function (?string $username, string $displayName) {
-    $delegate = Delegate::factory()->make(['username' => $username, 'address' => 'AStandsInForName']);
+it('should be named after its username, or its address without one', function () {
+    $named = Delegate::factory()->make(TestDelegate::Alpha->attributes());
+    $unnamed = Delegate::factory()->make(TestDelegate::Alpha->attributes(withUsername: false));
 
-    expect($delegate->displayName())->toBe($displayName);
-})->with([
-    'with a username' => ['nova_node', 'nova_node'],
-    'without a username' => [null, 'AStandsInForName'],
-]);
+    expect($named->displayName())->toBe(TestDelegate::Alpha->username())
+        ->and($unnamed->displayName())->toBe(TestDelegate::Alpha->address());
+});
 
 it('should order delegates by username with unnamed ones last by address', function () {
-    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedTwo']);
-    Delegate::factory()->create(['username' => 'bravo']);
-    Delegate::factory()->withoutUsername()->create(['address' => 'AUnnamedOne']);
-    Delegate::factory()->create(['username' => 'alpha']);
+    Delegate::factory()->create(TestDelegate::Delta->attributes(withUsername: false));
+    Delegate::factory()->create(TestDelegate::Charlie->attributes());
+    Delegate::factory()->create(TestDelegate::Alpha->attributes(withUsername: false));
+    Delegate::factory()->create(TestDelegate::Bravo->attributes());
 
-    expect(Delegate::query()->orderByName()->get()->map->displayName()->all())
-        ->toBe(['alpha', 'bravo', 'AUnnamedOne', 'AUnnamedTwo']);
+    expect(Delegate::query()->orderByName()->get()->map->displayName()->all())->toBe([
+        TestDelegate::Bravo->username(),
+        TestDelegate::Charlie->username(),
+        TestDelegate::Alpha->address(),
+        TestDelegate::Delta->address(),
+    ]);
 });
 
 it('should be active when ranked within the active delegate count', function (int $rank) {
@@ -99,6 +103,21 @@ it('should not count an email sent before the release was unpublished and publis
     ReleaseNotification::factory()->for($delegate)->for($delegate->users()->sole())->for($release)->create(['created_at' => now()->subDay()]);
 
     expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse();
+});
+
+it('should count the emails to its current owners about the release since it was published', function () {
+    $release = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
+    $owner = User::factory()->create();
+    $formerOwner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    ReleaseNotification::factory()->count(2)->for($delegate)->for($owner)->for($release)->create();
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for($release)->create(['created_at' => now()->subMonth()]);
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for(Release::factory()->published())->create();
+    ReleaseNotification::factory()->for($delegate)->for($formerOwner)->for($release)->create();
+    $delegate->users()->detach($formerOwner);
+
+    expect(withNotificationSummary($delegate, $release)->emails_sent)->toBe(2)
+        ->and(withNotificationSummary($delegate, null)->emails_sent)->toBe(0);
 });
 
 it('should report when it was last emailed about any release', function () {

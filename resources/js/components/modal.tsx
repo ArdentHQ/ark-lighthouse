@@ -24,8 +24,8 @@ type ModalProperties = {
 };
 
 /**
- * A centered dialog with a title bar, a body and an optional footer for
- * actions.
+ * A dialog with a title bar, a body and an optional footer for actions.
+ * Full screen on mobile, centered from the md breakpoint up.
  */
 export function Modal({
     open,
@@ -50,7 +50,7 @@ export function Modal({
                     <span className="sr-only">Close</span>
                 </DialogClose>
             </header>
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pt-3 pb-6">
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 pt-6 pb-6 md:flex-none md:pt-3">
                 {description !== undefined && (
                     <DialogDescription className="text-sm leading-5 text-gray-700">
                         {description}
@@ -59,7 +59,7 @@ export function Modal({
                 {children}
             </div>
             {footer !== undefined && (
-                <footer className="flex shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
+                <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
                     {footer}
                 </footer>
             )}
@@ -69,13 +69,13 @@ export function Modal({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogPortal>
-                <DialogOverlay className="bg-gray-900/10 backdrop-blur-xs" />
+                <DialogOverlay className="bg-gray-900/10 backdrop-blur-md" />
                 <DialogPrimitive.Content
                     {...(description === undefined && {
                         'aria-describedby': undefined,
                     })}
                     className={cn(
-                        'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-150 -translate-1/2 flex-col rounded-xl border border-gray-300 bg-white shadow-lg outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+                        'fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100%-2rem)] md:w-[calc(100%-2rem)] md:max-w-150 md:-translate-1/2 md:rounded-xl md:border md:border-gray-300 md:shadow-lg',
                         className,
                     )}
                 >

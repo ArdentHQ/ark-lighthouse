@@ -36,7 +36,7 @@ export function DelegateClaimTableCard({
                 <DelegateCardField label="Address">
                     <DelegateAddress
                         delegate={delegate}
-                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:gap-6"
+                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:w-45"
                     />
                 </DelegateCardField>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">

@@ -8,15 +8,12 @@ use App\Models\Delegate;
 use App\Models\User;
 use ArkEcosystem\Crypto\Identities\Address;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
-use ArkEcosystem\Crypto\Networks\Mainnet;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 
 class DelegateSeeder extends Seeder
 {
-    private const int ACTIVE_COUNT = 51;
-
     private const int RANKED_COUNT = 60;
 
     private const int RESIGNED_COUNT = 5;
@@ -75,7 +72,7 @@ class DelegateSeeder extends Seeder
 
         Delegate::factory()->count(self::RESIGNED_COUNT)->resigned()->create();
 
-        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, self::ACTIVE_COUNT);
+        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, config()->integer('services.ark.active_set_size'));
     }
 
     /**
@@ -85,8 +82,8 @@ class DelegateSeeder extends Seeder
     {
         foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
             Delegate::query()->firstOrCreate(['username' => $username], [
-                'address' => Address::fromPassphrase($passphrase, Mainnet::new()),
-                'public_key' => PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex(),
+                'address' => Address::fromPassphrase($passphrase),
+                'public_key' => PrivateKey::fromPassphrase($passphrase)->publicKey,
                 'rank' => null,
                 'is_resigned' => false,
             ]);

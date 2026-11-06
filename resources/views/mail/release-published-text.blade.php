@@ -18,4 +18,4 @@
 
 --
 {!! __('You\'re receiving this because you manage a claimed validator in :app.', ['app' => config('app.name')]) !!}
-{!! __('Manage notification preferences') !!}: {!! route('profile.edit') !!}
+{!! __('Manage notification preferences') !!}: {!! route('settings.edit') !!}

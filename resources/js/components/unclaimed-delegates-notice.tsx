@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
-import { Fragment } from 'react';
+
 import DismissIcon from '@/../images/icons/dismiss.svg?react';
+import { Fragment } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { destroy } from '@/routes/unclaimed-delegates-notice';
 

@@ -96,10 +96,9 @@ function MyDelegatesCard({
                             #{formatRank(delegate.rank)}
                         </span>
                     )}
-                    <DelegateName
-                        delegate={delegate}
-                        className="truncate text-gray-900"
-                    />
+                    <span className="truncate text-gray-900">
+                        <DelegateName delegate={delegate} />
+                    </span>
                 </span>
             }
             action={

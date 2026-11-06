@@ -38,10 +38,9 @@ export function AdminDelegateTableCard({
                         aria-hidden="true"
                         className="h-4.25 w-px shrink-0 bg-gray-300"
                     />
-                    <DelegateName
-                        delegate={delegate}
-                        className="truncate text-gray-900"
-                    />
+                    <span className="truncate text-gray-900">
+                        <DelegateName delegate={delegate} />
+                    </span>
                 </span>
             }
             action={

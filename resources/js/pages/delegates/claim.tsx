@@ -49,7 +49,7 @@ export default function DelegateClaim({
 
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1">
-                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 sm:text-4xl sm:leading-13">
+                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13">
                                 <HighlightedText className="px-2">
                                     Claim
                                 </HighlightedText>

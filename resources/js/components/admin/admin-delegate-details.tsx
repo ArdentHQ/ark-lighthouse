@@ -1,3 +1,5 @@
+import { useHttp } from '@inertiajs/react';
+import { toast } from 'sonner';
 import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
@@ -7,16 +9,24 @@ import {
     delegateName,
 } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
+import { releaseEmail } from '@/routes/admin/delegates';
 
 type AdminDelegateDetailsProperties = {
     delegate: AdminDelegate | null;
     targetVersion: string | null;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+};
+
+type ResendEmailResult = {
+    type: 'success' | 'error';
+    title: string;
+    message: string;
 };
 
 type AdminDelegateDetailsSectionProperties = {
@@ -30,6 +40,9 @@ type AdminDelegateDetailsFieldProperties = {
 };
 
 const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
+
+const resendFailureMessage =
+    'Something went wrong while emailing this delegate.';
 
 export function AdminDelegateDetails({
     delegate,
@@ -45,9 +58,11 @@ export function AdminDelegateDetails({
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
-                <Button variant="primary" disabled className="max-sm:w-full">
-                    Resend email
-                </Button>
+                <ResendButton
+                    key={delegate?.username}
+                    delegate={delegate}
+                    targetVersion={targetVersion}
+                />
             }
         >
             {delegate !== null && (
@@ -115,13 +130,68 @@ export function AdminDelegateDetails({
                                 {delegate.last_contacted ?? <NotAvailable />}
                             </AdminDelegateDetailsField>
                             <AdminDelegateDetailsField label="Emails sent">
-                                <NotAvailable />
+                                {delegate.emails_sent}
                             </AdminDelegateDetailsField>
                         </AdminDelegateDetailsCard>
                     </AdminDelegateDetailsSection>
                 </>
             )}
         </SidePanel>
+    );
+}
+
+/**
+ * Keyed by delegate so each one has its own request: switching delegates
+ * while a resend is in flight starts the next one with a fresh button.
+ */
+function ResendButton({
+    delegate,
+    targetVersion,
+}: {
+    delegate: AdminDelegate | null;
+    targetVersion: string | null;
+}) {
+    const resendRequest = useHttp<Record<string, never>, ResendEmailResult>();
+
+    const canResend =
+        delegate !== null &&
+        delegate.is_claimed &&
+        delegate.status !== 'resigned' &&
+        targetVersion !== null;
+
+    const handleResend = () => {
+        if (delegate === null) {
+            return;
+        }
+
+        resendRequest
+            .submit(releaseEmail(delegate.username))
+            .then((result: ResendEmailResult | undefined) => {
+                if (result === undefined) {
+                    toast.error(resendFailureMessage);
+
+                    return;
+                }
+
+                showNotificationToast({
+                    title: result.title,
+                    message: result.message,
+                    variant: result.type,
+                });
+            })
+            .catch(() => toast.error(resendFailureMessage));
+    };
+
+    return (
+        <Button
+            type="button"
+            variant="primary"
+            disabled={!canResend || resendRequest.processing}
+            className="max-sm:w-full"
+            onClick={handleResend}
+        >
+            Resend email
+        </Button>
     );
 }
 

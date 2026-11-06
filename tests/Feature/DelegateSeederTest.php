@@ -57,12 +57,21 @@ it('should seed unranked delegates whose claim can be signed with a known passph
     $delegate = Delegate::query()->where('username', 'signable_one')->sole();
     $signed = Message::sign('ark-claim:signable_one', 'lighthouse signable delegate one')->toJson();
 
-    expect($delegate->address)->toBe('Aa76wJ6bdBdZQbx4Gy1meU22uPrxQ1sFz4')
+    expect($delegate->address)->toBe('0xFebe189b5A35D406679F2073A495a2ccdBdA44FA')
         ->and($delegate->rank)->toBeNull()
         ->and($delegate->is_resigned)->toBeFalse()
         ->and($delegate->isClaimed())->toBeFalse()
         ->and(SignedMessage::fromInput($signed)->verify('ark-claim:signable_one', $delegate->public_key))->toBeTrue()
         ->and(Delegate::query()->whereIn('username', array_keys(DelegateSeeder::SIGNABLE_DELEGATES))->count())->toBe(3);
+});
+
+it('should seed the active set the deployment configures', function () {
+    config()->set('services.ark.active_set_size', 3);
+
+    $this->seed(DelegateSeeder::class);
+
+    expect(Delegate::query()->active()->count())->toBe(3)
+        ->and(Delegate::query()->standby()->count())->toBe(60);
 });
 
 it('should add the signable delegates to existing delegates only once', function () {

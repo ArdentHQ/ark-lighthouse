@@ -9,6 +9,7 @@ use App\Models\Delegate;
 use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Tests\Fixtures\TestDelegate;
 
 function releasePublishedMail(ReleaseType $type = ReleaseType::NetworkUpgrade, ?MilestoneActivation $activation = null, ?Delegate $delegate = null): ReleasePublished
 {
@@ -37,9 +38,11 @@ it('should send a plain text version alongside the html', function () {
 });
 
 it('should list a delegate without a username by its address', function () {
-    releasePublishedMail(delegate: new Delegate(['address' => 'AUnnamed']))
-        ->assertSeeInHtml('AUnnamed')
-        ->assertSeeInText('AUnnamed (Not confirmed)');
+    $address = TestDelegate::Alpha->address();
+
+    releasePublishedMail(delegate: new Delegate(TestDelegate::Alpha->attributes(withUsername: false)))
+        ->assertSeeInHtml($address)
+        ->assertSeeInText($address.' (Not confirmed)');
 });
 
 it('should preview the activation in the inbox', function () {
@@ -57,4 +60,10 @@ it('should describe a regular release without an activation', function () {
 
 it('should inline styles for email clients that ignore stylesheets', function () {
     releasePublishedMail()->assertSeeInHtml('<a href="https://lighthouse.test/dashboard" target="_blank" class="button" style="', false);
+});
+
+it('should link notification preferences to the settings page', function () {
+    releasePublishedMail()
+        ->assertSeeInHtml('<a href="'.route('settings.edit').'"', false)
+        ->assertSeeInText('Manage notification preferences: '.route('settings.edit'));
 });

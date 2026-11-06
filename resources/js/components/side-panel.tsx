@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactNode, SubmitEvent } from 'react';
 import CloseIcon from '@/../images/icons/close.svg?react';
 import {
@@ -12,8 +13,14 @@ import { cn } from '@/lib/utils';
 type SidePanelProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    title: string;
+    title: ReactNode;
     description?: string;
+    /** Sits right under the title bar, e.g. a step indicator. */
+    progress?: ReactNode;
+    /** Stays in place under the title bar while the body scrolls. */
+    toolbar?: ReactNode;
+    /** Where focus lands when the panel opens; the first focusable element by default. */
+    onOpenAutoFocus?: (event: Event) => void;
     /** Wraps the panel in a form so the footer buttons can submit it. */
     onSubmit?: (event: SubmitEvent<HTMLFormElement>) => void;
     footer?: ReactNode;
@@ -32,6 +39,9 @@ export function SidePanel({
     onOpenChange,
     title,
     description,
+    progress,
+    toolbar,
+    onOpenAutoFocus,
     onSubmit,
     footer,
     footerClassName,
@@ -41,7 +51,12 @@ export function SidePanel({
 }: SidePanelProperties) {
     const content = (
         <>
-            <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
+            <header
+                className={cn(
+                    'flex h-12 shrink-0 items-center justify-between px-6 py-3',
+                    progress === undefined && 'border-b border-gray-300',
+                )}
+            >
                 <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
                     {title}
                 </SheetTitle>
@@ -52,23 +67,19 @@ export function SidePanel({
                     <span className="sr-only">Close</span>
                 </SheetClose>
             </header>
-            <div
-                className={cn(
-                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-3 pb-6',
-                    bodyClassName,
-                )}
-            >
+            {progress}
+            <SidePanelBody toolbar={toolbar} className={bodyClassName}>
                 {description !== undefined && (
                     <SheetDescription className="px-6 text-sm leading-5 text-gray-700">
                         {description}
                     </SheetDescription>
                 )}
                 {children}
-            </div>
+            </SidePanelBody>
             {footer !== undefined && (
                 <footer
                     className={cn(
-                        'flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4',
+                        'flex min-h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 pt-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))]',
                         footerClassName,
                     )}
                 >
@@ -81,6 +92,7 @@ export function SidePanel({
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
+                onOpenAutoFocus={onOpenAutoFocus}
                 {...(description === undefined && {
                     'aria-describedby': undefined,
                 })}
@@ -103,5 +115,51 @@ export function SidePanel({
                 )}
             </SheetContent>
         </Sheet>
+    );
+}
+
+type SidePanelBodyProperties = {
+    toolbar?: ReactNode;
+    className?: string;
+    children: ReactNode;
+};
+
+/**
+ * The scrollable body, with the toolbar above it divided off once the body
+ * scrolls under it. Lives inside the sheet so the scroll state resets every
+ * time the panel opens.
+ */
+function SidePanelBody({
+    toolbar,
+    className,
+    children,
+}: SidePanelBodyProperties) {
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    return (
+        <>
+            {toolbar !== undefined && (
+                <div className="relative shrink-0">
+                    {toolbar}
+                    {isScrolled && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-x-3.5 bottom-0 h-px bg-gray-300"
+                        />
+                    )}
+                </div>
+            )}
+            <div
+                onScroll={(event) =>
+                    setIsScrolled(event.currentTarget.scrollTop > 0)
+                }
+                className={cn(
+                    'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pt-3 pb-6',
+                    className,
+                )}
+            >
+                {children}
+            </div>
+        </>
     );
 }

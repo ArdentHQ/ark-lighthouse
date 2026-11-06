@@ -4,6 +4,7 @@ import {
     formatCalendarDate,
     formatDayMonth,
     formatMilestoneCountdown,
+    formatNotificationTime,
     formatTimeUntil,
     isWithinMilestoneWeek,
 } from '@/lib/dates';
@@ -108,5 +109,38 @@ describe('isWithinMilestoneWeek', () => {
     it('is true for dates less than a week away', () => {
         expect(isWithinMilestoneWeek(hoursFromNow(167), now)).toBe(true);
         expect(isWithinMilestoneWeek(hoursFromNow(168), now)).toBe(false);
+    });
+});
+
+describe('formatNotificationTime', () => {
+    const now = Date.parse('2026-10-26T12:00:00Z');
+    const minutesAgo = (minutes: number): string =>
+        new Date(now - minutes * 60 * 1000).toISOString();
+
+    it('says just now within the first minute', () => {
+        expect(formatNotificationTime(minutesAgo(0.5), now)).toBe('Just now');
+    });
+
+    it('counts minutes within the first hour', () => {
+        expect(formatNotificationTime(minutesAgo(20), now)).toBe('20 min ago');
+    });
+
+    it('counts hours within the day', () => {
+        expect(formatNotificationTime(minutesAgo(60), now)).toBe('1 hour ago');
+        expect(formatNotificationTime(minutesAgo(150), now)).toBe(
+            '2 hours ago',
+        );
+    });
+
+    it('says yesterday within the second day', () => {
+        expect(formatNotificationTime(minutesAgo(30 * 60), now)).toBe(
+            'Yesterday',
+        );
+    });
+
+    it('shows the calendar date after that', () => {
+        expect(formatNotificationTime('2026-10-24T08:00:00Z', now)).toBe(
+            '24 Oct 2026',
+        );
     });
 });
