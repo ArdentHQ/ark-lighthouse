@@ -9,6 +9,24 @@ use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 
+it('should be named after its username, or its address without one', function (?string $username, string $displayName) {
+    $delegate = Delegate::factory()->make(['username' => $username, 'address' => 'AStandsInForName']);
+
+    expect($delegate->displayName())->toBe($displayName);
+})->with([
+    'with a username' => ['nova_node', 'nova_node'],
+    'without a username' => [null, 'AStandsInForName'],
+]);
+
+it('should order delegates by username', function () {
+    Delegate::factory()->create(['username' => 'charlie']);
+    Delegate::factory()->create(['username' => 'alpha']);
+    Delegate::factory()->create(['username' => 'bravo']);
+
+    expect(Delegate::query()->orderByName()->pluck('username')->all())
+        ->toBe(['alpha', 'bravo', 'charlie']);
+});
+
 it('should be active when ranked within the active delegate count', function (int $rank) {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
 
@@ -80,6 +98,21 @@ it('should not count an email sent before the release was unpublished and publis
     ReleaseNotification::factory()->for($delegate)->for($delegate->users()->sole())->for($release)->create(['created_at' => now()->subDay()]);
 
     expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse();
+});
+
+it('should count the emails to its current owners about the release since it was published', function () {
+    $release = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
+    $owner = User::factory()->create();
+    $formerOwner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    ReleaseNotification::factory()->count(2)->for($delegate)->for($owner)->for($release)->create();
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for($release)->create(['created_at' => now()->subMonth()]);
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for(Release::factory()->published())->create();
+    ReleaseNotification::factory()->for($delegate)->for($formerOwner)->for($release)->create();
+    $delegate->users()->detach($formerOwner);
+
+    expect(withNotificationSummary($delegate, $release)->emails_sent)->toBe(2)
+        ->and(withNotificationSummary($delegate, null)->emails_sent)->toBe(0);
 });
 
 it('should report when it was last emailed about any release', function () {

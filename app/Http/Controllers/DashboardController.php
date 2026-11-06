@@ -46,7 +46,7 @@ class DashboardController extends Controller
                 ->withConfirmedVersion()
                 ->orderByRaw('rank is null')
                 ->orderBy('rank')
-                ->orderBy('username')
+                ->orderByName()
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
             'milestones' => DashboardMilestones::toArray(),

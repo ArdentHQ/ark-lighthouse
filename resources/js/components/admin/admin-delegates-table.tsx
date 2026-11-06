@@ -1,15 +1,3 @@
-import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
-import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
-import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
-import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
-import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
-import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
-import { DelegateTable } from '@/components/delegates/delegate-table';
-import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
-import { Pagination } from '@/components/pagination';
-import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
-import { useListSearch } from '@/hooks/use-list-search';
-import { formatNumber } from '@/lib/utils';
 import type {
     AdminDelegate,
     DelegateFilter,
@@ -19,7 +7,23 @@ import type {
     PaginatedResource,
     SortDirection,
 } from '@/types';
+
+import { AdminDelegateDetails } from '@/components/admin/admin-delegate-details';
+import { AdminDelegateFilters } from '@/components/admin/admin-delegate-filters';
+import { AdminDelegateTableCard } from '@/components/admin/admin-delegate-table-card';
+import { AdminDelegateTableHead } from '@/components/admin/admin-delegate-table-head';
+import { AdminDelegateTableRow } from '@/components/admin/admin-delegate-table-row';
+import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
+import { Checkbox } from '@/components/ui/checkbox';
+import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header';
+import { DelegateTable } from '@/components/delegates/delegate-table';
+import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
+import { Pagination } from '@/components/pagination';
 import { delegates as adminDelegates } from '@/routes/admin';
+import { formatNumber } from '@/lib/utils';
+import { router } from '@inertiajs/react';
+import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
+import { useListSearch } from '@/hooks/use-list-search';
 
 type AdminDelegatesTableProperties = {
     delegates: PaginatedResource<AdminDelegate>;
@@ -29,19 +33,8 @@ type AdminDelegatesTableProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    toNotify: boolean;
     targetVersion: string | null;
-};
-
-const filterOptions: DelegateFilter[] = [
-    'standby',
-    'not_confirmed',
-    'unclaimed',
-];
-
-const filterLabels: Record<DelegateFilter, string> = {
-    standby: 'Standby',
-    not_confirmed: 'Not confirmed',
-    unclaimed: 'Unclaimed',
 };
 
 export function AdminDelegatesTable({
@@ -52,6 +45,7 @@ export function AdminDelegatesTable({
     search,
     status,
     filters,
+    toNotify,
     targetVersion,
 }: AdminDelegatesTableProperties) {
     const query: ListQuery = {
@@ -60,6 +54,7 @@ export function AdminDelegatesTable({
         search: search || undefined,
         status: status ?? undefined,
         filters: filters.length > 0 ? filters : undefined,
+        to_notify: toNotify || undefined,
     };
 
     const searchState = useListSearch({
@@ -72,10 +67,34 @@ export function AdminDelegatesTable({
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
     const delegatesLabel = total === 1 ? 'validator' : 'validators';
-    const hasFilters = status !== null || filters.length > 0;
+    const hasFilters = status !== null || filters.length > 0 || toNotify;
     const clearFiltersHref = adminDelegates.url({
-        query: { ...query, status: undefined, filters: undefined },
+        query: {
+            ...query,
+            status: undefined,
+            filters: undefined,
+            to_notify: undefined,
+        },
     });
+
+    const visit = (nextQuery: ListQuery) => {
+        router.get(
+            adminDelegates.url({ query: nextQuery }),
+            {},
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    const handleFiltersChange = (nextFilters: DelegateFilter[]) => {
+        visit({
+            ...query,
+            filters: nextFilters.length > 0 ? nextFilters : undefined,
+        });
+    };
+
+    const handleToNotifyChange = (isChecked: boolean) => {
+        visit({ ...query, to_notify: isChecked || undefined });
+    };
 
     const emptyState = (
         <AdminListEmptyState
@@ -94,11 +113,6 @@ export function AdminDelegatesTable({
                 searchState={searchState}
                 status={status}
                 statusCounts={statusCounts}
-                quickFilters={{
-                    options: filterOptions,
-                    labels: filterLabels,
-                    selected: filters,
-                }}
                 route={adminDelegates}
                 query={query}
             />
@@ -107,14 +121,32 @@ export function AdminDelegatesTable({
                 aria-labelledby="admin-delegates-heading"
                 className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white"
             >
-                <h2
-                    id="admin-delegates-heading"
-                    className="text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
-                >
+                <h2 id="admin-delegates-heading" className="sr-only">
                     {search === '' && !hasFilters
                         ? `All ${formatNumber(total)} ${delegatesLabel}`
                         : `${formatNumber(total)} ${delegatesLabel} found`}
                 </h2>
+
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:px-6 md:py-3">
+                    <label
+                        htmlFor="admin-delegates-to-notify"
+                        className="flex cursor-pointer items-center gap-2 text-sm leading-5 font-semibold text-gray-700 max-md:self-start"
+                    >
+                        <Checkbox
+                            id="admin-delegates-to-notify"
+                            checked={toNotify}
+                            onCheckedChange={(state) =>
+                                handleToNotifyChange(state === true)
+                            }
+                            className="border-2 border-gray-300"
+                        />
+                        Show users to notify
+                    </label>
+                    <AdminDelegateFilters
+                        selected={filters}
+                        onChange={handleFiltersChange}
+                    />
+                </div>
 
                 <DelegateTable className="max-md:hidden">
                     <AdminDelegateTableHead

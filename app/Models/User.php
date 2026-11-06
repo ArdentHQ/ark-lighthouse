@@ -2,19 +2,23 @@
 
 namespace App\Models;
 
+use App\Enums\NotificationKind;
+use App\Enums\ReleaseType;
 use App\Enums\UserPermission;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -38,10 +42,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * The optional notifications a user can turn on or off. Mandatory
@@ -75,6 +79,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function delegates(): BelongsToMany
     {
         return $this->belongsToMany(Delegate::class)->withTimestamps();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function receivingReleaseEmails(Builder $query, Release $release): void
+    {
+        $query
+            ->whereNotNull('email_verified_at')
+            ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
+            ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+    }
+
+    /**
+     * The notifications listed in the user's notification center, newest first.
+     *
+     * @return MorphMany<DatabaseNotification, $this>
+     */
+    public function centerNotifications(): MorphMany
+    {
+        return $this->notifications()->whereIn('type', NotificationKind::values());
     }
 
     /**

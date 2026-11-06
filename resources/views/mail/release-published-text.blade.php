@@ -9,7 +9,7 @@
 
 {!! __('Your validators') !!}:
 @foreach ($delegates as $delegate)
-- {!! $delegate->username !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
+- {!! $delegate->displayName() !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
 @endif
 
@@ -18,4 +18,4 @@
 
 --
 {!! __('You\'re receiving this because you manage a claimed validator in :app.', ['app' => config('app.name')]) !!}
-{!! __('Manage notification preferences') !!}: {!! route('profile.edit') !!}
+{!! __('Manage notification preferences') !!}: {!! route('settings.edit') !!}
