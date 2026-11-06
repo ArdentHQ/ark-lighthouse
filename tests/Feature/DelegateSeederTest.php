@@ -56,7 +56,7 @@ it('should seed unranked delegates whose claim can be signed with a known passph
     $delegate = Delegate::query()->where('username', 'signable_one')->sole();
     $signed = Message::sign('ark-claim:signable_one', 'lighthouse signable delegate one')->toJson();
 
-    expect($delegate->address)->toBe('Aa76wJ6bdBdZQbx4Gy1meU22uPrxQ1sFz4')
+    expect($delegate->address)->toBe('0xFebe189b5A35D406679F2073A495a2ccdBdA44FA')
         ->and($delegate->rank)->toBeNull()
         ->and($delegate->is_resigned)->toBeFalse()
         ->and($delegate->isClaimed())->toBeFalse()
