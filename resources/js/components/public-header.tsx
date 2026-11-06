@@ -1,33 +1,33 @@
-import { Link, router, usePage } from '@inertiajs/react';
-
-import type { InertiaLinkProps } from '@inertiajs/react';
-import LogoutIcon from '@/../images/icons/logout.svg?react';
-import MenuIcon from '@/../images/icons/menu.svg?react';
-import UsersIcon from '@/../images/icons/users.svg?react';
-import AppLogo from '@/components/app-logo';
-import { NotificationsDropdown } from '@/components/notifications/notifications-dropdown';
-import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn } from '@/lib/utils';
-import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
     overview as adminOverview,
     releases as adminReleases,
 } from '@/routes/admin';
+import { dashboard, home, login, logout } from '@/routes';
+
+import AppLogo from '@/components/app-logo';
+import { Button } from '@/components/ui/button';
+import type { InertiaLinkProps } from '@inertiajs/react';
+import LogoutIcon from '@/../images/icons/logout.svg?react';
+import MenuIcon from '@/../images/icons/menu.svg?react';
+import { NotificationsDropdown } from '@/components/notifications/notifications-dropdown';
+import UsersIcon from '@/../images/icons/users.svg?react';
+import { cn } from '@/lib/utils';
 import { index as delegatesIndex } from '@/routes/delegates';
 import { edit as editSettings } from '@/routes/settings';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 
 type NavigationItem = {
     title: string;
