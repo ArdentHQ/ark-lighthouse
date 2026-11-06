@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Tests\Fixtures\TestValidator;
+use Tests\Fixtures\TestDelegate;
 
 beforeEach(fn () => fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0));
 
@@ -71,10 +71,10 @@ it('should leave out the activation when no milestone is selected', function () 
 it('should show the top active delegates as sample delegates', function () {
     fakeGitHubRelease('3.6.2');
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    $first = TestValidator::Alpha;
-    $second = TestValidator::Bravo;
-    $third = TestValidator::Charlie;
-    $fourth = TestValidator::Delta;
+    $first = TestDelegate::Alpha;
+    $second = TestDelegate::Bravo;
+    $third = TestDelegate::Charlie;
+    $fourth = TestDelegate::Delta;
     Delegate::factory()->create([...$third->attributes(), 'rank' => 3]);
     Delegate::factory()->create([...$first->attributes(), 'rank' => 1]);
     Delegate::factory()->create([...$second->attributes(), 'rank' => 2]);

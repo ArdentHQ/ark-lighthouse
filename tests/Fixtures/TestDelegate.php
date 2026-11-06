@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
-enum TestValidator: string
+enum TestDelegate: string
 {
     case Alpha = 'alpha';
     case Bravo = 'bravo';

@@ -12,7 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
-use Tests\Fixtures\TestValidator;
+use Tests\Fixtures\TestDelegate;
 
 it('guests are redirected to the login page', function () {
     $response = $this->get(route('dashboard'));
@@ -64,11 +64,11 @@ it('shows the latest release with the delegates still to confirm it listed first
     Milestone::factory()->create(['height' => 30_002_000]);
     Milestone::factory()->create(['height' => 30_000_800]);
     $release->milestones()->attach([30_002_000, 30_000_800]);
-    $standby = Delegate::factory()->claimed($user)->create([...TestValidator::Charlie->attributes(), 'rank' => null]);
-    $backup = Delegate::factory()->claimed($user)->create([...TestValidator::Bravo->attributes(), 'rank' => 239]);
+    $standby = Delegate::factory()->claimed($user)->create([...TestDelegate::Charlie->attributes(), 'rank' => null]);
+    $backup = Delegate::factory()->claimed($user)->create([...TestDelegate::Bravo->attributes(), 'rank' => 239]);
     $backup->upgrades()->create(['release_id' => $release->id]);
-    $forger = Delegate::factory()->claimed($user)->create([...TestValidator::Alpha->attributes(), 'rank' => 4]);
-    Delegate::factory()->claimed()->create([...TestValidator::Delta->attributes(), 'rank' => 1]);
+    $forger = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
+    Delegate::factory()->claimed()->create([...TestDelegate::Delta->attributes(), 'rank' => 1]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -136,14 +136,14 @@ it('lists the user\'s delegates by rank with the newest release each confirmed',
     $newer = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->subDay()]);
     $older = Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subWeek()]);
     $draft = Release::factory()->create(['version' => '3.7.0']);
-    $forger = Delegate::factory()->claimed($user)->create([...TestValidator::Alpha->attributes(), 'rank' => 4]);
+    $forger = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
     $forger->upgrades()->create(['release_id' => $newer->id]);
     $forger->upgrades()->create(['release_id' => $older->id]);
-    $backup = Delegate::factory()->claimed($user)->create([...TestValidator::Bravo->attributes(), 'rank' => 239]);
+    $backup = Delegate::factory()->claimed($user)->create([...TestDelegate::Bravo->attributes(), 'rank' => 239]);
     $backup->upgrades()->create(['release_id' => $older->id]);
-    $unranked = Delegate::factory()->claimed($user)->create([...TestValidator::Charlie->attributes(), 'rank' => null]);
+    $unranked = Delegate::factory()->claimed($user)->create([...TestDelegate::Charlie->attributes(), 'rank' => null]);
     $unranked->upgrades()->create(['release_id' => $draft->id]);
-    Delegate::factory()->claimed()->create([...TestValidator::Delta->attributes(), 'rank' => 1]);
+    Delegate::factory()->claimed()->create([...TestDelegate::Delta->attributes(), 'rank' => 1]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
@@ -159,7 +159,7 @@ it('lists the user\'s delegates by rank with the newest release each confirmed',
 
 it('has no latest version while nothing is published', function () {
     $user = User::factory()->create();
-    Delegate::factory()->claimed($user)->create(TestValidator::Alpha->attributes());
+    Delegate::factory()->claimed($user)->create(TestDelegate::Alpha->attributes());
 
     $this->actingAs($user)
         ->get(route('dashboard'))
