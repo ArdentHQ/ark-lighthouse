@@ -21,6 +21,7 @@ type AdminDelegatesProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    toNotify: boolean;
     targetVersion: string | null;
 };
 

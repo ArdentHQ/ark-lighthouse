@@ -22,20 +22,23 @@ class DelegateController extends Controller
 {
     /**
      * Show the admin overview of every registered delegate, narrowed down by
-     * status, quick filters, and a search term. Unknown statuses or filters
-     * are ignored, since they only come from the query string.
+     * status, filters, delegates to notify, and a search term. Unknown
+     * statuses or filters are ignored, since they only come from the query
+     * string.
      */
     public function __invoke(Request $request): Response
     {
         $table = DelegateTableQuery::fromRequest($request);
         $status = DelegateStatus::tryFrom($request->string('status')->toString());
         $filters = DelegateFilter::fromValues($request->array('filters'));
+        $toNotify = $request->boolean('to_notify');
 
         $query = Delegate::query()
             ->with('users')
             ->withNotificationSummary(Release::latestPublished())
             ->when($status, fn (Builder $query, DelegateStatus $status) => $query->withStatus($status))
-            ->filteredBy($filters);
+            ->filteredBy($filters)
+            ->when($toNotify, fn (Builder $query) => $query->toNotify());
 
         return Inertia::render('admin/delegates', [
             'stats' => DelegateStats::current(),
@@ -46,6 +49,7 @@ class DelegateController extends Controller
             'search' => $table->search,
             'status' => $status,
             'filters' => $filters,
+            'toNotify' => $toNotify,
             'targetVersion' => Release::latestPublishedVersion(),
         ]);
     }

@@ -37,7 +37,14 @@ export type DelegateStats = {
 
 export type DelegateStatusCounts = Record<DelegateStatus | 'all', number>;
 
-export type DelegateFilter = 'standby' | 'not_confirmed' | 'unclaimed';
+export type DelegateFilter =
+    | 'claimed'
+    | 'unclaimed'
+    | 'confirmed'
+    | 'not_confirmed'
+    | 'active'
+    | 'standby'
+    | 'resigned';
 
 export type SortDirection = 'asc' | 'desc';
 
