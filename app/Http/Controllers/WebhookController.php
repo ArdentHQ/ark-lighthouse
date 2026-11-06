@@ -23,7 +23,7 @@ class WebhookController extends Controller
 
         match ($request->event()) {
             WebhookEvent::DelegateRegistered => Delegate::query()->updateOrCreate(
-                ['address' => Address::fromPublicKey($publicKey)],
+                ['address' => Address::fromPublicKey($publicKey, $request->network())],
                 ['username' => $request->string('data.asset.delegate.username')->value(), 'public_key' => $publicKey],
             ),
             WebhookEvent::DelegateResigned => $this->resign($publicKey, $unclaimResignedDelegates),
