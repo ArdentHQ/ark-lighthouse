@@ -69,17 +69,24 @@ readonly class BlockRate
     private static function fetch(): ?array
     {
         try {
-            $lastBlock = self::client()->get('blocks/last');
-            /** @var int $height */
-            $height = $lastBlock->json('data.height');
-            /** @var int $timestamp */
-            $timestamp = $lastBlock->json('data.timestamp.unix');
-            /** @var int $epoch */
-            $epoch = $lastBlock->json('data.timestamp.epoch');
+            /** @var array<array-key, mixed>|null $lastBlock */
+            $lastBlock = self::client()->get('blocks/last')->json('data');
+            $lastBlock = is_array($lastBlock) ? $lastBlock : [];
+
+            $height = NetworkConfiguration::blockHeight($lastBlock);
+            $forgedAt = NetworkConfiguration::blockTimestamp($lastBlock);
+            $chainTimestamp = NetworkConfiguration::chainTimestamp($lastBlock);
+
+            if ($height === null || $forgedAt === null || $chainTimestamp === null) {
+                Log::warning('Block rate lookup found no usable last block');
+
+                return null;
+            }
+
             /** @var int $blocksForged */
             $blocksForged = self::client()->get('blocks', [
                 'limit' => 1,
-                'timestamp.from' => $epoch - self::SAMPLE_SECONDS,
+                'timestamp.from' => $chainTimestamp - (self::SAMPLE_SECONDS * NetworkConfiguration::chainUnitsPerSecond($lastBlock)),
             ])->json('meta.totalCount');
         } catch (ConnectionException|RequestException $exception) {
             Log::warning('Block rate lookup failed', ['error' => $exception->getMessage()]);
@@ -95,7 +102,7 @@ readonly class BlockRate
 
         return [
             'height' => $height,
-            'timestamp' => $timestamp,
+            'timestamp' => $forgedAt,
             'seconds_per_block' => self::SAMPLE_SECONDS / $blocksForged,
         ];
     }
@@ -105,8 +112,10 @@ readonly class BlockRate
         /** @var int|null */
         return Cache::rememberForever("block-forged-at.{$height}", function () use ($height): ?int {
             try {
-                /** @var int */
-                return self::client()->get("blocks/{$height}")->json('data.timestamp.unix');
+                /** @var array<array-key, mixed>|null $block */
+                $block = self::client()->get("blocks/{$height}")->json('data');
+
+                return is_array($block) ? NetworkConfiguration::blockTimestamp($block) : null;
             } catch (ConnectionException|RequestException $exception) {
                 Log::warning('Block lookup failed', ['height' => $height, 'error' => $exception->getMessage()]);
 
