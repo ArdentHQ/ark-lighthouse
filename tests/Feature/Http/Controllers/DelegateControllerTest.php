@@ -157,14 +157,14 @@ it('should open the claim panel with a message to sign for the requested delegat
             ->where('claim.delegate.username', $username)
             ->where('claim.delegate.is_claimed', $isClaimed)
             ->where('claim.challenge', [
-                'message' => sprintf('ark-claim:%s:%s:%d', $username, $delegate->address, now()->getTimestamp()),
+                'message' => sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()),
                 'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                 'isVerified' => false,
             ]),
         );
 
     expect(session('claim.challenges.'.$delegate->id.'.message'))
-        ->toBe(sprintf('ark-claim:%s:%s:%d', $username, $delegate->address, now()->getTimestamp()));
+        ->toBe(sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()));
 })->with([
     'unclaimed' => ['active_unclaimed', false],
     'claimed by another user' => ['standby_claimed', true],
