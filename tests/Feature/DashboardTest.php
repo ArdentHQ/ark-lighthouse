@@ -149,9 +149,9 @@ it('lists the user\'s delegates by rank with the newest release each confirmed',
         ->assertInertia(fn (Assert $page) => $page
             ->where('latestVersion', '3.6.2')
             ->where('delegates', [
-                ['username' => 'forger', 'rank' => 4, 'status' => 'active', 'explorer_url' => 'https://live.arkscan.io/addresses/AForger', 'confirmed_version' => '3.6.2'],
-                ['username' => 'backup', 'rank' => 239, 'status' => 'standby', 'explorer_url' => 'https://live.arkscan.io/addresses/ABackup', 'confirmed_version' => '3.6.1'],
-                ['username' => 'unranked', 'rank' => null, 'status' => 'standby', 'explorer_url' => 'https://live.arkscan.io/addresses/AUnranked', 'confirmed_version' => null],
+                ['username' => 'forger', 'address' => 'AForger', 'rank' => 4, 'status' => 'active', 'explorer_url' => 'https://live.arkscan.io/addresses/AForger', 'confirmed_version' => '3.6.2'],
+                ['username' => 'backup', 'address' => 'ABackup', 'rank' => 239, 'status' => 'standby', 'explorer_url' => 'https://live.arkscan.io/addresses/ABackup', 'confirmed_version' => '3.6.1'],
+                ['username' => 'unranked', 'address' => 'AUnranked', 'rank' => null, 'status' => 'standby', 'explorer_url' => 'https://live.arkscan.io/addresses/AUnranked', 'confirmed_version' => null],
             ]),
         );
 });
