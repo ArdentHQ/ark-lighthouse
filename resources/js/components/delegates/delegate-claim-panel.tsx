@@ -60,7 +60,7 @@ export function DelegateClaimPanel({
 
     return (
         <ClaimPanel
-            key={renderedClaim.delegate.username}
+            key={renderedClaim.delegate.address}
             claim={renderedClaim}
             isOpen={claim !== null}
             onClose={onClose}
@@ -91,7 +91,7 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
         event.preventDefault();
         setHasServerError(false);
 
-        form.submit(verify(delegate.username), {
+        form.submit(verify(delegate.address), {
             preserveScroll: true,
             preserveState: true,
             onHttpException: handleServerError,

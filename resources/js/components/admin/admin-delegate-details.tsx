@@ -4,6 +4,10 @@ import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
@@ -93,7 +97,7 @@ export function AdminDelegateDetails({
                                 <CopyButton
                                     value={delegate.address}
                                     successMessage="Address copied"
-                                    aria-label={`Copy address of ${delegate.username}`}
+                                    aria-label={`Copy address of ${delegateName(delegate)}`}
                                     className={copyButtonClassName}
                                 />
                             </AdminDelegateDetailsField>
@@ -116,7 +120,7 @@ export function AdminDelegateDetails({
                                         <CopyButton
                                             value={delegate.email}
                                             successMessage="Email copied"
-                                            aria-label={`Copy email of ${delegate.username}`}
+                                            aria-label={`Copy email of ${delegateName(delegate)}`}
                                             className={copyButtonClassName}
                                         />
                                     </>
@@ -208,7 +212,7 @@ function AdminDelegateDetailsIdentity({
                     aria-hidden="true"
                     className="h-3 w-px shrink-0 bg-blue-200 sm:h-4"
                 />
-                <span className="truncate">{delegate.username}</span>
+                <DelegateName delegate={delegate} className="truncate" />
             </p>
             <span
                 aria-hidden="true"

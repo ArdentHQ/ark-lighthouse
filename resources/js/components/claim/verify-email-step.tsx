@@ -1,17 +1,19 @@
 import { Form, Link } from '@inertiajs/react';
-import { useState } from 'react';
-import checkInboxIllustration from '@/../images/claim-check-inbox.svg';
-import delegateClaimedIllustration from '@/../images/claim-delegate-claimed.svg';
-import spinnerIcon from '@/../images/icons/spinner.svg';
+
+import { Button } from '@/components/ui/button';
 import { ChangeEmailDialog } from '@/components/claim/change-email-dialog';
 import { ClaimStatusCard } from '@/components/claim/claim-status-card';
 import { ClaimStep } from '@/components/claim/claim-step';
-import { Notification } from '@/components/notification';
-import { showNotificationToast } from '@/components/notification-toast';
-import { Button } from '@/components/ui/button';
-import { useCountdown } from '@/hooks/use-countdown';
 import type { Delegate } from '@/types';
+import { Notification } from '@/components/notification';
+import checkInboxIllustration from '@/../images/claim-check-inbox.svg';
 import { dashboard } from '@/routes';
+import delegateClaimedIllustration from '@/../images/claim-delegate-claimed.svg';
+import { delegateName } from '@/components/delegates/delegate-name';
+import { showNotificationToast } from '@/components/notification-toast';
+import spinnerIcon from '@/../images/icons/spinner.svg';
+import { useCountdown } from '@/hooks/use-countdown';
+import { useState } from 'react';
 import { verification } from '@/routes/delegates/claim';
 
 type VerifyEmailStepProperties = {
@@ -48,7 +50,7 @@ export function VerifyEmailStep({
             {isVerified ? (
                 <ClaimStatusCard
                     title="Validator claimed successfully"
-                    description={`${delegate.username} is now linked to your account and ready to receive updates.`}
+                    description={`${delegateName(delegate)} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
                     actions={
                         <div className="flex sm:justify-end">
@@ -96,7 +98,7 @@ function CheckInboxCard({
     return (
         <>
             <Form
-                {...verification.form(delegate.username)}
+                {...verification.form(delegate.address)}
                 options={{ preserveScroll: true }}
                 onStart={() => setHasResendFailed(false)}
                 onSuccess={() => {

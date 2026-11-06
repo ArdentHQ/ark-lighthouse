@@ -61,6 +61,7 @@ export type DelegateClaim = {
 
 export type ClaimedDelegate = {
     username: string;
+    address: string;
     rank: number | null;
     status: DelegateStatus;
     explorer_url: string;

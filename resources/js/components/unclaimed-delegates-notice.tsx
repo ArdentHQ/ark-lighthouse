@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
-import { Fragment } from 'react';
+
 import DismissIcon from '@/../images/icons/dismiss.svg?react';
+import { Fragment } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { destroy } from '@/routes/unclaimed-delegates-notice';
 
@@ -33,13 +34,13 @@ export function UnclaimedDelegatesNotice() {
                 />
                 <span>
                     You resigned your {isPlural ? 'validators' : 'validator'}{' '}
-                    {unclaimedDelegates.map((username, index) => (
-                        <Fragment key={username}>
+                    {unclaimedDelegates.map((name, index) => (
+                        <Fragment key={name}>
                             {index > 0 &&
                                 (index === unclaimedDelegates.length - 1
                                     ? ' and '
                                     : ', ')}
-                            <span className="font-semibold">{username}</span>
+                            <span className="font-semibold">{name}</span>
                         </Fragment>
                     ))}{' '}
                     and therefore {isPlural ? 'they were' : 'it was'} unclaimed

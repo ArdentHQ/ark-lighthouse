@@ -1,6 +1,10 @@
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
 import { DelegateIconBadge } from '@/components/delegates/delegate-icon-badge';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { DelegateNotificationBadge } from '@/components/delegates/delegate-notification-badge';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
@@ -28,7 +32,7 @@ export function AdminDelegateTableRow({
                 {formatRank(delegate.rank)}
             </td>
             <td className="truncate py-3 pr-4 text-gray-900">
-                {delegate.username}
+                <DelegateName delegate={delegate} />
             </td>
             <td className="py-3">
                 <span className="flex">
@@ -63,7 +67,7 @@ export function AdminDelegateTableRow({
             </td>
             <td className="py-3 pr-6 text-right">
                 <DelegateViewButton
-                    username={delegate.username}
+                    name={delegateName(delegate)}
                     onClick={onView && (() => onView(delegate))}
                 />
             </td>
