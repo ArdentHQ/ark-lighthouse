@@ -35,8 +35,18 @@ it('should offer both networks under the same keys', function () {
         ->and(array_values(array_diff($mainsail, $ark)))->toBe([]);
 });
 
-it('should describe the ARK network as the active one', function () {
-    $ark = environmentValues(base_path('.env.example'));
+it('should describe the Mainsail network as the active one', function () {
+    $mainsail = environmentValues(base_path('.env.example'));
+
+    expect($mainsail['ARK_API_URL'])->toBe('https://testnet.mainsailhq.com/api')
+        ->and($mainsail['ARK_EXPLORER_URL'])->toBe('https://explorer-demo.mainsailhq.com')
+        ->and($mainsail['ARK_VALIDATORS_ENDPOINT'])->toBe('validators')
+        ->and($mainsail['ARK_ACTIVE_SET_SIZE'])->toBe('53')
+        ->and($mainsail['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('mainsail-claim');
+});
+
+it('should describe the ARK network as the commented one', function () {
+    $ark = environmentValues(base_path('.env.example'), '# ');
 
     expect($ark['ARK_API_URL'])->toBe('https://api.ark.io/api')
         ->and($ark['ARK_EXPLORER_URL'])->toBe('https://live.arkscan.io')
@@ -45,12 +55,17 @@ it('should describe the ARK network as the active one', function () {
         ->and($ark['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('ark-claim');
 });
 
-it('should describe the Mainsail network as the commented one', function () {
-    $mainsail = environmentValues(base_path('.env.example'), '# ');
+it('should list the guide addresses each network points node operators at', function () {
+    $keys = ['ARK_DOCS_INSTALL_URL', 'ARK_DOCS_VALIDATOR_URL', 'ARK_DOCS_TROUBLESHOOTING_URL'];
+    $mainsail = environmentValues(base_path('.env.example'));
+    $ark = environmentValues(base_path('.env.example'), '# ');
 
-    expect($mainsail['ARK_API_URL'])->toBe('https://testnet.mainsailhq.com/api')
-        ->and($mainsail['ARK_EXPLORER_URL'])->toBe('https://explorer-demo.mainsailhq.com')
-        ->and($mainsail['ARK_VALIDATORS_ENDPOINT'])->toBe('validators')
-        ->and($mainsail['ARK_ACTIVE_SET_SIZE'])->toBe('53')
-        ->and($mainsail['ARK_CLAIM_MESSAGE_PREFIX'])->toBe('mainsail-claim');
+    expect(array_values(array_filter(array_keys($mainsail), fn (string $key): bool => str_starts_with($key, 'ARK_DOCS_'))))
+        ->toBe($keys)
+        ->and(array_values(array_filter(array_keys($ark), fn (string $key): bool => str_starts_with($key, 'ARK_DOCS_'))))
+        ->toBe($keys)
+        ->and($mainsail['ARK_DOCS_INSTALL_URL'])
+        ->toBe('https://docs.mainsailhq.com/mainsail/installation/using-the-install-script')
+        ->and($ark['ARK_DOCS_INSTALL_URL'])
+        ->toBe('https://ark.dev/docs/core/installation/intro');
 });
