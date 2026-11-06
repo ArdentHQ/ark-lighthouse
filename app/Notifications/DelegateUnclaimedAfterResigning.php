@@ -28,12 +28,13 @@ class DelegateUnclaimedAfterResigning extends Notification
     /**
      * Get the array representation of the notification.
      *
-     * @return array{username: string}
+     * @return array{username: string, address: string}
      */
     public function toArray(object $notifiable): array
     {
         return [
             'username' => $this->delegate->username,
+            'address' => $this->delegate->address,
         ];
     }
 }

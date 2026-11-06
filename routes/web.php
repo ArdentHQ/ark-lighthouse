@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::controller(DelegateClaimController::class)
-    ->prefix('delegates/{delegate:username}/claim')
+    ->prefix('delegates/{delegate:address}/claim')
     ->name('delegates.claim.')
     ->group(function () {
         Route::middleware(EnsureDelegateIsClaimable::class)->group(function () {

@@ -262,5 +262,5 @@ it('should unclaim delegates that resigned since the last sync and notify their 
         ->and($resigning->fresh()->isClaimed())->toBeFalse()
         ->and($owner->unreadNotifications->sole())
         ->type->toBe(DelegateUnclaimedAfterResigning::class)
-        ->data->toBe(['username' => 'alpha']);
+        ->data->toBe(['username' => 'alpha', 'address' => 'Aalphaaddress']);
 });
