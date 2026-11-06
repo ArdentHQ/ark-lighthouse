@@ -165,7 +165,7 @@ function ResendButton({
         }
 
         resendRequest
-            .submit(releaseEmail(delegate.address))
+            .submit(releaseEmail(delegate.username))
             .then((result: ResendEmailResult | undefined) => {
                 if (result === undefined) {
                     toast.error(resendFailureMessage);

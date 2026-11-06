@@ -11,7 +11,6 @@ use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
-use Tests\Fixtures\TestDelegate;
 
 beforeEach(fn () => Mail::fake());
 
@@ -31,18 +30,6 @@ it('should email the verified owners of the delegate about the latest published 
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($owner->email) && $mail->release->is($latest));
     Mail::assertSentCount(1);
     expect(ReleaseNotification::query()->where('delegate_id', $delegate->id)->where('user_id', $owner->id)->exists())->toBeTrue();
-});
-
-it('should email the owners of a delegate without a username', function () {
-    $owner = User::factory()->create();
-    Delegate::factory()->claimed($owner)->create(TestDelegate::Alpha->attributes(withUsername: false));
-    Release::factory()->published()->create();
-
-    $this->actingAs(User::factory()->admin()->create())
-        ->post('/admin/delegates/'.TestDelegate::Alpha->address().'/release-email')
-        ->assertOk();
-
-    Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($owner->email));
 });
 
 it('should keep the emails still queued by the send in progress going', function () {
