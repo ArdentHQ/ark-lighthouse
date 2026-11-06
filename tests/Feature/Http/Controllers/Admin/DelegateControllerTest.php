@@ -89,7 +89,8 @@ it('should list every delegate ranked with unranked delegates last by default', 
             ->where('direction', 'asc')
             ->where('search', '')
             ->where('status', null)
-            ->where('filters', []),
+            ->where('filters', [])
+            ->where('toNotify', false),
         );
 });
 
@@ -101,8 +102,10 @@ it('should expose the claim and notification details needed by the table', funct
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0.is_claimed', true)
             ->where('delegates.data.0.is_notified', true)
+            ->where('delegates.data.0.emails_sent', 1)
             ->where('delegates.data.1.is_claimed', false)
-            ->where('delegates.data.1.is_notified', false),
+            ->where('delegates.data.1.is_notified', false)
+            ->where('delegates.data.1.emails_sent', 0),
         );
 });
 
@@ -116,6 +119,7 @@ it('should only count emails about the latest published release as notified', fu
         ->get(route('admin.delegates'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0.is_notified', false)
+            ->where('delegates.data.0.emails_sent', 0)
             ->whereNot('delegates.data.0.last_contacted', null),
         );
 });
@@ -228,7 +232,7 @@ it('should list every delegate for an unknown status', function () {
         );
 });
 
-it('should only list delegates matching the quick filter', function (string $filter, array $usernames) {
+it('should only list delegates matching the filter', function (string $filter, array $usernames) {
     seedAdminDelegates();
 
     $this->actingAs($this->admin)
@@ -238,58 +242,74 @@ it('should only list delegates matching the quick filter', function (string $fil
             ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === $usernames),
         );
 })->with([
-    'standby' => ['standby', ['standby_claimed', 'standby_unranked']],
-    'not confirmed' => ['not_confirmed', ['active_claimed', 'standby_claimed']],
+    'claimed' => ['claimed', ['active_claimed', 'standby_claimed']],
     'unclaimed' => ['unclaimed', ['active_unclaimed', 'resigned', 'standby_unranked']],
+    'confirmed' => ['confirmed', []],
+    'not confirmed' => ['not_confirmed', ['active_claimed', 'standby_claimed']],
+    'active' => ['active', ['active_claimed', 'active_unclaimed']],
+    'standby' => ['standby', ['standby_claimed', 'standby_unranked']],
+    'resigned' => ['resigned', ['resigned']],
 ]);
 
-it('should not list delegates that confirmed the latest release as not confirmed', function () {
+it('should split claimed delegates by whether they confirmed the latest release', function (string $filter, array $usernames) {
     seedAdminDelegates();
-    Delegate::query()->where('username', 'active_claimed')->sole()->upgrades()->create([
-        'release_id' => Release::latestPublished()?->id,
-    ]);
+    $release = Release::latestPublished();
+    Delegate::query()->where('username', 'active_claimed')->sole()->upgrades()->create(['release_id' => $release?->id]);
+    Delegate::query()->where('username', 'active_unclaimed')->sole()->upgrades()->create(['release_id' => $release?->id]);
 
     $this->actingAs($this->admin)
-        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->get(route('admin.delegates', ['filters' => [$filter]]))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['standby_claimed']),
+            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === $usernames),
         );
-});
+})->with([
+    'confirmed' => ['confirmed', ['active_claimed']],
+    'not confirmed' => ['not_confirmed', ['standby_claimed']],
+]);
 
-it('should not list any delegate as not confirmed without a published release', function () {
+it('should not list any delegate by confirmation without a published release', function (string $filter) {
     Delegate::factory()->claimed()->create();
 
     $this->actingAs($this->admin)
-        ->get(route('admin.delegates', ['filters' => ['not_confirmed']]))
+        ->get(route('admin.delegates', ['filters' => [$filter]]))
         ->assertInertia(fn (Assert $page) => $page->where('delegates.meta.total', 0));
-});
+})->with(['confirmed', 'not_confirmed']);
 
-it('should list delegates matching any of the quick filters', function () {
+it('should list delegates matching any of the filters within the same group', function () {
     seedAdminDelegates();
 
     $this->actingAs($this->admin)
-        ->get(route('admin.delegates', ['filters' => ['standby', 'unclaimed']]))
+        ->get(route('admin.delegates', ['filters' => ['active', 'resigned']]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === [
+                'active_claimed',
                 'active_unclaimed',
-                'standby_claimed',
                 'resigned',
-                'standby_unranked',
             ]),
         );
 });
 
-it('should only list delegates with the requested status that match the quick filters', function () {
+it('should only list delegates matching every group of filters', function () {
     seedAdminDelegates();
 
     $this->actingAs($this->admin)
-        ->get(route('admin.delegates', ['status' => 'active', 'filters' => ['standby', 'unclaimed']]))
+        ->get(route('admin.delegates', ['filters' => ['claimed', 'unclaimed', 'standby']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['standby_claimed', 'standby_unranked']),
+        );
+});
+
+it('should only list delegates with the requested status that match the filters', function () {
+    seedAdminDelegates();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['status' => 'active', 'filters' => ['unclaimed']]))
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['active_unclaimed']),
         );
 });
 
-it('should ignore unknown and repeated quick filters', function () {
+it('should ignore unknown and repeated filters', function () {
     seedAdminDelegates();
 
     $this->actingAs($this->admin)
@@ -298,6 +318,27 @@ it('should ignore unknown and repeated quick filters', function () {
             ->where('filters', ['unclaimed'])
             ->where('delegates.meta.total', 3),
         );
+});
+
+it('should only list active claimed delegates that have not confirmed the latest release to notify', function () {
+    seedAdminDelegates();
+    Delegate::factory()->claimed()->create(['username' => 'active_confirmed', 'rank' => 2])
+        ->upgrades()->create(['release_id' => Release::latestPublished()?->id]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['to_notify' => 1]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('toNotify', true)
+            ->where('delegates.data', fn ($delegates) => collect($delegates)->pluck('username')->all() === ['active_claimed']),
+        );
+});
+
+it('should only list delegates to notify that match the filters', function () {
+    seedAdminDelegates();
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates', ['to_notify' => 1, 'filters' => ['unclaimed']]))
+        ->assertInertia(fn (Assert $page) => $page->where('delegates.meta.total', 0));
 });
 
 it('should find delegates by search within the selected status', function () {

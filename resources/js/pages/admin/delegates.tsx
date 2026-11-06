@@ -21,6 +21,7 @@ type AdminDelegatesProperties = {
     search: string;
     status: DelegateStatus | null;
     filters: DelegateFilter[];
+    toNotify: boolean;
     targetVersion: string | null;
 };
 
@@ -33,7 +34,7 @@ export default function AdminDelegates({
             <Head title="Validators" />
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-4xl leading-13 font-semibold">
+                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
                         <HighlightedText className="px-3">
                             Validators
                         </HighlightedText>

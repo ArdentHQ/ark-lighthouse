@@ -22,13 +22,15 @@ export default function Welcome({
             <Head title="Validators" />
             <div className="flex flex-col gap-6 md:gap-8">
                 <HomeHero />
-                <ClaimDelegateSteps />
-                <DelegatesTable
-                    delegates={delegates}
-                    perPageOptions={perPageOptions}
-                    direction={direction}
-                    search={search}
-                />
+                <div className="flex flex-col gap-4">
+                    <ClaimDelegateSteps />
+                    <DelegatesTable
+                        delegates={delegates}
+                        perPageOptions={perPageOptions}
+                        direction={direction}
+                        search={search}
+                    />
+                </div>
             </div>
         </>
     );

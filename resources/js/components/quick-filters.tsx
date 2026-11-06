@@ -1,4 +1,4 @@
-import CheckIcon from '@/../images/icons/check.svg?react';
+import { CheckboxIndicator } from '@/components/checkbox-indicator';
 import {
     DropdownMenu,
     DropdownMenuCheckboxItem,
@@ -21,11 +21,6 @@ type QuickFilterChipProperties = {
     isChecked: boolean;
     isDisabled: boolean;
     onToggle: () => void;
-};
-
-type QuickFilterCheckboxProperties = {
-    isChecked: boolean;
-    isDisabled?: boolean;
 };
 
 const menuItemClassName =
@@ -88,7 +83,7 @@ export function QuickFilters<Filter extends string>({
                         onSelect={(event) => event.preventDefault()}
                         className={menuItemClassName}
                     >
-                        <QuickFilterCheckbox isChecked={filters.length === 0} />
+                        <CheckboxIndicator isChecked={filters.length === 0} />
                         All
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuSeparator className="-mx-1 my-1 bg-gray-300" />
@@ -100,7 +95,7 @@ export function QuickFilters<Filter extends string>({
                             onSelect={(event) => event.preventDefault()}
                             className={menuItemClassName}
                         >
-                            <QuickFilterCheckbox
+                            <CheckboxIndicator
                                 isChecked={filters.includes(filter)}
                             />
                             {labels[filter]}
@@ -135,32 +130,8 @@ function QuickFilterChip({
                 onChange={onToggle}
                 className="sr-only"
             />
-            <QuickFilterCheckbox
-                isChecked={isChecked}
-                isDisabled={isDisabled}
-            />
+            <CheckboxIndicator isChecked={isChecked} isDisabled={isDisabled} />
             {label}
         </label>
-    );
-}
-
-function QuickFilterCheckbox({
-    isChecked,
-    isDisabled = false,
-}: QuickFilterCheckboxProperties) {
-    return (
-        <span
-            aria-hidden="true"
-            className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded border-2',
-                isChecked
-                    ? 'border-blue-600 bg-blue-600 text-white'
-                    : isDisabled
-                      ? 'border-gray-300 bg-gray-200'
-                      : 'border-gray-300 bg-white',
-            )}
-        >
-            {isChecked && <CheckIcon />}
-        </span>
     );
 }

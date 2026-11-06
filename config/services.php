@@ -14,6 +14,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | The network this deployment watches
+    |--------------------------------------------------------------------------
+    |
+    | Everything that differs between the networks this application can run on
+    | lives here, so a deployment is described by its environment file alone.
+    | The active set, the block time and the epoch are never read from here:
+    | they come from the node's own configuration endpoint.
+    |
+    */
+
     'ark' => [
         'api_url' => env('ARK_API_URL', 'https://api.ark.io/api'),
         'explorer_url' => env('ARK_EXPLORER_URL', 'https://live.arkscan.io'),
@@ -28,10 +40,23 @@ return [
             ['title' => 'Becoming a validator', 'url' => 'https://docs.mainsailhq.com/mainsail/deployment/becoming-a-validator'],
             ['title' => 'Troubleshooting a node', 'url' => 'https://docs.mainsailhq.com/mainsail/support/troubleshooting'],
         ],
+        'webhook_tokens' => [
+            'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
+            'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),
+        ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),
             'path' => env('ARK_RELAY_LOG_PATH', 'core-logs/ark-mainnet-relay-current.log'),
         ],
+
+        /** Path of the registered validator list on the node's public API. */
+        'validators_endpoint' => trim((string) env('ARK_VALIDATORS_ENDPOINT', 'delegates'), '/'),
+
+        /** Active set to assume where the node cannot be reached, such as local seeding. */
+        'active_set_size' => (int) env('ARK_ACTIVE_SET_SIZE', 51),
+
+        /** Prefix of the message a delegate owner signs to claim a delegate. */
+        'claim_message_prefix' => (string) env('ARK_CLAIM_MESSAGE_PREFIX', 'ark-claim'),
     ],
 
     'github' => [

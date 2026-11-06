@@ -58,3 +58,9 @@ it('should describe a regular release without an activation', function () {
 it('should inline styles for email clients that ignore stylesheets', function () {
     releasePublishedMail()->assertSeeInHtml('<a href="https://lighthouse.test/dashboard" target="_blank" class="button" style="', false);
 });
+
+it('should link notification preferences to the settings page', function () {
+    releasePublishedMail()
+        ->assertSeeInHtml('<a href="'.route('settings.edit').'"', false)
+        ->assertSeeInText('Manage notification preferences: '.route('settings.edit'));
+});

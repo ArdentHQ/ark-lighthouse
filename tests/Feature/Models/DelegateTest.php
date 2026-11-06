@@ -101,6 +101,21 @@ it('should not count an email sent before the release was unpublished and publis
     expect(withNotificationSummary($delegate, $release)->is_notified)->toBeFalse();
 });
 
+it('should count the emails to its current owners about the release since it was published', function () {
+    $release = Release::factory()->published()->create(['published_at' => now()->subWeek()]);
+    $owner = User::factory()->create();
+    $formerOwner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    ReleaseNotification::factory()->count(2)->for($delegate)->for($owner)->for($release)->create();
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for($release)->create(['created_at' => now()->subMonth()]);
+    ReleaseNotification::factory()->for($delegate)->for($owner)->for(Release::factory()->published())->create();
+    ReleaseNotification::factory()->for($delegate)->for($formerOwner)->for($release)->create();
+    $delegate->users()->detach($formerOwner);
+
+    expect(withNotificationSummary($delegate, $release)->emails_sent)->toBe(2)
+        ->and(withNotificationSummary($delegate, null)->emails_sent)->toBe(0);
+});
+
 it('should report when it was last emailed about any release', function () {
     $this->freezeSecond();
     $delegate = Delegate::factory()->create();
