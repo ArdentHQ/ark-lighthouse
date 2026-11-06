@@ -24,7 +24,7 @@ class DelegateController extends Controller
      * Show every registered delegate to a logged in user, narrowed down by
      * status and a search term, flagging the delegates the user has claimed.
      * Unknown statuses are ignored, since they only come from the query
-     * string. A `claim` username opens the claim panel for that delegate,
+     * string. A `claim` address opens the claim panel for that delegate,
      * and is dropped once it can no longer be claimed.
      */
     public function __invoke(Request $request): Response|RedirectResponse
@@ -64,15 +64,15 @@ class DelegateController extends Controller
     /**
      * Find the delegate the user asked to claim, unless it resigned or the user already claimed it.
      */
-    private function claimableDelegate(string $username, User $user): ?Delegate
+    private function claimableDelegate(string $address, User $user): ?Delegate
     {
-        if ($username === '') {
+        if ($address === '') {
             return null;
         }
 
         return Delegate::query()
             ->withExists('users')
-            ->where('username', $username)
+            ->where('address', $address)
             ->where('is_resigned', false)
             ->whereDoesntHave('users', fn (Builder $query) => $query->whereKey($user->getKey()))
             ->first();

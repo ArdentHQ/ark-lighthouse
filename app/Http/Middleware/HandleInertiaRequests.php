@@ -52,7 +52,7 @@ class HandleInertiaRequests extends Middleware
                 ->where('type', DelegateUnclaimedAfterResigning::class)
                 ->oldest()
                 ->get()
-                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'])
+                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'] ?? $notification->data['address'])
                 ->unique()
                 ->values()
                 ->all(),

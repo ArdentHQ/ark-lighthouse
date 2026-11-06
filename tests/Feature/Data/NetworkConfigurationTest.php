@@ -30,6 +30,7 @@ it('should read a validator name under either spelling', function () {
     expect(NetworkConfiguration::name(['username' => 'alpha']))->toBe('alpha')
         ->and(NetworkConfiguration::name(['attributes' => ['username' => 'genesis_31']]))->toBe('genesis_31')
         ->and(NetworkConfiguration::name(['username' => '']))->toBeNull()
+        ->and(NetworkConfiguration::name(['username' => '  ']))->toBeNull()
         ->and(NetworkConfiguration::name([]))->toBeNull();
 });
 
