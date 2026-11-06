@@ -36,12 +36,12 @@ enum TestValidator: string
     }
 
     /**
-     * @return array{username: string, address: string, public_key: string}
+     * @return array{username: string|null, address: string, public_key: string}
      */
-    public function attributes(): array
+    public function attributes(bool $withUsername = true): array
     {
         return [
-            'username' => $this->username(),
+            'username' => $withUsername ? $this->username() : null,
             'address' => $this->address(),
             'public_key' => $this->publicKey(),
         ];
