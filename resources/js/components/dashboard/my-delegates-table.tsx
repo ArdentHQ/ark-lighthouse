@@ -5,12 +5,12 @@ import { ClaimedDelegateActionsMenu } from '@/components/dashboard/claimed-deleg
 import { DelegateVersionBadge } from '@/components/dashboard/delegate-version-badge';
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
 import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-panel';
-import { DelegateName } from '@/components/delegates/delegate-name';
 import { cn, formatRank } from '@/lib/utils';
 import type { ClaimedDelegate, SortDirection } from '@/types';
 

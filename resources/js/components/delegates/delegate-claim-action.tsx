@@ -3,12 +3,12 @@ import {
     DelegateActionButton,
     delegateActionClassName,
 } from '@/components/delegates/delegate-action-button';
+import { delegateName } from '@/components/delegates/delegate-name';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { delegateName } from '@/components/delegates/delegate-name';
 import type { Delegate } from '@/types';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
 

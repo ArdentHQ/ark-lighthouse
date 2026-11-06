@@ -1,6 +1,7 @@
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
+import { delegateName } from '@/components/delegates/delegate-name';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -8,7 +9,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { delegateName } from '@/components/delegates/delegate-name';
 import type { ClaimedDelegate } from '@/types';
 
 type ClaimedDelegateActionsMenuProperties = {

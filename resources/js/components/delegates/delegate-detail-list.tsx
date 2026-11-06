@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateName } from '@/components/delegates/delegate-name';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { cn } from '@/lib/utils';
 import type { Delegate } from '@/types';
 

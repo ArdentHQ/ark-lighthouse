@@ -2,15 +2,15 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import CheckIcon from '@/../images/icons/check.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { Divider } from '@/components/divider';
 import { showNotificationToast } from '@/components/notification-toast';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    DelegateName,
-    delegateName,
-} from '@/components/delegates/delegate-name';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type {

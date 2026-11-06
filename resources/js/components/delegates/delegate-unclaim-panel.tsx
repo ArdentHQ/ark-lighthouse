@@ -1,12 +1,12 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
+import { delegateName } from '@/components/delegates/delegate-name';
 import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
-import { delegateName } from '@/components/delegates/delegate-name';
 import type { Delegate } from '@/types';
 import { destroy } from '@/routes/delegates/claim';
 

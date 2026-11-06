@@ -4,14 +4,14 @@ import { CopyButton } from '@/components/copy-button';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
-import { showNotificationToast } from '@/components/notification-toast';
-import { SidePanel } from '@/components/side-panel';
-import { Button } from '@/components/ui/button';
 import {
     DelegateName,
     delegateName,
 } from '@/components/delegates/delegate-name';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { showNotificationToast } from '@/components/notification-toast';
+import { SidePanel } from '@/components/side-panel';
+import { Button } from '@/components/ui/button';
 import { formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';

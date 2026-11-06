@@ -3,11 +3,11 @@ import CopyIcon from '@/../images/icons/copy.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import {
     DelegateName,
     delegateName,
 } from '@/components/delegates/delegate-name';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';

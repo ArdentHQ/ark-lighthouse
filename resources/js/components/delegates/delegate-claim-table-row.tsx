@@ -1,8 +1,8 @@
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateAddress } from '@/components/home/delegate-address';
-import { DelegateName } from '@/components/delegates/delegate-name';
 import { formatRank } from '@/lib/utils';
 import type { Delegate } from '@/types';
 

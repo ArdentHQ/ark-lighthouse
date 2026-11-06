@@ -6,8 +6,8 @@ import { CreateAccountStep } from '@/components/claim/create-account-step';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
-import { HighlightedText } from '@/components/highlighted-text';
 import { delegateName } from '@/components/delegates/delegate-name';
+import { HighlightedText } from '@/components/highlighted-text';
 import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 

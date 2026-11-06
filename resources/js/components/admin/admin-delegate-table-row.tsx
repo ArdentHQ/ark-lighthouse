@@ -1,14 +1,14 @@
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateConfirmationBadge } from '@/components/delegates/delegate-confirmation-badge';
 import { DelegateIconBadge } from '@/components/delegates/delegate-icon-badge';
-import { DelegateNotificationBadge } from '@/components/delegates/delegate-notification-badge';
-import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
-import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
-import { DelegateViewButton } from '@/components/delegates/delegate-view-button';
 import {
     DelegateName,
     delegateName,
 } from '@/components/delegates/delegate-name';
+import { DelegateNotificationBadge } from '@/components/delegates/delegate-notification-badge';
+import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separator';
+import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
+import { DelegateViewButton } from '@/components/delegates/delegate-view-button';
 import { formatRank } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 

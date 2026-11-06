@@ -1,9 +1,9 @@
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateAddress } from '@/components/home/delegate-address';
-import { DelegateName } from '@/components/delegates/delegate-name';
 import { formatRank } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
