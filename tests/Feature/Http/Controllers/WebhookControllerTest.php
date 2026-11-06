@@ -11,6 +11,9 @@ use Illuminate\Testing\TestResponse;
 const REGISTERED_WEBHOOK_TOKEN = 'a95da8109fdf0217f2738201e2bbf3b8a8ddf59b2a87eee8071a851b3bc85594';
 const RESIGNED_WEBHOOK_TOKEN = '5281a1f95dd6d6d794b34b7e9ab82db3227e2f43f0bfab77eda86dc92ace7ba4';
 const WEBHOOK_PUBLIC_KEY = '029b247dc939c62b8447e0654bb67a59dd1b050485afa7979b43fd9e803214951f';
+const WEBHOOK_ADDRESS = '0x21A335Ee89dA04dbAD6D6EccBA07957a45d689EC';
+const MAINNET_CHAIN_ID = 11811;
+const TESTNET_CHAIN_ID = 11812;
 
 beforeEach(function () {
     config([
@@ -28,7 +31,7 @@ function webhookPayload(string $event, array $data = []): array
     return [
         'timestamp' => 1793796552707,
         'data' => [
-            'network' => 30,
+            'network' => TESTNET_CHAIN_ID,
             'senderPublicKey' => WEBHOOK_PUBLIC_KEY,
             ...$data,
         ],
@@ -59,8 +62,8 @@ it('should store a registered delegate under the address derived from its public
         ->public_key->toBe(WEBHOOK_PUBLIC_KEY)
         ->and($delegate->status())->toBe(DelegateStatus::Standby);
 })->with([
-    'mainnet' => [23, 'AGritegCiJt9daNfZZutz1iAfxa9PSYdia'],
-    'devnet' => [30, 'D6DwnQmDga8HMcMGjWF8Ntcg5VNkPXVaD1'],
+    'mainnet' => [MAINNET_CHAIN_ID, WEBHOOK_ADDRESS],
+    'testnet' => [TESTNET_CHAIN_ID, WEBHOOK_ADDRESS],
 ]);
 
 it('should not duplicate a delegate when the registration is delivered twice', function () {
