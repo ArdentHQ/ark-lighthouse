@@ -6,16 +6,32 @@ import type { CenterNotification } from '@/types';
 type NotificationItemProperties = {
     notification: CenterNotification;
     now: number;
+    /** Shows the whole message with the time beside it, as in the side panel. */
+    isExpanded?: boolean;
 };
 
 /**
- * A notification as listed in the navbar dropdown: icon, title, a two line
- * preview of the message and when it arrived, with a dot while unread.
+ * A notification with its icon, title, message and when it arrived, with a
+ * dot while unread. Collapsed, as in the navbar dropdown, the message is cut
+ * to two lines and the time sits below it.
  */
 export function NotificationItem({
     notification,
     now,
+    isExpanded = false,
 }: NotificationItemProperties) {
+    const time = (className: string) => (
+        <time
+            dateTime={notification.created_at}
+            className={cn(
+                'text-xs leading-4 font-medium whitespace-nowrap text-gray-700',
+                className,
+            )}
+        >
+            {formatNotificationTime(notification.created_at, now)}
+        </time>
+    );
+
     return (
         <li
             className={cn(
@@ -37,22 +53,31 @@ export function NotificationItem({
                         />
                         {notification.title}
                     </p>
-                    <p className="line-clamp-2 text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                    <p
+                        className={cn(
+                            'text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5',
+                            !isExpanded && 'line-clamp-2',
+                        )}
+                    >
                         {notification.message}
                     </p>
                 </div>
-                <time
-                    dateTime={notification.created_at}
-                    className="text-xs leading-4 font-medium text-gray-700"
-                >
-                    {formatNotificationTime(notification.created_at, now)}
-                </time>
+                {time(isExpanded ? 'sm:hidden' : '')}
             </div>
-            {!notification.is_read && (
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-red-400">
-                    <span className="sr-only">Unread</span>
-                </span>
-            )}
+            <div className="flex shrink-0 items-center gap-1.5 self-start">
+                {isExpanded && time('max-sm:hidden')}
+                {!notification.is_read && (
+                    <span
+                        className={cn(
+                            'size-1.5 rounded-full bg-red-400',
+                            !isExpanded && 'mt-1.5',
+                            isExpanded && 'max-sm:mt-1.5',
+                        )}
+                    >
+                        <span className="sr-only">Unread</span>
+                    </span>
+                )}
+            </div>
         </li>
     );
 }
