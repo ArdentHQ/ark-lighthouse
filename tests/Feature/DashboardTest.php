@@ -63,10 +63,10 @@ it('shows the latest release with the delegates still to confirm it listed first
     Milestone::factory()->create(['height' => 30_002_000]);
     Milestone::factory()->create(['height' => 30_000_800]);
     $release->milestones()->attach([30_002_000, 30_000_800]);
-    Delegate::factory()->claimed($user)->create(['username' => 'standby', 'rank' => null]);
-    Delegate::factory()->claimed($user)->create(['username' => 'backup', 'rank' => 239])
+    Delegate::factory()->claimed($user)->create(['username' => 'standby', 'rank' => null, 'address' => 'AStandby']);
+    Delegate::factory()->claimed($user)->create(['username' => 'backup', 'rank' => 239, 'address' => 'ABackup'])
         ->upgrades()->create(['release_id' => $release->id]);
-    Delegate::factory()->claimed($user)->create(['username' => 'forger', 'rank' => 4]);
+    Delegate::factory()->claimed($user)->create(['username' => 'forger', 'rank' => 4, 'address' => 'AForger']);
     Delegate::factory()->claimed()->create(['username' => 'someone_else', 'rank' => 1]);
 
     $this->actingAs($user)
@@ -86,9 +86,9 @@ it('shows the latest release with the delegates still to confirm it listed first
                 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
             ])
             ->where('upgrade.delegates', [
-                ['username' => 'forger', 'rank' => 4, 'isUpdated' => false],
-                ['username' => 'standby', 'rank' => null, 'isUpdated' => false],
-                ['username' => 'backup', 'rank' => 239, 'isUpdated' => true],
+                ['username' => 'forger', 'address' => 'AForger', 'rank' => 4, 'isUpdated' => false],
+                ['username' => 'standby', 'address' => 'AStandby', 'rank' => null, 'isUpdated' => false],
+                ['username' => 'backup', 'address' => 'ABackup', 'rank' => 239, 'isUpdated' => true],
             ]),
         );
 });
