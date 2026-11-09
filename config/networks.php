@@ -17,4 +17,22 @@ return [
 
     'profile' => env('NETWORK_PROFILE', 'core'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Profile Overrides
+    |--------------------------------------------------------------------------
+    |
+    | Values that replace the active profile's own, so a deployment can reword
+    | the product without a code change. A key left unset or empty keeps the
+    | profile's value.
+    |
+    */
+
+    'overrides' => [
+        'delegate_term' => env('NETWORK_DELEGATE_TERM'),
+        'delegate_terms' => env('NETWORK_DELEGATE_TERMS'),
+        'software_name' => env('NETWORK_SOFTWARE_NAME'),
+        'address_pattern' => env('NETWORK_ADDRESS_PATTERN'),
+    ],
+
 ];

@@ -82,10 +82,17 @@ final class CoreNetwork implements Network
     }
 
     /**
-     * A string value from the active network profile.
+     * A string value from the active network profile, unless the deployment
+     * overrides it.
      */
     private function profileValue(string $key): string
     {
+        $override = config('networks.overrides.'.$key);
+
+        if (is_string($override) && $override !== '') {
+            return $override;
+        }
+
         return config()->string('networks.'.config()->string('networks.profile').'.'.$key);
     }
 

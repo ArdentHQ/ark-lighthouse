@@ -19,6 +19,28 @@ it('names validators and the node software', function () {
         ->and($network->nodeSoftwareName())->toBe('Core');
 });
 
+it('lets the deployment override each profile value', function () {
+    config()->set('networks.overrides', [
+        'delegate_term' => 'validator',
+        'delegate_terms' => 'validators',
+        'software_name' => 'Mainsail',
+        'address_pattern' => '/^0x[0-9a-fA-F]{40}$/',
+    ]);
+
+    $network = new CoreNetwork;
+
+    expect($network->delegateTerm())->toBe('validator')
+        ->and($network->delegateTerms())->toBe('validators')
+        ->and($network->nodeSoftwareName())->toBe('Mainsail')
+        ->and($network->addressPattern())->toBe('/^0x[0-9a-fA-F]{40}$/');
+});
+
+it('keeps the profile value when an override is empty', function () {
+    config()->set('networks.overrides.delegate_term', '');
+
+    expect((new CoreNetwork)->delegateTerm())->toBe('delegate');
+});
+
 it('builds the claim message from the configured prefix', function () {
     config()->set('services.ark.claim_message_prefix', 'ark-claim');
 
