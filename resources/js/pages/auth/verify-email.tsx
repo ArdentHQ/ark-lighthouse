@@ -4,6 +4,7 @@ import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
+import { edit as settings } from '@/routes/settings';
 import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
@@ -25,6 +26,13 @@ export default function VerifyEmail({ status }: { status?: string }) {
                             {processing && <Spinner />}
                             Resend verification email
                         </Button>
+
+                        <TextLink
+                            href={settings()}
+                            className="mx-auto block text-sm"
+                        >
+                            Change email address
+                        </TextLink>
 
                         <TextLink
                             href={logout()}
