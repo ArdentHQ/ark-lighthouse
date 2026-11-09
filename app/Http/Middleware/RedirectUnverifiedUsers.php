@@ -14,7 +14,8 @@ class RedirectUnverifiedUsers
     /**
      * Keep signed in users without a verified email on the verify step of
      * their latest claim, or on the verification prompt when they have no
-     * delegate, until they open a link that confirms their email.
+     * delegate, until they open a link that confirms their email. Settings
+     * stays open so they can fix a mistyped email.
      *
      * @param  Closure(Request): (Response)  $next
      */
@@ -26,7 +27,7 @@ class RedirectUnverifiedUsers
             return $next($request);
         }
 
-        if ($request->routeIs('verification.verify', 'pending-email.verify')) {
+        if ($request->routeIs('verification.verify', 'pending-email.verify', 'settings.edit')) {
             return $next($request);
         }
 
