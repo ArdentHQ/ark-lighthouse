@@ -42,3 +42,37 @@ it('matches core public keys and nothing else', function () {
 it('builds factory public keys that match the pattern', function () {
     expect(Delegate::factory()->make()->public_key)->toMatch((new CoreSigner)->publicKeyPattern());
 });
+
+it('reads a bare pasted signature', function () {
+    expect((new CoreSigner)->signatureFromInput("  deadbeef\n"))->toBe([
+        'signature' => 'deadbeef',
+        'message' => null,
+        'publicKey' => null,
+    ]);
+});
+
+it('reads the ARK Vault JSON and the older public key names', function () {
+    $message = 'ark-claim:test:ADDR:1792155604';
+    $publicKey = '034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192';
+    $signature = '3045022100c17c9158f8c7f82faeabd2c514da1a3936a7ae2762cff56245327bfe521415f8';
+
+    expect((new CoreSigner)->signatureFromInput(json_encode([
+        'message' => $message,
+        'signatory' => $publicKey,
+        'signature' => $signature,
+    ], JSON_THROW_ON_ERROR)))->toBe([
+        'signature' => $signature,
+        'message' => $message,
+        'publicKey' => $publicKey,
+    ])
+        ->and((new CoreSigner)->signatureFromInput('{"publicKey": "0341", "signature": "deadbeef"}'))->toBe([
+            'signature' => 'deadbeef',
+            'message' => null,
+            'publicKey' => '0341',
+        ])
+        ->and((new CoreSigner)->signatureFromInput('{"publickey": "0342", "signature": "deadbeef"}'))->toBe([
+            'signature' => 'deadbeef',
+            'message' => null,
+            'publicKey' => '0342',
+        ]);
+});

@@ -40,4 +40,30 @@ final class CoreSigner implements MessageSigner
     {
         return self::PUBLIC_KEY_PATTERN;
     }
+
+    /**
+     * A signature pasted by the user, either as the bare hex value or as the full
+     * JSON that ARK Vault produces (`{"message", "signatory", "signature"}`).
+     *
+     * @return array{signature: string, message: string|null, publicKey: string|null}
+     */
+    public function signatureFromInput(string $input): array
+    {
+        $input = trim($input);
+
+        /** @var mixed $decoded */
+        $decoded = json_decode($input, true);
+
+        if (! is_array($decoded)) {
+            return ['signature' => $input, 'message' => null, 'publicKey' => null];
+        }
+
+        $publicKey = $decoded['signatory'] ?? $decoded['publicKey'] ?? $decoded['publickey'] ?? null;
+
+        return [
+            'signature' => is_string($decoded['signature'] ?? null) ? $decoded['signature'] : '',
+            'message' => is_string($decoded['message'] ?? null) ? $decoded['message'] : null,
+            'publicKey' => is_string($publicKey) ? $publicKey : null,
+        ];
+    }
 }

@@ -7,8 +7,8 @@ namespace App\Data;
 use App\Networks\Network;
 
 /**
- * A signature pasted by the user, either as the bare hex value or as the full
- * JSON that ARK Vault produces (`{"message", "signatory", "signature"}`).
+ * A signature pasted by the user, either as the bare value or in the format
+ * this network's wallets export.
  * The signature is checked by the network this deployment runs on.
  */
 readonly class SignedMessage
@@ -21,27 +21,18 @@ readonly class SignedMessage
 
     public static function fromInput(string $input): self
     {
-        $input = trim($input);
-
-        /** @var mixed $decoded */
-        $decoded = json_decode($input, true);
-
-        if (! is_array($decoded)) {
-            return new self($input);
-        }
-
-        $publicKey = $decoded['signatory'] ?? $decoded['publicKey'] ?? $decoded['publickey'] ?? null;
+        $parsed = app(Network::class)->signer()->signatureFromInput($input);
 
         return new self(
-            signature: is_string($decoded['signature'] ?? null) ? $decoded['signature'] : '',
-            message: is_string($decoded['message'] ?? null) ? $decoded['message'] : null,
-            publicKey: is_string($publicKey) ? $publicKey : null,
+            signature: $parsed['signature'],
+            message: $parsed['message'],
+            publicKey: $parsed['publicKey'],
         );
     }
 
     /**
      * Determine whether the signature proves the public key's owner signed the message.
-     * A message or public key embedded in Vault's JSON must match the expected values.
+     * A message or public key embedded in the pasted input must match the expected values.
      */
     public function verify(string $message, string $publicKey): bool
     {

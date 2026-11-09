@@ -29,4 +29,12 @@ interface MessageSigner
      * The pattern a public key on this network matches, as a delimited regex.
      */
     public function publicKeyPattern(): string;
+
+    /**
+     * Read a signature pasted by the user in the format this network's wallets
+     * export.
+     *
+     * @return array{signature: string, message: string|null, publicKey: string|null}
+     */
+    public function signatureFromInput(string $input): array;
 }
