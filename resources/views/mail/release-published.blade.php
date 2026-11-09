@@ -85,7 +85,7 @@
                 <tr>
                     <td class="section section-divided">
                         @if ($delegates->isNotEmpty())
-                            <p class="delegates-label">{{ __('Your delegates') }}</p>
+                            <p class="delegates-label">{{ __('Your :validators', ['validators' => $validatorTerms]) }}</p>
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="list">
                                 @foreach ($delegates as $delegate)
                                     <tr>
@@ -124,7 +124,7 @@
                 <tr>
                     <td class="footer">
                         <p>
-                            {{ __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) }}<br>
+                            {{ __('You\'re receiving this because you manage a claimed :validator in :app.', ['validator' => $validatorTerm, 'app' => config('app.name')]) }}<br>
                             <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
                         </p>
                     </td>

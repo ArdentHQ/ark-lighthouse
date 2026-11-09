@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\Delegate;
+use App\Networks\Network;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -12,6 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureDelegateIsClaimable
 {
+    public function __construct(private readonly Network $network) {}
+
     /**
      * Send visitors back to the delegate list when the delegate resigned, since
      * resignation is permanent and a resigned delegate cannot be claimed.
@@ -23,7 +26,7 @@ class EnsureDelegateIsClaimable
         $delegate = $request->route('delegate');
 
         if ($delegate instanceof Delegate && $delegate->is_resigned) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned delegates cannot be claimed.')]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned :validators cannot be claimed.', ['validators' => $this->network->validatorTerms()])]);
 
             return to_route('home');
         }

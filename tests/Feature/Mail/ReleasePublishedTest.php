@@ -7,6 +7,7 @@ use App\Enums\ReleaseType;
 use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -34,6 +35,15 @@ it('should send a plain text version alongside the html', function () {
             'nova_node (Not confirmed)',
             'Review update: https://lighthouse.test/dashboard',
         ]);
+});
+
+it('names validators with the network term', function () {
+    $network = app(Network::class);
+
+    releasePublishedMail()
+        ->assertSeeInHtml('Your '.$network->validatorTerms())
+        ->assertSeeInText('Your '.$network->validatorTerms().':')
+        ->assertSeeInText('You\'re receiving this because you manage a claimed '.$network->validatorTerm().' in');
 });
 
 it('should preview the activation in the inbox', function () {

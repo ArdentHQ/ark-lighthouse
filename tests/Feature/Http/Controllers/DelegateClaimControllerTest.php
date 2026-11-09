@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\User;
+use App\Networks\Network;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
@@ -221,7 +222,7 @@ describe('verify', function () {
             ->assertSessionMissing('claim.challenges.'.$delegate->id)
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate linked',
+                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' linked',
                 'message' => TestDelegate::Alpha->username()." is now linked to your account. You'll receive updates and alerts for it.",
             ]);
 
@@ -382,7 +383,7 @@ describe('resigned delegates', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertRedirect(route('home'))
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned delegates cannot be claimed.']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->validatorTerms().' cannot be claimed.']);
 
         expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
     });
@@ -418,7 +419,7 @@ describe('destroy', function () {
             ->assertRedirect(route('dashboard'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 
@@ -435,7 +436,7 @@ describe('destroy', function () {
             ->assertRedirect(route('delegates.index'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 
