@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { DeleteAllNotificationsModal } from '@/components/notifications/delete-all-notifications-modal';
 import { NotificationItem } from '@/components/notifications/notification-item';
 import { NotificationsEmptyState } from '@/components/notifications/notifications-empty-state';
 import { SidePanel } from '@/components/side-panel';
@@ -37,14 +38,26 @@ type NotificationsPanelProperties = {
 
 /**
  * The whole notification history in a side panel, filtered to all or
- * unread notifications.
+ * unread notifications. The unread filter keeps listing what was unread when
+ * it was picked, so rows don't vanish while they're being read.
  */
 export function NotificationsPanel({
     open,
     onOpenChange,
 }: NotificationsPanelProperties) {
-    const { state, load } = useCenterNotifications();
+    const {
+        state,
+        load,
+        markAsRead,
+        markAllAsRead,
+        deleteNotification,
+        deleteAll,
+    } = useCenterNotifications();
     const [filter, setFilter] = useState<NotificationsFilter>('all');
+    const [unreadIds, setUnreadIds] = useState<ReadonlySet<string>>(
+        () => new Set(),
+    );
+    const [isDeleteAllOpen, setIsDeleteAllOpen] = useState(false);
     const loadRef = useRef(load);
 
     useEffect(() => {
@@ -66,13 +79,27 @@ export function NotificationsPanel({
     };
 
     const notifications = state.status === 'loaded' ? state.notifications : [];
+
+    const handleFilterChange = (option: NotificationsFilter) => {
+        setUnreadIds(
+            new Set(
+                notifications
+                    .filter((notification) => !notification.is_read)
+                    .map((notification) => notification.id),
+            ),
+        );
+        setFilter(option);
+    };
+
     const counts: Record<NotificationsFilter, number> = {
         all: notifications.length,
         unread: state.status === 'loaded' ? state.unreadCount : 0,
     };
     const visibleNotifications =
         filter === 'unread'
-            ? notifications.filter((notification) => !notification.is_read)
+            ? notifications.filter((notification) =>
+                  unreadIds.has(notification.id),
+              )
             : notifications;
 
     return (
@@ -90,7 +117,9 @@ export function NotificationsPanel({
                 <NotificationsToolbar
                     filter={filter}
                     counts={counts}
-                    onFilterChange={setFilter}
+                    onFilterChange={handleFilterChange}
+                    onMarkAllAsRead={() => void markAllAsRead()}
+                    onDeleteAll={() => setIsDeleteAllOpen(true)}
                 />
             }
         >
@@ -98,6 +127,14 @@ export function NotificationsPanel({
                 state={state}
                 notifications={visibleNotifications}
                 onRetry={() => void load()}
+                onRead={(id) => void markAsRead(id)}
+                onDelete={(id) => void deleteNotification(id)}
+            />
+            <DeleteAllNotificationsModal
+                open={isDeleteAllOpen}
+                onOpenChange={setIsDeleteAllOpen}
+                count={counts.all}
+                onConfirm={deleteAll}
             />
         </SidePanel>
     );
@@ -107,12 +144,16 @@ type NotificationsToolbarProperties = {
     filter: NotificationsFilter;
     counts: Record<NotificationsFilter, number>;
     onFilterChange: (filter: NotificationsFilter) => void;
+    onMarkAllAsRead: () => void;
+    onDeleteAll: () => void;
 };
 
 function NotificationsToolbar({
     filter,
     counts,
     onFilterChange,
+    onMarkAllAsRead,
+    onDeleteAll,
 }: NotificationsToolbarProperties) {
     return (
         <div className="flex shrink-0 flex-col items-center gap-2 px-6 pt-4 pb-2 sm:flex-row sm:justify-between">
@@ -127,12 +168,15 @@ function NotificationsToolbar({
                         type="button"
                         role="tab"
                         aria-selected={option === filter}
+                        disabled={counts.all === 0}
                         onClick={() => onFilterChange(option)}
                         className={cn(
-                            'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm leading-5 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                            'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm leading-5 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
                             option === filter
                                 ? 'bg-white text-gray-900'
-                                : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900',
+                                : counts[option] === 0
+                                  ? 'text-gray-500 enabled:hover:bg-gray-300'
+                                  : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900',
                         )}
                     >
                         {FILTER_LABELS[option]}
@@ -151,13 +195,14 @@ function NotificationsToolbar({
 
             <Select
                 value={filter}
+                disabled={counts.all === 0}
                 onValueChange={(value) =>
                     onFilterChange(value as NotificationsFilter)
                 }
             >
                 <SelectTrigger
                     aria-label="Filter notifications"
-                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
                 >
                     <SelectValue />
                 </SelectTrigger>
@@ -176,12 +221,24 @@ function NotificationsToolbar({
             </Select>
 
             <div className="flex items-center gap-2">
-                <Button type="button" variant="link">
+                <Button
+                    type="button"
+                    variant="link"
+                    disabled={counts.unread === 0}
+                    onClick={onMarkAllAsRead}
+                    className="disabled:bg-transparent"
+                >
                     <DoubleCheckIcon aria-hidden="true" />
                     Mark all as read
                 </Button>
                 <span aria-hidden="true" className="h-4 w-px bg-gray-300" />
-                <Button type="button" variant="link">
+                <Button
+                    type="button"
+                    variant="link"
+                    disabled={counts.all === 0}
+                    onClick={onDeleteAll}
+                    className="disabled:bg-transparent"
+                >
                     <DeleteIcon aria-hidden="true" />
                     Delete all
                 </Button>
@@ -194,12 +251,16 @@ type NotificationsPanelBodyProperties = {
     state: CenterNotificationsState;
     notifications: CenterNotification[];
     onRetry: () => void;
+    onRead: (id: string) => void;
+    onDelete: (id: string) => void;
 };
 
 function NotificationsPanelBody({
     state,
     notifications,
     onRetry,
+    onRead,
+    onDelete,
 }: NotificationsPanelBodyProperties) {
     if (state.status === 'failed') {
         return (
@@ -267,6 +328,8 @@ function NotificationsPanelBody({
                     notification={notification}
                     now={state.loadedAt}
                     isExpanded
+                    onRead={onRead}
+                    onDelete={onDelete}
                 />
             ))}
         </ul>
