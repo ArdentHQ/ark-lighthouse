@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Enums\UserPermission;
 use App\Models\User;
-use App\Networks\CoreNetwork;
 use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -24,19 +23,35 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $profile = config()->string('networks.profile');
+        $classes = config()->array('networks.classes');
 
-        if (! is_file(config_path("networks/{$profile}.php"))) {
-            $available = array_map(
-                fn (string $path): string => basename($path, '.php'),
-                glob(config_path('networks/*.php')) ?: [],
-            );
+        $profiles = array_filter(
+            array_keys($classes),
+            fn (string $name): bool => is_file(config_path("networks/{$name}.php")),
+        );
+
+        if (! in_array($profile, $profiles, true)) {
+            $available = implode(', ', $profiles) ?: 'none';
 
             throw new InvalidArgumentException(
-                sprintf('Unknown network profile [%s]. Available profiles: %s.', $profile, implode(', ', $available)),
+                sprintf('Unknown network profile [%s]. Available profiles: %s.', $profile, $available),
             );
         }
 
-        $this->app->bind(Network::class, CoreNetwork::class);
+        $networkClass = $classes[$profile];
+
+        if (! is_string($networkClass) || ! is_subclass_of($networkClass, Network::class)) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    'The network class [%s] for profile [%s] must implement [%s].',
+                    is_string($networkClass) ? $networkClass : get_debug_type($networkClass),
+                    $profile,
+                    Network::class,
+                ),
+            );
+        }
+
+        $this->app->bind(Network::class, $networkClass);
     }
 
     /**

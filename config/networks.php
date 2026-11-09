@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Networks\CoreNetwork;
+
 return [
 
     /*
@@ -9,13 +11,28 @@ return [
     | Network Profile
     |--------------------------------------------------------------------------
     |
-    | The name of the file in config/networks/ that describes the network this
-    | deployment runs. A deployment picks its profile from the environment, so
-    | a second network adds a file there and never edits this one.
+    | The name of the profile this deployment runs. A profile is the file in
+    | config/networks/ that describes the network and the class in the map
+    | below that implements it. A second network adds both.
     |
     */
 
     'profile' => env('NETWORK_PROFILE', 'core'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Network Classes
+    |--------------------------------------------------------------------------
+    |
+    | The class that implements each profile. A profile names both the file in
+    | config/networks/ and the class here, so a deployment picks its whole
+    | network from NETWORK_PROFILE.
+    |
+    */
+
+    'classes' => [
+        'core' => CoreNetwork::class,
+    ],
 
     /*
     |--------------------------------------------------------------------------
