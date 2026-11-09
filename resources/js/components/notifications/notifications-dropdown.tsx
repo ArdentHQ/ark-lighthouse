@@ -22,7 +22,7 @@ const LATEST_COUNT = 3;
  */
 export function NotificationsDropdown() {
     const { unreadNotificationsCount } = usePage().props;
-    const { state, load } = useCenterNotifications(LATEST_COUNT);
+    const { state, load, markAsRead } = useCenterNotifications(LATEST_COUNT);
     const [isOpen, setIsOpen] = useState(false);
     const [isPanelOpen, setIsPanelOpen] = useState(false);
 
@@ -92,6 +92,7 @@ export function NotificationsDropdown() {
                     <NotificationsDropdownBody
                         state={state}
                         onRetry={() => void load()}
+                        onRead={(id) => void markAsRead(id)}
                     />
                 </DropdownMenuContent>
             </DropdownMenu>
@@ -106,11 +107,13 @@ export function NotificationsDropdown() {
 type NotificationsDropdownBodyProperties = {
     state: CenterNotificationsState;
     onRetry: () => void;
+    onRead: (id: string) => void;
 };
 
 function NotificationsDropdownBody({
     state,
     onRetry,
+    onRead,
 }: NotificationsDropdownBodyProperties) {
     if (state.status === 'failed') {
         return (
@@ -165,6 +168,7 @@ function NotificationsDropdownBody({
                     key={notification.id}
                     notification={notification}
                     now={state.loadedAt}
+                    onRead={onRead}
                 />
             ))}
         </ul>

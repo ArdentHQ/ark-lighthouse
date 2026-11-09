@@ -97,7 +97,85 @@ it('titles each kind of notification', function (NotificationKind $kind, string 
     [NotificationKind::MilestoneActivated, 'Milestone activated'],
     [NotificationKind::UpgradeThresholdReached, 'Upgrade threshold reached'],
     [NotificationKind::MissedBlock, 'Missed block'],
-    [NotificationKind::MissedBlocks, 'Missed blocks'],
     [NotificationKind::ForgingResumed, 'Forging resumed'],
     [NotificationKind::DelegateLeftActiveSet, 'Delegate left active set'],
+]);
+
+it('marks a notification as read', function () {
+    $user = User::factory()->create();
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'first'));
+    $user->notify(new CenterNotification(NotificationKind::MissedBlock, 'second'));
+    $notification = $user->centerNotifications()->where('type', NotificationKind::RegularRelease->value)->sole();
+
+    $this->actingAs($user)
+        ->postJson(route('notifications.read', $notification->id))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 1);
+
+    expect($notification->fresh()->read_at)->not->toBeNull();
+});
+
+it('marks every notification as read', function () {
+    $user = User::factory()->create();
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'first'));
+    $user->notify(new CenterNotification(NotificationKind::MissedBlock, 'second'));
+
+    $this->actingAs($user)
+        ->postJson(route('notifications.read-all'))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 0);
+
+    expect($user->centerNotifications()->whereNull('read_at')->count())->toBe(0);
+});
+
+it('deletes a notification', function () {
+    $user = User::factory()->create();
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'first'));
+    $user->notify(new CenterNotification(NotificationKind::MissedBlock, 'second'));
+    $notification = $user->centerNotifications()->where('type', NotificationKind::RegularRelease->value)->sole();
+
+    $this->actingAs($user)
+        ->deleteJson(route('notifications.destroy', $notification->id))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 1);
+
+    expect($user->centerNotifications()->pluck('type')->all())->toBe([NotificationKind::MissedBlock->value]);
+});
+
+it('deletes every center notification and keeps the rest', function () {
+    $user = User::factory()->create();
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'first'));
+    $user->notify(new CenterNotification(NotificationKind::MissedBlock, 'second'));
+    $user->notify(new DelegateUnclaimedAfterResigning(Delegate::factory()->create()));
+
+    $this->actingAs($user)
+        ->deleteJson(route('notifications.destroy-all'))
+        ->assertOk()
+        ->assertJsonPath('unread_count', 0);
+
+    expect($user->centerNotifications()->count())->toBe(0)
+        ->and($user->notifications()->count())->toBe(1);
+});
+
+it('does not touch the notifications of another user', function (string $method, string $route) {
+    $owner = User::factory()->create();
+    $owner->notify(new CenterNotification(NotificationKind::RegularRelease, 'not yours'));
+    $notification = $owner->centerNotifications()->sole();
+
+    $this->actingAs(User::factory()->create())
+        ->json($method, route($route, $notification->id))
+        ->assertNotFound();
+
+    expect($notification->fresh())->not->toBeNull()
+        ->and($notification->fresh()->read_at)->toBeNull();
+})->with([
+    'mark as read' => ['POST', 'notifications.read'],
+    'delete' => ['DELETE', 'notifications.destroy'],
+]);
+
+it('does not let guests change notifications', function (string $method, string $route) {
+    $this->json($method, route($route))->assertUnauthorized();
+})->with([
+    'mark all as read' => ['POST', 'notifications.read-all'],
+    'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
