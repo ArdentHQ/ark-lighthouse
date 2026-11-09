@@ -19,12 +19,12 @@ use InvalidArgumentException;
  */
 final class CoreNetwork implements Network
 {
-    public function validatorTerm(): string
+    public function delegateTerm(): string
     {
         return 'delegate';
     }
 
-    public function validatorTerms(): string
+    public function delegateTerms(): string
     {
         return 'delegates';
     }

@@ -13,14 +13,14 @@ namespace App\Networks;
 interface Network
 {
     /**
-     * The singular name this network gives a validator.
+     * The word this network displays for a single delegate.
      */
-    public function validatorTerm(): string;
+    public function delegateTerm(): string;
 
     /**
-     * The plural name this network gives validators.
+     * The word this network displays for several delegates.
      */
-    public function validatorTerms(): string;
+    public function delegateTerms(): string;
 
     /**
      * The name of the node software this network runs.
@@ -28,7 +28,7 @@ interface Network
     public function nodeSoftwareName(): string;
 
     /**
-     * The one-time message a validator owner signs to prove their address.
+     * The one-time message a delegate owner signs to prove their address.
      */
     public function claimMessage(string $address, int $issuedAt): string;
 

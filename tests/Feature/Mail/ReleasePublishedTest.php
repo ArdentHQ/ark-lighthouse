@@ -41,9 +41,9 @@ it('names validators with the network term', function () {
     $network = app(Network::class);
 
     releasePublishedMail()
-        ->assertSeeInHtml('Your '.$network->validatorTerms())
-        ->assertSeeInText('Your '.$network->validatorTerms().':')
-        ->assertSeeInText('You\'re receiving this because you manage a claimed '.$network->validatorTerm().' in');
+        ->assertSeeInHtml('Your '.$network->delegateTerms())
+        ->assertSeeInText('Your '.$network->delegateTerms().':')
+        ->assertSeeInText('You\'re receiving this because you manage a claimed '.$network->delegateTerm().' in');
 });
 
 it('should preview the activation in the inbox', function () {

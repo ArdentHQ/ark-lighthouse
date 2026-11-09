@@ -73,8 +73,8 @@ class ReleasePublished extends Mailable
             'isNetworkUpgrade' => $this->release->type === ReleaseType::NetworkUpgrade,
             'appNamePrefix' => $appNamePrefix,
             'appNameSuffix' => $appNameSuffix,
-            'validatorTerm' => $network->validatorTerm(),
-            'validatorTerms' => $network->validatorTerms(),
+            'delegateTerm' => $network->delegateTerm(),
+            'delegateTerms' => $network->delegateTerms(),
             'details' => $this->details(),
             'preheader' => $this->preheader(),
         ];

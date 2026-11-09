@@ -14,8 +14,8 @@ it('binds the core network', function () {
 it('names validators and the node software', function () {
     $network = new CoreNetwork;
 
-    expect($network->validatorTerm())->toBe('delegate')
-        ->and($network->validatorTerms())->toBe('delegates')
+    expect($network->delegateTerm())->toBe('delegate')
+        ->and($network->delegateTerms())->toBe('delegates')
         ->and($network->nodeSoftwareName())->toBe('Core');
 });
 

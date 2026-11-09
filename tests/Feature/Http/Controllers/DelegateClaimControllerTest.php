@@ -222,7 +222,7 @@ describe('verify', function () {
             ->assertSessionMissing('claim.challenges.'.$delegate->id)
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' linked',
+                'title' => Str::ucfirst(app(Network::class)->delegateTerm()).' linked',
                 'message' => TestDelegate::Alpha->username()." is now linked to your account. You'll receive updates and alerts for it.",
             ]);
 
@@ -383,7 +383,7 @@ describe('resigned delegates', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertRedirect(route('home'))
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->validatorTerms().' cannot be claimed.']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->delegateTerms().' cannot be claimed.']);
 
         expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
     });
@@ -419,7 +419,7 @@ describe('destroy', function () {
             ->assertRedirect(route('dashboard'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->delegateTerm()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 
@@ -436,7 +436,7 @@ describe('destroy', function () {
             ->assertRedirect(route('delegates.index'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => Str::ucfirst(app(Network::class)->validatorTerm()).' unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->delegateTerm()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 

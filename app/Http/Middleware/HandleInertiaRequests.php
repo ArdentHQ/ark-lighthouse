@@ -47,8 +47,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'network' => [
-                'singular' => $this->network->validatorTerm(),
-                'plural' => $this->network->validatorTerms(),
+                'singular' => $this->network->delegateTerm(),
+                'plural' => $this->network->delegateTerms(),
                 'software' => $this->network->nodeSoftwareName(),
             ],
             'auth' => [
