@@ -11,9 +11,11 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import type { Delegate } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import { verification } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type VerifyEmailStepProperties = {
     delegate: Delegate;
@@ -40,6 +42,8 @@ export function VerifyEmailStep({
     isRevealed,
     resendAvailableAt,
 }: VerifyEmailStepProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <ClaimStep
             number={3}
@@ -48,7 +52,7 @@ export function VerifyEmailStep({
         >
             {isVerified ? (
                 <ClaimStatusCard
-                    title="Delegate claimed successfully"
+                    title={`${capitalise(terms.singular)} claimed successfully`}
                     description={`${delegateName(delegate)} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
                     actions={

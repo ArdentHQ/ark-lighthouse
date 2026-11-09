@@ -6,6 +6,7 @@ import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awai
 import { NetworkStats } from '@/components/admin/network-stats';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
 import { HighlightedText } from '@/components/highlighted-text';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ActiveSetConfirmations,
     AwaitingConfirmation,
@@ -40,6 +41,8 @@ type AdminOverviewProperties =
     UnpublishedOverviewProperties | PublishedOverviewProperties;
 
 export default function AdminOverview(properties: AdminOverviewProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <>
             <Head title="Overview" />
@@ -52,7 +55,8 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
                         Overview
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Track delegate update adoption and outreach progress.
+                        Track {terms.singular} update adoption and outreach
+                        progress.
                     </p>
                 </section>
                 {properties.targetVersion !== null ? (

@@ -13,10 +13,11 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { useCountdown } from '@/hooks/use-countdown';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
-import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 import { verify } from '@/routes/delegates/claim';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
     delegate: Delegate;
@@ -41,13 +42,14 @@ export function VerifyOwnershipStep({
     delegate,
     challenge,
 }: VerifyOwnershipStepProperties) {
+    const terms = useNetworkTerms();
     const secondsRemaining = useCountdown(challenge.expiresAt);
 
     return (
         <ClaimStep
             number={1}
             title="Verify ownership"
-            description="Sign a one-time message in ARK Vault to prove you control the address that registered this delegate."
+            description={`Sign a one-time message in ARK Vault to prove you control the address that registered this ${terms.singular}.`}
         >
             <div className="flex flex-col gap-3 sm:gap-2">
                 <ClaimMessage
@@ -105,6 +107,7 @@ function ClaimMessage({
 }
 
 function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
+    const terms = useNetworkTerms();
     const [hasServerError, setHasServerError] = useState(false);
 
     return (
@@ -178,7 +181,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
                     <p className="flex justify-center gap-2 bg-gray-200 px-4 py-2 text-xs leading-4 font-medium sm:justify-end">
                         <span className="text-gray-700">
-                            Not your delegate?
+                            Not your {terms.singular}?
                         </span>
                         <Link
                             href={home()}
@@ -194,6 +197,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 }
 
 function SigningInstructions() {
+    const terms = useNetworkTerms();
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -236,8 +240,8 @@ function SigningInstructions() {
                         <span className="font-semibold text-gray-900">
                             ARK Vault
                         </span>{' '}
-                        - Open the address that registered this delegate and
-                        sign the message.
+                        - Open the address that registered this {terms.singular}{' '}
+                        and sign the message.
                     </li>
                     <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                         <span className="font-semibold text-gray-900">CLI</span>

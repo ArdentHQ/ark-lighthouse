@@ -8,8 +8,10 @@ import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { delegateName } from '@/components/delegates/delegate-name';
 import { HighlightedText } from '@/components/highlighted-text';
-import type { Delegate, ClaimChallenge } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import { home } from '@/routes';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type DelegateClaimProperties = {
     delegate: Delegate;
@@ -24,6 +26,7 @@ export default function DelegateClaim({
     isClaimedByUser,
     resendAvailableAt,
 }: DelegateClaimProperties) {
+    const terms = useNetworkTerms();
     const { auth } = usePage().props;
     const [wasVerifiedOnLoad] = useState(challenge.isVerified);
     const [wasClaimedOnLoad] = useState(isClaimedByUser);
@@ -44,7 +47,7 @@ export default function DelegateClaim({
                             aria-hidden="true"
                             className="size-2.5 rotate-90"
                         />
-                        Back to Delegates
+                        Back to {capitalise(terms.plural)}
                     </Link>
 
                     <div className="flex flex-col gap-4">
@@ -53,11 +56,11 @@ export default function DelegateClaim({
                                 <HighlightedText className="px-2">
                                     Claim
                                 </HighlightedText>
-                                Delegate
+                                {capitalise(terms.singular)}
                             </h1>
                             <p className="text-sm leading-5 font-medium text-gray-700">
-                                Verify that you operate this delegate to get
-                                alerts for missed blocks, required node
+                                Verify that you operate this {terms.singular} to
+                                get alerts for missed blocks, required node
                                 upgrades, and security advisories.
                             </p>
                         </div>

@@ -1,8 +1,11 @@
 import { Link } from '@inertiajs/react';
 import noPublishedReleaseIllustration from '@/../images/no-published-release.svg';
 import { Button } from '@/components/ui/button';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 
 export function AdoptionEmptyState() {
+    const terms = useNetworkTerms();
+
     return (
         <section className="flex flex-col items-center gap-4 rounded-xl border border-gray-300 bg-white px-6 py-12">
             <div className="flex flex-col items-center gap-2">
@@ -12,7 +15,7 @@ export function AdoptionEmptyState() {
                         No published release yet
                     </h2>
                     <p className="text-gray-700">
-                        Publish a release to start tracking delegate
+                        Publish a release to start tracking {terms.singular}
                         confirmations and on-chain adoption.
                     </p>
                 </div>

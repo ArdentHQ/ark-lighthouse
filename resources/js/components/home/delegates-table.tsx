@@ -6,9 +6,10 @@ import { DelegateRankHeader } from '@/components/delegates/delegate-rank-header'
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegatesSearch } from '@/components/home/delegates-search';
 import { Pagination } from '@/components/pagination';
-import { formatNumber } from '@/lib/utils';
-import type { Delegate, PaginatedResource, SortDirection } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, formatNumber } from '@/lib/utils';
 import { home } from '@/routes';
+import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
@@ -27,9 +28,10 @@ export function DelegatesTable({
     direction,
     search,
 }: DelegatesTableProperties) {
+    const terms = useNetworkTerms();
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
-    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const delegatesLabel = total === 1 ? terms.singular : terms.plural;
 
     return (
         <section
@@ -104,7 +106,7 @@ export function DelegatesTable({
 
                 <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
                     <Pagination
-                        label="Delegates pagination"
+                        label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
                         route={home}
@@ -117,12 +119,17 @@ export function DelegatesTable({
 }
 
 function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <div className="flex flex-col items-center gap-0.5 text-center text-sm leading-5">
-            <p className="font-semibold text-gray-900">No delegates found</p>
+            <p className="font-semibold text-gray-900">
+                No {terms.plural} found
+            </p>
             {search !== '' && (
                 <p className="font-normal break-words text-gray-700">
-                    No delegates match "{search}". Try another name or address.
+                    No {terms.plural} match "{search}". Try another name or
+                    address.
                 </p>
             )}
         </div>

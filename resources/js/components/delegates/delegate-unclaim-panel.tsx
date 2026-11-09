@@ -7,8 +7,10 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
-import type { Delegate } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import { destroy } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type UnclaimableDelegate = Pick<
     Delegate,
@@ -76,6 +78,7 @@ function UnclaimPanel({
     isOpen,
     onClose,
 }: UnclaimPanelProperties) {
+    const terms = useNetworkTerms();
     const [isUnclaiming, setIsUnclaiming] = useState(false);
 
     const handleOpenChange = (open: boolean) => {
@@ -86,7 +89,7 @@ function UnclaimPanel({
 
     const handleFailure = () => {
         showNotificationToast({
-            title: "Couldn't unclaim delegate",
+            title: `Couldn't unclaim ${terms.singular}`,
             message: `${delegateName(delegate)} is still linked to your account. Please try again.`,
             variant: 'error',
         });
@@ -112,12 +115,12 @@ function UnclaimPanel({
             title={
                 isLastDelegate
                     ? `Unclaim ${delegateName(delegate)}?`
-                    : 'Unclaim delegate?'
+                    : `Unclaim ${terms.singular}?`
             }
             description={
                 isLastDelegate
-                    ? "This is the last delegate on your account. Once it's unclaimed, you won't get any release or delegate alerts."
-                    : "You'll no longer track this delegate from your account."
+                    ? `This is the last ${terms.singular} on your account. Once it's unclaimed, you won't get any release or ${terms.singular} alerts.`
+                    : `You'll no longer track this ${terms.singular} from your account.`
             }
             footer={
                 <>
@@ -137,7 +140,7 @@ function UnclaimPanel({
                         onClick={handleUnclaim}
                         className="max-sm:flex-1"
                     >
-                        Unclaim delegate
+                        Unclaim {terms.singular}
                     </Button>
                 </>
             }
@@ -154,7 +157,7 @@ function UnclaimPanel({
                 ) : (
                     <>
                         <section
-                            aria-label="Delegate"
+                            aria-label={capitalise(terms.singular)}
                             className="flex flex-col"
                         >
                             <DelegateDetailList
@@ -176,12 +179,12 @@ function UnclaimPanel({
                             <ul className="list-disc ps-4.5">
                                 <li>
                                     You'll stop receiving notifications, update
-                                    reminders, and missed block alerts for this
-                                    delegate.
+                                    reminders, and missed block alerts for this{' '}
+                                    {terms.singular}.
                                 </li>
                                 <li>
-                                    The delegate and its node on the ARK network
-                                    won't be affected.
+                                    The {terms.singular} and its node on the ARK
+                                    network won't be affected.
                                 </li>
                                 <li>You can claim it again anytime.</li>
                             </ul>
@@ -194,10 +197,12 @@ function UnclaimPanel({
 }
 
 function LastDelegateNotice({ name }: UnclaimNoticeProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <>
             <Notification
-                title="Your account will have no delegates"
+                title={`Your account will have no ${terms.plural}`}
                 variant="warning"
                 className="overflow-hidden rounded-xl"
             >
@@ -207,8 +212,8 @@ function LastDelegateNotice({ name }: UnclaimNoticeProperties) {
                     <li>Missed block alerts</li>
                 </ul>
                 <p>
-                    Your account stays active. Claim a delegate again anytime to
-                    turn these back on.
+                    Your account stays active. Claim a {terms.singular} again
+                    anytime to turn these back on.
                 </p>
             </Notification>
             <Notification

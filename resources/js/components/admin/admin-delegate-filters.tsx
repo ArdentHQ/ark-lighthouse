@@ -9,6 +9,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import type { DelegateFilter } from '@/types';
 
 type AdminDelegateFiltersProperties = {
@@ -20,12 +22,6 @@ type FilterGroup = {
     label: string;
     filters: DelegateFilter[];
 };
-
-const filterGroups: FilterGroup[] = [
-    { label: 'Claim status', filters: ['claimed', 'unclaimed'] },
-    { label: 'Confirmation status', filters: ['confirmed', 'not_confirmed'] },
-    { label: 'Delegate status', filters: ['active', 'standby', 'resigned'] },
-];
 
 const filterLabels: Record<DelegateFilter, string> = {
     claimed: 'Claimed',
@@ -53,6 +49,19 @@ export function AdminDelegateFilters({
 }: AdminDelegateFiltersProperties) {
     const triggerReference = useRef<HTMLButtonElement>(null);
     const [isBesideTable, setIsBesideTable] = useState(false);
+    const terms = useNetworkTerms();
+
+    const filterGroups: FilterGroup[] = [
+        { label: 'Claim status', filters: ['claimed', 'unclaimed'] },
+        {
+            label: 'Confirmation status',
+            filters: ['confirmed', 'not_confirmed'],
+        },
+        {
+            label: `${capitalise(terms.singular)} status`,
+            filters: ['active', 'standby', 'resigned'],
+        },
+    ];
 
     const handleOpenChange = (isOpen: boolean) => {
         const trigger = triggerReference.current;

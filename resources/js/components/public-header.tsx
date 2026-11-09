@@ -18,7 +18,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { cn } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, cn } from '@/lib/utils';
 import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
@@ -27,6 +28,7 @@ import {
 } from '@/routes/admin';
 import { index as delegatesIndex } from '@/routes/delegates';
 import { edit as editSettings } from '@/routes/settings';
+import type { NetworkTerms } from '@/types';
 
 type NavigationItem = {
     title: string;
@@ -40,42 +42,48 @@ type NavigationItemProperties = {
     isActive: boolean;
 };
 
-const guestNavigationItems: NavigationItem[] = [
-    { title: 'Delegates', href: home() },
-];
+function guestNavigationItems(terms: NetworkTerms): NavigationItem[] {
+    return [{ title: capitalise(terms.plural), href: home() }];
+}
 
-function userNavigationItems(hasDelegates: boolean): NavigationItem[] {
+function userNavigationItems(
+    hasDelegates: boolean,
+    terms: NetworkTerms,
+): NavigationItem[] {
     return [
         hasDelegates
             ? { title: 'Dashboard', href: dashboard() }
             : {
                   title: 'Dashboard',
                   href: null,
-                  hint: 'Claim a delegate to access the dashboard.',
+                  hint: `Claim a ${terms.singular} to access the dashboard.`,
               },
-        { title: 'Delegates', href: delegatesIndex() },
+        { title: capitalise(terms.plural), href: delegatesIndex() },
         { title: 'Settings', href: editSettings() },
     ];
 }
 
-const adminNavigationItems: NavigationItem[] = [
-    { title: 'Overview', href: adminOverview() },
-    { title: 'Delegates', href: adminDelegates() },
-    { title: 'Releases', href: adminReleases() },
-];
+function adminNavigationItems(terms: NetworkTerms): NavigationItem[] {
+    return [
+        { title: 'Overview', href: adminOverview() },
+        { title: capitalise(terms.plural), href: adminDelegates() },
+        { title: 'Releases', href: adminReleases() },
+    ];
+}
 
 function navigationItemsFor(
     isAdmin: boolean,
     isLoggedIn: boolean,
     hasDelegates: boolean,
+    terms: NetworkTerms,
 ): NavigationItem[] {
     if (isAdmin) {
-        return adminNavigationItems;
+        return adminNavigationItems(terms);
     }
 
     return isLoggedIn
-        ? userNavigationItems(hasDelegates)
-        : guestNavigationItems;
+        ? userNavigationItems(hasDelegates, terms)
+        : guestNavigationItems(terms);
 }
 
 function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
@@ -153,6 +161,7 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
 export function PublicHeader() {
     const { props, component } = usePage();
     const { auth } = props;
+    const terms = useNetworkTerms();
     const { isCurrentUrl } = useCurrentUrl();
 
     const isAdmin = auth.permissions.canAccessAdmin;
@@ -162,6 +171,7 @@ export function PublicHeader() {
         isAdmin,
         isLoggedIn,
         auth.delegatesCount > 0,
+        terms,
     );
 
     const isOnDelegates = isCurrentUrl(home());
@@ -217,7 +227,7 @@ export function PublicHeader() {
                                 <span className="flex size-4 items-center justify-center">
                                     <UsersIcon aria-hidden="true" />
                                 </span>
-                                Delegates
+                                {capitalise(terms.plural)}
                             </Link>
                         </Button>
                     )}

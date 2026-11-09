@@ -12,7 +12,9 @@ import { Pagination } from '@/components/pagination';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { useListSearch } from '@/hooks/use-list-search';
-import { formatNumber } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, formatNumber } from '@/lib/utils';
+import { delegates as adminDelegates } from '@/routes/admin';
 import type {
     AdminDelegate,
     DelegateFilter,
@@ -22,7 +24,6 @@ import type {
     PaginatedResource,
     SortDirection,
 } from '@/types';
-import { delegates as adminDelegates } from '@/routes/admin';
 
 type AdminDelegatesTableProperties = {
     delegates: PaginatedResource<AdminDelegate>;
@@ -47,6 +48,7 @@ export function AdminDelegatesTable({
     toNotify,
     targetVersion,
 }: AdminDelegatesTableProperties) {
+    const terms = useNetworkTerms();
     const query: ListQuery = {
         per_page: delegates.meta.per_page,
         direction,
@@ -65,7 +67,7 @@ export function AdminDelegatesTable({
 
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
-    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const delegatesLabel = total === 1 ? terms.singular : terms.plural;
     const hasFilters = status !== null || filters.length > 0 || toNotify;
     const clearFiltersHref = adminDelegates.url({
         query: {
@@ -97,7 +99,7 @@ export function AdminDelegatesTable({
 
     const emptyState = (
         <AdminListEmptyState
-            noun="delegates"
+            noun={terms.plural}
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -194,7 +196,7 @@ export function AdminDelegatesTable({
 
                 <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
                     <Pagination
-                        label="Delegates pagination"
+                        label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
                         route={adminDelegates}

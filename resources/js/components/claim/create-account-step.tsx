@@ -10,8 +10,9 @@ import { ClaimStep } from '@/components/claim/claim-step';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import type { Delegate } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { account } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type CreateAccountStepProperties = {
     delegate: Delegate;
@@ -33,6 +34,7 @@ export function CreateAccountStep({
     expiresAt,
     isRevealed,
 }: CreateAccountStepProperties) {
+    const terms = useNetworkTerms();
     const secondsRemaining = useCountdown(expiresAt);
     const isExpired = secondsRemaining === 0;
 
@@ -59,7 +61,7 @@ export function CreateAccountStep({
         <ClaimStep
             number={2}
             title="Create your account"
-            description="One account can manage multiple delegates."
+            description={`One account can manage multiple ${terms.plural}.`}
             isRevealed={isRevealed}
         >
             <Form
@@ -207,8 +209,8 @@ export function CreateAccountStep({
                             <span className="text-blue-600 underline">
                                 Terms
                             </span>
-                            . We store your email and the delegate's public
-                            address.
+                            . We store your email and the {terms.singular}'s
+                            public address.
                         </p>
                     </>
                 )}

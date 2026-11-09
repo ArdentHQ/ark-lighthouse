@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Data\UserPermissions;
+use App\Networks\Network;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -10,6 +11,8 @@ use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(private readonly Network $network) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -43,6 +46,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'network' => [
+                'singular' => $this->network->validatorTerm(),
+                'plural' => $this->network->validatorTerms(),
+                'software' => $this->network->nodeSoftwareName(),
+            ],
             'auth' => [
                 'user' => $user,
                 'permissions' => UserPermissions::forRole($user?->role),

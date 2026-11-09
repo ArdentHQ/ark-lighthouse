@@ -7,6 +7,7 @@ import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import { HighlightedText } from '@/components/highlighted-text';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
     DashboardEarlierRelease,
@@ -32,6 +33,7 @@ export default function Dashboard({
     earlierReleases,
     news,
 }: DashboardProperties) {
+    const terms = useNetworkTerms();
     setLayoutProps({ topSpacing: 'medium' });
 
     return (
@@ -46,7 +48,7 @@ export default function Dashboard({
                         </HighlightedText>
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Track releases, delegate updates, and upcoming
+                        Track releases, {terms.singular} updates, and upcoming
                         milestones.
                     </p>
                 </section>

@@ -20,20 +20,21 @@ import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { useGitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatCalendarDate } from '@/lib/dates';
 import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
+import { preview, publish, store, update } from '@/routes/admin/releases';
+import {
+    store as storeDraft,
+    update as updateDraft,
+} from '@/routes/admin/releases/drafts';
 import type {
     AdminRelease,
     MilestoneActivation,
     ReleasePreview,
     ReleaseType,
 } from '@/types';
-import { preview, publish, store, update } from '@/routes/admin/releases';
-import {
-    store as storeDraft,
-    update as updateDraft,
-} from '@/routes/admin/releases/drafts';
 import type { RouteDefinition } from '@/wayfinder';
 
 type ReleasePanelProperties = {
@@ -94,12 +95,6 @@ const genericSaveError =
 
 const previewFailureMessage =
     'The preview could not be loaded. Please try again.';
-
-const releaseTypeHints: Record<ReleaseType, string> = {
-    regular: 'Standard release with no protocol activation requirement.',
-    network_upgrade:
-        'Protocol upgrade that delegates must install before the activation height.',
-};
 
 function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
     return (
@@ -183,6 +178,7 @@ function ReleaseStatusCard({
     release,
     verifiedDelegateCount,
 }: ReleaseStatusCardProperties) {
+    const terms = useNetworkTerms();
     const isPublished = release.published_at !== null;
 
     return (
@@ -203,10 +199,10 @@ function ReleaseStatusCard({
                 </p>
                 <p className="text-xs leading-4 text-gray-700">
                     {!isPublished
-                        ? 'Not visible to delegates. No notifications have been sent.'
+                        ? `Not visible to ${terms.plural}. No notifications have been sent.`
                         : release.notify_delegates
-                          ? `Email sent to ${verifiedDelegateCount === 1 ? '1 verified delegate' : `${verifiedDelegateCount} verified delegates`}`
-                          : 'No email was sent to delegates.'}
+                          ? `Email sent to ${verifiedDelegateCount === 1 ? `1 verified ${terms.singular}` : `${verifiedDelegateCount} verified ${terms.plural}`}`
+                          : `No email was sent to ${terms.plural}.`}
                 </p>
             </div>
             <ReleaseStatusBadge status={release.status} />
@@ -251,7 +247,12 @@ export function ReleasePanel({
     availableMilestones,
     release,
 }: ReleasePanelProperties) {
+    const terms = useNetworkTerms();
     const fieldId = useId();
+    const releaseTypeHints: Record<ReleaseType, string> = {
+        regular: 'Standard release with no protocol activation requirement.',
+        network_upgrade: `Protocol upgrade that ${terms.plural} must install before the activation height.`,
+    };
     const isPublished = release?.status === 'published';
     const form = useForm<ReleaseFormData>({
         github_url: release?.github_url ?? '',
@@ -407,7 +408,7 @@ export function ReleasePanel({
             submitRelease(
                 update(release.id),
                 isNotifyingChanges
-                    ? 'Release updated, emailing delegates'
+                    ? `Release updated, emailing ${terms.plural}`
                     : 'Release updated',
             );
         } else {
@@ -430,7 +431,7 @@ export function ReleasePanel({
                 title={isPublished ? 'Edit release' : 'Create release'}
                 description={
                     isPublished
-                        ? 'Changes will be visible to delegates immediately after saving.'
+                        ? `Changes will be visible to ${terms.plural} immediately after saving.`
                         : 'Add release details, choose the release type, and configure notifications.'
                 }
                 onSubmit={handleSubmit}
@@ -551,7 +552,7 @@ export function ReleasePanel({
                                 onChange={(event) =>
                                     form.setData('title', event.target.value)
                                 }
-                                placeholder="Core release v X.Y.Z"
+                                placeholder={`${terms.software} release v X.Y.Z`}
                                 error={form.errors.title}
                             />
                         </ReleaseField>
@@ -599,7 +600,7 @@ export function ReleasePanel({
                                     onChange={(notes) =>
                                         form.setData('notes', notes)
                                     }
-                                    placeholder="Write a message to delegates..."
+                                    placeholder={`Write a message to ${terms.plural}...`}
                                     aria-invalid={
                                         form.errors.notes ? true : undefined
                                     }
@@ -627,19 +628,19 @@ export function ReleasePanel({
                         {isPublished ? (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
-                                title="Notify delegates about these changes"
-                                description="Send an email to verified delegates after saving."
+                                title={`Notify ${terms.plural} about these changes`}
+                                description={`Send an email to verified ${terms.plural} after saving.`}
                                 checked={isNotifyingChanges}
                                 onCheckedChange={setIsNotifyingChanges}
                             />
                         ) : (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
-                                title="Email verified delegates when published"
+                                title={`Email verified ${terms.plural} when published`}
                                 description={
                                     verifiedDelegateCount === 1
-                                        ? '1 verified delegate will receive this release.'
-                                        : `${verifiedDelegateCount} verified delegates will receive this release.`
+                                        ? `1 verified ${terms.singular} will receive this release.`
+                                        : `${verifiedDelegateCount} verified ${terms.plural} will receive this release.`
                                 }
                                 checked={form.data.notify_delegates}
                                 onCheckedChange={(checked) =>

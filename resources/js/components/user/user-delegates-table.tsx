@@ -12,7 +12,9 @@ import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-pa
 import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-panel';
 import { Pagination } from '@/components/pagination';
 import { useListSearch } from '@/hooks/use-list-search';
-import { formatNumber } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, formatNumber } from '@/lib/utils';
+import { index as delegatesIndex } from '@/routes/delegates';
 import type {
     DelegateClaim,
     DelegateStatus,
@@ -22,7 +24,6 @@ import type {
     SortDirection,
     UserDelegate,
 } from '@/types';
-import { index as delegatesIndex } from '@/routes/delegates';
 
 type UserDelegatesTableProperties = {
     delegates: PaginatedResource<UserDelegate>;
@@ -43,6 +44,7 @@ export function UserDelegatesTable({
     status,
     claim,
 }: UserDelegatesTableProperties) {
+    const terms = useNetworkTerms();
     const query: ListQuery = {
         per_page: delegates.meta.per_page,
         direction,
@@ -61,7 +63,7 @@ export function UserDelegatesTable({
 
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
-    const delegatesLabel = total === 1 ? 'delegate' : 'delegates';
+    const delegatesLabel = total === 1 ? terms.singular : terms.plural;
     const hasFilters = status !== null;
     const clearFiltersHref = delegatesIndex.url({
         query: { ...query, status: undefined },
@@ -91,7 +93,7 @@ export function UserDelegatesTable({
 
     const emptyState = (
         <AdminListEmptyState
-            noun="delegates"
+            noun={terms.plural}
             search={search}
             hasFilters={hasFilters}
             clearFiltersHref={clearFiltersHref}
@@ -192,7 +194,7 @@ export function UserDelegatesTable({
 
                 <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
                     <Pagination
-                        label="Delegates pagination"
+                        label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
                         route={delegatesIndex}

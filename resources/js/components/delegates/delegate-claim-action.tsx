@@ -9,8 +9,9 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { Delegate } from '@/types';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { show as showDelegateClaim } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type DelegateClaimActionProperties = {
     delegate: Delegate;
@@ -26,6 +27,8 @@ export function DelegateClaimAction({
     onClaim,
     onUnclaim,
 }: DelegateClaimActionProperties) {
+    const terms = useNetworkTerms();
+
     if (isClaimedByUser) {
         return (
             <DelegateActionButton
@@ -56,7 +59,7 @@ export function DelegateClaimAction({
                     </span>
                 </TooltipTrigger>
                 <TooltipContent>
-                    Resigned delegates cannot be claimed
+                    Resigned {terms.plural} cannot be claimed
                 </TooltipContent>
             </Tooltip>
         );
