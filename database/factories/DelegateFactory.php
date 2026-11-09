@@ -65,6 +65,16 @@ class DelegateFactory extends Factory
     }
 
     /**
+     * Indicate that the delegate registered without a username.
+     */
+    public function withoutUsername(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'username' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the delegate has resigned.
      */
     public function resigned(): static

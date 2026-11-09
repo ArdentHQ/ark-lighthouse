@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
- * @property string $username
+ * @property string|null $username
  * @property string $address
  * @property string $public_key
  * @property int|null $rank

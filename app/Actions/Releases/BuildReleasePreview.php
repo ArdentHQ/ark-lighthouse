@@ -15,7 +15,7 @@ class BuildReleasePreview
 
     /**
      * @param  list<int>  $milestoneHeights
-     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, address: string, rank: int|null, isUpdated: bool}>, email: string}
+     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string|null, address: string, rank: int|null, isUpdated: bool}>, email: string}
      */
     public function handle(Release $release, array $milestoneHeights): array
     {
