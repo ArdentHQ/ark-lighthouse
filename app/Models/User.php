@@ -85,6 +85,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * The delegate the user claimed most recently.
+     */
+    public function latestClaimedDelegate(): ?Delegate
+    {
+        return $this->delegates()->latest('delegate_user.created_at')->first();
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]

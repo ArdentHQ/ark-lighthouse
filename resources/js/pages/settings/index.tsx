@@ -4,7 +4,6 @@ import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
-import { HighlightedText } from '@/components/highlighted-text';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
@@ -15,8 +14,8 @@ import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
-import type { NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
+import type { NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -55,10 +54,8 @@ export default function Settings({
 
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                        <HighlightedText className="px-2.5 md:px-3">
-                            Settings
-                        </HighlightedText>
+                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 md:text-blue-800">
+                        Settings
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
                         Email preferences, account security and the delegates

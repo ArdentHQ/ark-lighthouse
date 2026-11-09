@@ -13,6 +13,7 @@ import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-pa
 import { Pagination } from '@/components/pagination';
 import { useListSearch } from '@/hooks/use-list-search';
 import { formatNumber } from '@/lib/utils';
+import { index as delegatesIndex } from '@/routes/delegates';
 import type {
     DelegateClaim,
     DelegateStatus,
@@ -22,7 +23,6 @@ import type {
     SortDirection,
     UserDelegate,
 } from '@/types';
-import { index as delegatesIndex } from '@/routes/delegates';
 
 type UserDelegatesTableProperties = {
     delegates: PaginatedResource<UserDelegate>;
@@ -69,7 +69,7 @@ export function UserDelegatesTable({
 
     const handleClaim = (delegate: UserDelegate) => {
         router.get(
-            delegatesIndex.url({ mergeQuery: { claim: delegate.username } }),
+            delegatesIndex.url({ mergeQuery: { claim: delegate.address } }),
             {},
             {
                 only: ['claim'],

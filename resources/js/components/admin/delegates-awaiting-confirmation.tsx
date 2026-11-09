@@ -10,8 +10,8 @@ import { DelegateTable } from '@/components/delegates/delegate-table';
 import { ValueSkeleton } from '@/components/value-skeleton';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { formatNumber } from '@/lib/utils';
-import type { AwaitingConfirmation } from '@/types';
 import { delegates as adminDelegates } from '@/routes/admin';
+import type { AwaitingConfirmation } from '@/types';
 
 type DelegatesAwaitingConfirmationProperties = {
     awaitingConfirmation?: AwaitingConfirmation;

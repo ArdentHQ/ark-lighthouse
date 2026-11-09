@@ -13,6 +13,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
+use Tests\Fixtures\TestDelegate;
 
 /**
  * @param  list<array<string, mixed>>  $delegates
@@ -41,12 +42,12 @@ function nodeConfiguration(int $activeDelegates = 51): array
 /**
  * @return array{username: string, address: string, publicKey: string, rank?: int, isResigned: bool}
  */
-function apiDelegate(string $username, ?int $rank, bool $isResigned = false): array
+function apiDelegate(TestDelegate $delegate, ?int $rank, bool $isResigned = false): array
 {
     $delegate = [
-        'username' => $username,
-        'address' => "A{$username}address",
-        'publicKey' => "02{$username}publickey",
+        'username' => $delegate->username(),
+        'address' => $delegate->address(),
+        'publicKey' => $delegate->publicKey(),
         'isResigned' => $isResigned,
     ];
 
@@ -62,11 +63,11 @@ it('should store delegates from every page', function () {
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1), apiDelegate('bravo', 2)],
+            [apiDelegate(TestDelegate::Alpha, 1), apiDelegate(TestDelegate::Bravo, 2)],
             next: '/delegates?limit=100&page=2',
         )),
         'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('charlie', 3)],
+            [apiDelegate(TestDelegate::Charlie, 3)],
         )),
     ]);
 
@@ -74,14 +75,14 @@ it('should store delegates from every page', function () {
 
     expect(Delegate::count())->toBe(3);
     $this->assertDatabaseHas('delegates', [
-        'username' => 'alpha',
-        'address' => 'Aalphaaddress',
-        'public_key' => '02alphapublickey',
+        'username' => TestDelegate::Alpha->username(),
+        'address' => TestDelegate::Alpha->address(),
+        'public_key' => TestDelegate::Alpha->publicKey(),
         'rank' => 1,
         'is_resigned' => false,
     ]);
-    $this->assertDatabaseHas('delegates', ['username' => 'bravo', 'rank' => 2]);
-    $this->assertDatabaseHas('delegates', ['username' => 'charlie', 'rank' => 3]);
+    $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Bravo->username(), 'rank' => 2]);
+    $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Charlie->username(), 'rank' => 3]);
 });
 
 it('should store the active delegate count from the network configuration', function () {
@@ -89,7 +90,7 @@ it('should store the active delegate count from the network configuration', func
     Http::fake([
         ...nodeConfiguration(activeDelegates: 53),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1)],
+            [apiDelegate(TestDelegate::Alpha, 1)],
         )),
     ]);
 
@@ -103,14 +104,14 @@ it('should store resigned delegates without a rank', function () {
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', null, isResigned: true)],
+            [apiDelegate(TestDelegate::Alpha, null, isResigned: true)],
         )),
     ]);
 
     SyncDelegates::dispatchSync();
 
     $this->assertDatabaseHas('delegates', [
-        'username' => 'alpha',
+        'username' => TestDelegate::Alpha->username(),
         'rank' => null,
         'is_resigned' => true,
     ]);
@@ -118,9 +119,9 @@ it('should store resigned delegates without a rank', function () {
 
 it('should update existing delegates instead of duplicating them', function () {
     $delegate = Delegate::factory()->create([
-        'username' => 'alpha',
-        'address' => 'Aalphaaddress',
-        'public_key' => '02alphapublickey',
+        'username' => TestDelegate::Alpha->username(),
+        'address' => TestDelegate::Alpha->address(),
+        'public_key' => TestDelegate::Alpha->publicKey(),
         'rank' => 1,
     ]);
 
@@ -128,7 +129,7 @@ it('should update existing delegates instead of duplicating them', function () {
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', null, isResigned: true)],
+            [apiDelegate(TestDelegate::Alpha, null, isResigned: true)],
         )),
     ]);
 
@@ -145,18 +146,18 @@ it('should store a delegate once when it appears on more than one page', functio
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1), apiDelegate('bravo', 2)],
+            [apiDelegate(TestDelegate::Alpha, 1), apiDelegate(TestDelegate::Bravo, 2)],
             next: '/delegates?limit=100&page=2',
         )),
         'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 3)],
+            [apiDelegate(TestDelegate::Alpha, 3)],
         )),
     ]);
 
     SyncDelegates::dispatchSync();
 
     expect(Delegate::count())->toBe(2);
-    $this->assertDatabaseHas('delegates', ['username' => 'alpha', 'rank' => 3]);
+    $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Alpha->username(), 'rank' => 3]);
 });
 
 it('should keep delegates that are no longer returned by the network', function () {
@@ -166,7 +167,7 @@ it('should keep delegates that are no longer returned by the network', function 
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1)],
+            [apiDelegate(TestDelegate::Alpha, 1)],
         )),
     ]);
 
@@ -184,7 +185,7 @@ it('should leave existing delegates untouched when a page fails to load', functi
     Http::fake([
         ...nodeConfiguration(activeDelegates: 53),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', 1)],
+            [apiDelegate(TestDelegate::Alpha, 1)],
             next: '/delegates?limit=100&page=2',
         )),
         'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(status: 500),
@@ -197,6 +198,46 @@ it('should leave existing delegates untouched when a page fails to load', functi
     expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(51);
 });
 
+it('should store validators from a network that spells its fields differently', function () {
+    config()->set('services.ark.validators_endpoint', 'validators');
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.ark.io/api/node/configuration' => Http::response([
+            'data' => ['constants' => ['roundValidators' => 53]],
+        ]),
+        'https://api.ark.io/api/validators?page=1&limit=100' => Http::response(delegatesPage([
+            ['address' => TestDelegate::Alpha->mainsailAddress(), 'publicKey' => TestDelegate::Alpha->publicKey(), 'attributes' => ['username' => TestDelegate::Alpha->username(), 'validatorRank' => 1, 'validatorResigned' => false]],
+            ['address' => TestDelegate::Bravo->mainsailAddress(), 'publicKey' => TestDelegate::Bravo->publicKey(), 'attributes' => ['username' => TestDelegate::Bravo->username(), 'validatorResigned' => true]],
+        ])),
+    ]);
+
+    SyncDelegates::dispatchSync();
+
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(53);
+    $this->assertDatabaseHas('delegates', [
+        'username' => TestDelegate::Alpha->username(),
+        'address' => TestDelegate::Alpha->mainsailAddress(),
+        'rank' => 1,
+        'is_resigned' => false,
+    ]);
+    $this->assertDatabaseHas('delegates', ['username' => TestDelegate::Bravo->username(), 'rank' => null, 'is_resigned' => true]);
+});
+
+it('should keep the stored active set when the node reports none', function () {
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://api.ark.io/api/node/configuration' => Http::response(['data' => ['constants' => []]]),
+    ]);
+
+    expect(fn () => SyncDelegates::dispatchSync())->toThrow(UnexpectedValueException::class);
+
+    expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(51)
+        ->and(Delegate::count())->toBe(0);
+});
+
 it('should be scheduled to run hourly', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => $event->description === SyncDelegates::class);
@@ -207,12 +248,12 @@ it('should be scheduled to run hourly', function () {
 it('should unclaim delegates that resigned since the last sync and notify their owners', function () {
     Http::preventStrayRequests();
     $owner = User::factory()->create();
-    $resigning = Delegate::factory()->claimed($owner)->create(['username' => 'alpha', 'address' => 'Aalphaaddress']);
-    $staying = Delegate::factory()->claimed($owner)->create(['username' => 'bravo', 'address' => 'Abravoaddress']);
+    $resigning = Delegate::factory()->claimed($owner)->create(['username' => TestDelegate::Alpha->username(), 'address' => TestDelegate::Alpha->address()]);
+    $staying = Delegate::factory()->claimed($owner)->create(['username' => TestDelegate::Bravo->username(), 'address' => TestDelegate::Bravo->address()]);
     Http::fake([
         ...nodeConfiguration(),
         'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
-            [apiDelegate('alpha', null, isResigned: true), apiDelegate('bravo', 1)],
+            [apiDelegate(TestDelegate::Alpha, null, isResigned: true), apiDelegate(TestDelegate::Bravo, 1)],
         )),
     ]);
 
@@ -222,5 +263,5 @@ it('should unclaim delegates that resigned since the last sync and notify their 
         ->and($resigning->fresh()->isClaimed())->toBeFalse()
         ->and($owner->unreadNotifications->sole())
         ->type->toBe(DelegateUnclaimedAfterResigning::class)
-        ->data->toBe(['username' => 'alpha']);
+        ->data->toBe(['username' => TestDelegate::Alpha->username(), 'address' => TestDelegate::Alpha->address()]);
 });

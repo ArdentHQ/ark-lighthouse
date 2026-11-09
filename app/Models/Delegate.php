@@ -53,6 +53,14 @@ class Delegate extends Model
     }
 
     /**
+     * The delegate's username, or its address when it registered without one.
+     */
+    public function displayName(): string
+    {
+        return $this->username ?? $this->address;
+    }
+
+    /**
      * The accounts that claimed the delegate.
      *
      * @return BelongsToMany<User, $this>
@@ -76,6 +84,20 @@ class Delegate extends Model
     protected function searchableColumns(): array
     {
         return ['username', 'address', 'public_key'];
+    }
+
+    /**
+     * Order delegates by username, with those registered without one last,
+     * ordered by address.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function orderByName(Builder $query): void
+    {
+        $query->orderByRaw('username is null')
+            ->orderBy('username')
+            ->orderBy('address');
     }
 
     /**
@@ -159,8 +181,40 @@ class Delegate extends Model
     }
 
     /**
-     * Match delegates meeting any of the given filters, or every delegate when
-     * no filters are given.
+     * Match claimed delegates that confirmed upgrading to the latest published
+     * release. With nothing published, there is nothing to confirm.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function confirmed(Builder $query): void
+    {
+        $release = Release::latestPublished();
+
+        if ($release === null) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $query->claimed()->upgradedTo($release);
+    }
+
+    /**
+     * Match active delegates whose owners still need to confirm upgrading to
+     * the latest published release.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toNotify(Builder $query): void
+    {
+        $query->active()->notConfirmed();
+    }
+
+    /**
+     * Match delegates meeting any of the given filters within each group, and
+     * every group at once. With no filters given, every delegate matches.
      *
      * @param  Builder<self>  $query
      * @param  list<DelegateFilter>  $filters
@@ -168,19 +222,23 @@ class Delegate extends Model
     #[Scope]
     protected function filteredBy(Builder $query, array $filters): void
     {
-        if ($filters === []) {
-            return;
-        }
+        $groups = collect($filters)->groupBy(fn (DelegateFilter $filter) => $filter->group()->name);
 
-        $query->where(function (Builder $query) use ($filters): void {
-            foreach ($filters as $filter) {
-                $query->orWhere(fn (Builder $query) => match ($filter) {
-                    DelegateFilter::Standby => $query->standby(),
-                    DelegateFilter::NotConfirmed => $query->notConfirmed(),
-                    DelegateFilter::Unclaimed => $query->unclaimed(),
-                });
-            }
-        });
+        foreach ($groups as $group) {
+            $query->where(function (Builder $query) use ($group): void {
+                foreach ($group as $filter) {
+                    $query->orWhere(fn (Builder $query) => match ($filter) {
+                        DelegateFilter::Claimed => $query->claimed(),
+                        DelegateFilter::Unclaimed => $query->unclaimed(),
+                        DelegateFilter::Confirmed => $query->confirmed(),
+                        DelegateFilter::NotConfirmed => $query->notConfirmed(),
+                        DelegateFilter::Active => $query->withStatus(DelegateStatus::Active),
+                        DelegateFilter::Standby => $query->withStatus(DelegateStatus::Standby),
+                        DelegateFilter::Resigned => $query->withStatus(DelegateStatus::Resigned),
+                    });
+                }
+            });
+        }
     }
 
     /**

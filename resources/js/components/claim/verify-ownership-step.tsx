@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/collapsible';
 import { useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
-import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 import { verify } from '@/routes/delegates/claim';
+import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
     delegate: Delegate;
@@ -109,7 +109,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
     return (
         <Form
-            {...verify.form(delegate.username)}
+            {...verify.form(delegate.address)}
             options={{ preserveScroll: true }}
             onStart={() => setHasServerError(false)}
             onHttpException={() => {

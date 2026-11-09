@@ -3,8 +3,8 @@ import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import { useCopyFeedback } from '@/hooks/use-copy-feedback';
-import type { Delegate } from '@/types';
 import { challenge as regenerateChallenge } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type ClaimMessageActionProperties = {
     delegate: Delegate;
@@ -39,7 +39,7 @@ export function ClaimMessageAction({
     if (isExpired) {
         return (
             <Link
-                href={regenerateChallenge(delegate.username)}
+                href={regenerateChallenge(delegate.address)}
                 as="button"
                 preserveScroll
                 onSuccess={onRegenerate}

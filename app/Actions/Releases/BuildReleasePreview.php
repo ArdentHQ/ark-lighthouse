@@ -15,7 +15,7 @@ class BuildReleasePreview
 
     /**
      * @param  list<int>  $milestoneHeights
-     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, rank: int|null, isUpdated: bool}>, email: string}
+     * @return array{notes: string, changelog: string, activation: array{height: int, activatesAt: string}|null, isActivationUnavailable: bool, delegates: list<array{username: string, address: string, rank: int|null, isUpdated: bool}>, email: string}
      */
     public function handle(Release $release, array $milestoneHeights): array
     {
@@ -31,6 +31,7 @@ class BuildReleasePreview
             'isActivationUnavailable' => $milestoneHeights !== [] && $activation === null,
             'delegates' => array_values($delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
+                'address' => $delegate->address,
                 'rank' => $delegate->rank,
                 'isUpdated' => false,
             ])->all()),

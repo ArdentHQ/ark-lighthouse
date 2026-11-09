@@ -1,6 +1,7 @@
 import { DelegateCard } from '@/components/delegates/delegate-card';
 import { DelegateCardField } from '@/components/delegates/delegate-card-field';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { DelegateAddress } from '@/components/home/delegate-address';
 import { formatRank } from '@/lib/utils';
@@ -26,7 +27,7 @@ export function DelegateClaimTableCard({
                             </span>{' '}
                         </>
                     )}
-                    {delegate.username}
+                    <DelegateName delegate={delegate} fallback="N/A" />
                 </span>
             }
             action={action}
@@ -35,7 +36,7 @@ export function DelegateClaimTableCard({
                 <DelegateCardField label="Address">
                     <DelegateAddress
                         delegate={delegate}
-                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:gap-6"
+                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:w-45"
                     />
                 </DelegateCardField>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">

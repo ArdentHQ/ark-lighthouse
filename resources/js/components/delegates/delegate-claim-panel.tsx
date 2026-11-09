@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
 import { useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
-import type { Delegate, DelegateClaim } from '@/types';
 import { verify } from '@/routes/delegates/claim';
+import type { Delegate, DelegateClaim } from '@/types';
 
 type DelegateClaimPanelProperties = {
     claim: DelegateClaim | null;
@@ -60,7 +60,7 @@ export function DelegateClaimPanel({
 
     return (
         <ClaimPanel
-            key={renderedClaim.delegate.username}
+            key={renderedClaim.delegate.address}
             claim={renderedClaim}
             isOpen={claim !== null}
             onClose={onClose}
@@ -91,7 +91,7 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
         event.preventDefault();
         setHasServerError(false);
 
-        form.submit(verify(delegate.username), {
+        form.submit(verify(delegate.address), {
             preserveScroll: true,
             preserveState: true,
             onHttpException: handleServerError,

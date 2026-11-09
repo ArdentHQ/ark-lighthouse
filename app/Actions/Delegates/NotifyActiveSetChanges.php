@@ -80,12 +80,12 @@ class NotifyActiveSetChanges
     {
         $joined->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
             NotificationKind::DelegateJoinedActiveSet,
-            __(':username joined the active set in round :round.', ['username' => $delegate->username, 'round' => number_format($round)]),
+            __(':username joined the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
         )));
 
         $left->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
             NotificationKind::DelegateLeftActiveSet,
-            __(':username left the active set in round :round.', ['username' => $delegate->username, 'round' => number_format($round)]),
+            __(':username left the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
         )));
 
         Mail::to($user)->queue(new ActiveSetChanged($round, $joined, $left, route('dashboard')));

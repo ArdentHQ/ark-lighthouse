@@ -67,8 +67,8 @@ class ActiveSetChanged extends Mailable
     private function changes(): array
     {
         return [
-            ...$this->joined->map(fn (Delegate $delegate): array => ['username' => $delegate->username, 'hasJoined' => true]),
-            ...$this->left->map(fn (Delegate $delegate): array => ['username' => $delegate->username, 'hasJoined' => false]),
+            ...$this->joined->map(fn (Delegate $delegate): array => ['username' => $delegate->displayName(), 'hasJoined' => true]),
+            ...$this->left->map(fn (Delegate $delegate): array => ['username' => $delegate->displayName(), 'hasJoined' => false]),
         ];
     }
 }

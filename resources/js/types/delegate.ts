@@ -1,7 +1,7 @@
 export type DelegateStatus = 'active' | 'standby' | 'resigned';
 
 export type Delegate = {
-    username: string;
+    username: string | null;
     address: string;
     rank: number | null;
     status: DelegateStatus;
@@ -37,7 +37,14 @@ export type DelegateStats = {
 
 export type DelegateStatusCounts = Record<DelegateStatus | 'all', number>;
 
-export type DelegateFilter = 'standby' | 'not_confirmed' | 'unclaimed';
+export type DelegateFilter =
+    | 'claimed'
+    | 'unclaimed'
+    | 'confirmed'
+    | 'not_confirmed'
+    | 'active'
+    | 'standby'
+    | 'resigned';
 
 export type SortDirection = 'asc' | 'desc';
 
@@ -53,7 +60,8 @@ export type DelegateClaim = {
 };
 
 export type ClaimedDelegate = {
-    username: string;
+    username: string | null;
+    address: string;
     rank: number | null;
     status: DelegateStatus;
     explorer_url: string;

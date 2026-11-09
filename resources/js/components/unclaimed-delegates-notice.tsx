@@ -33,13 +33,13 @@ export function UnclaimedDelegatesNotice() {
                 />
                 <span>
                     You resigned your {isPlural ? 'delegates' : 'delegate'}{' '}
-                    {unclaimedDelegates.map((username, index) => (
-                        <Fragment key={username}>
+                    {unclaimedDelegates.map((name, index) => (
+                        <Fragment key={name}>
                             {index > 0 &&
                                 (index === unclaimedDelegates.length - 1
                                     ? ' and '
                                     : ', ')}
-                            <span className="font-semibold">{username}</span>
+                            <span className="font-semibold">{name}</span>
                         </Fragment>
                     ))}{' '}
                     and therefore {isPlural ? 'they were' : 'it was'} unclaimed

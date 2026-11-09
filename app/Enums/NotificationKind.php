@@ -18,7 +18,6 @@ enum NotificationKind: string
     case MilestoneActivated = 'milestone_activated';
     case UpgradeThresholdReached = 'upgrade_threshold_reached';
     case MissedBlock = 'missed_block';
-    case MissedBlocks = 'missed_blocks';
     case ForgingResumed = 'forging_resumed';
     case DelegateJoinedActiveSet = 'delegate_joined_active_set';
     case DelegateLeftActiveSet = 'delegate_left_active_set';
@@ -34,7 +33,6 @@ enum NotificationKind: string
             self::MilestoneActivated => __('Milestone activated'),
             self::UpgradeThresholdReached => __('Upgrade threshold reached'),
             self::MissedBlock => __('Missed block'),
-            self::MissedBlocks => __('Missed blocks'),
             self::ForgingResumed => __('Forging resumed'),
             self::DelegateJoinedActiveSet => __('Delegate joined active set'),
             self::DelegateLeftActiveSet => __('Delegate left active set'),

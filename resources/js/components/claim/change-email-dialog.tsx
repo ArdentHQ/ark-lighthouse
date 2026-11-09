@@ -11,8 +11,8 @@ import {
     DialogPortal,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Delegate } from '@/types';
 import { email as updateEmail } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type ChangeEmailDialogProperties = {
     delegate: Delegate;
@@ -56,7 +56,7 @@ export function ChangeEmailDialog({
                     className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-152 -translate-1/2 flex-col overflow-y-auto rounded-lg bg-white shadow-lg outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
                 >
                     <Form
-                        {...updateEmail.form(delegate.username)}
+                        {...updateEmail.form(delegate.address)}
                         options={{ preserveScroll: true }}
                         onSuccess={() => {
                             onUpdated(newEmail);
