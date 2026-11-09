@@ -6,12 +6,14 @@ use App\Networks\Network;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('shares the terms of the deployed network', function () {
+    $network = app(Network::class);
+
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('network', [
-                'singular' => 'delegate',
-                'plural' => 'delegates',
-                'software' => 'Core',
+                'singular' => $network->delegateTerm(),
+                'plural' => $network->delegateTerms(),
+                'software' => $network->nodeSoftwareName(),
             ]),
         );
 });
