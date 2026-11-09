@@ -11,9 +11,9 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
-import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
 import { verification } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type VerifyEmailStepProperties = {
     delegate: Delegate;
@@ -167,19 +167,6 @@ function CheckInboxCard({
                                                 : 'Resend email'}
                                     </Button>
                                 </div>
-                            </>
-                        }
-                        footer={
-                            <>
-                                You can{' '}
-                                <Link
-                                    href={dashboard()}
-                                    className="rounded outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:text-blue-600 max-sm:underline max-sm:hover:text-blue-700"
-                                >
-                                    go to the dashboard
-                                </Link>{' '}
-                                now, but alerts won't be sent until your email
-                                is verified.
                             </>
                         }
                     />
