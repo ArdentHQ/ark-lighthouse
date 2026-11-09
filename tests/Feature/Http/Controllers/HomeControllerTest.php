@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Delegate;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\TestDelegate;
 
 it('should list 25 delegates per page by default', function () {
     Delegate::factory()->count(30)->create();
@@ -84,21 +85,16 @@ it('should fall back to ascending rank for an unsupported sort direction', funct
 
 it('should expose the delegate details needed by the table', function () {
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 51);
-    Delegate::factory()->create([
-        'username' => 'alpha',
-        'address' => 'AKdr5d9AMEnsKYxpDcoHdyyjSCKVx3r9Nj',
-        'public_key' => '020431436cf94f3c6a6ba566fe9e42678db8486590c732ca6c3803a10a86f50b92',
-        'rank' => 1,
-    ]);
+    Delegate::factory()->create([...TestDelegate::Alpha->attributes(), 'rank' => 1]);
 
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('delegates.data.0', [
-                'username' => 'alpha',
-                'address' => 'AKdr5d9AMEnsKYxpDcoHdyyjSCKVx3r9Nj',
+                'username' => TestDelegate::Alpha->username(),
+                'address' => TestDelegate::Alpha->address(),
                 'rank' => 1,
                 'status' => 'active',
-                'explorer_url' => 'https://live.arkscan.io/addresses/AKdr5d9AMEnsKYxpDcoHdyyjSCKVx3r9Nj',
+                'explorer_url' => 'https://live.arkscan.io/addresses/'.TestDelegate::Alpha->address(),
                 'is_claimed' => false,
             ]),
         );
@@ -126,10 +122,10 @@ it('should find delegates by name ignoring case', function () {
 });
 
 it('should find delegates by address', function () {
-    Delegate::factory()->create(['username' => 'alpha', 'address' => 'AKdr5d9AMEnsKYxpDcoHdyyjSCKVx3r9Nj']);
-    Delegate::factory()->create(['username' => 'bravo']);
+    Delegate::factory()->create(TestDelegate::Alpha->attributes());
+    Delegate::factory()->create(TestDelegate::Bravo->attributes());
 
-    $this->get(route('home', ['search' => 'AKdr5d9AMEns']))
+    $this->get(route('home', ['search' => substr(TestDelegate::Alpha->address(), 0, 12)]))
         ->assertInertia(fn (Assert $page) => $page
             ->has('delegates.data', 1)
             ->where('delegates.data.0.username', 'alpha'),
@@ -137,13 +133,10 @@ it('should find delegates by address', function () {
 });
 
 it('should find delegates by public key', function () {
-    Delegate::factory()->create([
-        'username' => 'alpha',
-        'public_key' => '020431436cf94f3c6a6ba566fe9e42678db8486590c732ca6c3803a10a86f50b92',
-    ]);
-    Delegate::factory()->create(['username' => 'bravo']);
+    Delegate::factory()->create(TestDelegate::Alpha->attributes());
+    Delegate::factory()->create(TestDelegate::Bravo->attributes());
 
-    $this->get(route('home', ['search' => '020431436cf94f3c']))
+    $this->get(route('home', ['search' => substr(TestDelegate::Alpha->publicKey(), 0, 16)]))
         ->assertInertia(fn (Assert $page) => $page
             ->has('delegates.data', 1)
             ->where('delegates.data.0.username', 'alpha'),

@@ -45,6 +45,18 @@ interface Network
     public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string;
 
     /**
+     * The pattern an address on the network's default chain matches, as a delimited regex.
+     */
+    public function addressPattern(): string;
+
+    /**
+     * Sign a message with the passphrase the way this network's wallets do.
+     *
+     * @return array{publicKey: string, signature: string}
+     */
+    public function signMessage(string $message, string $passphrase): array;
+
+    /**
      * The `data.network` values this network accepts webhooks for.
      *
      * @return list<int>

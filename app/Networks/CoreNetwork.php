@@ -10,6 +10,7 @@ use ArkEcosystem\Crypto\Networks\AbstractNetwork;
 use ArkEcosystem\Crypto\Networks\Devnet;
 use ArkEcosystem\Crypto\Networks\Mainnet;
 use ArkEcosystem\Crypto\Utils\Hash;
+use ArkEcosystem\Crypto\Utils\Message;
 use InvalidArgumentException;
 
 /**
@@ -55,6 +56,21 @@ final class CoreNetwork implements Network
     public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string
     {
         return Address::fromPublicKey($publicKey, $this->webhookNetwork($webhookNetwork));
+    }
+
+    public function addressPattern(): string
+    {
+        return '/^A[1-9A-HJ-NP-Za-km-z]{33}$/';
+    }
+
+    /**
+     * @return array{publicKey: string, signature: string}
+     */
+    public function signMessage(string $message, string $passphrase): array
+    {
+        $signed = Message::sign($message, $passphrase);
+
+        return ['publicKey' => $signed->publicKey, 'signature' => $signed->signature];
     }
 
     /**

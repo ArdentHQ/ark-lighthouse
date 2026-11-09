@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
+use App\Networks\Network;
+
 enum TestDelegate: string
 {
     case Alpha = 'alpha';
@@ -11,8 +13,6 @@ enum TestDelegate: string
     case Charlie = 'charlie';
     case Delta = 'delta';
     case Echo = 'echo';
-
-    public const bool IS_MAINSAIL = false;
 
     public function username(): string
     {
@@ -49,28 +49,6 @@ enum TestDelegate: string
 
     public function address(): string
     {
-        return self::IS_MAINSAIL ? $this->mainsailAddress() : $this->arkAddress();
-    }
-
-    public function arkAddress(): string
-    {
-        return match ($this) {
-            self::Alpha => 'AQ1UFi7SHB5EJNUQqL8Fx5XETYdZRhLbsD',
-            self::Bravo => 'AG3ogXX9iQ2XGBpEEJFcqq4ryrm5BsuwZ2',
-            self::Charlie => 'ATSKPop9bTkLk7ovVXSJ4tzwPG2gh3PG6G',
-            self::Delta => 'ARf4PhcTmQ447tm365URSnq5S5wamMsYsW',
-            self::Echo => 'AbFc1U4FU3kEwHZwDLVxctwxTQRHSxsT22',
-        };
-    }
-
-    public function mainsailAddress(): string
-    {
-        return match ($this) {
-            self::Alpha => '0x385Dd394FBe79EAd827b456EECfD180Fe41c2EBB',
-            self::Bravo => '0xC331dcAc56C2e11fF493b8F1Ebc69fDCcc2524e1',
-            self::Charlie => '0x55775eF042E9D5507dd4CbfAa6039752BBD0D619',
-            self::Delta => '0x98b75A180d347ED5b77108b159E020CCF8730ae3',
-            self::Echo => '0xA7ACf6289f411A55cEd7A578795ccEb19FB8Ee33',
-        };
+        return app(Network::class)->addressFromPublicKey($this->publicKey());
     }
 }

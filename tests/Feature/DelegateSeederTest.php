@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Data\SignedMessage;
 use App\Models\Delegate;
 use App\Models\User;
-use ArkEcosystem\Crypto\Utils\Message;
+use App\Networks\Network;
 use Database\Seeders\DelegateSeeder;
 use Illuminate\Support\Facades\Cache;
 
@@ -55,13 +55,14 @@ it('should seed unranked delegates whose claim can be signed with a known passph
     $this->seed(DelegateSeeder::class);
 
     $delegate = Delegate::query()->where('username', 'signable_one')->sole();
-    $signed = Message::sign('ark-claim:signable_one', 'lighthouse signable delegate one')->toJson();
+    $signed = app(Network::class)->signMessage('ark-claim:signable_one', 'lighthouse signable delegate one');
 
-    expect($delegate->address)->toBe('Aa76wJ6bdBdZQbx4Gy1meU22uPrxQ1sFz4')
+    expect($delegate->public_key)->toBe($signed['publicKey'])
+        ->and($delegate->address)->toBe(app(Network::class)->addressFromPublicKey($signed['publicKey']))
         ->and($delegate->rank)->toBeNull()
         ->and($delegate->is_resigned)->toBeFalse()
         ->and($delegate->isClaimed())->toBeFalse()
-        ->and(SignedMessage::fromInput($signed)->verify('ark-claim:signable_one', $delegate->public_key))->toBeTrue()
+        ->and(SignedMessage::fromInput($signed['signature'])->verify('ark-claim:signable_one', $delegate->public_key))->toBeTrue()
         ->and(Delegate::query()->whereIn('username', array_keys(DelegateSeeder::SIGNABLE_DELEGATES))->count())->toBe(3);
 });
 

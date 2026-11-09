@@ -8,6 +8,7 @@ use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use App\Networks\Network;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
 
@@ -25,7 +26,7 @@ class DelegateFactory extends Factory
     {
         return [
             'username' => fake()->unique()->userName(),
-            'address' => 'A'.fake()->unique()->regexify('[1-9A-HJ-NP-Za-km-z]{33}'),
+            'address' => fake()->unique()->regexify(app(Network::class)->addressPattern()),
             'public_key' => fake()->randomElement(['02', '03']).fake()->unique()->regexify('[0-9a-f]{64}'),
             'rank' => fake()->unique()->numberBetween(1, 2000),
             'is_resigned' => false,

@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-use ArkEcosystem\Crypto\Identities\Address;
-use ArkEcosystem\Crypto\Identities\PrivateKey;
-use ArkEcosystem\Crypto\Networks\Testnet;
+use App\Networks\Network;
 use Tests\Fixtures\TestDelegate;
 
-it('derives the public key and ARK address of each delegate from its passphrase', function (TestDelegate $delegate) {
-    expect(PrivateKey::fromPassphrase($delegate->passphrase())->getPublicKey()->getHex())->toBe($delegate->publicKey())
-        ->and(Address::fromPassphrase($delegate->passphrase(), Testnet::new()))->toBe($delegate->arkAddress());
+it('derives the public key of each delegate from its passphrase', function (TestDelegate $delegate) {
+    expect(signArkMessage('', $delegate)['publicKey'])->toBe($delegate->publicKey());
+})->with(TestDelegate::cases());
+
+it('gives each delegate an address in the network format', function (TestDelegate $delegate) {
+    expect($delegate->address())->toMatch(app(Network::class)->addressPattern());
 })->with(TestDelegate::cases());
 
 it('leaves out the username when asked for an unnamed delegate', function () {

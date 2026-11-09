@@ -207,8 +207,8 @@ it('should store validators from a network that spells its fields differently', 
             'data' => ['constants' => ['roundValidators' => 53]],
         ]),
         'https://api.ark.io/api/validators?page=1&limit=100' => Http::response(delegatesPage([
-            ['address' => TestDelegate::Alpha->mainsailAddress(), 'publicKey' => TestDelegate::Alpha->publicKey(), 'attributes' => ['username' => TestDelegate::Alpha->username(), 'validatorRank' => 1, 'validatorResigned' => false]],
-            ['address' => TestDelegate::Bravo->mainsailAddress(), 'publicKey' => TestDelegate::Bravo->publicKey(), 'attributes' => ['username' => TestDelegate::Bravo->username(), 'validatorResigned' => true]],
+            ['address' => TestDelegate::Alpha->address(), 'publicKey' => TestDelegate::Alpha->publicKey(), 'attributes' => ['username' => TestDelegate::Alpha->username(), 'validatorRank' => 1, 'validatorResigned' => false]],
+            ['address' => TestDelegate::Bravo->address(), 'publicKey' => TestDelegate::Bravo->publicKey(), 'attributes' => ['username' => TestDelegate::Bravo->username(), 'validatorResigned' => true]],
         ])),
     ]);
 
@@ -217,7 +217,7 @@ it('should store validators from a network that spells its fields differently', 
     expect(Cache::get(Delegate::ACTIVE_COUNT_CACHE_KEY))->toBe(53);
     $this->assertDatabaseHas('delegates', [
         'username' => TestDelegate::Alpha->username(),
-        'address' => TestDelegate::Alpha->mainsailAddress(),
+        'address' => TestDelegate::Alpha->address(),
         'rank' => 1,
         'is_resigned' => false,
     ]);
