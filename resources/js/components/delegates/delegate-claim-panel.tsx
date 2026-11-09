@@ -12,8 +12,8 @@ import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
 import { useCountdown } from '@/hooks/use-countdown';
 import { cn } from '@/lib/utils';
-import { verify } from '@/routes/delegates/claim';
 import type { Delegate, DelegateClaim } from '@/types';
+import { verify } from '@/routes/delegates/claim';
 
 type DelegateClaimPanelProperties = {
     claim: DelegateClaim | null;

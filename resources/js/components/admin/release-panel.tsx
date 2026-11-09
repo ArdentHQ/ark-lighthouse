@@ -23,17 +23,17 @@ import type { GitHubReleaseCheck } from '@/hooks/use-github-release-check';
 import { formatCalendarDate } from '@/lib/dates';
 import { releaseTypeLabels, versionFromReleaseUrl } from '@/lib/releases';
 import { cn } from '@/lib/utils';
-import { preview, publish, store, update } from '@/routes/admin/releases';
-import {
-    store as storeDraft,
-    update as updateDraft,
-} from '@/routes/admin/releases/drafts';
 import type {
     AdminRelease,
     MilestoneActivation,
     ReleasePreview,
     ReleaseType,
 } from '@/types';
+import { preview, publish, store, update } from '@/routes/admin/releases';
+import {
+    store as storeDraft,
+    update as updateDraft,
+} from '@/routes/admin/releases/drafts';
 import type { RouteDefinition } from '@/wayfinder';
 
 type ReleasePanelProperties = {

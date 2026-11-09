@@ -7,8 +7,8 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
-import { destroy } from '@/routes/delegates/claim';
 import type { Delegate } from '@/types';
+import { destroy } from '@/routes/delegates/claim';
 
 type UnclaimableDelegate = Pick<
     Delegate,

@@ -13,8 +13,8 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { formatRank, truncateMiddle } from '@/lib/utils';
-import { releaseEmail } from '@/routes/admin/delegates';
 import type { AdminDelegate } from '@/types';
+import { releaseEmail } from '@/routes/admin/delegates';
 
 type AdminDelegateDetailsProperties = {
     delegate: AdminDelegate | null;

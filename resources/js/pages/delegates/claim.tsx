@@ -8,8 +8,8 @@ import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { delegateName } from '@/components/delegates/delegate-name';
 import { HighlightedText } from '@/components/highlighted-text';
-import { home } from '@/routes';
 import type { Delegate, ClaimChallenge } from '@/types';
+import { home } from '@/routes';
 
 type DelegateClaimProperties = {
     delegate: Delegate;

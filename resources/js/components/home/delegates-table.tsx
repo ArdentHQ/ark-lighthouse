@@ -7,8 +7,8 @@ import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegatesSearch } from '@/components/home/delegates-search';
 import { Pagination } from '@/components/pagination';
 import { formatNumber } from '@/lib/utils';
-import { home } from '@/routes';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
+import { home } from '@/routes';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;

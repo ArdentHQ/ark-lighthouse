@@ -17,8 +17,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { delegateView } from '@/routes/admin/releases';
 import type { AdminRelease } from '@/types';
+import { delegateView } from '@/routes/admin/releases';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;

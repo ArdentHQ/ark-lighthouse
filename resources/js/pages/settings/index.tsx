@@ -14,8 +14,8 @@ import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
-import { enable as enableTwoFactor } from '@/routes/two-factor';
 import type { NotificationPreferences } from '@/types';
+import { enable as enableTwoFactor } from '@/routes/two-factor';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
