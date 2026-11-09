@@ -27,7 +27,7 @@ class DelegateFactory extends Factory
         return [
             'username' => fake()->unique()->userName(),
             'address' => fake()->unique()->regexify(app(Network::class)->addressPattern()),
-            'public_key' => fake()->randomElement(['02', '03']).fake()->unique()->regexify('[0-9a-f]{64}'),
+            'public_key' => strtolower(fake()->unique()->regexify(app(Network::class)->signer()->publicKeyPattern())),
             'rank' => fake()->unique()->numberBetween(1, 2000),
             'is_resigned' => false,
         ];

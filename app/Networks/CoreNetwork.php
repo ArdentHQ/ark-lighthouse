@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Networks;
 
+use App\Networks\Crypto\CoreSigner;
+use App\Networks\Crypto\MessageSigner;
 use ArkEcosystem\Crypto\Identities\Address;
-use ArkEcosystem\Crypto\Identities\PublicKey;
 use ArkEcosystem\Crypto\Networks\AbstractNetwork;
 use ArkEcosystem\Crypto\Networks\Devnet;
 use ArkEcosystem\Crypto\Networks\Mainnet;
-use ArkEcosystem\Crypto\Utils\Hash;
-use ArkEcosystem\Crypto\Utils\Message;
-use InvalidArgumentException;
 
 /**
  * The ARK Core behaviour this deployment runs on: delegates on mainnet and
@@ -44,13 +42,9 @@ final class CoreNetwork implements Network
         );
     }
 
-    public function verifySignature(string $message, string $publicKey, string $signature): bool
+    public function signer(): MessageSigner
     {
-        try {
-            return PublicKey::fromHex($publicKey)->verifySchnorrOrECDSA(Hash::sha256($message), $signature);
-        } catch (InvalidArgumentException) {
-            return false;
-        }
+        return new CoreSigner;
     }
 
     public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string
@@ -61,16 +55,6 @@ final class CoreNetwork implements Network
     public function addressPattern(): string
     {
         return $this->profileValue('address_pattern');
-    }
-
-    /**
-     * @return array{publicKey: string, signature: string}
-     */
-    public function signMessage(string $message, string $passphrase): array
-    {
-        $signed = Message::sign($message, $passphrase);
-
-        return ['publicKey' => $signed->publicKey, 'signature' => $signed->signature];
     }
 
     /**

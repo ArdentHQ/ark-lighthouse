@@ -24,7 +24,7 @@ pest()->extend(TestCase::class)->in('Unit');
  */
 function signArkMessage(string $message, TestDelegate $delegate = TestDelegate::Alpha): array
 {
-    return app(Network::class)->signMessage($message, $delegate->passphrase());
+    return app(Network::class)->signer()->sign($message, $delegate->passphrase());
 }
 
 /**

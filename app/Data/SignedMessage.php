@@ -53,6 +53,6 @@ readonly class SignedMessage
             return false;
         }
 
-        return app(Network::class)->verifySignature($message, $publicKey, $this->signature);
+        return app(Network::class)->signer()->verify($message, $publicKey, $this->signature);
     }
 }

@@ -55,7 +55,7 @@ it('should seed unranked delegates whose claim can be signed with a known passph
     $this->seed(DelegateSeeder::class);
 
     $delegate = Delegate::query()->where('username', 'signable_one')->sole();
-    $signed = app(Network::class)->signMessage('ark-claim:signable_one', 'lighthouse signable delegate one');
+    $signed = app(Network::class)->signer()->sign('ark-claim:signable_one', 'lighthouse signable delegate one');
 
     expect($delegate->public_key)->toBe($signed['publicKey'])
         ->and($delegate->address)->toBe(app(Network::class)->addressFromPublicKey($signed['publicKey']))

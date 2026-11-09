@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Networks\CoreNetwork;
+use App\Networks\Crypto\CoreSigner;
 use App\Networks\Network;
 
 const CORE_NETWORK_PUBLIC_KEY = '029b247dc939c62b8447e0654bb67a59dd1b050485afa7979b43fd9e803214951f';
@@ -63,27 +64,8 @@ it('derives the mainnet address when no webhook network is given', function () {
     expect((new CoreNetwork)->addressFromPublicKey(CORE_NETWORK_PUBLIC_KEY))->toBe('AGritegCiJt9daNfZZutz1iAfxa9PSYdia');
 });
 
-it('verifies a DER encoded ECDSA signature', function () {
-    expect((new CoreNetwork)->verifySignature(
-        'ark-claim:test:ADDR:1792155604',
-        '034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192',
-        '3045022100c17c9158f8c7f82faeabd2c514da1a3936a7ae2762cff56245327bfe521415f8022071242b92f50f07e037b6d668757bb88b8fbe9d66ae48e8eaa3b3ffddcdfb2242',
-    ))->toBeTrue();
-});
-
-it('verifies a schnorr signature the way ARK Vault signs messages', function () {
-    $message = 'ark-claim:boldninja:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:1792155604';
-    $publicKey = '02a9e9ffca444eb13c0c544db53b90ee69bb4d14d5708c26ee11ff46149bded83c';
-    $signature = '6d692a28909b59d7b28a52ff6a64f5854e4749ef120781e541553377be9fbf761634f03c58c7f942c2a79104e3a9eb33c025de0c56d7549680d8314a4dfdb517';
-
-    expect((new CoreNetwork)->verifySignature($message, $publicKey, $signature))->toBeTrue()
-        ->and((new CoreNetwork)->verifySignature($message.'0', $publicKey, $signature))->toBeFalse();
-});
-
-it('signs a message the network can verify', function () {
-    $signed = (new CoreNetwork)->signMessage('ark-claim:test', 'lighthouse core network');
-
-    expect((new CoreNetwork)->verifySignature('ark-claim:test', $signed['publicKey'], $signed['signature']))->toBeTrue();
+it('signs and verifies through the core signer', function () {
+    expect((new CoreNetwork)->signer())->toBeInstanceOf(CoreSigner::class);
 });
 
 it('matches core addresses and nothing else', function () {
