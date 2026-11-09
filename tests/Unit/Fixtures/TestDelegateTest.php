@@ -10,7 +10,7 @@ it('derives the public key of each delegate from its passphrase', function (Test
 })->with(TestDelegate::cases());
 
 it('gives each delegate an address in the network format', function (TestDelegate $delegate) {
-    expect($delegate->address())->toMatch(app(Network::class)->addressPattern());
+    expect(app(Network::class)->address()->matches($delegate->address()))->toBeTrue();
 })->with(TestDelegate::cases());
 
 it('leaves out the username when asked for an unnamed delegate', function () {

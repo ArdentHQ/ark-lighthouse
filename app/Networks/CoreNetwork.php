@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Networks;
 
+use App\Networks\Address\CoreAddress;
+use App\Networks\Address\DelegateAddress;
 use App\Networks\Crypto\CoreSigner;
 use App\Networks\Crypto\MessageSigner;
-use ArkEcosystem\Crypto\Identities\Address;
-use ArkEcosystem\Crypto\Networks\AbstractNetwork;
-use ArkEcosystem\Crypto\Networks\Devnet;
-use ArkEcosystem\Crypto\Networks\Mainnet;
 
 /**
  * The ARK Core behaviour this deployment runs on: delegates on mainnet and
@@ -47,22 +45,9 @@ final class CoreNetwork implements Network
         return new CoreSigner;
     }
 
-    public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string
+    public function address(): DelegateAddress
     {
-        return Address::fromPublicKey($publicKey, $this->webhookNetwork($webhookNetwork));
-    }
-
-    public function addressPattern(): string
-    {
-        return $this->profileValue('address_pattern');
-    }
-
-    /**
-     * @return list<int>
-     */
-    public function webhookNetworks(): array
-    {
-        return [(new Mainnet)->pubKeyHash(), (new Devnet)->pubKeyHash()];
+        return new CoreAddress;
     }
 
     /**
@@ -78,13 +63,5 @@ final class CoreNetwork implements Network
         }
 
         return config()->string('networks.'.config()->string('networks.profile').'.'.$key);
-    }
-
-    /**
-     * The crypto network a webhook was sent on, mainnet when it names none.
-     */
-    private function webhookNetwork(?int $webhookNetwork): AbstractNetwork
-    {
-        return $webhookNetwork === (new Devnet)->pubKeyHash() ? new Devnet : new Mainnet;
     }
 }

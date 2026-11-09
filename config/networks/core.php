@@ -9,14 +9,13 @@ return [
     | Core Network
     |--------------------------------------------------------------------------
     |
-    | The words, links and address pattern this deployment shows for ARK Core.
+    | The words and links this deployment shows for ARK Core.
     |
     */
 
     'delegate_term' => 'delegate',
     'delegate_terms' => 'delegates',
     'software_name' => 'Core',
-    'address_pattern' => '/^A[1-9A-HJ-NP-Za-km-z]{33}$/',
 
     'node_guides' => [
         ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],

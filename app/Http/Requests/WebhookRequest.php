@@ -36,7 +36,7 @@ class WebhookRequest extends FormRequest
     {
         return [
             'event' => ['required', Rule::enum(WebhookEvent::class)],
-            'data.network' => ['required', 'integer', Rule::in(app(Network::class)->webhookNetworks())],
+            'data.network' => ['required', 'integer', Rule::in(app(Network::class)->address()->webhookNetworks())],
             'data.senderPublicKey' => ['required', 'string', 'regex:'.app(Network::class)->signer()->publicKeyPattern()],
             'data.asset.delegate.username' => [
                 Rule::requiredIf($this->event() === WebhookEvent::DelegateRegistered),

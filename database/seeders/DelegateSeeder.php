@@ -84,7 +84,7 @@ class DelegateSeeder extends Seeder
             $publicKey = app(Network::class)->signer()->sign($username, $passphrase)['publicKey'];
 
             Delegate::query()->firstOrCreate(['username' => $username], [
-                'address' => app(Network::class)->addressFromPublicKey($publicKey),
+                'address' => app(Network::class)->address()->fromPublicKey($publicKey),
                 'public_key' => $publicKey,
                 'rank' => null,
                 'is_resigned' => false,

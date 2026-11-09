@@ -29,7 +29,7 @@ function webhookPayload(string $event, array $data = []): array
     return [
         'timestamp' => 1793796552707,
         'data' => [
-            'network' => app(Network::class)->webhookNetworks()[0],
+            'network' => app(Network::class)->address()->webhookNetworks()[0],
             'senderPublicKey' => TestDelegate::Alpha->publicKey(),
             ...$data,
         ],
@@ -46,7 +46,7 @@ function sendWebhook(array $payload, ?string $authorization): TestResponse
 }
 
 it('should store a registered delegate under the address derived from its public key', function (int $networkIndex) {
-    $network = app(Network::class)->webhookNetworks()[$networkIndex];
+    $network = app(Network::class)->address()->webhookNetworks()[$networkIndex];
     $payload = webhookPayload('delegate.registered', [
         'network' => $network,
         'asset' => ['delegate' => ['username' => 'darkhouse']],
@@ -57,7 +57,7 @@ it('should store a registered delegate under the address derived from its public
     $delegate = Delegate::sole();
     expect($delegate)
         ->username->toBe('darkhouse')
-        ->address->toBe(app(Network::class)->addressFromPublicKey(TestDelegate::Alpha->publicKey(), $network))
+        ->address->toBe(app(Network::class)->address()->fromPublicKey(TestDelegate::Alpha->publicKey(), $network))
         ->public_key->toBe(TestDelegate::Alpha->publicKey())
         ->and($delegate->status())->toBe(DelegateStatus::Standby);
 })->with(['the first accepted network' => 0, 'the second accepted network' => 1]);

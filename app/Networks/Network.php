@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Networks;
 
+use App\Networks\Address\DelegateAddress;
 use App\Networks\Crypto\MessageSigner;
 
 /**
@@ -40,21 +41,7 @@ interface Network
     public function signer(): MessageSigner;
 
     /**
-     * Derive the address for a public key.
-     *
-     * @param  int|null  $webhookNetwork  the `data.network` of a webhook, or null for the network's default
+     * The address format this network gives its delegates.
      */
-    public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string;
-
-    /**
-     * The pattern an address on the network's default chain matches, as a delimited regex.
-     */
-    public function addressPattern(): string;
-
-    /**
-     * The `data.network` values this network accepts webhooks for.
-     *
-     * @return list<int>
-     */
-    public function webhookNetworks(): array;
+    public function address(): DelegateAddress;
 }

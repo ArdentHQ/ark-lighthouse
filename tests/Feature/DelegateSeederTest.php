@@ -58,7 +58,7 @@ it('should seed unranked delegates whose claim can be signed with a known passph
     $signed = app(Network::class)->signer()->sign('ark-claim:signable_one', 'lighthouse signable delegate one');
 
     expect($delegate->public_key)->toBe($signed['publicKey'])
-        ->and($delegate->address)->toBe(app(Network::class)->addressFromPublicKey($signed['publicKey']))
+        ->and($delegate->address)->toBe(app(Network::class)->address()->fromPublicKey($signed['publicKey']))
         ->and($delegate->rank)->toBeNull()
         ->and($delegate->is_resigned)->toBeFalse()
         ->and($delegate->isClaimed())->toBeFalse()

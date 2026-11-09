@@ -49,6 +49,6 @@ enum TestDelegate: string
 
     public function address(): string
     {
-        return app(Network::class)->addressFromPublicKey($this->publicKey());
+        return app(Network::class)->address()->fromPublicKey($this->publicKey());
     }
 }

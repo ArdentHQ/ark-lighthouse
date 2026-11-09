@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures;
 
+use App\Networks\Address\CoreAddress;
+use App\Networks\Address\DelegateAddress;
 use App\Networks\Crypto\CoreSigner;
 use App\Networks\Crypto\MessageSigner;
 use App\Networks\Network;
@@ -35,21 +37,8 @@ final class FakeNetwork implements Network
         return new CoreSigner;
     }
 
-    public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string
+    public function address(): DelegateAddress
     {
-        return 'FAKE';
-    }
-
-    public function addressPattern(): string
-    {
-        return '/^FAKE$/';
-    }
-
-    /**
-     * @return list<int>
-     */
-    public function webhookNetworks(): array
-    {
-        return [23];
+        return new CoreAddress;
     }
 }
