@@ -7,7 +7,6 @@ namespace Database\Seeders;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
-use ArkEcosystem\Crypto\Identities\PrivateKey;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -28,9 +27,9 @@ class DelegateSeeder extends Seeder
 
     /**
      * Unranked delegates whose keys come from a known passphrase, so a claim
-     * can be signed locally. Import the passphrase into ARK Vault, or print
-     * the JSON to paste into the signature field with:
-     * `php artisan tinker --execute 'echo ArkEcosystem\Crypto\Utils\Message::sign("<message>", "<passphrase>")->toJson();'`
+     * can be signed locally. Import the passphrase into the network's wallet,
+     * or print the signature to paste into the field with:
+     * `php artisan tinker --execute 'echo app(App\Networks\Network::class)->signMessage("<message>", "<passphrase>")["signature"];'`
      *
      * @var array<string, string>
      */
@@ -81,7 +80,8 @@ class DelegateSeeder extends Seeder
     private function seedSignableDelegates(): void
     {
         foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
-            $publicKey = PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex();
+            // Both networks derive the public key while signing the message.
+            $publicKey = app(Network::class)->signMessage($username, $passphrase)['publicKey'];
 
             Delegate::query()->firstOrCreate(['username' => $username], [
                 'address' => app(Network::class)->addressFromPublicKey($publicKey),
