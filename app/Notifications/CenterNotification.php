@@ -96,14 +96,6 @@ class CenterNotification extends Notification
         ]));
     }
 
-    public static function missedBlocks(Delegate $delegate, int $count): self
-    {
-        return new self(NotificationKind::MissedBlocks, __(':delegate missed :count blocks in a row. Check that the node is online and synced.', [
-            'delegate' => $delegate->displayName(),
-            'count' => $count,
-        ]));
-    }
-
     public static function forgingResumed(Delegate $delegate, int $missedCount): self
     {
         return new self(NotificationKind::ForgingResumed, __(':delegate is forging again after missing :count blocks.', [

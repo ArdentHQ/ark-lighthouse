@@ -60,11 +60,6 @@ it('builds the message for each kind of notification', function (Closure $build,
         NotificationKind::MissedBlock,
         'nova_node missed a block at height 4,318,452. Check that the node is online and synced.',
     ],
-    'missed blocks' => [
-        fn (Delegate $delegate) => CenterNotification::missedBlocks($delegate, 3),
-        NotificationKind::MissedBlocks,
-        'nova_node missed 3 blocks in a row. Check that the node is online and synced.',
-    ],
     'forging resumed' => [
         fn (Delegate $delegate) => CenterNotification::forgingResumed($delegate, 3),
         NotificationKind::ForgingResumed,
