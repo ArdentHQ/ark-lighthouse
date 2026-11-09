@@ -21,17 +21,17 @@ final class CoreNetwork implements Network
 {
     public function delegateTerm(): string
     {
-        return 'delegate';
+        return $this->profileValue('delegate_term');
     }
 
     public function delegateTerms(): string
     {
-        return 'delegates';
+        return $this->profileValue('delegate_terms');
     }
 
     public function nodeSoftwareName(): string
     {
-        return 'Core';
+        return $this->profileValue('software_name');
     }
 
     public function claimMessage(string $address, int $issuedAt): string
@@ -60,7 +60,7 @@ final class CoreNetwork implements Network
 
     public function addressPattern(): string
     {
-        return '/^A[1-9A-HJ-NP-Za-km-z]{33}$/';
+        return $this->profileValue('address_pattern');
     }
 
     /**
@@ -79,6 +79,14 @@ final class CoreNetwork implements Network
     public function webhookNetworks(): array
     {
         return [(new Mainnet)->pubKeyHash(), (new Devnet)->pubKeyHash()];
+    }
+
+    /**
+     * A string value from the active network profile.
+     */
+    private function profileValue(string $key): string
+    {
+        return config()->string('networks.'.config()->string('networks.profile').'.'.$key);
     }
 
     /**

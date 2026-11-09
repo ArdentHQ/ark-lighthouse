@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Once;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,6 +23,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $profile = config()->string('networks.profile');
+
+        if (! is_file(config_path("networks/{$profile}.php"))) {
+            $available = array_map(
+                fn (string $path): string => basename($path, '.php'),
+                glob(config_path('networks/*.php')) ?: [],
+            );
+
+            throw new InvalidArgumentException(
+                sprintf('Unknown network profile [%s]. Available profiles: %s.', $profile, implode(', ', $available)),
+            );
+        }
+
         $this->app->bind(Network::class, CoreNetwork::class);
     }
 

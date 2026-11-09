@@ -205,15 +205,12 @@ it('shows no blog article when none is stored', function () {
 it('lists the node guides', function () {
     Release::factory()->published()->create(['github_url' => 'https://github.com/ArkEcosystem/core/releases/tag/3.6.2']);
 
+    $guides = config()->array('networks.'.config()->string('networks.profile').'.node_guides');
+
     $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('news.guides', [
-                ['title' => 'Set up a relay or forger', 'url' => 'https://ark.dev/docs/core/installation/intro'],
-                ['title' => 'Securing your node', 'url' => 'https://ark.dev/docs/core/security/intro'],
-                ['title' => 'Backup and restore', 'url' => 'https://ark.dev/docs/core/deployment/snapshots'],
-                ['title' => 'Troubleshooting a forked node', 'url' => 'https://ark.dev/docs/core/support/troubleshooting'],
-            ]));
+            ->where('news.guides', $guides));
 });
 
 it('lists the milestones of published releases with the upcoming ones nearest first', function () {
