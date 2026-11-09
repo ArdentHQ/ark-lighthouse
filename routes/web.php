@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
+Route::redirect('register', '/');
+
 Route::controller(DelegateClaimController::class)
     ->prefix('delegates/{delegate:address}/claim')
     ->name('delegates.claim.')

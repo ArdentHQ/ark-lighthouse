@@ -5,7 +5,7 @@ import { PasswordInput } from '@/components/form/password-input';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { register } from '@/routes';
+import { home } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -104,7 +104,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                 <p className="flex gap-1.5 text-xs leading-4 font-medium text-gray-700">
                                     Don't have an account?
                                     <Link
-                                        href={register()}
+                                        href={home()}
                                         className={linkClassName}
                                     >
                                         Claim a {terms.singular}
