@@ -27,7 +27,7 @@ class EmailVerifiedResponse implements VerifyEmailResponse
         /** @var User $user */
         $user = $request->user();
 
-        $delegate = $user->delegates()->latest('delegate_user.created_at')->first();
+        $delegate = $user->latestClaimedDelegate();
 
         if ($delegate === null) {
             return redirect()->intended(Fortify::redirects('email-verification').'?verified=1');

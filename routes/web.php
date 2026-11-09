@@ -68,7 +68,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
     ->group(function () {
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
-        Route::post('delegates/{delegate:username}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
+        Route::post('delegates/{delegate:address}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
         Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
         Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
         Route::put('releases/{release}', [AdminReleaseController::class, 'update'])->name('releases.update');
