@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Networks;
+
+/**
+ * The behaviour that differs between the networks this application can run on.
+ *
+ * A deployment binds one implementation, so the rest of the application never
+ * names a node software or a crypto package.
+ */
+interface Network
+{
+    /**
+     * The singular name this network gives a validator.
+     */
+    public function validatorTerm(): string;
+
+    /**
+     * The plural name this network gives validators.
+     */
+    public function validatorTerms(): string;
+
+    /**
+     * The name of the node software this network runs.
+     */
+    public function nodeSoftwareName(): string;
+
+    /**
+     * The one-time message a validator owner signs to prove their address.
+     */
+    public function claimMessage(string $address, int $issuedAt): string;
+
+    /**
+     * Whether the signature proves the public key's owner signed the message.
+     */
+    public function verifySignature(string $message, string $publicKey, string $signature): bool;
+
+    /**
+     * Derive the address for a public key.
+     *
+     * @param  int|null  $webhookNetwork  the `data.network` of a webhook, or null for the network's default
+     */
+    public function addressFromPublicKey(string $publicKey, ?int $webhookNetwork = null): string;
+
+    /**
+     * The `data.network` values this network accepts webhooks for.
+     *
+     * @return list<int>
+     */
+    public function webhookNetworks(): array;
+}

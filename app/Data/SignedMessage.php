@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 namespace App\Data;
 
-use ArkEcosystem\Crypto\Identities\PublicKey;
-use ArkEcosystem\Crypto\Utils\Hash;
-use InvalidArgumentException;
+use App\Networks\Network;
 
 /**
  * A signature pasted by the user, either as the bare hex value or as the full
  * JSON that ARK Vault produces (`{"message", "signatory", "signature"}`).
- * The signature is over the SHA-256 hash of the message and is either Schnorr
- * (64 bytes, what ARK Vault produces) or DER encoded ECDSA (ARK Core's
- * `Crypto.Message.sign`), both checked with the ARK crypto package.
+ * The signature is checked by the network this deployment runs on.
  */
 readonly class SignedMessage
 {
@@ -57,10 +53,6 @@ readonly class SignedMessage
             return false;
         }
 
-        try {
-            return PublicKey::fromHex($publicKey)->verifySchnorrOrECDSA(Hash::sha256($message), $this->signature);
-        } catch (InvalidArgumentException) {
-            return false;
-        }
+        return app(Network::class)->verifySignature($message, $publicKey, $this->signature);
     }
 }

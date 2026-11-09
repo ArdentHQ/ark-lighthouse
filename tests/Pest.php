@@ -15,6 +15,8 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+pest()->extend(TestCase::class)->in('Unit');
+
 /**
  * Sign a message the way ARK Core and ARK Vault do: ECDSA (secp256k1) over the
  * SHA-256 hash of the message, DER encoded as hex.

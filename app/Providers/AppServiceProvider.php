@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Enums\UserPermission;
 use App\Models\User;
+use App\Networks\CoreNetwork;
+use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(Network::class, CoreNetwork::class);
     }
 
     /**

@@ -6,9 +6,8 @@ namespace Database\Seeders;
 
 use App\Models\Delegate;
 use App\Models\User;
-use ArkEcosystem\Crypto\Identities\Address;
+use App\Networks\Network;
 use ArkEcosystem\Crypto\Identities\PrivateKey;
-use ArkEcosystem\Crypto\Networks\Mainnet;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -82,9 +81,11 @@ class DelegateSeeder extends Seeder
     private function seedSignableDelegates(): void
     {
         foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
+            $publicKey = PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex();
+
             Delegate::query()->firstOrCreate(['username' => $username], [
-                'address' => Address::fromPassphrase($passphrase, Mainnet::new()),
-                'public_key' => PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex(),
+                'address' => app(Network::class)->addressFromPublicKey($publicKey),
+                'public_key' => $publicKey,
                 'rank' => null,
                 'is_resigned' => false,
             ]);
