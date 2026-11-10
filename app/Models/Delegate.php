@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string $public_key
  * @property int|null $rank
  * @property bool $is_resigned
+ * @property int $missed_blocks Rounds in a row the delegate forged no block in.
  * @property string|null $observed_ip
  * @property string|null $observed_version
  * @property bool $is_notified Loaded by withNotificationSummary().
@@ -249,6 +250,7 @@ class Delegate extends Model
         return [
             'rank' => 'integer',
             'is_resigned' => 'boolean',
+            'missed_blocks' => 'integer',
         ];
     }
 
@@ -323,6 +325,24 @@ class Delegate extends Model
     protected function notUpgradedTo(Builder $query, Release $release): void
     {
         $query->whereDoesntHave('upgrades', fn (Builder $query) => $query->whereBelongsTo($release));
+    }
+
+    /**
+     * Match delegates that confirmed neither the release nor one published
+     * after it. A later release carries the earlier one's changes, so a
+     * delegate that skipped ahead is already on them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notUpgradedToOrPast(Builder $query, Release $release): void
+    {
+        $query->whereDoesntHave('upgrades', fn (Builder $upgrades) => $upgrades->whereHas(
+            'release',
+            fn (Builder $releases) => $releases->where(fn (Builder $releases) => $releases
+                ->whereKey($release->id)
+                ->orWhere('published_at', '>', $release->published_at)),
+        ));
     }
 
     /**

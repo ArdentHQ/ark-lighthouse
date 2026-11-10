@@ -98,7 +98,41 @@ class User extends Authenticatable implements MustVerifyEmail
         $query
             ->whereNotNull('email_verified_at')
             ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
-            ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+            ->withUnresignedDelegate();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withUnresignedDelegate(Builder $query): void
+    {
+        $query->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+    }
+
+    /**
+     * Match verified users that have not turned the kind of notification off.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function receivingNotificationsOf(Builder $query, NotificationKind $kind): void
+    {
+        $query
+            ->whereNotNull('email_verified_at')
+            ->when($kind->preference(), fn (Builder $query, string $preference) => $query->where($preference, true));
+    }
+
+    /**
+     * Match users owning an unresigned delegate that has confirmed neither
+     * the release nor a later one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withDelegateNotUpgradedTo(Builder $query, Release $release): void
+    {
+        $query->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false)->notUpgradedToOrPast($release));
     }
 
     /**

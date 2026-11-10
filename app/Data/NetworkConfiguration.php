@@ -98,6 +98,21 @@ final class NetworkConfiguration
     }
 
     /**
+     * The public key of the validator that forged a block, which Core nests
+     * in the block's generator.
+     *
+     * @param  array<array-key, mixed>  $block
+     */
+    public static function blockGenerator(array $block): ?string
+    {
+        /** @var array<array-key, mixed> $generator */
+        $generator = is_array($block['generator'] ?? null) ? $block['generator'] : [];
+        $publicKey = $generator['publicKey'] ?? null;
+
+        return is_string($publicKey) ? $publicKey : null;
+    }
+
+    /**
      * The unix time the block was forged. Core reports a pair of second
      * counts, Mainsail a single millisecond count.
      *

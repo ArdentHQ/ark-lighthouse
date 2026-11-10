@@ -69,3 +69,9 @@ it('should count block time in the unit the network uses', function () {
         ->and(NetworkConfiguration::chainTimestamp($core))->toBe(300_000_000)
         ->and(NetworkConfiguration::chainTimestamp($milliseconds))->toBe(1_790_101_200_480);
 });
+
+it('should read the public key of the delegate that forged a block', function () {
+    expect(NetworkConfiguration::blockGenerator(['generator' => ['publicKey' => '02abc']]))->toBe('02abc')
+        ->and(NetworkConfiguration::blockGenerator(['generator' => []]))->toBeNull()
+        ->and(NetworkConfiguration::blockGenerator([]))->toBeNull();
+});

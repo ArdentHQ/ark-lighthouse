@@ -38,6 +38,20 @@ enum NotificationKind: string
     }
 
     /**
+     * The user preference that turns the kind on or off, or null when it is
+     * always sent.
+     */
+    public function preference(): ?string
+    {
+        return match ($this) {
+            self::RegularRelease => 'notify_releases',
+            self::MilestoneScheduled, self::MilestoneTimeUpdated, self::MilestoneIn24Hours, self::MilestoneActivated => 'notify_milestone_reminders',
+            self::MissedBlock, self::ForgingResumed => 'notify_missed_blocks',
+            self::NetworkUpgrade, self::UpgradeThresholdReached, self::DelegateLeftActiveSet => null,
+        };
+    }
+
+    /**
      * @return list<string>
      */
     public static function values(): array
