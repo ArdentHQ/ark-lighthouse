@@ -10,6 +10,8 @@ type TwoFactorCodeInputProperties = {
     disabled?: boolean;
     autoFocus?: boolean;
     hasError?: boolean;
+    /** Stretches the slots to fill the available width. */
+    isFullWidth?: boolean;
 };
 
 export function TwoFactorCodeInput({
@@ -19,6 +21,7 @@ export function TwoFactorCodeInput({
     disabled,
     autoFocus,
     hasError = false,
+    isFullWidth = false,
 }: TwoFactorCodeInputProperties) {
     return (
         <OTPInput
@@ -31,7 +34,10 @@ export function TwoFactorCodeInput({
             disabled={disabled}
             autoFocus={autoFocus}
             aria-invalid={hasError ? true : undefined}
-            containerClassName="flex items-center gap-2 has-disabled:opacity-50"
+            containerClassName={cn(
+                'flex items-center gap-2 has-disabled:opacity-50',
+                isFullWidth && 'w-full',
+            )}
             className="disabled:cursor-not-allowed"
         >
             {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
@@ -39,6 +45,7 @@ export function TwoFactorCodeInput({
                     key={index}
                     index={index}
                     hasError={hasError}
+                    isFullWidth={isFullWidth}
                 />
             ))}
         </OTPInput>
@@ -48,9 +55,11 @@ export function TwoFactorCodeInput({
 function TwoFactorCodeSlot({
     index,
     hasError,
+    isFullWidth,
 }: {
     index: number;
     hasError: boolean;
+    isFullWidth: boolean;
 }) {
     const { char, placeholderChar, hasFakeCaret, isActive } =
         useContext(OTPInputContext).slots[index];
@@ -62,6 +71,7 @@ function TwoFactorCodeSlot({
                 isActive && 'border-blue-600 ring-3 ring-blue-200',
                 hasError && 'border-red-400',
                 hasError && isActive && 'ring-red-100',
+                isFullWidth && 'w-auto flex-1 sm:w-auto',
             )}
         >
             {char ?? <span className="text-gray-400">{placeholderChar}</span>}
