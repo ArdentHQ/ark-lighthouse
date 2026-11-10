@@ -144,7 +144,7 @@ export default function TwoFactorChallenge() {
                                         Continue
                                     </Button>
 
-                                    <p className="flex gap-1.5 text-xs leading-4 font-medium text-gray-700">
+                                    <p className="flex flex-col items-center gap-1 text-center text-xs leading-4 font-medium text-gray-700 sm:flex-row sm:gap-1.5">
                                         {isRecoveryMode
                                             ? 'Have access to your authenticator?'
                                             : "Can't access your authenticator?"}
