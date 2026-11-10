@@ -35,8 +35,8 @@ class TrackMissedBlocks implements ShouldBeUnique, ShouldQueue
      * the delegates that forged its blocks. Every delegate forges once a
      * round, so one that forged none missed its block.
      *
-     * Only the first missed block of a streak is announced, and the owners
-     * hear again once the delegate forges.
+     * Only the first missed block of a streak is announced, so the owners
+     * hear again only after the delegate forges.
      */
     public function handle(): void
     {
@@ -67,34 +67,26 @@ class TrackMissedBlocks implements ShouldBeUnique, ShouldQueue
     private function trackRound(int $round, int $activeCount): void
     {
         $firstHeight = ($round - 1) * $activeCount + 1;
-        $forgers = $this->forgers($firstHeight, $round * $activeCount);
+        $roundDelegates = $this->roundDelegates($round);
+        $missedHeights = $this->missedHeights($roundDelegates, $firstHeight, $round * $activeCount);
 
         Delegate::query()
-            ->whereIn('public_key', $this->roundDelegates($round))
-            ->each(function (Delegate $delegate) use ($forgers, $firstHeight): void {
-                if (isset($forgers[$delegate->public_key])) {
-                    $this->recordForged($delegate);
+            ->whereIn('public_key', $roundDelegates)
+            ->each(function (Delegate $delegate) use ($missedHeights): void {
+                $missedHeight = $missedHeights[$delegate->public_key] ?? null;
+
+                if ($missedHeight === null) {
+                    $delegate->forceFill(['missed_blocks' => 0])->save();
 
                     return;
                 }
 
                 if ($delegate->missed_blocks === 0) {
-                    $this->notifyOwners($delegate, CenterNotification::missedBlock($delegate, $firstHeight));
+                    $this->notifyOwners($delegate, CenterNotification::missedBlock($delegate, $missedHeight));
                 }
 
                 $delegate->increment('missed_blocks');
             });
-    }
-
-    private function recordForged(Delegate $delegate): void
-    {
-        if ($delegate->missed_blocks === 0) {
-            return;
-        }
-
-        $this->notifyOwners($delegate, CenterNotification::forgingResumed($delegate, $delegate->missed_blocks));
-
-        $delegate->forceFill(['missed_blocks' => 0])->save();
     }
 
     private function notifyOwners(Delegate $delegate, CenterNotification $notification): void
@@ -116,21 +108,58 @@ class TrackMissedBlocks implements ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The public keys of the delegates that forged a block between the
-     * heights, as keys for quick lookup.
+     * The height each delegate of the round that forged none of its blocks
+     * missed, keyed by public key. The empty slots are handed out in turn, so
+     * the height is only a guess when several delegates miss the same round,
+     * and the first height of the round when no empty slot shows.
      *
-     * @return array<string, true>
+     * @param  list<string>  $roundDelegates
+     * @return array<string, int>
      */
-    private function forgers(int $fromHeight, int $toHeight): array
+    private function missedHeights(array $roundDelegates, int $firstHeight, int $lastHeight): array
     {
         /** @var list<array<array-key, mixed>> $blocks */
         $blocks = $this->client()->get('blocks', [
-            'height.from' => $fromHeight,
-            'height.to' => $toHeight,
+            'height.from' => $firstHeight - 1,
+            'height.to' => $lastHeight,
             'limit' => 100,
         ])->json('data');
 
-        return array_fill_keys(array_filter(array_map(NetworkConfiguration::blockGenerator(...), $blocks)), true);
+        usort($blocks, fn (array $first, array $second): int => NetworkConfiguration::blockHeight($first) <=> NetworkConfiguration::blockHeight($second));
+
+        $roundBlocks = array_filter($blocks, fn (array $block): bool => NetworkConfiguration::blockHeight($block) >= $firstHeight);
+        $missing = array_values(array_diff($roundDelegates, array_map(NetworkConfiguration::blockGenerator(...), $roundBlocks)));
+        $heights = array_slice(self::heightsAfterEmptySlots($blocks), 0, count($missing));
+
+        return array_combine($missing, array_pad($heights, count($missing), $firstHeight));
+    }
+
+    /**
+     * The height of every block forged right after an empty slot, once for
+     * each empty slot before it. A missed slot does not skip a height, so the
+     * delegate due in it was due to forge that block. The shortest gap between
+     * two blocks is taken as the block time.
+     *
+     * @param  list<array<array-key, mixed>>  $blocks  in ascending height
+     * @return list<int>
+     */
+    private static function heightsAfterEmptySlots(array $blocks): array
+    {
+        $gaps = [];
+
+        for ($index = 1; $index < count($blocks); $index++) {
+            $gaps[(int) NetworkConfiguration::blockHeight($blocks[$index])] = (int) NetworkConfiguration::chainTimestamp($blocks[$index])
+                - (int) NetworkConfiguration::chainTimestamp($blocks[$index - 1]);
+        }
+
+        $blockTime = min([...array_filter($gaps, fn (int $gap): bool => $gap > 0), PHP_INT_MAX]);
+        $heights = [];
+
+        foreach ($gaps as $height => $gap) {
+            array_push($heights, ...array_fill(0, max(0, (int) round($gap / $blockTime) - 1), $height));
+        }
+
+        return $heights;
     }
 
     private function client(): PendingRequest

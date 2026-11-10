@@ -27,19 +27,29 @@ function fakeChainHeight(int $height): void
 }
 
 /**
+ * Fake a round with blocks eight seconds apart, after the last block of the
+ * round before.
+ *
  * @param  list<Delegate>  $delegates  the delegates forging the round
- * @param  list<Delegate>  $forgers  the delegates that forged a block in it
+ * @param  list<Delegate|null>  $slots  the delegate forging each slot of the round in turn, or null when the slot stays empty
  */
-function fakeRound(int $round, array $delegates, array $forgers): void
+function fakeRound(int $round, array $delegates, array $slots, ?Delegate $previousForger = null): void
 {
     $firstHeight = ($round - 1) * 3 + 1;
+    $blocks = [['height' => $firstHeight - 1, 'generator' => ['publicKey' => $previousForger?->public_key], 'timestamp' => ['epoch' => 0]]];
+
+    foreach ($slots as $slot => $forger) {
+        if ($forger !== null) {
+            $blocks[] = ['height' => $firstHeight + count($blocks) - 1, 'generator' => ['publicKey' => $forger->public_key], 'timestamp' => ['epoch' => ($slot + 1) * 8]];
+        }
+    }
 
     Http::fake([
         "api.ark.io/api/rounds/{$round}/delegates" => Http::response([
             'data' => array_map(fn (Delegate $delegate): array => ['publicKey' => $delegate->public_key, 'votes' => '0'], $delegates),
         ]),
-        "api.ark.io/api/blocks?height.from={$firstHeight}&height.to=".($firstHeight + 2).'&limit=100' => Http::response([
-            'data' => array_map(fn (Delegate $delegate): array => ['generator' => ['publicKey' => $delegate->public_key]], $forgers),
+        'api.ark.io/api/blocks?height.from='.($firstHeight - 1).'&height.to='.($firstHeight + 2).'&limit=100' => Http::response([
+            'data' => array_reverse($blocks),
         ]),
     ]);
 }
@@ -49,16 +59,54 @@ it('should tell the owners when a delegate misses its first block', function () 
     $owner = User::factory()->create(['notify_missed_blocks' => true]);
     $missing = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
     $forging = Delegate::factory()->create();
-    fakeRound(10, [$missing, $forging], [$forging, $forging]);
+    fakeRound(10, [$missing, $forging], [$forging, null, $forging]);
     Notification::fake();
 
     TrackMissedBlocks::dispatchSync();
 
     Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->kind === NotificationKind::MissedBlock
-        && $notification->message === 'nova_node missed a block at height 28. Check that the node is online and synced.');
+        && $notification->message === 'nova_node missed a block at height 29. Check that the node is online and synced.');
     expect($missing->fresh()->missed_blocks)->toBe(1)
         ->and($forging->fresh()->missed_blocks)->toBe(0)
         ->and(Cache::get(TrackMissedBlocks::LAST_ROUND_CACHE_KEY))->toBe(10);
+});
+
+it('should hand out the empty slots in turn when several delegates miss the round', function () {
+    fakeChainHeight(30);
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $first = Delegate::factory()->claimed($owner)->create(['username' => 'first_node']);
+    $second = Delegate::factory()->claimed($owner)->create(['username' => 'second_node']);
+    $forging = Delegate::factory()->create();
+    fakeRound(10, [$first, $second, $forging], [$forging, null, $forging, null, $forging]);
+    Notification::fake();
+
+    TrackMissedBlocks::dispatchSync();
+
+    Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->message === 'first_node missed a block at height 29. Check that the node is online and synced.');
+    Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->message === 'second_node missed a block at height 30. Check that the node is online and synced.');
+});
+
+it('should fall back to the first height of the round when no slot stayed empty', function () {
+    fakeChainHeight(30);
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $missing = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $forging = Delegate::factory()->create();
+    fakeRound(10, [$missing, $forging], [$forging, $forging, $forging]);
+    Notification::fake();
+
+    TrackMissedBlocks::dispatchSync();
+
+    Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->message === 'nova_node missed a block at height 28. Check that the node is online and synced.');
+});
+
+it('should not count a block of the round before as forged in the round', function () {
+    fakeChainHeight(30);
+    $delegate = Delegate::factory()->create();
+    fakeRound(10, [$delegate], [], previousForger: $delegate);
+
+    TrackMissedBlocks::dispatchSync();
+
+    expect($delegate->fresh()->missed_blocks)->toBe(1);
 });
 
 it('should not tell the owners again while the delegate keeps missing blocks', function () {
@@ -74,18 +122,16 @@ it('should not tell the owners again while the delegate keeps missing blocks', f
     expect($delegate->fresh()->missed_blocks)->toBe(3);
 });
 
-it('should tell the owners when a delegate forges again after missing blocks', function () {
+it('should end the streak quietly when a delegate forges again', function () {
     fakeChainHeight(30);
-    $owner = User::factory()->create(['notify_missed_blocks' => true]);
-    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $delegate = Delegate::factory()->claimed(User::factory()->create(['notify_missed_blocks' => true]))->create();
     $delegate->forceFill(['missed_blocks' => 3])->save();
     fakeRound(10, [$delegate], [$delegate]);
     Notification::fake();
 
     TrackMissedBlocks::dispatchSync();
 
-    Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->kind === NotificationKind::ForgingResumed
-        && $notification->message === 'nova_node is forging again after missing 3 blocks.');
+    Notification::assertNothingSent();
     expect($delegate->fresh()->missed_blocks)->toBe(0);
 });
 
