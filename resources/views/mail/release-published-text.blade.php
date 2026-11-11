@@ -7,7 +7,7 @@
 @endforeach
 @if ($delegates->isNotEmpty())
 
-{!! __('Your :delegates', ['delegates' => $delegatePluralTerm]) !!}:
+{!! __('Your :delegates', ['delegates' => $delegateTermPlural]) !!}:
 @foreach ($delegates as $delegate)
 - {!! $delegate->displayName() !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
@@ -17,5 +17,5 @@
 {!! __('View full release notes') !!}: {!! $release->github_url !!}
 
 --
-{!! __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTerm, 'app' => config('app.name')]) !!}
+{!! __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) !!}
 {!! __('Manage notification preferences') !!}: {!! route('settings.edit') !!}

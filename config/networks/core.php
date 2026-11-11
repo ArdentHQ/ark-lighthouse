@@ -13,8 +13,8 @@ return [
     |
     */
 
-    'delegate_term' => 'delegate',
-    'delegate_plural_term' => 'delegates',
+    'delegate_term_singular' => 'delegate',
+    'delegate_term_plural' => 'delegates',
     'software_name' => 'Core',
 
     'node_guides' => [

@@ -18,12 +18,12 @@ interface Network
     /**
      * The word this network displays for a single delegate.
      */
-    public function delegateTerm(): string;
+    public function delegateTermSingular(): string;
 
     /**
      * The word this network displays for several delegates.
      */
-    public function delegatePluralTerm(): string;
+    public function delegateTermPlural(): string;
 
     /**
      * The name of the node software this network runs.

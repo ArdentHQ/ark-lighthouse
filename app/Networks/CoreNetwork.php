@@ -15,14 +15,14 @@ use App\Networks\Crypto\MessageSigner;
  */
 final class CoreNetwork implements Network
 {
-    public function delegateTerm(): string
+    public function delegateTermSingular(): string
     {
-        return $this->profileValue('delegate_term');
+        return $this->profileValue('delegate_term_singular');
     }
 
-    public function delegatePluralTerm(): string
+    public function delegateTermPlural(): string
     {
-        return $this->profileValue('delegate_plural_term');
+        return $this->profileValue('delegate_term_plural');
     }
 
     public function nodeSoftwareName(): string

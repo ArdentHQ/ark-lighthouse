@@ -26,7 +26,7 @@ class EnsureDelegateIsClaimable
         $delegate = $request->route('delegate');
 
         if ($delegate instanceof Delegate && $delegate->is_resigned) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned :delegates cannot be claimed.', ['delegates' => $this->network->delegatePluralTerm()])]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Resigned :delegates cannot be claimed.', ['delegates' => $this->network->delegateTermPlural()])]);
 
             return to_route('home');
         }

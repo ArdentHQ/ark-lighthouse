@@ -14,29 +14,29 @@ it('binds the core network', function () {
 it('names validators and the node software', function () {
     $network = new CoreNetwork;
 
-    expect($network->delegateTerm())->toBe('delegate')
-        ->and($network->delegatePluralTerm())->toBe('delegates')
+    expect($network->delegateTermSingular())->toBe('delegate')
+        ->and($network->delegateTermPlural())->toBe('delegates')
         ->and($network->nodeSoftwareName())->toBe('Core');
 });
 
 it('lets the deployment override each profile value', function () {
     config()->set('networks.overrides', [
-        'delegate_term' => 'validator',
-        'delegate_plural_term' => 'validators',
+        'delegate_term_singular' => 'validator',
+        'delegate_term_plural' => 'validators',
         'software_name' => 'Mainsail',
     ]);
 
     $network = new CoreNetwork;
 
-    expect($network->delegateTerm())->toBe('validator')
-        ->and($network->delegatePluralTerm())->toBe('validators')
+    expect($network->delegateTermSingular())->toBe('validator')
+        ->and($network->delegateTermPlural())->toBe('validators')
         ->and($network->nodeSoftwareName())->toBe('Mainsail');
 });
 
 it('keeps the profile value when an override is empty', function () {
-    config()->set('networks.overrides.delegate_term', '');
+    config()->set('networks.overrides.delegate_term_singular', '');
 
-    expect((new CoreNetwork)->delegateTerm())->toBe('delegate');
+    expect((new CoreNetwork)->delegateTermSingular())->toBe('delegate');
 });
 
 it('gives core addresses', function () {

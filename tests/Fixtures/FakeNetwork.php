@@ -12,12 +12,12 @@ use App\Networks\Network;
 
 final class FakeNetwork implements Network
 {
-    public function delegateTerm(): string
+    public function delegateTermSingular(): string
     {
         return 'delegate';
     }
 
-    public function delegatePluralTerm(): string
+    public function delegateTermPlural(): string
     {
         return 'delegates';
     }

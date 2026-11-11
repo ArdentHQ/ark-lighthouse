@@ -98,7 +98,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __(':delegate linked', ['delegate' => Str::ucfirst($this->network->delegateTerm())]),
+            'title' => __(':delegate linked', ['delegate' => Str::ucfirst($this->network->delegateTermSingular())]),
             'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->displayName()]),
         ]);
 
@@ -160,7 +160,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __(':delegate unclaimed', ['delegate' => Str::ucfirst($this->network->delegateTerm())]),
+            'title' => __(':delegate unclaimed', ['delegate' => Str::ucfirst($this->network->delegateTermSingular())]),
             'message' => __(':username was removed from your account.', ['username' => $delegate->displayName()]),
         ]);
 
