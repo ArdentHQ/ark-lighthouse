@@ -30,7 +30,6 @@ export function TwoFactorCodeInput({
             value={value}
             onChange={onChange}
             pattern={REGEXP_ONLY_DIGITS}
-            placeholder={'0'.repeat(OTP_MAX_LENGTH)}
             disabled={disabled}
             autoFocus={autoFocus}
             aria-invalid={hasError ? true : undefined}
@@ -61,7 +60,7 @@ function TwoFactorCodeSlot({
     hasError: boolean;
     isFullWidth: boolean;
 }) {
-    const { char, placeholderChar, hasFakeCaret, isActive } =
+    const { char, hasFakeCaret, isActive } =
         useContext(OTPInputContext).slots[index];
 
     return (
@@ -74,7 +73,7 @@ function TwoFactorCodeSlot({
                 isFullWidth && 'w-auto flex-1 sm:w-auto',
             )}
         >
-            {char ?? <span className="text-gray-400">{placeholderChar}</span>}
+            {char}
             {hasFakeCaret && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <span className="h-4 w-px animate-caret-blink bg-gray-900 duration-1000" />
