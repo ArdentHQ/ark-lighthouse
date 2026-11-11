@@ -6,6 +6,11 @@ import { AuthInput } from '@/components/auth/auth-input';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SettingsSwitch } from '@/components/settings/settings-switch';
 import { Button } from '@/components/ui/button';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type {
     ChatWebhookApp,
@@ -176,23 +181,35 @@ function ChatWebhookSettingsItem({
                 >
                     {title}
                 </span>
-                <SettingsSwitch
-                    aria-labelledby={`${fieldId}-title`}
-                    aria-describedby={
-                        hasSavedUrl ? undefined : `${fieldId}-switch-hint`
-                    }
-                    isChecked={isEnabled}
-                    disabled={!hasSavedUrl || pendingEnabled !== null}
-                    onClick={handleToggle}
-                    className="row-span-2 self-start sm:mt-0.5"
-                />
+                {hasSavedUrl ? (
+                    <SettingsSwitch
+                        aria-labelledby={`${fieldId}-title`}
+                        isChecked={isEnabled}
+                        disabled={pendingEnabled !== null}
+                        onClick={handleToggle}
+                        className="row-span-2 self-start sm:mt-0.5"
+                    />
+                ) : (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <span
+                                tabIndex={0}
+                                className="row-span-2 inline-flex self-start rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:mt-0.5"
+                            >
+                                <SettingsSwitch
+                                    aria-labelledby={`${fieldId}-title`}
+                                    isChecked={false}
+                                    disabled
+                                />
+                            </span>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            Save a webhook URL to turn notifications on
+                        </TooltipContent>
+                    </Tooltip>
+                )}
                 <span className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
                     {description}
-                    {!hasSavedUrl && (
-                        <span id={`${fieldId}-switch-hint`} className="block">
-                            Save a webhook URL to turn notifications on.
-                        </span>
-                    )}
                 </span>
             </div>
 
