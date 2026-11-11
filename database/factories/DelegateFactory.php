@@ -8,6 +8,7 @@ use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use App\Networks\Network;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
 
@@ -25,8 +26,8 @@ class DelegateFactory extends Factory
     {
         return [
             'username' => fake()->unique()->userName(),
-            'address' => 'A'.fake()->unique()->regexify('[1-9A-HJ-NP-Za-km-z]{33}'),
-            'public_key' => fake()->randomElement(['02', '03']).fake()->unique()->regexify('[0-9a-f]{64}'),
+            'address' => app(Network::class)->address()->randomAddress(),
+            'public_key' => strtolower(fake()->unique()->regexify(app(Network::class)->signer()->publicKeyPattern())),
             'rank' => fake()->unique()->numberBetween(1, 2000),
             'is_resigned' => false,
         ];
@@ -61,6 +62,16 @@ class DelegateFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'observed_ip' => fake()->ipv4(),
             'observed_version' => $version,
+        ]);
+    }
+
+    /**
+     * Indicate that the delegate registered without a username.
+     */
+    public function withoutUsername(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'username' => null,
         ]);
     }
 

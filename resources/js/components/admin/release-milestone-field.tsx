@@ -17,6 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
 import { formatNumber } from '@/lib/utils';
 import type { MilestoneActivation } from '@/types';
@@ -296,6 +297,7 @@ export function ReleaseMilestoneField({
     onChange,
     error,
 }: ReleaseMilestoneFieldProperties) {
+    const terms = useNetworkTerms();
     const fieldId = useId();
     const [isLinking, setIsLinking] = useState(false);
     const [pendingHeight, setPendingHeight] = useState<number | null>(null);
@@ -419,7 +421,7 @@ export function ReleaseMilestoneField({
                     />
                 </span>
                 {isListed
-                    ? 'The first upcoming milestone is shown on the delegate dashboard. After it activates, the next milestone becomes primary.'
+                    ? `The first upcoming milestone is shown on the ${terms.singular} dashboard. After it activates, the next milestone becomes primary.`
                     : 'The next upcoming milestone was selected automatically. You can change it if needed.'}
             </p>
             <InputError message={error} className="mt-1" />

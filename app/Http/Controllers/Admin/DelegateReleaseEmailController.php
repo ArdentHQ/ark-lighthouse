@@ -25,7 +25,7 @@ class DelegateReleaseEmailController extends Controller
             return response()->json([
                 'type' => 'error',
                 'title' => __('Email not sent'),
-                'message' => __('No owner of :delegate can receive release emails. They may be unverified or opted out.', ['delegate' => $delegate->username]),
+                'message' => __('No owner of :delegate can receive release emails. They may be unverified or opted out.', ['delegate' => $delegate->displayName()]),
             ]);
         }
 
@@ -39,7 +39,7 @@ class DelegateReleaseEmailController extends Controller
             'message' => trans_choice(
                 'The owner of :delegate is being emailed about Core :version.|The :count owners of :delegate are being emailed about Core :version.',
                 $recipients->count(),
-                ['delegate' => $delegate->username, 'version' => $release->version],
+                ['delegate' => $delegate->displayName(), 'version' => $release->version],
             ),
         ]);
     }

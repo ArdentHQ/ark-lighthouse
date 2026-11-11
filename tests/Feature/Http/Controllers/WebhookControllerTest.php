@@ -5,12 +5,13 @@ declare(strict_types=1);
 use App\Enums\DelegateStatus;
 use App\Models\Delegate;
 use App\Models\User;
+use App\Networks\Network;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Testing\TestResponse;
+use Tests\Fixtures\TestDelegate;
 
 const REGISTERED_WEBHOOK_TOKEN = 'a95da8109fdf0217f2738201e2bbf3b8a8ddf59b2a87eee8071a851b3bc85594';
 const RESIGNED_WEBHOOK_TOKEN = '5281a1f95dd6d6d794b34b7e9ab82db3227e2f43f0bfab77eda86dc92ace7ba4';
-const WEBHOOK_PUBLIC_KEY = '029b247dc939c62b8447e0654bb67a59dd1b050485afa7979b43fd9e803214951f';
 
 beforeEach(function () {
     config([
@@ -28,8 +29,8 @@ function webhookPayload(string $event, array $data = []): array
     return [
         'timestamp' => 1793796552707,
         'data' => [
-            'network' => 30,
-            'senderPublicKey' => WEBHOOK_PUBLIC_KEY,
+            'network' => app(Network::class)->address()->webhookNetworks()[0],
+            'senderPublicKey' => TestDelegate::Alpha->publicKey(),
             ...$data,
         ],
         'event' => $event,
@@ -44,7 +45,8 @@ function sendWebhook(array $payload, ?string $authorization): TestResponse
     return test()->postJson(route('webhooks'), $payload, $authorization === null ? [] : ['Authorization' => $authorization]);
 }
 
-it('should store a registered delegate under the address derived from its public key', function (int $network, string $address) {
+it('should store a registered delegate under the address derived from its public key', function (int $networkIndex) {
+    $network = app(Network::class)->address()->webhookNetworks()[$networkIndex];
     $payload = webhookPayload('delegate.registered', [
         'network' => $network,
         'asset' => ['delegate' => ['username' => 'darkhouse']],
@@ -55,13 +57,10 @@ it('should store a registered delegate under the address derived from its public
     $delegate = Delegate::sole();
     expect($delegate)
         ->username->toBe('darkhouse')
-        ->address->toBe($address)
-        ->public_key->toBe(WEBHOOK_PUBLIC_KEY)
+        ->address->toBe(app(Network::class)->address()->fromPublicKey(TestDelegate::Alpha->publicKey(), $network))
+        ->public_key->toBe(TestDelegate::Alpha->publicKey())
         ->and($delegate->status())->toBe(DelegateStatus::Standby);
-})->with([
-    'mainnet' => [23, 'AGritegCiJt9daNfZZutz1iAfxa9PSYdia'],
-    'devnet' => [30, 'D6DwnQmDga8HMcMGjWF8Ntcg5VNkPXVaD1'],
-]);
+})->with(['the first accepted network' => 0, 'the second accepted network' => 1]);
 
 it('should not duplicate a delegate when the registration is delivered twice', function () {
     $payload = webhookPayload('delegate.registered', ['asset' => ['delegate' => ['username' => 'darkhouse']]]);
@@ -74,7 +73,7 @@ it('should not duplicate a delegate when the registration is delivered twice', f
 
 it('should mark a resigned delegate as resigned, unclaim it and notify its owners', function () {
     $owner = User::factory()->create();
-    $resigning = Delegate::factory()->claimed($owner)->create(['username' => 'darkhouse', 'public_key' => WEBHOOK_PUBLIC_KEY]);
+    $resigning = Delegate::factory()->claimed($owner)->create(['username' => 'darkhouse', 'public_key' => TestDelegate::Alpha->publicKey()]);
     $staying = Delegate::factory()->claimed($owner)->create();
 
     sendWebhook(webhookPayload('delegate.resigned'), substr(RESIGNED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
@@ -96,7 +95,7 @@ it('should leave an unknown resigned delegate to the scheduled sync', function (
 });
 
 it('should reject a webhook without the matching token', function (string $event, ?string $authorization) {
-    $delegate = Delegate::factory()->create(['public_key' => WEBHOOK_PUBLIC_KEY]);
+    $delegate = Delegate::factory()->create(['public_key' => TestDelegate::Alpha->publicKey()]);
 
     $payload = webhookPayload($event, ['asset' => ['delegate' => ['username' => 'darkhouse']]]);
 
@@ -115,7 +114,7 @@ it('should reject a webhook without the matching token', function (string $event
 
 it('should reject every webhook while its token is not configured', function () {
     config(['services.ark.webhook_tokens.delegate_resigned' => null]);
-    $delegate = Delegate::factory()->create(['public_key' => WEBHOOK_PUBLIC_KEY]);
+    $delegate = Delegate::factory()->create(['public_key' => TestDelegate::Alpha->publicKey()]);
 
     sendWebhook(webhookPayload('delegate.resigned'), '')->assertForbidden();
 

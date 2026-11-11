@@ -40,7 +40,8 @@ it('should email the owners of a delegate without a username', function () {
 
     $this->actingAs(User::factory()->admin()->create())
         ->post('/admin/delegates/'.TestDelegate::Alpha->address().'/release-email')
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('message', 'The owner of '.TestDelegate::Alpha->address().' is being emailed about Core '.Release::query()->sole()->version.'.');
 
     Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($owner->email));
 });
@@ -87,6 +88,15 @@ it('should tell the admin when no owner can receive the email', function () {
         ->assertJson(['type' => 'error', 'title' => 'Email not sent']);
 
     Mail::assertNothingSent();
+});
+
+it('should name a delegate without a username by its address when no owner can receive the email', function () {
+    Delegate::factory()->create(TestDelegate::Alpha->attributes(withUsername: false));
+    Release::factory()->published()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post('/admin/delegates/'.TestDelegate::Alpha->address().'/release-email')
+        ->assertJsonPath('message', 'No owner of '.TestDelegate::Alpha->address().' can receive release emails. They may be unverified or opted out.');
 });
 
 it('should not email about a release before one is published', function () {

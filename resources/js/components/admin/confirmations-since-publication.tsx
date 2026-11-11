@@ -15,6 +15,7 @@ import ArrowRightSmallIcon from '@/../images/icons/arrow-right-small.svg?react';
 import LineMarkerIcon from '@/../images/icons/line-marker.svg?react';
 import { ValueSkeleton } from '@/components/value-skeleton';
 import { useElementWidth } from '@/hooks/use-element-width';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate } from '@/lib/dates';
 import { cn, formatNumber } from '@/lib/utils';
 import type { ConfirmationHistory } from '@/types';
@@ -451,6 +452,7 @@ function ConfirmationsOverview({
     activeTotal,
     majorityThreshold,
 }: ConfirmationsOverviewProperties) {
+    const terms = useNetworkTerms();
     const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
     const { version, days } = history;
     const confirmed = days[days.length - 1].confirmed;
@@ -462,7 +464,7 @@ function ConfirmationsOverview({
             <div
                 ref={chartReference}
                 role="img"
-                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active delegates confirmed Core ${version} since ${formatDay(days[0].date)}.`}
+                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active ${terms.plural} confirmed ${terms.software} ${version} since ${formatDay(days[0].date)}.`}
                 className="text-gray-700"
                 style={{ height: CHART_HEIGHT * scale }}
             >
@@ -563,6 +565,7 @@ export function ConfirmationsSincePublication({
     activeTotal,
     majorityThreshold,
 }: ConfirmationsSincePublicationProperties) {
+    const terms = useNetworkTerms();
     const isLoading =
         history === undefined ||
         activeTotal === undefined ||
@@ -582,7 +585,8 @@ export function ConfirmationsSincePublication({
                     Confirmations since publication
                 </h2>
                 <p className="text-sm leading-5 text-gray-700">
-                    Cumulative active-set confirmations for Core {version}.
+                    Cumulative active-set confirmations for {terms.software}{' '}
+                    {version}.
                 </p>
             </div>
             {isLoading ? (

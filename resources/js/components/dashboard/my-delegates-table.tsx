@@ -11,7 +11,8 @@ import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badg
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
 import { DelegateUnclaimPanel } from '@/components/delegates/delegate-unclaim-panel';
-import { cn, formatRank } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, cn, formatRank } from '@/lib/utils';
 import type { ClaimedDelegate, SortDirection } from '@/types';
 
 type MyDelegatesTableProperties = {
@@ -133,6 +134,7 @@ export function MyDelegatesTable({
     delegates,
     latestVersion,
 }: MyDelegatesTableProperties) {
+    const terms = useNetworkTerms();
     const [direction, setDirection] = useState<SortDirection>('asc');
     const [unclaimingDelegate, setUnclaimingDelegate] =
         useState<ClaimedDelegate | null>(null);
@@ -159,7 +161,7 @@ export function MyDelegatesTable({
                         className="w-full text-blue-600"
                     />
                 </span>
-                My delegates
+                My {terms.plural}
             </h2>
 
             <DelegateTable className="max-md:hidden">
@@ -189,7 +191,7 @@ export function MyDelegatesTable({
                         </button>
                     </th>
                     <th scope="col" className="py-2 font-semibold">
-                        Delegate
+                        {capitalise(terms.singular)}
                     </th>
                     <th scope="col" className="w-[20%] py-2 font-semibold">
                         Status

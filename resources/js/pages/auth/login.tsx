@@ -4,6 +4,7 @@ import { AuthInput } from '@/components/auth/auth-input';
 import { AuthPasswordInput } from '@/components/auth/auth-password-input';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
@@ -17,13 +18,15 @@ type LoginProperties = {
 };
 
 export default function Login({ status, canResetPassword }: LoginProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <>
             <Head title="Log in" />
 
             <AuthCard
                 title="Welcome back"
-                description="Sign in to manage your delegate and alerts."
+                description={`Sign in to manage your ${terms.singular} and alerts.`}
             >
                 {status && (
                     <p className="text-sm leading-5 font-medium text-green-700">
@@ -104,7 +107,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                         href={register()}
                                         className={linkClassName}
                                     >
-                                        Claim a delegate
+                                        Claim a {terms.singular}
                                     </Link>
                                 </p>
                             </div>

@@ -1,6 +1,8 @@
 import { SearchInput } from '@/components/search-input';
 import { StatusTabs } from '@/components/status-tabs';
 import type { ListSearchState } from '@/hooks/use-list-search';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import type {
     DelegateStatus,
     DelegateStatusCounts,
@@ -36,10 +38,12 @@ export function DelegatesFilterPanel({
     route,
     query,
 }: DelegatesFilterPanelProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
             <StatusTabs
-                label="Delegate status"
+                label={`${capitalise(terms.singular)} status`}
                 tabs={statusTabs}
                 labels={statusLabels}
                 counts={statusCounts}
@@ -60,9 +64,9 @@ export function DelegatesFilterPanel({
             >
                 <SearchInput
                     id={searchId}
-                    label="Search delegates by name, address, or public key"
+                    label={`Search ${terms.plural} by name, address, or public key`}
                     searchState={searchState}
-                    placeholder="Search by delegate name or address..."
+                    placeholder={`Search by ${terms.singular} name or address...`}
                     compactPlaceholder="Search ..."
                     className="h-9 border-gray-400"
                     inputClassName="text-sm leading-5 sm:text-base"

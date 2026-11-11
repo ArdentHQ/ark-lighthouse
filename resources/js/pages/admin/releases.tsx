@@ -6,6 +6,7 @@ import { ReleasePanel } from '@/components/admin/release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
 import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     AdminRelease,
     MilestoneActivation,
@@ -34,6 +35,7 @@ export default function AdminReleases({
     availableMilestones,
     ...listProperties
 }: AdminReleasesProperties) {
+    const terms = useNetworkTerms();
     const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
     const [savedCount, setSavedCount] = useState(0);
     const [editedRelease, setEditedRelease] = useState<AdminRelease>();
@@ -58,8 +60,9 @@ export default function AdminReleases({
                             </HighlightedText>
                         </h1>
                         <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
-                            Publish upgrade notices for Core releases and track
-                            which delegates have confirmed.
+                            Publish upgrade notices for {terms.software}{' '}
+                            releases and track which {terms.plural} have
+                            confirmed.
                         </p>
                     </section>
                     <Button

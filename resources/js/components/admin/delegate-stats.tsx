@@ -1,3 +1,4 @@
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatNumber, formatPercentage } from '@/lib/utils';
 import type { DelegateStats as DelegateStatsData } from '@/types';
 
@@ -38,11 +39,13 @@ function DelegateStat({ label, value, badge }: DelegateStatProperties) {
 }
 
 export function DelegateStats({ stats }: DelegateStatsProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <dl className="grid gap-px overflow-hidden rounded-lg border border-gray-300 bg-gray-300 sm:grid-cols-2 sm:rounded-xl md-lg:grid-cols-4">
-            <DelegateStat label="Total delegates" value={stats.total} />
+            <DelegateStat label={`Total ${terms.plural}`} value={stats.total} />
             <DelegateStat
-                label="Claimed delegates"
+                label={`Claimed ${terms.plural}`}
                 value={stats.claimed}
                 badge={shareOfTotal(stats.claimed, stats.total)}
             />
@@ -52,7 +55,7 @@ export function DelegateStats({ stats }: DelegateStatsProperties) {
                 badge="Need attention"
             />
             <DelegateStat
-                label="Unclaimed delegates"
+                label={`Unclaimed ${terms.plural}`}
                 value={stats.unclaimed}
                 badge={shareOfTotal(stats.unclaimed, stats.total)}
             />

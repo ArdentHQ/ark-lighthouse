@@ -14,6 +14,7 @@ import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type { NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
 
@@ -26,6 +27,7 @@ export default function Settings({
     notificationPreferences,
     twoFactorEnabled,
 }: SettingsProperties) {
+    const terms = useNetworkTerms();
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
     const [isChangingEmail, setIsChangingEmail] = useState(false);
@@ -58,8 +60,8 @@ export default function Settings({
                         Settings
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Email preferences, account security and the delegates
-                        linked to your account.
+                        Email preferences, account security and the{' '}
+                        {terms.plural} linked to your account.
                     </p>
                 </section>
 
@@ -165,7 +167,7 @@ export default function Settings({
                     >
                         <SettingsRow
                             title="Delete Account"
-                            description="Unclaims all your delegates and stops every email. This can't be undone."
+                            description={`Unclaims all your ${terms.plural} and stops every email. This can't be undone.`}
                             action={
                                 <Button
                                     onClick={() => setIsDeletingAccount(true)}
