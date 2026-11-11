@@ -12,7 +12,7 @@ it('shares the terms of the deployed network', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('network', [
                 'singular' => $network->delegateTerm(),
-                'plural' => $network->delegateTerms(),
+                'plural' => $network->delegatePluralTerm(),
                 'software' => $network->nodeSoftwareName(),
             ]),
         );
@@ -21,7 +21,7 @@ it('shares the terms of the deployed network', function () {
 it('shares the terms of the bound network', function () {
     $network = Mockery::mock(Network::class);
     $network->shouldReceive('delegateTerm')->andReturn('delegate');
-    $network->shouldReceive('delegateTerms')->andReturn('delegates');
+    $network->shouldReceive('delegatePluralTerm')->andReturn('delegates');
     $network->shouldReceive('nodeSoftwareName')->andReturn('Mainsail');
     $this->app->instance(Network::class, $network);
 

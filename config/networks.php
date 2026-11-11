@@ -47,7 +47,7 @@ return [
 
     'overrides' => [
         'delegate_term' => env('NETWORK_DELEGATE_TERM'),
-        'delegate_terms' => env('NETWORK_DELEGATE_TERMS'),
+        'delegate_plural_term' => env('NETWORK_DELEGATE_PLURAL_TERM'),
         'software_name' => env('NETWORK_SOFTWARE_NAME'),
     ],
 

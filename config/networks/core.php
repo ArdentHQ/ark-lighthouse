@@ -14,7 +14,7 @@ return [
     */
 
     'delegate_term' => 'delegate',
-    'delegate_terms' => 'delegates',
+    'delegate_plural_term' => 'delegates',
     'software_name' => 'Core',
 
     'node_guides' => [

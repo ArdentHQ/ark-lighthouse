@@ -383,7 +383,7 @@ describe('resigned delegates', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertRedirect(route('home'))
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->delegateTerms().' cannot be claimed.']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->delegatePluralTerm().' cannot be claimed.']);
 
         expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
     });

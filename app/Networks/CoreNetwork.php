@@ -20,9 +20,9 @@ final class CoreNetwork implements Network
         return $this->profileValue('delegate_term');
     }
 
-    public function delegateTerms(): string
+    public function delegatePluralTerm(): string
     {
-        return $this->profileValue('delegate_terms');
+        return $this->profileValue('delegate_plural_term');
     }
 
     public function nodeSoftwareName(): string

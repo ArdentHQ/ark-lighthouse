@@ -74,7 +74,7 @@ class ReleasePublished extends Mailable
             'appNamePrefix' => $appNamePrefix,
             'appNameSuffix' => $appNameSuffix,
             'delegateTerm' => $network->delegateTerm(),
-            'delegateTerms' => $network->delegateTerms(),
+            'delegatePluralTerm' => $network->delegatePluralTerm(),
             'details' => $this->details(),
             'preheader' => $this->preheader(),
         ];

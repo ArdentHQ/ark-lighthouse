@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'network' => [
                 'singular' => $this->network->delegateTerm(),
-                'plural' => $this->network->delegateTerms(),
+                'plural' => $this->network->delegatePluralTerm(),
                 'software' => $this->network->nodeSoftwareName(),
             ],
             'auth' => [

@@ -85,7 +85,7 @@
                 <tr>
                     <td class="section section-divided">
                         @if ($delegates->isNotEmpty())
-                            <p class="delegates-label">{{ __('Your :delegates', ['delegates' => $delegateTerms]) }}</p>
+                            <p class="delegates-label">{{ __('Your :delegates', ['delegates' => $delegatePluralTerm]) }}</p>
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="list">
                                 @foreach ($delegates as $delegate)
                                     <tr>

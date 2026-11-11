@@ -17,7 +17,7 @@ final class FakeNetwork implements Network
         return 'delegate';
     }
 
-    public function delegateTerms(): string
+    public function delegatePluralTerm(): string
     {
         return 'delegates';
     }

@@ -23,7 +23,7 @@ interface Network
     /**
      * The word this network displays for several delegates.
      */
-    public function delegateTerms(): string;
+    public function delegatePluralTerm(): string;
 
     /**
      * The name of the node software this network runs.

@@ -15,21 +15,21 @@ it('names validators and the node software', function () {
     $network = new CoreNetwork;
 
     expect($network->delegateTerm())->toBe('delegate')
-        ->and($network->delegateTerms())->toBe('delegates')
+        ->and($network->delegatePluralTerm())->toBe('delegates')
         ->and($network->nodeSoftwareName())->toBe('Core');
 });
 
 it('lets the deployment override each profile value', function () {
     config()->set('networks.overrides', [
         'delegate_term' => 'validator',
-        'delegate_terms' => 'validators',
+        'delegate_plural_term' => 'validators',
         'software_name' => 'Mainsail',
     ]);
 
     $network = new CoreNetwork;
 
     expect($network->delegateTerm())->toBe('validator')
-        ->and($network->delegateTerms())->toBe('validators')
+        ->and($network->delegatePluralTerm())->toBe('validators')
         ->and($network->nodeSoftwareName())->toBe('Mainsail');
 });
 

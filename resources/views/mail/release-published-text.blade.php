@@ -7,7 +7,7 @@
 @endforeach
 @if ($delegates->isNotEmpty())
 
-{!! __('Your :delegates', ['delegates' => $delegateTerms]) !!}:
+{!! __('Your :delegates', ['delegates' => $delegatePluralTerm]) !!}:
 @foreach ($delegates as $delegate)
 - {!! $delegate->displayName() !!} ({!! $delegate->has_confirmed ? __('Confirmed') : __('Not confirmed') !!})
 @endforeach
