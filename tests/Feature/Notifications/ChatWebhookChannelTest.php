@@ -7,6 +7,7 @@ use App\Models\ChatWebhook;
 use App\Models\User;
 use App\Notifications\CenterNotification;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 const SLACK_URL = 'https://hooks.slack.com/services/T000/B000/XXXX';
@@ -65,4 +66,15 @@ it('skips chat webhooks that are turned off', function () {
 
     Http::assertNothingSent();
     expect($user->centerNotifications()->count())->toBe(1);
+});
+
+it('stores the center entry right away and queues the webhooks', function () {
+    config(['queue.default' => 'database']);
+    $user = ChatWebhook::factory()->create(['destination' => ['url' => SLACK_URL]])->user;
+
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+    expect($user->centerNotifications()->count())->toBe(1)
+        ->and(DB::table('jobs')->count())->toBe(1);
+    Http::assertNothingSent();
 });

@@ -13,13 +13,18 @@ use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * A short heads up listed in the user's notification center. The details
  * live in the matching email, so only the message is stored.
  *
- * Queued so a slow or broken webhook never holds up the others.
+ * Webhooks are queued so a slow or broken one never holds up the others,
+ * while the center entry is stored right away.
  */
+#[Tries(3)]
+#[Backoff(60, 300)]
 class CenterNotification extends Notification implements SendsChatMessage, ShouldQueue
 {
     use Queueable;
@@ -133,6 +138,14 @@ class CenterNotification extends Notification implements SendsChatMessage, Shoul
         }
 
         return ['database', ...$notifiable->chatWebhookChannels()];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
     }
 
     /**
