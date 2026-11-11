@@ -6,7 +6,9 @@ use App\Enums\NotificationKind;
 use App\Models\ChatWebhook;
 use App\Models\User;
 use App\Notifications\CenterNotification;
+use App\Notifications\Channels\SlackWebhookChannel;
 use Illuminate\Http\Client\Request;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -77,4 +79,22 @@ it('stores the center entry right away and queues the webhooks', function () {
     expect($user->centerNotifications()->count())->toBe(1)
         ->and(DB::table('jobs')->count())->toBe(1);
     Http::assertNothingSent();
+});
+
+it('skips a webhook paused after the notification was queued', function () {
+    $webhook = ChatWebhook::factory()->create(['destination' => ['url' => SLACK_URL]]);
+    $webhook->update(['enabled' => false]);
+
+    new SlackWebhookChannel()->send(
+        $webhook->user->fresh(),
+        new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'),
+    );
+
+    Http::assertNothingSent();
+});
+
+it('only stores center notifications for notifiables without chat webhooks', function () {
+    $notification = new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!');
+
+    expect($notification->via(new AnonymousNotifiable))->toBe(['database']);
 });

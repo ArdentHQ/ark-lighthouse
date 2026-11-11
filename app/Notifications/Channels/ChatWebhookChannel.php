@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Notifications\Channels;
 
 use App\Enums\ChatApp;
+use App\Models\User;
 use App\Notifications\Contracts\SendsChatMessage;
 use App\Notifications\Messages\ChatMessage;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
 
@@ -33,17 +35,13 @@ abstract class ChatWebhookChannel
         return $destination['url'] ?? null;
     }
 
-    public function send(object $notifiable, Notification&SendsChatMessage $notification): void
+    public function send(User|AnonymousNotifiable $notifiable, Notification&SendsChatMessage $notification): void
     {
-        if (! method_exists($notifiable, 'routeNotificationFor')) {
-            return;
-        }
-
         $destinations = $notifiable->routeNotificationFor(self::ROUTE, $notification);
         $destination = is_array($destinations) ? ($destinations[$this->app()->value] ?? null) : null;
         $endpoint = is_array($destination) ? $this->endpoint($destination) : null;
 
-        if ($endpoint === null || $endpoint === '') {
+        if ($endpoint === null) {
             return;
         }
 
