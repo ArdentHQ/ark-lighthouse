@@ -54,7 +54,7 @@ export function ChatWebhookSettingsList({
     webhooks,
 }: ChatWebhookSettingsListProperties) {
     return (
-        <div className="flex flex-col gap-1 sm:p-2">
+        <div className="flex flex-col gap-1">
             {CHAT_WEBHOOK_APPS.map((details) => (
                 <ChatWebhookSettingsItem
                     key={details.app}

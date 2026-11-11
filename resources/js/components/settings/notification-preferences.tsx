@@ -93,7 +93,7 @@ export function NotificationPreferencesList({
     };
 
     return (
-        <div className="flex flex-col gap-1 sm:p-2">
+        <div className="flex flex-col gap-1">
             <NotificationPreferenceRow
                 id="notify_mandatory_releases"
                 title="Network Upgrade"
