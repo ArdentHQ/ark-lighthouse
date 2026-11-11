@@ -59,7 +59,7 @@
                 <tr>
                     <td class="footer">
                         <p>
-                            {{ __('You\'re receiving this because you manage a claimed delegate in :app.', ['app' => config('app.name')]) }}<br>
+                            {{ __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) }}<br>
                             <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
                         </p>
                     </td>

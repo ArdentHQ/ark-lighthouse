@@ -1,4 +1,6 @@
 import { DelegateTableHead } from '@/components/delegates/delegate-table-head';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 
 type AdminDelegateTableHeadProperties = {
     rankHeader?: React.ReactNode;
@@ -11,11 +13,13 @@ export function AdminDelegateTableHead({
         </th>
     ),
 }: AdminDelegateTableHeadProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <DelegateTableHead>
             {rankHeader}
             <th scope="col" className="py-2 md-lg:w-48.75">
-                Delegate
+                {capitalise(terms.singular)}
             </th>
             <th scope="col" className="w-29 py-2 md-lg:w-auto">
                 Status

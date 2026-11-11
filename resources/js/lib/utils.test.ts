@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    capitalise,
     cn,
     formatNumber,
     formatPercentage,
@@ -57,5 +58,12 @@ describe('formatRank', () => {
 
     it('shows a dash when there is no rank', () => {
         expect(formatRank(null)).toBe('-');
+    });
+});
+
+describe('capitalise', () => {
+    it('uppercases the first letter and leaves the rest', () => {
+        expect(capitalise('delegate')).toBe('Delegate');
+        expect(capitalise('Delegate')).toBe('Delegate');
     });
 });

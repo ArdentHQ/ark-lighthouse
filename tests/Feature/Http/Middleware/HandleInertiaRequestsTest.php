@@ -2,7 +2,38 @@
 
 use App\Models\Delegate;
 use App\Models\User;
+use App\Networks\Network;
 use Inertia\Testing\AssertableInertia as Assert;
+
+it('shares the terms of the deployed network', function () {
+    $network = app(Network::class);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('network', [
+                'singular' => $network->delegateTermSingular(),
+                'plural' => $network->delegateTermPlural(),
+                'software' => $network->nodeSoftwareName(),
+            ]),
+        );
+});
+
+it('shares the terms of the bound network', function () {
+    $network = Mockery::mock(Network::class);
+    $network->shouldReceive('delegateTermSingular')->andReturn('delegate');
+    $network->shouldReceive('delegateTermPlural')->andReturn('delegates');
+    $network->shouldReceive('nodeSoftwareName')->andReturn('Mainsail');
+    $this->app->instance(Network::class, $network);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('network', [
+                'singular' => 'delegate',
+                'plural' => 'delegates',
+                'software' => 'Mainsail',
+            ]),
+        );
+});
 
 it('shares granted permission flags with admins', function () {
     $user = User::factory()->admin()->create();

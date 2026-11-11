@@ -4,6 +4,7 @@ import { StatEmpty } from '@/components/stat-empty';
 import { StatList } from '@/components/stat-list';
 import { StatValue } from '@/components/stat-value';
 import { ValueSkeleton } from '@/components/value-skeleton';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatNumber, formatPercentage } from '@/lib/utils';
 import type { NetworkStats as NetworkStatsData } from '@/types';
 
@@ -52,6 +53,8 @@ function PeersOnLatestVersionStat({
     peersOnLatestVersion,
     latestVersion,
 }: PeersOnLatestVersionStatProperties) {
+    const terms = useNetworkTerms();
+
     if (peers === 0) {
         return <StatEmpty label="Peers on latest version" expandsFrom="md" />;
     }
@@ -68,7 +71,7 @@ function PeersOnLatestVersionStat({
                         suffix="%"
                     />
                     <span className="rounded border border-green-100 bg-green-50 px-1.5 py-0.5 text-xs leading-4 font-semibold text-green-600">
-                        Core {latestVersion}
+                        {terms.software} {latestVersion}
                     </span>
                 </span>
             }
@@ -78,12 +81,13 @@ function PeersOnLatestVersionStat({
 }
 
 function NetworkStatsLoading() {
+    const terms = useNetworkTerms();
     const value = <ValueSkeleton className="h-6 w-12" />;
 
     return (
         <StatList aria-busy className="sm:grid-cols-3">
             <NetworkStat
-                label="Claimed active delegates"
+                label={`Claimed active ${terms.plural}`}
                 value={value}
                 footer="in the active set"
             />
@@ -102,6 +106,8 @@ function NetworkStatsLoading() {
 }
 
 export function NetworkStats({ stats }: NetworkStatsProperties) {
+    const terms = useNetworkTerms();
+
     if (stats === undefined) {
         return <NetworkStatsLoading />;
     }
@@ -117,7 +123,7 @@ export function NetworkStats({ stats }: NetworkStatsProperties) {
     return (
         <StatList className="sm:grid-cols-3">
             <NetworkStat
-                label="Claimed active delegates"
+                label={`Claimed active ${terms.plural}`}
                 value={`${formatNumber(claimedActive)} of ${formatNumber(activeTotal)}`}
                 footer="in the active set"
             />

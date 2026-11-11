@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mail\Concerns;
 
+use App\Networks\Network;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Support\Facades\File;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
@@ -22,7 +23,15 @@ trait RendersMailLayout
     {
         [$appNamePrefix, $appNameSuffix] = array_pad(explode(' ', config()->string('app.name'), 2), 2, '');
 
-        $data = [...$data, 'appNamePrefix' => $appNamePrefix, 'appNameSuffix' => $appNameSuffix];
+        $network = app(Network::class);
+
+        $data = [
+            ...$data,
+            'appNamePrefix' => $appNamePrefix,
+            'appNameSuffix' => $appNameSuffix,
+            'delegateTermSingular' => $network->delegateTermSingular(),
+            'delegateTermPlural' => $network->delegateTermPlural(),
+        ];
 
         return new Content(
             text: $textView,

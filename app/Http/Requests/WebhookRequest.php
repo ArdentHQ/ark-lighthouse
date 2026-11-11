@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Enums\WebhookEvent;
-use ArkEcosystem\Crypto\Networks\AbstractNetwork;
-use ArkEcosystem\Crypto\Networks\Devnet;
-use ArkEcosystem\Crypto\Networks\Mainnet;
+use App\Networks\Network;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -51,8 +49,8 @@ class WebhookRequest extends FormRequest
     private function transactionRules(): array
     {
         return [
-            'data.network' => ['required', 'integer', Rule::in([new Mainnet()->pubKeyHash(), new Devnet()->pubKeyHash()])],
-            'data.senderPublicKey' => ['required', 'string', 'regex:/^0[23][0-9a-f]{64}$/i'],
+            'data.network' => ['required', 'integer', Rule::in(app(Network::class)->address()->webhookNetworks())],
+            'data.senderPublicKey' => ['required', 'string', 'regex:'.app(Network::class)->signer()->publicKeyPattern()],
             'data.asset.delegate.username' => [
                 Rule::requiredIf($this->event() === WebhookEvent::DelegateRegistered),
                 'string',
@@ -82,15 +80,6 @@ class WebhookRequest extends FormRequest
     public function event(): WebhookEvent
     {
         return WebhookEvent::from($this->string('event')->value());
-    }
-
-    /**
-     * The network the transaction was sent on, which sets the version byte of
-     * the addresses derived for it.
-     */
-    public function network(): AbstractNetwork
-    {
-        return $this->integer('data.network') === new Devnet()->pubKeyHash() ? new Devnet : new Mainnet;
     }
 
     /**

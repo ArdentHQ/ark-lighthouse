@@ -9,7 +9,7 @@ use App\Actions\Delegates\UnclaimResignedDelegates;
 use App\Enums\WebhookEvent;
 use App\Http\Requests\WebhookRequest;
 use App\Models\Delegate;
-use ArkEcosystem\Crypto\Identities\Address;
+use App\Networks\Network;
 use Illuminate\Http\Response;
 
 class WebhookController extends Controller
@@ -23,12 +23,13 @@ class WebhookController extends Controller
         WebhookRequest $request,
         UnclaimResignedDelegates $unclaimResignedDelegates,
         NotifyActiveSetChanges $notifyActiveSetChanges,
+        Network $network,
     ): Response {
         $publicKey = $request->string('data.senderPublicKey')->lower()->value();
 
         match ($request->event()) {
             WebhookEvent::DelegateRegistered => Delegate::query()->updateOrCreate(
-                ['address' => Address::fromPublicKey($publicKey, $request->network())],
+                ['address' => $network->address()->fromPublicKey($publicKey, $request->integer('data.network'))],
                 ['username' => $request->string('data.asset.delegate.username')->value(), 'public_key' => $publicKey],
             ),
             WebhookEvent::DelegateResigned => $this->resign($publicKey, $unclaimResignedDelegates),
