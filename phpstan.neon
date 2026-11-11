@@ -10,4 +10,12 @@ parameters:
         - database/
         - routes/
 
+    # This branch installs the Mainsail crypto build, which has no Core
+    # address or signer API. The Core implementations stay for the Core
+    # build, so static analysis skips them here.
+    excludePaths:
+        analyse:
+            - app/Networks/Address/CoreAddress.php
+            - app/Networks/Crypto/CoreSigner.php
+
     level: 7
