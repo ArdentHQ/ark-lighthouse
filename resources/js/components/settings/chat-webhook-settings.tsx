@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId, useState } from 'react';
-import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 import { AuthInput } from '@/components/auth/auth-input';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SettingsSwitch } from '@/components/settings/settings-switch';
@@ -17,6 +16,7 @@ import type {
     ChatWebhookSettings,
     ChatWebhooks,
 } from '@/types';
+import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 
 type ChatWebhookSettingsListProperties = {
     webhooks: ChatWebhooks;
