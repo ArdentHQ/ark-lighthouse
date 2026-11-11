@@ -19,9 +19,11 @@
     </source>
     <php>
         <!--
-            The ARK_* entries pin the network the suite runs against, which is
-            the active block of .env.example. A developer can point .env at
-            another network without turning the tests red.
+            The ARK_* entries and NETWORK_PROFILE pin the network the suite
+            runs against, which is the active block of .env.example. A
+            developer can point .env at another network without turning the
+            tests red. NETWORK_PROFILE is pinned in $_SERVER as well, because
+            the application reads it there first.
         -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
@@ -41,6 +43,8 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="NETWORK_PROFILE" value="core" force="true"/>
+        <server name="NETWORK_PROFILE" value="core"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

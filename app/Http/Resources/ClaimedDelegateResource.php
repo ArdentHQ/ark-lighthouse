@@ -18,7 +18,7 @@ class ClaimedDelegateResource extends JsonResource
      * `confirmed_version` of the newest published release the delegate
      * confirmed upgrading to.
      *
-     * @return array{username: string, address: string, rank: int|null, status: string, explorer_url: string, confirmed_version: string|null}
+     * @return array{username: string|null, address: string, rank: int|null, status: string, explorer_url: string, confirmed_version: string|null}
      */
     public function toArray(Request $request): array
     {

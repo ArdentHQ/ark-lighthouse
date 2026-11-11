@@ -6,9 +6,8 @@ namespace Database\Seeders;
 
 use App\Models\Delegate;
 use App\Models\User;
-use ArkEcosystem\Crypto\Identities\Address;
-use ArkEcosystem\Crypto\Identities\PrivateKey;
-use ArkEcosystem\Crypto\Networks\Mainnet;
+use App\Networks\Network;
+use Database\Factories\DelegateFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 
@@ -18,13 +17,19 @@ class DelegateSeeder extends Seeder
 
     private const int RESIGNED_COUNT = 5;
 
+    /**
+     * Every nth ranked delegate is seeded without a username, as delegates
+     * may register without one.
+     */
+    private const int UNNAMED_EVERY = 10;
+
     private const string CLAIMING_USER_EMAIL = 'user@example.com';
 
     /**
      * Unranked delegates whose keys come from a known passphrase, so a claim
-     * can be signed locally. Import the passphrase into ARK Vault, or print
-     * the JSON to paste into the signature field with:
-     * `php artisan tinker --execute 'echo ArkEcosystem\Crypto\Utils\Message::sign("<message>", "<passphrase>")->toJson();'`
+     * can be signed locally. Import the passphrase into the network's wallet,
+     * or print the signature to paste into the field with:
+     * `php artisan tinker --execute 'echo app(App\Networks\Network::class)->signer()->sign("<message>", "<passphrase>")["signature"];'`
      *
      * @var array<string, string>
      */
@@ -59,7 +64,9 @@ class DelegateSeeder extends Seeder
     private function seedDelegates(): void
     {
         foreach (range(1, self::RANKED_COUNT) as $rank) {
-            Delegate::factory()->create(['rank' => $rank]);
+            Delegate::factory()
+                ->when($rank % self::UNNAMED_EVERY === 0, fn (DelegateFactory $factory) => $factory->withoutUsername())
+                ->create(['rank' => $rank]);
         }
 
         Delegate::factory()->count(self::RESIGNED_COUNT)->resigned()->create();
@@ -73,9 +80,12 @@ class DelegateSeeder extends Seeder
     private function seedSignableDelegates(): void
     {
         foreach (self::SIGNABLE_DELEGATES as $username => $passphrase) {
+            // Both networks derive the public key while signing the message.
+            $publicKey = app(Network::class)->signer()->sign($username, $passphrase)['publicKey'];
+
             Delegate::query()->firstOrCreate(['username' => $username], [
-                'address' => Address::fromPassphrase($passphrase, Mainnet::new()),
-                'public_key' => PrivateKey::fromPassphrase($passphrase)->getPublicKey()->getHex(),
+                'address' => app(Network::class)->address()->fromPublicKey($publicKey),
+                'public_key' => $publicKey,
                 'rank' => null,
                 'is_resigned' => false,
             ]);

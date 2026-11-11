@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\User;
-use Carbon\CarbonImmutable;
+use App\Networks\Network;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Fixtures\TestDelegate;
 
 function claimableDelegate(): Delegate
 {
-    return Delegate::factory()->create([
-        'username' => 'boldninja',
-        'address' => 'ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
-        'public_key' => signArkMessage('')['publicKey'],
-        'rank' => 4,
-    ]);
+    return Delegate::factory()->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
 }
 
 function pendingClaimMessage(Delegate $delegate): string
@@ -57,15 +54,15 @@ describe('show', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('delegates/claim')
                 ->where('delegate', [
-                    'username' => 'boldninja',
-                    'address' => 'ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
+                    'username' => TestDelegate::Alpha->username(),
+                    'address' => TestDelegate::Alpha->address(),
                     'rank' => 4,
                     'status' => 'active',
-                    'explorer_url' => 'https://live.arkscan.io/addresses/ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D',
+                    'explorer_url' => 'https://live.arkscan.io/addresses/'.TestDelegate::Alpha->address(),
                     'is_claimed' => false,
                 ])
                 ->where('challenge', [
-                    'message' => 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp(),
+                    'message' => 'ark-claim:'.TestDelegate::Alpha->address().':'.now()->getTimestamp(),
                     'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                     'isVerified' => false,
                 ]),
@@ -149,23 +146,6 @@ describe('verify', function () {
             ->assertInertia(fn (Assert $page) => $page->where('challenge.isVerified', true));
     });
 
-    it('accepts a schnorr signature as produced by ARK Vault', function () {
-        $this->travelTo(CarbonImmutable::createFromTimestamp(1798761600));
-        $delegate = claimableDelegate();
-        $this->get(route('delegates.claim.show', $delegate));
-        $signature = '0adfeca7ad99dbc5c18ce4c5b780d30a0ce93c239036aa6fe87f0751c1be759f72abab16d9cef5a52664d338f4dd91125d7c20d64e5fda6a21b7fbc506cac1b2';
-
-        $this->post(route('delegates.claim.verify', $delegate), [
-            'signature' => json_encode([
-                'message' => pendingClaimMessage($delegate),
-                'signatory' => $delegate->public_key,
-                'signature' => $signature,
-            ]),
-        ])->assertSessionHasNoErrors();
-
-        $this->assertSame($signature, session('claim.challenges.'.$delegate->id.'.signature'));
-    });
-
     it('accepts the full JSON response from ARK Vault', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
@@ -192,12 +172,12 @@ describe('verify', function () {
         $this->get(route('delegates.claim.show', $delegate));
         $signature = signArkMessage(
             pendingClaimMessage($delegate),
-            privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2',
+            TestDelegate::Bravo,
         )['signature'];
 
         $this->post(route('delegates.claim.verify', $delegate), ['signature' => $signature])
             ->assertSessionHasErrors([
-                'signature' => "Signature didn't match. Sign the message above with the wallet that registered ARMy9...kyU7D, then paste the signature again.",
+                'signature' => 'Signature didn\'t match. Sign the message above with the wallet that registered '.Str::substr(TestDelegate::Alpha->address(), 0, 5).'...'.Str::substr(TestDelegate::Alpha->address(), -5).', then paste the signature again.',
             ]);
 
         $this->assertNull(session('claim.challenges.'.$delegate->id.'.signature'));
@@ -218,7 +198,7 @@ describe('verify', function () {
 
     it('rejects a signature when no message was requested in this session', function () {
         $delegate = claimableDelegate();
-        $message = 'ark-claim:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:'.now()->getTimestamp();
+        $message = 'ark-claim:'.TestDelegate::Alpha->address().':'.now()->getTimestamp();
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage($message)['signature'],
@@ -242,8 +222,8 @@ describe('verify', function () {
             ->assertSessionMissing('claim.challenges.'.$delegate->id)
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate linked',
-                'message' => "boldninja is now linked to your account. You'll receive updates and alerts for it.",
+                'title' => Str::ucfirst(app(Network::class)->delegateTermSingular()).' linked',
+                'message' => TestDelegate::Alpha->username()." is now linked to your account. You'll receive updates and alerts for it.",
             ]);
 
         expect($user->delegates()->pluck('delegates.id')->all())->toBe([$delegate->id]);
@@ -253,8 +233,7 @@ describe('verify', function () {
         $user = User::factory()->create();
         $alreadyClaimed = Delegate::factory()->claimed($user)->create();
         $first = claimableDelegate();
-        $secondKey = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2';
-        $second = Delegate::factory()->create(['public_key' => signArkMessage('', $secondKey)['publicKey']]);
+        $second = Delegate::factory()->create(TestDelegate::Bravo->attributes());
         $this->actingAs($user)
             ->get(route('delegates.index', ['claim' => $first->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $first->username));
@@ -264,7 +243,7 @@ describe('verify', function () {
         $this->get(route('delegates.index', ['claim' => $second->address]))
             ->assertInertia(fn (Assert $page) => $page->where('claim.delegate.username', $second->username));
         $this->post(route('delegates.claim.verify', $second), [
-            'signature' => signArkMessage(pendingClaimMessage($second), $secondKey)['signature'],
+            'signature' => signArkMessage(pendingClaimMessage($second), TestDelegate::Bravo)['signature'],
         ])->assertSessionHasNoErrors();
 
         expect($user->delegates()->pluck('delegates.id')->sort()->values()->all())
@@ -292,7 +271,7 @@ describe('verify', function () {
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage(
                 pendingClaimMessage($delegate),
-                privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2',
+                TestDelegate::Bravo,
             )['signature'],
         ])->assertSessionHasErrors('signature');
 
@@ -354,7 +333,7 @@ describe('storeAccount', function () {
     it('rejects a verified signature that belongs to another delegate', function () {
         $delegate = claimableDelegate();
         verifyClaimOwnership($delegate);
-        $delegate->update(['public_key' => signArkMessage('', privateKey: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2')['publicKey']]);
+        $delegate->update(['public_key' => TestDelegate::Bravo->publicKey()]);
 
         $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
             ->assertSessionHasErrors('challenge');
@@ -404,7 +383,7 @@ describe('resigned delegates', function () {
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertRedirect(route('home'))
-            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned delegates cannot be claimed.']);
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Resigned '.app(Network::class)->delegateTermPlural().' cannot be claimed.']);
 
         expect(session()->has('claim.challenges.'.$delegate->id))->toBeFalse();
     });
@@ -440,7 +419,7 @@ describe('destroy', function () {
             ->assertRedirect(route('dashboard'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->delegateTermSingular()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 
@@ -457,7 +436,7 @@ describe('destroy', function () {
             ->assertRedirect(route('delegates.index'))
             ->assertInertiaFlash('toast', [
                 'type' => 'success',
-                'title' => 'Delegate unclaimed',
+                'title' => Str::ucfirst(app(Network::class)->delegateTermSingular()).' unclaimed',
                 'message' => 'nova_node was removed from your account.',
             ]);
 

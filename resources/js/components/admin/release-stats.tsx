@@ -2,6 +2,7 @@ import { Stat } from '@/components/stat';
 import { StatEmpty } from '@/components/stat-empty';
 import { StatList } from '@/components/stat-list';
 import { StatValue } from '@/components/stat-value';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type {
@@ -52,6 +53,8 @@ function AdoptionStat({
     activeCount,
     upgraded,
 }: AdoptionStatProperties) {
+    const terms = useNetworkTerms();
+
     if (latestVersion === null || activeCount === 0) {
         return <StatEmpty label="Latest release adoption" />;
     }
@@ -67,7 +70,7 @@ function AdoptionStat({
             }
             footer={
                 <span className="flex items-center gap-2">
-                    Core {latestVersion}
+                    {terms.software} {latestVersion}
                     <ReleaseStatDivider />
                     {formatNumber(upgraded)} of {formatNumber(activeCount)}
                 </span>
@@ -81,6 +84,8 @@ function NotUpgradedStat({
     activeCount,
     notUpgraded,
 }: NotUpgradedStatProperties) {
+    const terms = useNetworkTerms();
+
     if (latestVersion === null || activeCount === 0) {
         return <StatEmpty label="Not yet upgraded" />;
     }
@@ -89,7 +94,7 @@ function NotUpgradedStat({
         <Stat
             label="Not yet upgraded"
             value={formatNumber(notUpgraded)}
-            footer={`active delegates on ${latestVersion}`}
+            footer={`active ${terms.plural} on ${latestVersion}`}
         />
     );
 }
@@ -120,6 +125,7 @@ function NextActivationStat({ nextActivation }: NextActivationStatProperties) {
 }
 
 export function ReleaseStats({ stats }: ReleaseStatsProperties) {
+    const terms = useNetworkTerms();
     const {
         latestVersion,
         activeCount,
@@ -143,7 +149,7 @@ export function ReleaseStats({ stats }: ReleaseStatsProperties) {
                 notUpgraded={notUpgraded}
             />
             <Stat
-                label="Claimed delegates"
+                label={`Claimed ${terms.plural}`}
                 value={
                     <StatValue
                         value={formatNumber(claimed)}

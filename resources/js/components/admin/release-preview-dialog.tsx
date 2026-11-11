@@ -17,7 +17,8 @@ import {
     DialogPortal,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, cn } from '@/lib/utils';
 import type { ReleasePreview } from '@/types';
 
 type PreviewAudience = 'delegate' | 'email';
@@ -93,6 +94,8 @@ function PreviewTabPanel({ isActive, children }: PreviewTabPanelProperties) {
 }
 
 function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <div className="flex flex-col gap-4 overflow-hidden pt-4 md:gap-6 md:p-4">
             <section
@@ -105,7 +108,8 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                     </HighlightedText>
                 </p>
                 <p className="text-sm leading-5 font-medium text-gray-500">
-                    Track releases, delegate updates, and upcoming milestones.
+                    Track releases, {terms.singular} updates, and upcoming
+                    milestones.
                 </p>
             </section>
             <UpgradeBlock
@@ -120,14 +124,14 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                 <div className="flex flex-1 flex-col rounded-t-xl border-x border-t border-gray-300">
                     <p className="flex items-center gap-2 px-4 py-2 text-lg leading-7.5 font-semibold">
                         <UsersIcon className="size-5" />
-                        My delegates
+                        My {terms.plural}
                     </p>
                     <div className="flex justify-between border-t border-gray-300 bg-gray-100 px-6 py-2 text-sm leading-5 font-semibold">
                         <span className="flex items-center gap-1">
                             Rank
                             <ArrowDownIcon className="size-3 rotate-180" />
                         </span>
-                        <span>Delegate</span>
+                        <span>{capitalise(terms.singular)}</span>
                         <span>Status</span>
                         <span>Current version</span>
                         <span>Action</span>
@@ -176,6 +180,7 @@ function ReleasePreviewContent({
     release,
     preview,
 }: ReleasePreviewContentProperties) {
+    const terms = useNetworkTerms();
     const [audience, setAudience] = useState<PreviewAudience>('delegate');
 
     return (
@@ -197,8 +202,8 @@ function ReleasePreviewContent({
                             Preview as
                         </p>
                         <DialogDescription className="text-sm leading-5 text-gray-700">
-                            See how this release will appear on the delegate
-                            dashboard and in email.
+                            See how this release will appear on the{' '}
+                            {terms.singular} dashboard and in email.
                         </DialogDescription>
                     </div>
                     <div
@@ -207,7 +212,7 @@ function ReleasePreviewContent({
                     >
                         <PreviewAudienceTab
                             audience="delegate"
-                            label="Delegate"
+                            label={capitalise(terms.singular)}
                             selected={audience === 'delegate'}
                             onSelect={setAudience}
                         />

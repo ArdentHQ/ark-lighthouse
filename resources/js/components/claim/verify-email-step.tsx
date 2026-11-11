@@ -11,6 +11,8 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
 import { verification } from '@/routes/delegates/claim';
@@ -40,6 +42,8 @@ export function VerifyEmailStep({
     isRevealed,
     resendAvailableAt,
 }: VerifyEmailStepProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <ClaimStep
             number={3}
@@ -48,7 +52,7 @@ export function VerifyEmailStep({
         >
             {isVerified ? (
                 <ClaimStatusCard
-                    title="Delegate claimed successfully"
+                    title={`${capitalise(terms.singular)} claimed successfully`}
                     description={`${delegateName(delegate)} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
                     actions={
@@ -167,19 +171,6 @@ function CheckInboxCard({
                                                 : 'Resend email'}
                                     </Button>
                                 </div>
-                            </>
-                        }
-                        footer={
-                            <>
-                                You can{' '}
-                                <Link
-                                    href={dashboard()}
-                                    className="rounded outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:text-blue-600 max-sm:underline max-sm:hover:text-blue-700"
-                                >
-                                    go to the dashboard
-                                </Link>{' '}
-                                now, but alerts won't be sent until your email
-                                is verified.
                             </>
                         }
                     />

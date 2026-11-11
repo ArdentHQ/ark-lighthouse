@@ -8,6 +8,7 @@ import { QuickFilters } from '@/components/quick-filters';
 import { SearchInput } from '@/components/search-input';
 import { StatusTabs } from '@/components/status-tabs';
 import { useListSearch } from '@/hooks/use-list-search';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { releaseTypeLabels } from '@/lib/releases';
 import type {
     AdminRelease,
@@ -60,6 +61,7 @@ export function AdminReleasesList({
     filters,
     onEditRelease,
 }: AdminReleasesListProperties) {
+    const terms = useNetworkTerms();
     const query: ListQuery = {
         per_page: releases.meta.per_page,
         search: search || undefined,
@@ -144,8 +146,7 @@ export function AdminReleasesList({
                             hasNoReleases
                                 ? {
                                       title: 'No releases yet',
-                                      description:
-                                          'Create your first release to notify delegates about a Core update.',
+                                      description: `Create your first release to notify ${terms.plural} about a ${terms.software} update.`,
                                       illustration: NoReleasesYetIllustration,
                                   }
                                 : undefined

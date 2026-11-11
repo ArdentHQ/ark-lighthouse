@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Models\Delegate;
+use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Session\Session;
 
@@ -45,7 +46,7 @@ readonly class ClaimChallenge
         $issuedAt = CarbonImmutable::now();
 
         $challenge = new self(
-            message: sprintf('ark-claim:%s:%d', $delegate->address, $issuedAt->getTimestamp()),
+            message: app(Network::class)->claimMessage($delegate->address, $issuedAt->getTimestamp()),
             expiresAt: $issuedAt->addMinutes(self::LIFETIME_MINUTES),
         );
 
