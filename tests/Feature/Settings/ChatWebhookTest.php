@@ -51,11 +51,27 @@ it('updates the existing webhook of the app', function () {
         ->destination->toBe(['url' => SLACK_WEBHOOK_URL]);
 });
 
-it('turns a chat webhook off without a destination', function () {
+it('keeps the stored destination when a chat webhook is turned off', function (array $destination) {
+    $webhook = ChatWebhook::factory()->create();
+
+    $this->actingAs($webhook->user)
+        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false, 'destination' => $destination])
+        ->assertSessionHasNoErrors();
+
+    expect($webhook->refresh())
+        ->enabled->toBeFalse()
+        ->destination->toBe(['url' => SLACK_WEBHOOK_URL]);
+})->with([
+    'empty url' => [['url' => '']],
+    'invalid url' => [['url' => 'https://hooks.slack.com/triggers/T000/123']],
+    'another url' => [['url' => 'https://hooks.slack.com/services/T111/B111/YYYY']],
+]);
+
+it('turns a chat webhook off before it was ever set up', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false, 'destination' => ['url' => '']])
+        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false])
         ->assertSessionHasNoErrors();
 
     expect($user->chatWebhooks()->sole())
@@ -63,11 +79,14 @@ it('turns a chat webhook off without a destination', function () {
         ->destination->toBeNull();
 });
 
-it('requires a url to turn on a chat webhook', function () {
+it('requires a url to turn on a chat webhook', function (array $payload, string $errorKey) {
     $this->actingAs(User::factory()->create())
-        ->put(route('chat-webhooks.update', ChatApp::Discord), ['enabled' => true, 'destination' => ['url' => '']])
-        ->assertSessionHasErrors(['destination.url' => 'Enter a webhook URL to turn on Discord notifications.']);
-});
+        ->put(route('chat-webhooks.update', ChatApp::Discord), ['enabled' => true, ...$payload])
+        ->assertSessionHasErrors([$errorKey => 'Enter a webhook URL to turn on Discord notifications.']);
+})->with([
+    'empty url' => [['destination' => ['url' => '']], 'destination.url'],
+    'no destination' => [[], 'destination'],
+]);
 
 it('rejects destination fields the app does not use', function () {
     $this->actingAs(User::factory()->create())

@@ -17,14 +17,21 @@ class ChatWebhookUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        if (! $this->isEnabling()) {
+            return [
+                'enabled' => ['required', 'boolean'],
+                'destination' => ['exclude'],
+            ];
+        }
+
         $fields = $this->chatApp()->destinationRules();
 
         return [
             'enabled' => ['required', 'boolean'],
-            'destination' => ['nullable', 'array:'.implode(',', array_keys($fields))],
+            'destination' => ['required', 'array:'.implode(',', array_keys($fields))],
             ...array_combine(
                 array_map(fn (string $field): string => "destination.{$field}", array_keys($fields)),
-                array_map(fn (array $rules): array => ['nullable', 'required_if_accepted:enabled', ...$rules], $fields),
+                array_map(fn (array $rules): array => ['required', ...$rules], $fields),
             ),
         ];
     }
@@ -35,22 +42,33 @@ class ChatWebhookUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'destination.*.required_if_accepted' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
+            'destination.required' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
+            'destination.*.required' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
             'destination.*.regex' => __('Enter a valid :app webhook URL.', ['app' => $this->chatApp()->label()]),
         ];
     }
 
-    /**
-     * The destination with its empty fields left out, or null when none are set.
-     *
-     * @return array<string, string>|null
-     */
-    public function destination(): ?array
+    public function isEnabling(): bool
     {
-        /** @var array<string, string|null> $destination */
-        $destination = $this->validated('destination') ?? [];
+        return $this->boolean('enabled');
+    }
 
-        return array_filter($destination, fn (?string $value): bool => $value !== null && $value !== '') ?: null;
+    /**
+     * The attributes to save. Turning a webhook off keeps its stored
+     * destination, so it can't be blocked by what's in the URL field.
+     *
+     * @return array{enabled: bool, destination?: array<string, string>}
+     */
+    public function webhookAttributes(): array
+    {
+        if (! $this->isEnabling()) {
+            return ['enabled' => false];
+        }
+
+        /** @var array<string, string> $destination */
+        $destination = $this->validated('destination');
+
+        return ['enabled' => true, 'destination' => $destination];
     }
 
     public function chatApp(): ChatApp

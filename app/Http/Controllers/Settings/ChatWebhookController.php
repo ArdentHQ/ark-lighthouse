@@ -25,15 +25,12 @@ class ChatWebhookController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $user->chatWebhooks()->updateOrCreate(['app' => $chatApp], [
-            'enabled' => $request->boolean('enabled'),
-            'destination' => $request->destination(),
-        ]);
+        $user->chatWebhooks()->updateOrCreate(['app' => $chatApp], $request->webhookAttributes());
 
         Inertia::flash('toast', [
             'type' => 'success',
             'title' => __(':app settings updated', ['app' => $chatApp->label()]),
-            'message' => $request->boolean('enabled')
+            'message' => $request->isEnabling()
                 ? __('Notifications will be posted to your :app webhook.', ['app' => $chatApp->label()])
                 : __('Notifications will no longer be posted to :app.', ['app' => $chatApp->label()]),
         ]);
