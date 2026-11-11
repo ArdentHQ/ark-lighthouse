@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ValueSkeleton } from '@/components/value-skeleton';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatNumber } from '@/lib/utils';
 import type { ActiveSetConfirmations } from '@/types';
 
@@ -44,6 +45,8 @@ function ConfirmedCount({
     activeTotal,
     allConfirmed,
 }: ConfirmedCountProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-4 py-2">
             <p className="text-2xl leading-9 font-medium text-gray-900 sm:text-[32px] sm:leading-11.5 sm:font-semibold">
@@ -54,8 +57,8 @@ function ConfirmedCount({
             </p>
             <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
                 {allConfirmed
-                    ? 'All active delegates confirmed'
-                    : 'Active delegates confirmed'}
+                    ? `All active ${terms.plural} confirmed`
+                    : `Active ${terms.plural} confirmed`}
             </p>
         </div>
     );
@@ -162,6 +165,8 @@ function ActiveSetConfirmedFrame({
 }
 
 function ActiveSetConfirmedLoading() {
+    const terms = useNetworkTerms();
+
     return (
         <ActiveSetConfirmedFrame
             isLoading
@@ -173,7 +178,7 @@ function ActiveSetConfirmedLoading() {
                         <ValueSkeleton className="h-6 w-10 bg-gray-300 sm:h-8 sm:w-12" />
                     </p>
                     <p className="text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
-                        Active delegates confirmed
+                        Active {terms.plural} confirmed
                     </p>
                 </div>
                 <div className="flex flex-col gap-0.5 rounded bg-green-100 px-4 py-2">
@@ -205,6 +210,8 @@ function ActiveSetConfirmedLoading() {
 export function ActiveSetConfirmed({
     confirmations,
 }: ActiveSetConfirmedProperties) {
+    const terms = useNetworkTerms();
+
     if (confirmations === undefined) {
         return <ActiveSetConfirmedLoading />;
     }
@@ -223,7 +230,7 @@ export function ActiveSetConfirmed({
         <ActiveSetConfirmedFrame
             footer={
                 <>
-                    {formatNumber(notConfirmed)} active delegates haven't
+                    {formatNumber(notConfirmed)} active {terms.plural} haven't
                     confirmed; {formatNumber(unclaimed)} are unclaimed.
                 </>
             }

@@ -51,7 +51,7 @@ readonly class PendingUpgrade implements JsonSerializable
      * @return array{
      *     release: array{id: int, version: string, title: string, type: string, githubUrl: string, notesHtml: string, changelogHtml: string},
      *     activation: array{height: int, activatesAt: string}|null,
-     *     delegates: list<array{username: string, address: string, rank: int|null, isUpdated: bool}>,
+     *     delegates: list<array{username: string|null, address: string, rank: int|null, isUpdated: bool}>,
      * }
      */
     public function jsonSerialize(): array

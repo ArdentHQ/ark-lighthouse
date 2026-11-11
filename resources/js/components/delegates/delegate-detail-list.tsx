@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { DelegateName } from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
-import { cn } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, cn } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
 type DelegateDetailListProperties = {
@@ -21,6 +22,8 @@ export function DelegateDetailList({
     delegate,
     className,
 }: DelegateDetailListProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <dl
             className={cn(
@@ -31,7 +34,7 @@ export function DelegateDetailList({
             <DelegateDetail label="Rank">
                 {delegate.rank === null ? 'Unranked' : `#${delegate.rank}`}
             </DelegateDetail>
-            <DelegateDetail label="Delegate">
+            <DelegateDetail label={capitalise(terms.singular)}>
                 <DelegateName delegate={delegate} />
             </DelegateDetail>
             <DelegateDetail label="Status">

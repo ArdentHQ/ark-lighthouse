@@ -40,3 +40,7 @@ export function formatPercentage(ratio: number): string {
 export function formatRank(rank: number | null): string {
     return rank === null ? '-' : formatNumber(rank);
 }
+
+export function capitalise(value: string): string {
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}

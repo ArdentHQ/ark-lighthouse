@@ -1,5 +1,6 @@
 import { SearchInput } from '@/components/search-input';
 import { useListSearch } from '@/hooks/use-list-search';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type { SortDirection } from '@/types';
 import { home } from '@/routes';
 
@@ -14,6 +15,7 @@ export function DelegatesSearch({
     perPage,
     direction,
 }: DelegatesSearchProperties) {
+    const terms = useNetworkTerms();
     const searchState = useListSearch({
         route: home,
         query: { per_page: perPage, direction },
@@ -28,15 +30,15 @@ export function DelegatesSearch({
         >
             <SearchInput
                 id="delegates-search"
-                label="Search delegates by name, address, or public key"
+                label={`Search ${terms.plural} by name, address, or public key`}
                 searchState={searchState}
-                placeholder="Search by delegate name or address..."
+                placeholder={`Search by ${terms.singular} name or address...`}
                 className="border-blue-200 py-2 sm:h-15"
                 inputClassName="text-sm leading-5 sm:text-base sm:leading-6"
             />
             <p className="px-4 text-xs leading-4 font-medium text-gray-700 sm:text-sm sm:leading-5">
-                All registered delegates are listed, including delegates that
-                are not currently forging.
+                All registered {terms.plural} are listed, including{' '}
+                {terms.plural} that are not currently forging.
             </p>
         </form>
     );

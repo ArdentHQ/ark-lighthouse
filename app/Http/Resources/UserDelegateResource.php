@@ -12,7 +12,7 @@ class UserDelegateResource extends DelegateResource
      * Transform the resource into an array. Expects the query to load an
      * `is_claimed_by_user` exists flag for the logged in user.
      *
-     * @return array{username: string, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool, is_claimed_by_user: bool}
+     * @return array{username: string|null, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool, is_claimed_by_user: bool}
      */
     public function toArray(Request $request): array
     {

@@ -12,7 +12,8 @@ import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badg
 import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
-import { formatRank, truncateMiddle } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';
 
@@ -41,20 +42,19 @@ type AdminDelegateDetailsFieldProperties = {
 
 const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
 
-const resendFailureMessage =
-    'Something went wrong while emailing this delegate.';
-
 export function AdminDelegateDetails({
     delegate,
     targetVersion,
     open,
     onOpenChange,
 }: AdminDelegateDetailsProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <SidePanel
             open={open}
             onOpenChange={onOpenChange}
-            title="Delegate details"
+            title={`${capitalise(terms.singular)} details`}
             className="sm:max-w-none md:w-150"
             bodyClassName="px-6 pt-4"
             footer={
@@ -90,7 +90,9 @@ export function AdminDelegateDetails({
                             <AdminDelegateDetailsField label="Last confirmed release">
                                 <NotAvailable />
                             </AdminDelegateDetailsField>
-                            <AdminDelegateDetailsField label="Delegate address">
+                            <AdminDelegateDetailsField
+                                label={`${capitalise(terms.singular)} address`}
+                            >
                                 <span title={delegate.address}>
                                     {truncateMiddle(delegate.address, 5)}
                                 </span>
@@ -152,6 +154,7 @@ function ResendButton({
     targetVersion: string | null;
 }) {
     const resendRequest = useHttp<Record<string, never>, ResendEmailResult>();
+    const terms = useNetworkTerms();
 
     const canResend =
         delegate !== null &&
@@ -168,7 +171,9 @@ function ResendButton({
             .submit(releaseEmail(delegate.address))
             .then((result: ResendEmailResult | undefined) => {
                 if (result === undefined) {
-                    toast.error(resendFailureMessage);
+                    toast.error(
+                        `Something went wrong while emailing this ${terms.singular}.`,
+                    );
 
                     return;
                 }
@@ -179,7 +184,11 @@ function ResendButton({
                     variant: result.type,
                 });
             })
-            .catch(() => toast.error(resendFailureMessage));
+            .catch(() =>
+                toast.error(
+                    `Something went wrong while emailing this ${terms.singular}.`,
+                ),
+            );
     };
 
     return (
@@ -233,6 +242,8 @@ function AdminDelegateDetailsRelease({
     observedVersion: string | null;
     targetVersion: string;
 }) {
+    const terms = useNetworkTerms();
+
     return (
         <div>
             <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-yellow-200 bg-white px-2 pt-2 pb-4 sm:rounded-t-xl">
@@ -256,7 +267,7 @@ function AdminDelegateDetailsRelease({
                     Needs attention
                 </p>
                 <p className="text-xs leading-4 font-medium text-gray-700">
-                    {`This delegate hasn't confirmed Core ${targetVersion}.`}
+                    {`This ${terms.singular} hasn't confirmed ${terms.software} ${targetVersion}.`}
                 </p>
             </div>
         </div>

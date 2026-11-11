@@ -12,6 +12,7 @@ use App\Http\Requests\VerifyDelegateClaimRequest;
 use App\Http\Resources\DelegateResource;
 use App\Models\Delegate;
 use App\Models\User;
+use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,8 @@ use Inertia\Response;
 
 class DelegateClaimController extends Controller
 {
+    public function __construct(private readonly Network $network) {}
+
     /**
      * Seconds the user waits before another verification email can be sent.
      */
@@ -95,7 +98,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __('Delegate linked'),
+            'title' => __(':delegate linked', ['delegate' => Str::ucfirst($this->network->delegateTermSingular())]),
             'message' => __(":username is now linked to your account. You'll receive updates and alerts for it.", ['username' => $delegate->displayName()]),
         ]);
 
@@ -157,7 +160,7 @@ class DelegateClaimController extends Controller
 
         Inertia::flash('toast', [
             'type' => 'success',
-            'title' => __('Delegate unclaimed'),
+            'title' => __(':delegate unclaimed', ['delegate' => Str::ucfirst($this->network->delegateTermSingular())]),
             'message' => __(':username was removed from your account.', ['username' => $delegate->displayName()]),
         ]);
 

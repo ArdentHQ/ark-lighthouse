@@ -1,6 +1,7 @@
 export type * from './adoption';
 export type * from './auth';
 export type * from './delegate';
+export type * from './network';
 export type * from './news';
 export type * from './notifications';
 export type * from './pagination';
