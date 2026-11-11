@@ -45,6 +45,24 @@ it('should send a plain text version alongside the html', function () {
         ]);
 });
 
+it('should name delegates with the network term', function () {
+    config([
+        'networks.overrides.delegate_term_singular' => 'validator',
+        'networks.overrides.delegate_term_plural' => 'validators',
+    ]);
+
+    activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
+        ->assertHasSubject('Your validators moved in the active set')
+        ->assertSeeInHtml('Only validators in the active set forge blocks.')
+        ->assertSeeInHtml('Your validators</p>', escape: false)
+        ->assertSeeInHtml('manage a claimed validator in')
+        ->assertSeeInOrderInText([
+            'Only validators in the active set forge blocks.',
+            'Your validators:',
+            'manage a claimed validator in',
+        ]);
+});
+
 it('should warn when a delegate left the active set', function (ActiveSetChanged $mail, string $badge, string $icon) {
     $mail->assertSeeInHtml($badge)->assertSeeInHtml($icon);
 })->with([

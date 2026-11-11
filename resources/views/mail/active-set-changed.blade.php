@@ -16,7 +16,7 @@
                 </tr>
             </table>
             <p class="title">{{ $title }}</p>
-            <p class="description">{{ __('Only delegates in the active set forge blocks.') }}</p>
+            <p class="description">{{ __('Only :delegates in the active set forge blocks.', ['delegates' => $delegateTermPlural]) }}</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="list details">
                 <tr>
                     <td class="list-cell">
@@ -33,7 +33,7 @@
     </tr>
     <tr>
         <td class="section section-divided">
-            <p class="delegates-label">{{ __('Your delegates') }}</p>
+            <p class="delegates-label">{{ __('Your :delegates', ['delegates' => $delegateTermPlural]) }}</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="list">
                 @foreach ($changes as $change)
                     <tr>

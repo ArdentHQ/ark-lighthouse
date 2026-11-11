@@ -6,6 +6,7 @@ namespace App\Mail;
 
 use App\Mail\Concerns\RendersMailLayout;
 use App\Models\Delegate;
+use App\Networks\Network;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
@@ -53,7 +54,7 @@ class ActiveSetChanged extends Mailable
         $changes = $this->changes();
 
         if (count($changes) > 1) {
-            return __('Your delegates moved in the active set');
+            return __('Your :delegates moved in the active set', ['delegates' => app(Network::class)->delegateTermPlural()]);
         }
 
         return $changes[0]['hasJoined']
