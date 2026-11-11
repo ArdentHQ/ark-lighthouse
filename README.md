@@ -23,8 +23,6 @@ Once ready, run `composer run dev` to start the app, [Horizon](https://laravel.c
 
 ## Switching between Core and Mainsail
 
-`NETWORK_PROFILE` selects the profile in `config/networks/`. `main` ships Core only; Mainsail is on the Mainsail branch.
-
 1. Set every value in the Core or Mainsail block below in `.env`.
 2. Run `composer install` after switching branches.
 3. Empty the `delegates` table, then run `php artisan delegates:sync`.
