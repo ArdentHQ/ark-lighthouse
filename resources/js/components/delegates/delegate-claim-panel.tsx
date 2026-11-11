@@ -11,7 +11,8 @@ import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
 import { useCountdown } from '@/hooks/use-countdown';
-import { cn } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, cn } from '@/lib/utils';
 import type { Delegate, DelegateClaim } from '@/types';
 import { verify } from '@/routes/delegates/claim';
 
@@ -32,12 +33,6 @@ type DelegateDetailsProperties = {
 
 const SERVER_ERROR_MESSAGE =
     'Signature could not be verified. Check the value and try again.';
-
-const signingSteps = [
-    'Open the address that registered this delegate.',
-    'Click the three-dot menu (⋮) and select Sign Message.',
-    'Sign the message shown above and paste the signature back.',
-];
 
 /**
  * Lets a logged in user verify ownership of another delegate without leaving
@@ -69,11 +64,17 @@ export function DelegateClaimPanel({
 }
 
 function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
+    const terms = useNetworkTerms();
     const { delegate, challenge } = claim;
     const secondsRemaining = useCountdown(challenge.expiresAt);
     const isExpired = secondsRemaining === 0;
     const form = useForm({ signature: '' });
     const [hasServerError, setHasServerError] = useState(false);
+    const signingSteps = [
+        `Open the address that registered this ${terms.singular}.`,
+        'Click the three-dot menu (⋮) and select Sign Message.',
+        'Sign the message shown above and paste the signature back.',
+    ];
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {
@@ -108,7 +109,7 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
         <SidePanel
             open={isOpen}
             onOpenChange={handleOpenChange}
-            title="Claim delegate"
+            title={`Claim ${terms.singular}`}
             onSubmit={handleSubmit}
             bodyClassName="pt-4"
             footer={
@@ -233,10 +234,14 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
 }
 
 function DelegateDetails({ delegate }: DelegateDetailsProperties) {
+    const terms = useNetworkTerms();
     const isClaimedByOthers = delegate.is_claimed;
 
     return (
-        <section aria-label="Delegate" className="flex flex-col">
+        <section
+            aria-label={capitalise(terms.singular)}
+            className="flex flex-col"
+        >
             <DelegateDetailList
                 delegate={delegate}
                 className="rounded-t-lg border-x border-t sm:rounded-t-xl"
@@ -251,8 +256,8 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
             >
                 <p className="sm:max-w-90">
                     {isClaimedByOthers
-                        ? 'This delegate is already linked to another account. You can still link it to yours by verifying ownership.'
-                        : 'Verify ownership to claim this delegate'}
+                        ? `This ${terms.singular} is already linked to another account. You can still link it to yours by verifying ownership.`
+                        : `Verify ownership to claim this ${terms.singular}`}
                 </p>
                 <span className="flex shrink-0">
                     <DelegateClaimBadge isClaimed={isClaimedByOthers} />

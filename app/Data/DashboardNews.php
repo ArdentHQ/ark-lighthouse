@@ -41,8 +41,10 @@ final readonly class DashboardNews
      */
     private static function guides(): array
     {
+        $profile = config()->string('networks.profile');
+
         /** @var list<array{title: string, url: string}> $guides */
-        $guides = config()->array('services.ark.node_guides');
+        $guides = config()->array("networks.{$profile}.node_guides");
 
         return $guides;
     }

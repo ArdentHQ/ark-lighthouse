@@ -16,7 +16,7 @@ class DelegateResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @return array{username: string, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool}
+     * @return array{username: string|null, address: string, rank: int|null, status: string, explorer_url: string, is_claimed: bool}
      */
     public function toArray(Request $request): array
     {

@@ -5,6 +5,8 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 
 type DelegateClaimTableHeadProperties = {
     rankHeader: React.ReactNode;
@@ -13,11 +15,13 @@ type DelegateClaimTableHeadProperties = {
 export function DelegateClaimTableHead({
     rankHeader,
 }: DelegateClaimTableHeadProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <DelegateTableHead rowClassName="border-b">
             {rankHeader}
             <th scope="col" className="py-2 font-semibold lg:w-44">
-                Delegate
+                {capitalise(terms.singular)}
             </th>
             <th scope="col" className="w-36 py-2 font-semibold lg:w-40 xl:w-47">
                 Status
@@ -39,7 +43,7 @@ export function DelegateClaimTableHead({
                             <InfoIcon aria-hidden="true" />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-sm">
-                            Claimed delegates have proven ownership in ARK
+                            Claimed {terms.plural} have proven ownership in ARK
                             Lighthouse.
                         </TooltipContent>
                     </Tooltip>

@@ -8,6 +8,7 @@ use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Networks\Network;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
@@ -62,6 +63,7 @@ class ReleasePublished extends Mailable
     private function viewData(): array
     {
         [$appNamePrefix, $appNameSuffix] = array_pad(explode(' ', config()->string('app.name'), 2), 2, '');
+        $network = app(Network::class);
 
         return [
             'release' => $this->release,
@@ -71,6 +73,8 @@ class ReleasePublished extends Mailable
             'isNetworkUpgrade' => $this->release->type === ReleaseType::NetworkUpgrade,
             'appNamePrefix' => $appNamePrefix,
             'appNameSuffix' => $appNameSuffix,
+            'delegateTermSingular' => $network->delegateTermSingular(),
+            'delegateTermPlural' => $network->delegateTermPlural(),
             'details' => $this->details(),
             'preheader' => $this->preheader(),
         ];

@@ -1,5 +1,7 @@
 import claimDelegateShieldSmall from '@/../images/claim-delegate-shield-sm.svg';
 import claimDelegateShield from '@/../images/claim-delegate-shield.svg';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import type { NetworkTerms } from '@/types';
 
 type ClaimDelegateStep = {
     number: string;
@@ -11,28 +13,31 @@ type ClaimDelegateStepItemProperties = {
     step: ClaimDelegateStep;
 };
 
-const steps: ClaimDelegateStep[] = [
-    {
-        number: '01',
-        title: 'Find your delegate',
-        description:
-            'Search the list below and select the delegate you operate.',
-    },
-    {
-        number: '02',
-        title: 'Confirm ownership',
-        description:
-            'Sign a one-time message in ARK Vault. This does not create a transaction or give us access to your funds.',
-    },
-    {
-        number: '03',
-        title: 'Set up notifications',
-        description:
-            'Add your email to receive delegate updates and important alerts.',
-    },
-];
+function buildSteps(terms: NetworkTerms): ClaimDelegateStep[] {
+    return [
+        {
+            number: '01',
+            title: `Find your ${terms.singular}`,
+            description: `Search the list below and select the ${terms.singular} you operate.`,
+        },
+        {
+            number: '02',
+            title: 'Confirm ownership',
+            description:
+                'Sign a one-time message in ARK Vault. This does not create a transaction or give us access to your funds.',
+        },
+        {
+            number: '03',
+            title: 'Set up notifications',
+            description: `Add your email to receive ${terms.singular} updates and important alerts.`,
+        },
+    ];
+}
 
 export function ClaimDelegateSteps() {
+    const terms = useNetworkTerms();
+    const steps = buildSteps(terms);
+
     return (
         <section
             aria-labelledby="claim-delegate-heading"
@@ -59,7 +64,7 @@ export function ClaimDelegateSteps() {
                         id="claim-delegate-heading"
                         className="text-lg leading-7.5 font-semibold text-gray-900 md:text-2xl md:leading-9"
                     >
-                        Claim your delegate
+                        Claim your {terms.singular}
                     </h2>
                     <p className="text-xs leading-4 font-medium text-gray-700 sm:max-w-95 md:max-w-105 md:text-sm md:leading-5 md-lg:max-w-139.75 lg:max-w-none">
                         Verify ownership with a one-time signed message, then

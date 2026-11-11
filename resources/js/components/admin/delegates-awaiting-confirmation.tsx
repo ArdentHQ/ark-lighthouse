@@ -9,7 +9,8 @@ import { DelegateRowSeparator } from '@/components/delegates/delegate-row-separa
 import { DelegateTable } from '@/components/delegates/delegate-table';
 import { ValueSkeleton } from '@/components/value-skeleton';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
-import { formatNumber } from '@/lib/utils';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise, formatNumber } from '@/lib/utils';
 import type { AwaitingConfirmation } from '@/types';
 import { delegates as adminDelegates } from '@/routes/admin';
 
@@ -29,6 +30,7 @@ export function DelegatesAwaitingConfirmation({
     awaitingConfirmation,
     targetVersion,
 }: DelegatesAwaitingConfirmationProperties) {
+    const terms = useNetworkTerms();
     const isLoading = awaitingConfirmation === undefined;
     const delegates = awaitingConfirmation?.delegates ?? [];
     const details = useAdminDelegateDetails(delegates);
@@ -44,7 +46,7 @@ export function DelegatesAwaitingConfirmation({
                 id="awaiting-confirmation-heading"
                 className="text-base leading-6 font-semibold text-gray-900 md:px-6 md:text-lg md:leading-7.5"
             >
-                Delegates awaiting confirmation
+                {capitalise(terms.plural)} awaiting confirmation
             </h2>
 
             <div className="flex flex-col gap-3 md:gap-0">
@@ -63,7 +65,7 @@ export function DelegatesAwaitingConfirmation({
                                     colSpan={7}
                                     className="px-6 py-3 text-center text-gray-900"
                                 >
-                                    No delegates awaiting confirmation
+                                    No {terms.plural} awaiting confirmation
                                 </td>
                             </tr>
                         )}
@@ -79,7 +81,7 @@ export function DelegatesAwaitingConfirmation({
 
                 {isEmpty && (
                     <p className="text-center text-sm leading-5 font-semibold text-gray-900 md:hidden">
-                        No delegates awaiting confirmation
+                        No {terms.plural} awaiting confirmation
                     </p>
                 )}
 
@@ -125,10 +127,11 @@ function DelegatesAwaitingConfirmationFooter({
     total,
     unclaimed,
 }: DelegatesAwaitingConfirmationFooterProperties) {
+    const terms = useNetworkTerms();
     const notConfirmedLabel =
         total === 1
-            ? 'active delegate has not confirmed'
-            : 'active delegates have not confirmed';
+            ? `active ${terms.singular} has not confirmed`
+            : `active ${terms.plural} have not confirmed`;
 
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-sm leading-5 font-semibold text-gray-700 md:border-t md:border-gray-300 md:px-6 md:pt-3">

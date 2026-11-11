@@ -8,6 +8,7 @@ import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { destroy } from '@/routes/profile';
 
 const CONFIRMATION_WORD = 'DELETE';
@@ -21,6 +22,7 @@ export function DeleteAccountModal({
     open,
     onOpenChange,
 }: DeleteAccountModalProperties) {
+    const terms = useNetworkTerms();
     const fieldId = useId();
     const form = useForm({ confirmation: '' });
 
@@ -80,9 +82,9 @@ export function DeleteAccountModal({
                         title="What happens when you delete your account?"
                         className="w-full rounded-xl"
                     >
-                        Your account will be permanently deleted. Your delegates
-                        will be unclaimed unless another account has claimed
-                        them too.
+                        Your account will be permanently deleted. Your{' '}
+                        {terms.plural} will be unclaimed unless another account
+                        has claimed them too.
                     </Notification>
                 </div>
                 <div className="flex flex-col gap-1">

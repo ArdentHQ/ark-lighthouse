@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import slideIllustrationCompact from '@/../images/login/slide-illustration-compact.svg';
 import slideIllustration from '@/../images/login/slide-illustration.svg';
 import { HighlightedText } from '@/components/highlighted-text';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
+import type { NetworkTerms } from '@/types';
 
 type SlideLine = {
     text: string;
@@ -16,52 +18,54 @@ type Slide = {
     compactImage: string;
 };
 
-const SLIDES: Slide[] = [
-    {
-        lines: [
-            { text: 'Never miss', isHighlighted: true },
-            { text: 'a mandatory update' },
-        ],
-        description:
-            'We email every delegate the moment a consensus-critical release ships, so an upgrade never depends on someone reading the right channel.',
-        image: slideIllustration,
-        compactImage: slideIllustrationCompact,
-    },
-    {
-        lines: [
-            { text: 'See milestones', isHighlighted: true },
-            { text: 'before they land' },
-        ],
-        description:
-            "Activation heights turned into real dates, estimated from the network's recent block times and recalculated as it speeds up or slows down.",
-        image: slideIllustration,
-        compactImage: slideIllustrationCompact,
-    },
-    {
-        lines: [
-            { text: 'Confirm once', isHighlighted: true },
-            { text: 'for every node you run' },
-        ],
-        description:
-            'Claim each of your delegates and mark them updated individually. The network is checked against what you tell us, so nothing rests on a single click.',
-        image: slideIllustration,
-        compactImage: slideIllustrationCompact,
-    },
-    {
-        lines: [
-            { text: 'Know an upgrade request' },
-            { text: 'is really ours', isHighlighted: true },
-        ],
-        description:
-            "Every release we publish appears on your dashboard. If an urgent message tells you to patch and it isn't here, it didn't come from us.",
-        image: slideIllustration,
-        compactImage: slideIllustrationCompact,
-    },
-];
+function buildSlides(terms: NetworkTerms): Slide[] {
+    return [
+        {
+            lines: [
+                { text: 'Never miss', isHighlighted: true },
+                { text: 'a mandatory update' },
+            ],
+            description: `We email every ${terms.singular} the moment a consensus-critical release ships, so an upgrade never depends on someone reading the right channel.`,
+            image: slideIllustration,
+            compactImage: slideIllustrationCompact,
+        },
+        {
+            lines: [
+                { text: 'See milestones', isHighlighted: true },
+                { text: 'before they land' },
+            ],
+            description:
+                "Activation heights turned into real dates, estimated from the network's recent block times and recalculated as it speeds up or slows down.",
+            image: slideIllustration,
+            compactImage: slideIllustrationCompact,
+        },
+        {
+            lines: [
+                { text: 'Confirm once', isHighlighted: true },
+                { text: 'for every node you run' },
+            ],
+            description: `Claim each of your ${terms.plural} and mark them updated individually. The network is checked against what you tell us, so nothing rests on a single click.`,
+            image: slideIllustration,
+            compactImage: slideIllustrationCompact,
+        },
+        {
+            lines: [
+                { text: 'Know an upgrade request' },
+                { text: 'is really ours', isHighlighted: true },
+            ],
+            description:
+                "Every release we publish appears on your dashboard. If an urgent message tells you to patch and it isn't here, it didn't come from us.",
+            image: slideIllustration,
+            compactImage: slideIllustrationCompact,
+        },
+    ];
+}
 
 const AUTOPLAY_INTERVAL_MS = 6000;
 
 export function AuthSlider() {
+    const terms = useNetworkTerms();
+    const slides = buildSlides(terms);
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
 
@@ -71,11 +75,11 @@ export function AuthSlider() {
         }
 
         const timeout = window.setTimeout(() => {
-            setActiveIndex((index) => (index + 1) % SLIDES.length);
+            setActiveIndex((index) => (index + 1) % slides.length);
         }, AUTOPLAY_INTERVAL_MS);
 
         return () => window.clearTimeout(timeout);
-    }, [activeIndex, isPaused]);
+    }, [activeIndex, isPaused, slides.length]);
 
     return (
         <section
@@ -87,22 +91,23 @@ export function AuthSlider() {
             onBlur={() => setIsPaused(false)}
             className="relative h-60 w-full overflow-hidden rounded-lg border border-blue-200 bg-[linear-gradient(-12deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] lg:h-137.5 lg:bg-[linear-gradient(-39.44deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] xl:bg-[linear-gradient(-31.47deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)]"
         >
-            {SLIDES.map((slide, index) => (
+            {slides.map((slide, index) => (
                 <LoginSlide
                     key={slide.lines[0].text}
                     slide={slide}
                     position={index + 1}
+                    total={slides.length}
                     isActive={index === activeIndex}
                 />
             ))}
 
             <div className="absolute bottom-6 left-6 flex gap-2 lg:left-5 xl:left-12">
-                {SLIDES.map((slide, index) => (
+                {slides.map((slide, index) => (
                     <button
                         key={slide.lines[0].text}
                         type="button"
                         onClick={() => setActiveIndex(index)}
-                        aria-label={`Show slide ${index + 1} of ${SLIDES.length}`}
+                        aria-label={`Show slide ${index + 1} of ${slides.length}`}
                         aria-current={
                             index === activeIndex ? 'true' : undefined
                         }
@@ -122,15 +127,21 @@ export function AuthSlider() {
 type LoginSlideProperties = {
     slide: Slide;
     position: number;
+    total: number;
     isActive: boolean;
 };
 
-function LoginSlide({ slide, position, isActive }: LoginSlideProperties) {
+function LoginSlide({
+    slide,
+    position,
+    total,
+    isActive,
+}: LoginSlideProperties) {
     return (
         <div
             role="group"
             aria-roledescription="slide"
-            aria-label={`${position} of ${SLIDES.length}`}
+            aria-label={`${position} of ${total}`}
             aria-hidden={!isActive}
             inert={!isActive}
             className={cn(

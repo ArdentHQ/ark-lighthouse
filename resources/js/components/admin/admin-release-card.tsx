@@ -4,6 +4,7 @@ import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { AdminRelease } from '@/types';
@@ -32,6 +33,7 @@ type ReleaseDetailRowProperties = {
 };
 
 function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
+    const terms = useNetworkTerms();
     const isNetworkUpgrade = release.type === 'network_upgrade';
     const threshold =
         release.active_count === 0
@@ -44,7 +46,7 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     return (
         <div
             role="progressbar"
-            aria-label="Confirmed delegates"
+            aria-label={`Confirmed ${terms.plural}`}
             aria-valuemin={0}
             aria-valuemax={release.active_count}
             aria-valuenow={release.confirmed}
@@ -83,6 +85,7 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
 }
 
 function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
+    const terms = useNetworkTerms();
     const ratio =
         release.active_count === 0
             ? 0
@@ -126,7 +129,9 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                             Contact {formatNumber(unconfirmed)} unconfirmed
                             <span className="max-md:sr-only">
                                 {' '}
-                                {unconfirmed === 1 ? 'delegate' : 'delegates'}
+                                {unconfirmed === 1
+                                    ? terms.singular
+                                    : terms.plural}
                             </span>
                         </a>
                     </div>

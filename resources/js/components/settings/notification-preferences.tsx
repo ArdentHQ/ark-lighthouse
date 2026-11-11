@@ -2,8 +2,9 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SettingsSwitch } from '@/components/settings/settings-switch';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
-import type { NotificationPreferences } from '@/types';
+import type { NetworkTerms, NotificationPreferences } from '@/types';
 import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 
 type NotificationPreference = keyof NotificationPreferences;
@@ -21,30 +22,30 @@ type NotificationPreferenceRowProperties = {
     onToggle?: () => void;
 };
 
-const OPTIONAL_NOTIFICATIONS: {
+function optionalNotifications(terms: NetworkTerms): {
     preference: NotificationPreference;
     title: string;
     description: string;
-}[] = [
-    {
-        preference: 'notify_milestone_reminders',
-        title: 'Milestone Reminder',
-        description:
-            '24 hours before a milestone activates, send a reminder if any of your delegates is not on the required release yet',
-    },
-    {
-        preference: 'notify_releases',
-        title: 'Regular Releases',
-        description:
-            'Patch and tooling releases you can install at your own pace.',
-    },
-    {
-        preference: 'notify_missed_blocks',
-        title: 'Missed blocks',
-        description:
-            'Receive an alert when one of your validators misses a scheduled block.',
-    },
-];
+}[] {
+    return [
+        {
+            preference: 'notify_milestone_reminders',
+            title: 'Milestone Reminder',
+            description: `24 hours before a milestone activates, send a reminder if any of your ${terms.plural} is not on the required release yet`,
+        },
+        {
+            preference: 'notify_releases',
+            title: 'Regular Releases',
+            description:
+                'Patch and tooling releases you can install at your own pace.',
+        },
+        {
+            preference: 'notify_missed_blocks',
+            title: 'Missed blocks',
+            description: `Receive an alert when one of your ${terms.plural} misses a scheduled block.`,
+        },
+    ];
+}
 
 /**
  * Notification switches that save as soon as they are flipped, reverting
@@ -53,7 +54,9 @@ const OPTIONAL_NOTIFICATIONS: {
 export function NotificationPreferencesList({
     preferences: savedPreferences,
 }: NotificationPreferencesProperties) {
+    const terms = useNetworkTerms();
     const [preferences, setPreferences] = useState(savedPreferences);
+    const optionalNotificationsList = optionalNotifications(terms);
 
     const handleToggle = (preference: NotificationPreference) => {
         const previousPreferences = preferences;
@@ -101,7 +104,7 @@ export function NotificationPreferencesList({
                 isEnabled
                 isLocked
             />
-            {OPTIONAL_NOTIFICATIONS.map(
+            {optionalNotificationsList.map(
                 ({ preference, title, description }) => (
                     <NotificationPreferenceRow
                         key={preference}

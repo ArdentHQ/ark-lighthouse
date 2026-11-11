@@ -2,6 +2,7 @@ import { router, usePage } from '@inertiajs/react';
 import { Fragment } from 'react';
 import DismissIcon from '@/../images/icons/dismiss.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { destroy } from '@/routes/unclaimed-delegates-notice';
 
 /**
@@ -9,6 +10,7 @@ import { destroy } from '@/routes/unclaimed-delegates-notice';
  * removed from their account, shown until it is dismissed.
  */
 export function UnclaimedDelegatesNotice() {
+    const terms = useNetworkTerms();
     const { unclaimedDelegates } = usePage().props;
 
     if (unclaimedDelegates.length === 0) {
@@ -32,7 +34,7 @@ export function UnclaimedDelegatesNotice() {
                     className="mt-0.5 size-4 shrink-0"
                 />
                 <span>
-                    You resigned your {isPlural ? 'delegates' : 'delegate'}{' '}
+                    You resigned your {isPlural ? terms.plural : terms.singular}{' '}
                     {unclaimedDelegates.map((name, index) => (
                         <Fragment key={name}>
                             {index > 0 &&

@@ -17,6 +17,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type { AdminRelease } from '@/types';
 import { delegateView } from '@/routes/admin/releases';
 
@@ -31,9 +32,6 @@ type ReleaseActionsMenuItemProperties = {
     disabled?: boolean;
     onSelect?: () => void;
 };
-
-const delegateViewFailureMessage =
-    'The delegate view could not be loaded. Please try again.';
 
 function ReleaseActionsMenuItem({
     icon: Icon,
@@ -68,6 +66,8 @@ export function ReleaseActionsMenu({
     const [delegateViewData, setDelegateViewData] =
         useState<PreviewedRelease>();
     const [isDelegateViewOpen, setIsDelegateViewOpen] = useState(false);
+    const terms = useNetworkTerms();
+    const delegateViewFailureMessage = `The ${terms.singular} view could not be loaded. Please try again.`;
     const isDraft = release.status === 'draft';
 
     function handleViewAsDelegate(): void {
@@ -109,7 +109,7 @@ export function ReleaseActionsMenu({
                     {!isDraft && (
                         <ReleaseActionsMenuItem
                             icon={ViewIcon}
-                            label="View as delegate"
+                            label={`View as ${terms.singular}`}
                             disabled={delegateViewRequest.processing}
                             onSelect={handleViewAsDelegate}
                         />

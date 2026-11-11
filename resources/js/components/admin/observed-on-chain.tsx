@@ -5,6 +5,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { ValueSkeleton } from '@/components/value-skeleton';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatNumber } from '@/lib/utils';
 import type { ObservedVersions } from '@/types';
 
@@ -37,6 +38,8 @@ export function ObservedOnChain({
     version,
     counts,
 }: ObservedOnChainProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <section
             aria-labelledby="observed-on-chain-heading"
@@ -97,7 +100,7 @@ export function ObservedOnChain({
                     </TooltipTrigger>
                     <TooltipContent className="max-w-84">
                         Version data is estimated from recent block activity and
-                        may not be available for every delegate.
+                        may not be available for every {terms.singular}.
                     </TooltipContent>
                 </Tooltip>
             </p>

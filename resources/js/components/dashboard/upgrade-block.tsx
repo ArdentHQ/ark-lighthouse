@@ -11,10 +11,12 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type {
     MilestoneActivation,
+    NetworkTerms,
     ReleaseType,
     UpgradeDelegate,
 } from '@/types';
@@ -64,17 +66,18 @@ const SAVE_FAILED_TOAST = {
 } as const;
 
 function confirmedToast(
+    terms: NetworkTerms,
     usernames: string[],
     isEveryDelegateUpdated: boolean,
     delegateCount: number,
 ) {
     if (isEveryDelegateUpdated) {
         return {
-            title: 'All delegates updated',
+            title: `All ${terms.plural} updated`,
             message:
                 delegateCount === 1
                     ? `${usernames[0]} has been marked as updated.`
-                    : `All ${delegateCount} delegates have been marked as updated.`,
+                    : `All ${delegateCount} ${terms.plural} have been marked as updated.`,
         };
     }
 
@@ -83,11 +86,11 @@ function confirmedToast(
         message:
             usernames.length === 1
                 ? `${usernames[0]} was marked as updated.`
-                : `${usernames.length} delegates were marked as updated.`,
+                : `${usernames.length} ${terms.plural} were marked as updated.`,
     };
 }
 
-function removedToast(usernames: string[]) {
+function removedToast(terms: NetworkTerms, usernames: string[]) {
     return usernames.length === 1
         ? {
               title: 'Confirmation removed',
@@ -95,7 +98,7 @@ function removedToast(usernames: string[]) {
           }
         : {
               title: 'Confirmations removed',
-              message: `${usernames.length} delegates are no longer marked as updated.`,
+              message: `${usernames.length} ${terms.plural} are no longer marked as updated.`,
           };
 }
 
@@ -275,6 +278,7 @@ function UpgradeConfirmations({
     delegates,
     releaseId,
 }: UpgradeConfirmationsProperties) {
+    const terms = useNetworkTerms();
     const [mode, setMode] = useState<ConfirmationMode>('confirm');
     const [selectedAddresses, setSelectedAddresses] = useState<string[]>([]);
     const [isSaving, setIsSaving] = useState(false);
@@ -320,11 +324,12 @@ function UpgradeConfirmations({
         const toast =
             mode === 'confirm'
                 ? confirmedToast(
+                      terms,
                       usernames,
                       updatedCount + addresses.length === delegates.length,
                       delegates.length,
                   )
-                : removedToast(usernames);
+                : removedToast(terms, usernames);
 
         setIsSaving(true);
 
@@ -350,7 +355,7 @@ function UpgradeConfirmations({
                 <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
                     <span className="font-semibold">
                         {mode === 'confirm'
-                            ? 'Mark your delegates as updated'
+                            ? `Mark your ${terms.plural} as updated`
                             : 'Edit update confirmations'}
                     </span>
                     {mode === 'confirm' ? (
@@ -440,6 +445,7 @@ export function UpgradeBlock({
     delegates,
     releaseId,
 }: UpgradeBlockProperties) {
+    const terms = useNetworkTerms();
     const notUpdatedCount = delegates.filter(
         (delegate) => !delegate.isUpdated,
     ).length;
@@ -463,8 +469,8 @@ export function UpgradeBlock({
                         )}
                     >
                         {notUpdatedCount === 1
-                            ? "1 of your delegates hasn't been marked as updated"
-                            : `${notUpdatedCount} of your delegates haven't been marked as updated`}
+                            ? `1 of your ${terms.plural} hasn't been marked as updated`
+                            : `${notUpdatedCount} of your ${terms.plural} haven't been marked as updated`}
                     </span>
                     <Divider
                         className={cn(
@@ -487,7 +493,7 @@ export function UpgradeBlock({
                 <div className="flex flex-col gap-3 rounded-xs bg-white px-2 pt-2 pb-3 text-sm leading-5">
                     <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-3 py-2">
                         <p className="font-semibold text-gray-900">
-                            From the core team:
+                            From the {terms.software} team:
                         </p>
                         <div
                             className="markdown-content font-medium text-gray-700"

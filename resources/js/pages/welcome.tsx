@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import { ClaimDelegateSteps } from '@/components/home/claim-delegate-steps';
 import { DelegatesTable } from '@/components/home/delegates-table';
 import { HomeHero } from '@/components/home/home-hero';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { capitalise } from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 
 type WelcomeProperties = {
@@ -17,9 +19,11 @@ export default function Welcome({
     direction,
     search,
 }: WelcomeProperties) {
+    const terms = useNetworkTerms();
+
     return (
         <>
-            <Head title="Delegates" />
+            <Head title={capitalise(terms.plural)} />
             <div className="flex flex-col gap-6 md:gap-8">
                 <HomeHero />
                 <div className="flex flex-col gap-4">
