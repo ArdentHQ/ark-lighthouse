@@ -1,11 +1,13 @@
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import BellIcon from '@/../images/icons/bell.svg?react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
+import { ChatWebhookSettingsList } from '@/components/settings/chat-webhook-settings';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
@@ -14,17 +16,19 @@ import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
-import type { NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
     twoFactorEnabled: boolean;
+    chatWebhooks: ChatWebhooks;
 };
 
 export default function Settings({
     notificationPreferences,
     twoFactorEnabled,
+    chatWebhooks,
 }: SettingsProperties) {
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
@@ -71,6 +75,10 @@ export default function Settings({
                         <NotificationPreferencesList
                             preferences={notificationPreferences}
                         />
+                    </SettingsCard>
+
+                    <SettingsCard title="Chat Apps" icon={BellIcon}>
+                        <ChatWebhookSettingsList webhooks={chatWebhooks} />
                     </SettingsCard>
 
                     <SettingsCard

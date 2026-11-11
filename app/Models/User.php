@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -40,7 +42,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'enabled', 'destination', 'app'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -109,6 +111,42 @@ class User extends Authenticatable implements MustVerifyEmail
     public function centerNotifications(): MorphMany
     {
         return $this->notifications()->whereIn('type', NotificationKind::values());
+    }
+
+    /**
+     * @return HasMany<ChatWebhook, $this>
+     */
+    public function chatWebhooks(): HasMany
+    {
+        return $this->hasMany(ChatWebhook::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function chatWebhookChannels(): array
+    {
+        return array_values($this->enabledChatWebhooks()
+            ->map(fn (ChatWebhook $webhook): string => $webhook->app->channel())
+            ->all());
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    public function routeNotificationForChatWebhook(): array
+    {
+        return $this->enabledChatWebhooks()
+            ->mapWithKeys(fn (ChatWebhook $webhook): array => [$webhook->app->value => $webhook->destination])
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, ChatWebhook>
+     */
+    private function enabledChatWebhooks(): Collection
+    {
+        return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled && $webhook->destination !== null);
     }
 
     /**

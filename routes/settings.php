@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\ChatWebhookController;
 use App\Http\Controllers\Settings\EmailController;
 use App\Http\Controllers\Settings\NotificationController;
 use App\Http\Controllers\Settings\ProfileController;
@@ -31,4 +32,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('two-factor.disable-confirmed');
 
     Route::put('settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');
+
+    Route::put('settings/webhooks/{chatApp}', [ChatWebhookController::class, 'update'])->name('chat-webhooks.update');
+
+    Route::post('settings/webhooks/{chatApp}/check', [ChatWebhookController::class, 'check'])
+        ->middleware('throttle:6,1')
+        ->name('chat-webhooks.check');
 });
