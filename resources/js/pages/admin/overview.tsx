@@ -1,11 +1,10 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
 import { ConfirmationsSincePublication } from '@/components/admin/confirmations-since-publication';
 import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
 import { NetworkStats } from '@/components/admin/network-stats';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
-import { HighlightedText } from '@/components/highlighted-text';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ActiveSetConfirmations,
@@ -41,6 +40,7 @@ type AdminOverviewProperties =
     UnpublishedOverviewProperties | PublishedOverviewProperties;
 
 export default function AdminOverview(properties: AdminOverviewProperties) {
+    setLayoutProps({ topSpacing: 'medium' });
     const terms = useNetworkTerms();
 
     return (
@@ -48,11 +48,8 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
             <Head title="Overview" />
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                        <HighlightedText className="px-3">
-                            Adoption
-                        </HighlightedText>{' '}
-                        Overview
+                    <h1 className="text-2xl leading-9 font-medium text-gray-900 md:text-4xl md:leading-13 md:font-semibold">
+                        Adoption Overview
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
                         Track {terms.singular} update adoption and outreach

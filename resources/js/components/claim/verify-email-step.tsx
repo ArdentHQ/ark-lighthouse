@@ -173,19 +173,6 @@ function CheckInboxCard({
                                 </div>
                             </>
                         }
-                        footer={
-                            <>
-                                You can{' '}
-                                <Link
-                                    href={dashboard()}
-                                    className="rounded outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:text-blue-600 max-sm:underline max-sm:hover:text-blue-700"
-                                >
-                                    go to the dashboard
-                                </Link>{' '}
-                                now, but alerts won't be sent until your email
-                                is verified.
-                            </>
-                        }
                     />
                 )}
             </Form>
