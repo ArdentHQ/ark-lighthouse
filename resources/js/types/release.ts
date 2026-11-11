@@ -59,6 +59,7 @@ export type AdminRelease = {
 
 export type UpgradeDelegate = {
     username: string;
+    address: string;
     rank: number | null;
     isUpdated: boolean;
 };

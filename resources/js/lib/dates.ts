@@ -103,3 +103,33 @@ export function formatDayMonth(date: string): string {
 
     return `${parts.day} ${parts.month}`;
 }
+
+const minuteInMilliseconds = 60 * 1000;
+
+/**
+ * When a notification arrived: "20 min ago" and "2 hours ago" within the
+ * day, "Yesterday", then the calendar date.
+ */
+export function formatNotificationTime(date: string, now: number): string {
+    const elapsed = now - new Date(date).getTime();
+    const minutes = Math.floor(elapsed / minuteInMilliseconds);
+    const hours = Math.floor(elapsed / hourInMilliseconds);
+
+    if (minutes < 1) {
+        return 'Just now';
+    }
+
+    if (hours < 1) {
+        return `${minutes} min ago`;
+    }
+
+    if (hours < 24) {
+        return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+    }
+
+    if (hours < 48) {
+        return 'Yesterday';
+    }
+
+    return formatCalendarDate(date);
+}

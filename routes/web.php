@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftContro
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
 use App\Http\Controllers\Admin\ReleaseUnpublishController as AdminReleaseUnpublishController;
+use App\Http\Controllers\CenterNotificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DelegateController;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::controller(DelegateClaimController::class)
-    ->prefix('delegates/{delegate:username}/claim')
+    ->prefix('delegates/{delegate:address}/claim')
     ->name('delegates.claim.')
     ->group(function () {
         Route::middleware(EnsureDelegateIsClaimable::class)->group(function () {
@@ -41,6 +42,16 @@ Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::post('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'store'])->name('releases.upgrades.store');
     Route::delete('releases/{release}/upgrades', [ReleaseUpgradeController::class, 'destroy'])->name('releases.upgrades.destroy');
+    Route::controller(CenterNotificationController::class)
+        ->prefix('notifications')
+        ->name('notifications.')
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('read', 'markAllAsRead')->name('read-all');
+            Route::post('{notification}/read', 'markAsRead')->name('read');
+            Route::delete('/', 'destroyAll')->name('destroy-all');
+            Route::delete('{notification}', 'destroy')->name('destroy');
+        });
 });
 
 Route::get('delegates', DelegateController::class)
@@ -57,7 +68,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
     ->group(function () {
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
-        Route::post('delegates/{delegate:username}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
+        Route::post('delegates/{delegate:address}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
         Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
         Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
         Route::put('releases/{release}', [AdminReleaseController::class, 'update'])->name('releases.update');

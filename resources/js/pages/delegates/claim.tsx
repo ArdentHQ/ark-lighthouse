@@ -6,6 +6,7 @@ import { CreateAccountStep } from '@/components/claim/create-account-step';
 import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
+import { delegateName } from '@/components/delegates/delegate-name';
 import { HighlightedText } from '@/components/highlighted-text';
 import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
@@ -31,7 +32,7 @@ export default function DelegateClaim({
 
     return (
         <>
-            <Head title={`Claim ${delegate.username}`} />
+            <Head title={`Claim ${delegateName(delegate)}`} />
 
             <div className="mx-auto flex w-full max-w-300 flex-col md:gap-2">
                 <div className="flex flex-col gap-2 md:gap-8">
@@ -48,7 +49,7 @@ export default function DelegateClaim({
 
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1">
-                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 sm:text-4xl sm:leading-13">
+                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13">
                                 <HighlightedText className="px-2">
                                     Claim
                                 </HighlightedText>

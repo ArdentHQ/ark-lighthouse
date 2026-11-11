@@ -58,7 +58,7 @@ readonly class DelegateTableQuery
             ->when($this->search !== '', fn (Builder $query) => $query->search($this->search))
             ->orderByRaw('rank is null')
             ->orderBy('rank', $this->direction)
-            ->orderBy('username')
+            ->orderByName()
             ->paginate($this->perPage)
             ->withQueryString();
     }

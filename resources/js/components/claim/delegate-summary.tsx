@@ -1,10 +1,15 @@
 import { toast } from 'sonner';
 import CopyIcon from '@/../images/icons/copy.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
+import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
+import {
+    DelegateName,
+    delegateName,
+} from '@/components/delegates/delegate-name';
 import { DelegateStatusBadge } from '@/components/delegates/delegate-status-badge';
 import { useClipboard } from '@/hooks/use-clipboard';
-import { truncateMiddle } from '@/lib/utils';
+import { cn, truncateMiddle } from '@/lib/utils';
 import type { Delegate } from '@/types';
 
 type DelegateSummaryProperties = {
@@ -34,7 +39,7 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
             <div className="flex flex-col gap-2 px-3 text-sm leading-5 font-semibold sm:flex-row sm:items-center sm:justify-between sm:px-4 md:text-base md:leading-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                     <p className="text-gray-900 sm:order-3">
-                        {delegate.username}
+                        <DelegateName delegate={delegate} />
                     </p>
                     <span
                         aria-hidden="true"
@@ -59,45 +64,67 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                 </div>
             </div>
 
-            <div className="flex items-center gap-2 rounded bg-white px-4 py-3 md:rounded-lg">
-                <span className="flex min-w-0 items-center gap-1.5 text-sm leading-5 font-semibold sm:gap-2 md:text-base md:leading-6">
-                    <span className="text-gray-700">Address</span>
-                    <span className="truncate text-gray-900">
-                        <span className="md:hidden">
-                            {truncateMiddle(delegate.address, 5)}
-                        </span>
-                        <span className="max-md:hidden">
-                            {delegate.address}
-                        </span>
-                    </span>
-                </span>
-                <button
-                    type="button"
-                    aria-label={`Copy address of ${delegate.username}`}
-                    onClick={handleCopyAddress}
-                    className="flex shrink-0 cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
+            <div className="flex flex-col gap-0.5">
+                <div
+                    className={cn(
+                        'flex items-center gap-2 rounded-t bg-white px-4 py-3 md:rounded-t-lg',
+                        delegate.is_claimed
+                            ? 'rounded-b-xs'
+                            : 'rounded-b md:rounded-b-lg',
+                    )}
                 >
-                    <span className="flex size-4 items-center justify-center">
-                        <CopyIcon aria-hidden="true" className="-scale-x-100" />
+                    <span className="flex min-w-0 items-center gap-1.5 text-sm leading-5 font-semibold sm:gap-2 md:text-base md:leading-6">
+                        <span className="text-gray-700">Address</span>
+                        <span className="truncate text-gray-900">
+                            <span className="md:hidden">
+                                {truncateMiddle(delegate.address, 5)}
+                            </span>
+                            <span className="max-md:hidden">
+                                {delegate.address}
+                            </span>
+                        </span>
                     </span>
-                </button>
-                <a
-                    href={delegate.explorer_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`View ${delegate.username} on ARKScan`}
-                    className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:p-1 max-sm:text-gray-700 max-sm:hover:bg-gray-200 max-sm:hover:text-gray-900 sm:ml-auto"
-                >
-                    <span aria-hidden="true" className="max-sm:hidden">
-                        View on ARKScan
-                    </span>
-                    <span className="flex size-4 items-center justify-center sm:size-3">
-                        <ExternalLinkIcon
+                    <button
+                        type="button"
+                        aria-label={`Copy address of ${delegateName(delegate)}`}
+                        onClick={handleCopyAddress}
+                        className="flex shrink-0 cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:ml-auto"
+                    >
+                        <span className="flex size-4 items-center justify-center">
+                            <CopyIcon
+                                aria-hidden="true"
+                                className="-scale-x-100"
+                            />
+                        </span>
+                    </button>
+                    <a
+                        href={delegate.explorer_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${delegateName(delegate)} on ARKScan`}
+                        className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:p-1 max-sm:text-gray-700 max-sm:hover:bg-gray-200 max-sm:hover:text-gray-900 sm:ml-auto"
+                    >
+                        <span aria-hidden="true" className="max-sm:hidden">
+                            View on ARKScan
+                        </span>
+                        <span className="flex size-4 items-center justify-center sm:size-3">
+                            <ExternalLinkIcon
+                                aria-hidden="true"
+                                className="size-4 sm:size-3 sm:text-gray-500"
+                            />
+                        </span>
+                    </a>
+                </div>
+                {delegate.is_claimed && (
+                    <p className="flex gap-2 rounded-t-xs rounded-b bg-white px-4 py-2 text-xs leading-4 font-medium text-gray-700 md:rounded-b-lg">
+                        <InfoOutlineIcon
                             aria-hidden="true"
-                            className="size-4 sm:size-3 sm:text-gray-500"
+                            className="mt-0.5 size-3 shrink-0"
                         />
-                    </span>
-                </a>
+                        Another account has already claimed this delegate. You
+                        can claim it too; both accounts will receive alerts.
+                    </p>
+                )}
             </div>
         </section>
     );

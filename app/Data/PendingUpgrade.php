@@ -37,7 +37,7 @@ readonly class PendingUpgrade implements JsonSerializable
             ->orderBy('is_updated')
             ->orderByRaw('rank is null')
             ->orderBy('rank')
-            ->orderBy('username')
+            ->orderByName()
             ->get();
 
         if ($delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'))) {
@@ -51,7 +51,7 @@ readonly class PendingUpgrade implements JsonSerializable
      * @return array{
      *     release: array{id: int, version: string, title: string, type: string, githubUrl: string, notesHtml: string, changelogHtml: string},
      *     activation: array{height: int, activatesAt: string}|null,
-     *     delegates: list<array{username: string, rank: int|null, isUpdated: bool}>,
+     *     delegates: list<array{username: string, address: string, rank: int|null, isUpdated: bool}>,
      * }
      */
     public function jsonSerialize(): array
@@ -69,6 +69,7 @@ readonly class PendingUpgrade implements JsonSerializable
             'activation' => $this->activation()?->toArray(),
             'delegates' => array_values($this->delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
+                'address' => $delegate->address,
                 'rank' => $delegate->rank,
                 'isUpdated' => (bool) $delegate->getAttribute('is_updated'),
             ])->all()),

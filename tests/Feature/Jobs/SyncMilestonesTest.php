@@ -134,6 +134,21 @@ it('should store a height once when the file repeats it', function () {
     expect(Milestone::firstWhere('height', 1)->settings)->toBe(['reward' => 100]);
 });
 
+it('should read the milestones out of a network configuration file', function () {
+    fakeMilestones([
+        'network' => ['chainId' => 11812],
+        'milestones' => [
+            ['height' => 22763438, 'roundValidators' => 0],
+            ['height' => 22839038, 'roundValidators' => 53],
+        ],
+    ]);
+
+    SyncMilestones::dispatchSync();
+
+    expect(Milestone::query()->pluck('height')->all())->toBe([22763438, 22839038])
+        ->and(Milestone::firstWhere('height', 22839038)->settings)->toBe(['roundValidators' => 53]);
+});
+
 it('should keep stored milestones when the file fails to load', function () {
     $milestone = Milestone::factory()->create();
 

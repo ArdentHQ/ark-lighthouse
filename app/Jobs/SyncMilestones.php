@@ -26,11 +26,13 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
-        $milestones = Http::acceptJson()
+        $file = Http::acceptJson()
             ->timeout(10)
             ->retry(3, 1000)
             ->get(config()->string('services.ark.milestones_url'))
             ->json();
+
+        $milestones = $this->milestoneList($file);
 
         if (! $this->isMilestoneList($milestones)) {
             throw new UnexpectedValueException('The milestones file is empty or malformed.');
@@ -73,6 +75,23 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
         Milestone::query()->whereIn('height', $newlyRemovedHeights)->update(['removed_at' => now()]);
 
         Log::warning('Milestones assigned to a published release were removed from the milestones file', ['heights' => $newlyRemovedHeights]);
+    }
+
+    /**
+     * Take the milestone list out of whichever file the configured URL serves.
+     *
+     * ARK publishes a file that is nothing but that list. Mainsail publishes a
+     * whole network configuration, where the same list sits under a
+     * `milestones` key beside the genesis block and the network id. Unwrapping
+     * the second shape here lets one job read either network's file.
+     */
+    private function milestoneList(mixed $file): mixed
+    {
+        if (is_array($file) && ! array_is_list($file) && is_array($file['milestones'] ?? null)) {
+            return $file['milestones'];
+        }
+
+        return $file;
     }
 
     /**

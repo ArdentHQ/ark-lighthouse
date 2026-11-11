@@ -35,7 +35,7 @@ class ReleaseUpgradeRequest extends FormRequest
     {
         return [
             'delegates' => ['required', 'array', 'min:1'],
-            'delegates.*' => ['required', 'string', 'distinct', Rule::in($this->user()?->delegates()->pluck('username')->all() ?? [])],
+            'delegates.*' => ['required', 'string', 'distinct', Rule::in($this->user()?->delegates()->pluck('address')->all() ?? [])],
         ];
     }
 
@@ -49,6 +49,6 @@ class ReleaseUpgradeRequest extends FormRequest
         /** @var User $user */
         $user = $this->user();
 
-        return $user->delegates()->whereIn('username', $this->validated('delegates'))->get();
+        return $user->delegates()->whereIn('address', $this->validated('delegates'))->get();
     }
 }

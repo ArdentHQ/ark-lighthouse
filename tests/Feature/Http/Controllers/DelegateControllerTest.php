@@ -151,20 +151,20 @@ it('should open the claim panel with a message to sign for the requested delegat
     $delegate = Delegate::query()->where('username', $username)->sole();
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['claim' => $username]))
+        ->get(route('delegates.index', ['claim' => $delegate->address]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('claim.delegate.username', $username)
             ->where('claim.delegate.is_claimed', $isClaimed)
             ->where('claim.challenge', [
-                'message' => sprintf('ark-claim:%s:%s:%d', $username, $delegate->address, now()->getTimestamp()),
+                'message' => sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()),
                 'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                 'isVerified' => false,
             ]),
         );
 
     expect(session('claim.challenges.'.$delegate->id.'.message'))
-        ->toBe(sprintf('ark-claim:%s:%s:%d', $username, $delegate->address, now()->getTimestamp()));
+        ->toBe(sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()));
 })->with([
     'unclaimed' => ['active_unclaimed', false],
     'claimed by another user' => ['standby_claimed', true],
@@ -172,9 +172,10 @@ it('should open the claim panel with a message to sign for the requested delegat
 
 it('should drop a claim that can no longer be made while keeping the rest of the query', function (string $username) {
     seedUserDelegates($this->user);
+    $address = Delegate::query()->where('username', $username)->value('address') ?? 'unknown';
 
     $this->actingAs($this->user)
-        ->get(route('delegates.index', ['search' => 'a', 'page' => 2, 'claim' => $username]))
+        ->get(route('delegates.index', ['search' => 'a', 'page' => 2, 'claim' => $address]))
         ->assertRedirect(route('delegates.index', ['search' => 'a', 'page' => 2]));
 })->with([
     'already claimed by the user' => ['active_mine'],

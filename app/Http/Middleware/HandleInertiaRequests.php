@@ -52,10 +52,13 @@ class HandleInertiaRequests extends Middleware
                 ->where('type', DelegateUnclaimedAfterResigning::class)
                 ->oldest()
                 ->get()
-                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'])
+                ->map(fn (DatabaseNotification $notification): string => $notification->data['username'] ?? $notification->data['address'])
                 ->unique()
                 ->values()
                 ->all(),
+            'unreadNotificationsCount' => fn (): int => $user === null || $user->isAdmin()
+                ? 0
+                : $user->centerNotifications()->whereNull('read_at')->count(),
         ];
     }
 }

@@ -63,7 +63,7 @@ export function CreateAccountStep({
             isRevealed={isRevealed}
         >
             <Form
-                {...account.form(delegate.username)}
+                {...account.form(delegate.address)}
                 options={{ preserveScroll: true }}
                 onStart={() => setHasServerError(false)}
                 onError={(errors) => {

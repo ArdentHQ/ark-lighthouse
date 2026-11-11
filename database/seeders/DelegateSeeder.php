@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Cache;
 
 class DelegateSeeder extends Seeder
 {
-    private const int ACTIVE_COUNT = 51;
-
     private const int RANKED_COUNT = 60;
 
     private const int RESIGNED_COUNT = 5;
@@ -66,7 +64,7 @@ class DelegateSeeder extends Seeder
 
         Delegate::factory()->count(self::RESIGNED_COUNT)->resigned()->create();
 
-        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, self::ACTIVE_COUNT);
+        Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, config()->integer('services.ark.active_set_size'));
     }
 
     /**
