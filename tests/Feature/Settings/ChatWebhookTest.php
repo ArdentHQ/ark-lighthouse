@@ -108,6 +108,7 @@ it('only pauses apps the user saved a webhook for', function () {
 });
 
 it('posts a test message to the webhook', function (ChatApp $app, string $url, string $messageKey) {
+    config()->set('networks.overrides.delegate_term_singular', 'validator');
     Http::fake([$url => Http::response()]);
 
     $this->actingAs(User::factory()->create())
@@ -118,7 +119,8 @@ it('posts a test message to the webhook', function (ChatApp $app, string $url, s
         ->assertInertiaFlash('toast.title', 'Test message sent');
 
     Http::assertSent(fn (Request $request) => $request->url() === $url
-        && str_contains((string) data_get($request->data(), $messageKey), 'notifications from ARK Lighthouse are set up'));
+        && str_contains((string) data_get($request->data(), $messageKey), 'notifications from ARK Lighthouse are set up')
+        && str_contains((string) data_get($request->data(), $messageKey), 'validator alerts'));
 })->with([
     [ChatApp::Slack, SLACK_WEBHOOK_URL, 'blocks.1.text.text'],
     [ChatApp::Discord, DISCORD_WEBHOOK_URL, 'embeds.0.description'],
