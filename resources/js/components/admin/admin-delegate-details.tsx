@@ -59,7 +59,7 @@ export function AdminDelegateDetails({
             bodyClassName="px-6 pt-4"
             footer={
                 <ResendButton
-                    key={delegate?.username}
+                    key={delegate?.address}
                     delegate={delegate}
                     targetVersion={targetVersion}
                 />
