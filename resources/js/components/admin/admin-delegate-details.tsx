@@ -14,8 +14,8 @@ import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, formatRank, truncateMiddle } from '@/lib/utils';
-import { releaseEmail } from '@/routes/admin/delegates';
 import type { AdminDelegate } from '@/types';
+import { releaseEmail } from '@/routes/admin/delegates';
 
 type AdminDelegateDetailsProperties = {
     delegate: AdminDelegate | null;

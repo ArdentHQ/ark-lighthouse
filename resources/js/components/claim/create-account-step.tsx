@@ -11,8 +11,8 @@ import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { account } from '@/routes/delegates/claim';
 import type { Delegate } from '@/types';
+import { account } from '@/routes/delegates/claim';
 
 type CreateAccountStepProperties = {
     delegate: Delegate;

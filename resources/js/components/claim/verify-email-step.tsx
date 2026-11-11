@@ -13,9 +13,9 @@ import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise } from '@/lib/utils';
+import type { Delegate } from '@/types';
 import { dashboard } from '@/routes';
 import { verification } from '@/routes/delegates/claim';
-import type { Delegate } from '@/types';
 
 type VerifyEmailStepProperties = {
     delegate: Delegate;

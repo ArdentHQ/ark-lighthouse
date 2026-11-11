@@ -11,8 +11,8 @@ import { ValueSkeleton } from '@/components/value-skeleton';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, formatNumber } from '@/lib/utils';
-import { delegates as adminDelegates } from '@/routes/admin';
 import type { AwaitingConfirmation } from '@/types';
+import { delegates as adminDelegates } from '@/routes/admin';
 
 type DelegatesAwaitingConfirmationProperties = {
     awaitingConfirmation?: AwaitingConfirmation;

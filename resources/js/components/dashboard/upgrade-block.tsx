@@ -2,7 +2,6 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import CheckIcon from '@/../images/icons/check.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
-import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 import {
     DelegateName,
     delegateName,
@@ -21,6 +20,7 @@ import type {
     ReleaseType,
     UpgradeDelegate,
 } from '@/types';
+import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 
 export type UpgradeBlockRelease = {
     version: string;
