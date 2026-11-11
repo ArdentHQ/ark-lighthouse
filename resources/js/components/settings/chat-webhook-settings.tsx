@@ -1,8 +1,9 @@
-import { router, useForm } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 import { AuthInput } from '@/components/auth/auth-input';
+import { showNotificationToast } from '@/components/notification-toast';
 import { SettingsSwitch } from '@/components/settings/settings-switch';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -68,45 +69,88 @@ function ChatWebhookSettingsItem({
     settings,
 }: ChatWebhookSettingsItemProperties) {
     const fieldId = useId();
+    const savedUrl = settings.destination?.url ?? '';
+    const [url, setUrl] = useState(savedUrl);
+    const [urlError, setUrlError] = useState<string>();
+    const [pendingEnabled, setPendingEnabled] = useState<boolean | null>(null);
+    const [isSaving, setIsSaving] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
-    const form = useForm({
-        enabled: settings.enabled,
-        destination: { url: settings.destination?.url ?? '' },
-    });
 
-    const url = form.data.destination.url;
-    const urlError = form.errors['destination.url'];
-    const hasUrl = url.trim() !== '';
-    const canSave = form.isDirty && !form.processing;
-    const canCheck = hasUrl && !isChecking;
+    const isEnabled = pendingEnabled ?? settings.enabled;
+    const trimmedUrl = url.trim();
+    const hasSavedUrl = savedUrl !== '';
+    const hasUrl = trimmedUrl !== '';
+    const canSave =
+        hasUrl && (trimmedUrl !== savedUrl || !settings.enabled) && !isSaving;
 
     const handleToggle = () => {
-        form.setData('enabled', !form.data.enabled);
-        form.clearErrors('destination.url');
+        const handleFailure = () => {
+            showNotificationToast({
+                title: "Couldn't save changes",
+                message: `Your ${title} settings weren't updated. Please try again.`,
+                variant: 'error',
+            });
+
+            return false;
+        };
+
+        setPendingEnabled(!isEnabled);
+
+        router.put(
+            ChatWebhookController.toggle(app),
+            { enabled: !isEnabled },
+            {
+                async: true,
+                preserveScroll: true,
+                preserveState: true,
+                onError: handleFailure,
+                onHttpException: handleFailure,
+                onNetworkError: handleFailure,
+                onFinish: () => setPendingEnabled(null),
+            },
+        );
     };
 
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        form.submit(ChatWebhookController.update(app), {
-            preserveScroll: true,
-            onSuccess: () => form.setDefaults(),
-        });
+        if (!canSave) {
+            return;
+        }
+
+        router.put(
+            ChatWebhookController.update(app),
+            { destination: { url: trimmedUrl } },
+            {
+                async: true,
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => {
+                    setIsSaving(true);
+                    setUrlError(undefined);
+                },
+                onError: (errors) =>
+                    setUrlError(
+                        errors['destination.url'] ?? errors.destination,
+                    ),
+                onFinish: () => setIsSaving(false),
+            },
+        );
     };
 
     const handleCheck = () => {
         router.post(
             ChatWebhookController.check(app),
-            { destination: { url } },
+            { destination: { url: trimmedUrl } },
             {
+                async: true,
                 preserveScroll: true,
                 preserveState: true,
                 onStart: () => {
                     setIsChecking(true);
-                    form.clearErrors('destination.url');
+                    setUrlError(undefined);
                 },
-                onError: (errors) =>
-                    form.setError('destination.url', errors['destination.url']),
+                onError: (errors) => setUrlError(errors['destination.url']),
                 onFinish: () => setIsChecking(false),
             },
         );
@@ -117,7 +161,7 @@ function ChatWebhookSettingsItem({
             onSubmit={handleSubmit}
             className={cn(
                 'flex flex-col gap-3 rounded-lg border px-4 py-3 transition-default',
-                form.data.enabled
+                isEnabled
                     ? 'border-blue-200 bg-gray-100'
                     : 'border-gray-300 bg-white',
             )}
@@ -127,19 +171,28 @@ function ChatWebhookSettingsItem({
                     id={`${fieldId}-title`}
                     className={cn(
                         'text-sm leading-5 font-medium sm:text-base sm:leading-6 sm:font-semibold',
-                        form.data.enabled ? 'text-blue-600' : 'text-gray-900',
+                        isEnabled ? 'text-blue-600' : 'text-gray-900',
                     )}
                 >
                     {title}
                 </span>
                 <SettingsSwitch
                     aria-labelledby={`${fieldId}-title`}
-                    isChecked={form.data.enabled}
+                    aria-describedby={
+                        hasSavedUrl ? undefined : `${fieldId}-switch-hint`
+                    }
+                    isChecked={isEnabled}
+                    disabled={!hasSavedUrl || pendingEnabled !== null}
                     onClick={handleToggle}
                     className="row-span-2 self-start sm:mt-0.5"
                 />
                 <span className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
                     {description}
+                    {!hasSavedUrl && (
+                        <span id={`${fieldId}-switch-hint`} className="block">
+                            Save a webhook URL to turn notifications on.
+                        </span>
+                    )}
                 </span>
             </div>
 
@@ -160,11 +213,8 @@ function ChatWebhookSettingsItem({
                             spellCheck={false}
                             value={url}
                             onChange={(event) => {
-                                form.setData(
-                                    'destination.url',
-                                    event.target.value,
-                                );
-                                form.clearErrors('destination.url');
+                                setUrl(event.target.value);
+                                setUrlError(undefined);
                             }}
                             placeholder={placeholder}
                             error={urlError}
@@ -174,7 +224,7 @@ function ChatWebhookSettingsItem({
                         <Button
                             type="button"
                             variant="secondary"
-                            disabled={!canCheck}
+                            disabled={!hasUrl || isChecking}
                             onClick={handleCheck}
                             className="sm:h-11"
                         >
@@ -185,7 +235,7 @@ function ChatWebhookSettingsItem({
                             disabled={!canSave}
                             className="sm:h-11"
                         >
-                            Save
+                            {settings.enabled ? 'Save' : 'Save and enable'}
                         </Button>
                     </div>
                 </div>

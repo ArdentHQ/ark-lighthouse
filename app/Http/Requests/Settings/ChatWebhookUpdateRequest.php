@@ -17,23 +17,7 @@ class ChatWebhookUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        if (! $this->isEnabling()) {
-            return [
-                'enabled' => ['required', 'boolean'],
-                'destination' => ['exclude'],
-            ];
-        }
-
-        $fields = $this->chatApp()->destinationRules();
-
-        return [
-            'enabled' => ['required', 'boolean'],
-            'destination' => ['required', 'array:'.implode(',', array_keys($fields))],
-            ...array_combine(
-                array_map(fn (string $field): string => "destination.{$field}", array_keys($fields)),
-                array_map(fn (array $rules): array => ['required', ...$rules], $fields),
-            ),
-        ];
+        return $this->chatApp()->destinationRequestRules();
     }
 
     /**
@@ -48,27 +32,13 @@ class ChatWebhookUpdateRequest extends FormRequest
         ];
     }
 
-    public function isEnabling(): bool
-    {
-        return $this->boolean('enabled');
-    }
-
     /**
-     * The attributes to save. Turning a webhook off keeps its stored
-     * destination, so it can't be blocked by what's in the URL field.
-     *
-     * @return array{enabled: bool, destination?: array<string, string>}
+     * @return array<string, string>
      */
-    public function webhookAttributes(): array
+    public function destination(): array
     {
-        if (! $this->isEnabling()) {
-            return ['enabled' => false];
-        }
-
-        /** @var array<string, string> $destination */
-        $destination = $this->validated('destination');
-
-        return ['enabled' => true, 'destination' => $destination];
+        /** @var array<string, string> */
+        return $this->validated('destination');
     }
 
     public function chatApp(): ChatApp

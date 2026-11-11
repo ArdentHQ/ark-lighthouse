@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property ChatApp $app
  * @property bool $enabled
- * @property array<string, string>|null $destination
+ * @property array<string, string> $destination
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

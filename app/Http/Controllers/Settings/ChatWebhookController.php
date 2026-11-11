@@ -14,23 +14,54 @@ use App\Notifications\ChatWebhookCheck;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ChatWebhookController extends Controller
 {
+    /**
+     * Save the app's webhook URL and turn it on.
+     */
     public function update(ChatWebhookUpdateRequest $request, ChatApp $chatApp): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
 
-        $user->chatWebhooks()->updateOrCreate(['app' => $chatApp], $request->webhookAttributes());
+        $user->chatWebhooks()->updateOrCreate(['app' => $chatApp], [
+            'enabled' => true,
+            'destination' => $request->destination(),
+        ]);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'title' => __(':app webhook saved', ['app' => $chatApp->label()]),
+            'message' => __('Notifications will be posted to your :app webhook.', ['app' => $chatApp->label()]),
+        ]);
+
+        return back();
+    }
+
+    /**
+     * Pause or resume the app, keeping its webhook URL.
+     */
+    public function toggle(Request $request, ChatApp $chatApp): RedirectResponse
+    {
+        $request->validate([
+            'enabled' => ['required', 'boolean'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        $webhook = $user->chatWebhooks()->where('app', $chatApp)->firstOrFail();
+        $webhook->update(['enabled' => $request->boolean('enabled')]);
 
         Inertia::flash('toast', [
             'type' => 'success',
             'title' => __(':app settings updated', ['app' => $chatApp->label()]),
-            'message' => $request->isEnabling()
+            'message' => $webhook->enabled
                 ? __('Notifications will be posted to your :app webhook.', ['app' => $chatApp->label()])
                 : __('Notifications will no longer be posted to :app.', ['app' => $chatApp->label()]),
         ]);

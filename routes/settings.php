@@ -35,6 +35,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::put('settings/webhooks/{chatApp}', [ChatWebhookController::class, 'update'])->name('chat-webhooks.update');
 
+    Route::put('settings/webhooks/{chatApp}/enabled', [ChatWebhookController::class, 'toggle'])->name('chat-webhooks.toggle');
+
     Route::post('settings/webhooks/{chatApp}/check', [ChatWebhookController::class, 'check'])
         ->middleware('throttle:6,1')
         ->name('chat-webhooks.check');

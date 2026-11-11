@@ -49,4 +49,21 @@ enum ChatApp: string
             ],
         };
     }
+
+    /**
+     * The request rules for a `destination` made of the app's fields.
+     *
+     * @return array<string, list<string>>
+     */
+    public function destinationRequestRules(): array
+    {
+        $fields = $this->destinationRules();
+        $rules = ['destination' => ['required', 'array:'.implode(',', array_keys($fields))]];
+
+        foreach ($fields as $field => $fieldRules) {
+            $rules["destination.{$field}"] = ['required', ...$fieldRules];
+        }
+
+        return $rules;
+    }
 }

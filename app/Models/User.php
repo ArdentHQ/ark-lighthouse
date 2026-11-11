@@ -146,7 +146,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     private function enabledChatWebhooks(): Collection
     {
-        return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled && $webhook->destination !== null);
+        return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled);
     }
 
     /**

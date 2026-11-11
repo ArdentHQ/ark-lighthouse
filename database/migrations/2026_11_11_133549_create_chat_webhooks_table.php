@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('app');
             $table->boolean('enabled')->default(false);
-            $table->text('destination')->nullable();
+            $table->text('destination');
             $table->timestamps();
 
             $table->unique(['user_id', 'app']);

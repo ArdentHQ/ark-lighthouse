@@ -16,19 +16,17 @@ beforeEach(function () {
     Http::preventStrayRequests();
 });
 
-it('turns on a chat webhook and stores its destination encrypted', function (ChatApp $app, string $url) {
+it('saves a webhook url encrypted and turns the app on', function (ChatApp $app, string $url) {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->from(route('settings.edit'))
-        ->put(route('chat-webhooks.update', $app), ['enabled' => true, 'destination' => ['url' => $url]])
+        ->put(route('chat-webhooks.update', $app), ['destination' => ['url' => $url]])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('settings.edit'))
-        ->assertInertiaFlash('toast.title', "{$app->label()} settings updated");
+        ->assertInertiaFlash('toast.title', "{$app->label()} webhook saved");
 
-    $webhook = $user->chatWebhooks()->sole();
-
-    expect($webhook)
+    expect($user->chatWebhooks()->sole())
         ->app->toBe($app)
         ->enabled->toBeTrue()
         ->destination->toBe(['url' => $url])
@@ -38,50 +36,22 @@ it('turns on a chat webhook and stores its destination encrypted', function (Cha
     [ChatApp::Discord, DISCORD_WEBHOOK_URL],
 ]);
 
-it('updates the existing webhook of the app', function () {
-    $webhook = ChatWebhook::factory()->create();
+it('replaces the webhook url and turns the app back on', function () {
+    $webhook = ChatWebhook::factory()->disabled()->create();
+    $newUrl = 'https://hooks.slack.com/services/T111/B111/YYYY';
 
     $this->actingAs($webhook->user)
-        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false, 'destination' => ['url' => SLACK_WEBHOOK_URL]])
-        ->assertSessionHasNoErrors();
-
-    expect($webhook->user->chatWebhooks()->sole())
-        ->id->toBe($webhook->id)
-        ->enabled->toBeFalse()
-        ->destination->toBe(['url' => SLACK_WEBHOOK_URL]);
-});
-
-it('keeps the stored destination when a chat webhook is turned off', function (array $destination) {
-    $webhook = ChatWebhook::factory()->create();
-
-    $this->actingAs($webhook->user)
-        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false, 'destination' => $destination])
+        ->put(route('chat-webhooks.update', ChatApp::Slack), ['destination' => ['url' => $newUrl]])
         ->assertSessionHasNoErrors();
 
     expect($webhook->refresh())
-        ->enabled->toBeFalse()
-        ->destination->toBe(['url' => SLACK_WEBHOOK_URL]);
-})->with([
-    'empty url' => [['url' => '']],
-    'invalid url' => [['url' => 'https://hooks.slack.com/triggers/T000/123']],
-    'another url' => [['url' => 'https://hooks.slack.com/services/T111/B111/YYYY']],
-]);
-
-it('turns a chat webhook off before it was ever set up', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => false])
-        ->assertSessionHasNoErrors();
-
-    expect($user->chatWebhooks()->sole())
-        ->enabled->toBeFalse()
-        ->destination->toBeNull();
+        ->enabled->toBeTrue()
+        ->destination->toBe(['url' => $newUrl]);
 });
 
-it('requires a url to turn on a chat webhook', function (array $payload, string $errorKey) {
+it('requires a url to save a webhook', function (array $payload, string $errorKey) {
     $this->actingAs(User::factory()->create())
-        ->put(route('chat-webhooks.update', ChatApp::Discord), ['enabled' => true, ...$payload])
+        ->put(route('chat-webhooks.update', ChatApp::Discord), $payload)
         ->assertSessionHasErrors([$errorKey => 'Enter a webhook URL to turn on Discord notifications.']);
 })->with([
     'empty url' => [['destination' => ['url' => '']], 'destination.url'],
@@ -90,7 +60,7 @@ it('requires a url to turn on a chat webhook', function (array $payload, string 
 
 it('rejects destination fields the app does not use', function () {
     $this->actingAs(User::factory()->create())
-        ->put(route('chat-webhooks.update', ChatApp::Slack), ['enabled' => true, 'destination' => ['url' => SLACK_WEBHOOK_URL, 'token' => 'secret']])
+        ->put(route('chat-webhooks.update', ChatApp::Slack), ['destination' => ['url' => SLACK_WEBHOOK_URL, 'token' => 'secret']])
         ->assertSessionHasErrors('destination');
 });
 
@@ -98,7 +68,7 @@ it('only accepts webhook urls of the chat app', function (ChatApp $app, string $
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->put(route('chat-webhooks.update', $app), ['enabled' => true, 'destination' => ['url' => $url]])
+        ->put(route('chat-webhooks.update', $app), ['destination' => ['url' => $url]])
         ->assertSessionHasErrors(['destination.url' => "Enter a valid {$app->label()} webhook URL."]);
 
     $this->actingAs($user)
@@ -113,6 +83,29 @@ it('only accepts webhook urls of the chat app', function (ChatApp $app, string $
     'plain http' => [ChatApp::Slack, 'http://hooks.slack.com/services/T000/B000/XXXX'],
     'internal address' => [ChatApp::Discord, 'http://127.0.0.1/api/webhooks/1/abc'],
 ]);
+
+it('pauses and resumes an app without touching its url', function (bool $enabled) {
+    $webhook = ChatWebhook::factory()->create(['enabled' => ! $enabled]);
+
+    $this->actingAs($webhook->user)
+        ->put(route('chat-webhooks.toggle', ChatApp::Slack), ['enabled' => $enabled])
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast.title', 'Slack settings updated');
+
+    expect($webhook->refresh())
+        ->enabled->toBe($enabled)
+        ->destination->toBe(['url' => SLACK_WEBHOOK_URL]);
+})->with([true, false]);
+
+it('only pauses apps the user saved a webhook for', function () {
+    ChatWebhook::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->putJson(route('chat-webhooks.toggle', ChatApp::Slack), ['enabled' => false])
+        ->assertNotFound();
+
+    expect(ChatWebhook::query()->sole()->enabled)->toBeTrue();
+});
 
 it('posts a test message to the webhook', function (ChatApp $app, string $url, string $messageKey) {
     Http::fake([$url => Http::response()]);
@@ -153,6 +146,7 @@ it('does not let guests change chat webhooks', function (string $method, string 
 
     Http::assertNothingSent();
 })->with([
-    'update' => ['PUT', 'chat-webhooks.update'],
+    'save' => ['PUT', 'chat-webhooks.update'],
+    'toggle' => ['PUT', 'chat-webhooks.toggle'],
     'check' => ['POST', 'chat-webhooks.check'],
 ]);
