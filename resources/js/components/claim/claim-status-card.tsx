@@ -5,7 +5,6 @@ type ClaimStatusCardProperties = {
     description: ReactNode;
     illustration: string;
     actions: ReactNode;
-    footer?: ReactNode;
 };
 
 /**
@@ -17,7 +16,6 @@ export function ClaimStatusCard({
     description,
     illustration,
     actions,
-    footer,
 }: ClaimStatusCardProperties) {
     return (
         <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300 bg-white">
@@ -42,12 +40,6 @@ export function ClaimStatusCard({
             <div className="flex flex-col gap-4 border-t border-gray-300 px-4 py-3">
                 {actions}
             </div>
-
-            {footer && (
-                <div className="bg-gray-200 px-4 py-2 text-xs leading-4 font-medium text-gray-700 sm:text-right">
-                    {footer}
-                </div>
-            )}
         </div>
     );
 }
