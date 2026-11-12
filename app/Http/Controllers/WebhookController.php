@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Delegates\NotifyActiveSetChanges;
 use App\Actions\Delegates\UnclaimResignedDelegates;
 use App\Enums\WebhookEvent;
 use App\Http\Requests\WebhookRequest;
@@ -15,10 +16,15 @@ class WebhookController extends Controller
 {
     /**
      * Apply a delegate registration or resignation pushed by Core, so the
-     * delegate list changes without waiting for the next scheduled sync.
+     * delegate list changes without waiting for the next scheduled sync, or
+     * track the active set of a new round.
      */
-    public function __invoke(WebhookRequest $request, UnclaimResignedDelegates $unclaimResignedDelegates, Network $network): Response
-    {
+    public function __invoke(
+        WebhookRequest $request,
+        UnclaimResignedDelegates $unclaimResignedDelegates,
+        NotifyActiveSetChanges $notifyActiveSetChanges,
+        Network $network,
+    ): Response {
         $publicKey = $request->string('data.senderPublicKey')->lower()->value();
 
         match ($request->event()) {
@@ -27,6 +33,7 @@ class WebhookController extends Controller
                 ['username' => $request->string('data.asset.delegate.username')->value(), 'public_key' => $publicKey],
             ),
             WebhookEvent::DelegateResigned => $this->resign($publicKey, $unclaimResignedDelegates),
+            WebhookEvent::RoundCreated => $notifyActiveSetChanges->handle($request->round(), $request->roundDelegates()),
         };
 
         return response()->noContent();
