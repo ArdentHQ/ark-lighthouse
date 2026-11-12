@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Networks\CoreNetwork;
-use App\Networks\MainsailNetwork;
 
 return [
 
@@ -33,7 +32,6 @@ return [
 
     'classes' => [
         'core' => CoreNetwork::class,
-        'mainsail' => MainsailNetwork::class,
     ],
 
     /*
