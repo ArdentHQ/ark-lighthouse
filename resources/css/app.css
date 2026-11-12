@@ -73,6 +73,7 @@
     --color-green-50: #f0fdf4;
     --color-green-100: #e2f0e6;
     --color-green-200: #b0dbbc;
+    --color-green-500: #42b263;
     --color-green-600: #289548;
     --color-green-700: #307845;
     --color-green-800: #2b4f35;
@@ -89,6 +90,7 @@
     --color-yellow-200: #ffd486;
     --color-yellow-300: #ffc359;
     --color-yellow-600: #fc9f0f;
+    --color-yellow-700: #f88e0d;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);

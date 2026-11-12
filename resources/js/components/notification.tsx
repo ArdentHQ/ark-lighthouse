@@ -26,25 +26,29 @@ const VARIANT_CLASS_NAMES: Record<
         container: 'bg-green-50 dark:bg-dark-800',
         title: 'bg-green-100 text-green-700 dark:bg-green-600 dark:text-green-50',
         body: 'text-gray-900 dark:text-dark-50',
-        dismiss: 'dark:hover:bg-green-700',
+        dismiss:
+            'hover:bg-green-500 hover:text-white dark:hover:bg-green-700 dark:hover:text-green-50',
     },
     error: {
         container: 'bg-red-50 dark:bg-dark-800',
         title: 'bg-red-100 text-red-700 dark:bg-red-400 dark:text-red-50',
         body: 'text-gray-900 dark:text-dark-50',
-        dismiss: 'dark:hover:bg-red-600',
+        dismiss:
+            'hover:bg-red-400 hover:text-white dark:hover:bg-red-600 dark:hover:text-red-50',
     },
     info: {
         container: 'bg-blue-50 dark:bg-dark-800',
         title: 'bg-blue-100 text-blue-700 dark:bg-dark-blue-700 dark:text-dark-blue-200',
         body: 'text-gray-900 dark:text-dark-50',
-        dismiss: 'dark:hover:bg-dark-blue-500 dark:hover:text-dark-blue-50',
+        dismiss:
+            'hover:bg-blue-300 dark:hover:bg-dark-blue-500 dark:hover:text-dark-blue-50',
     },
     warning: {
         container: 'bg-yellow-50 dark:bg-dark-800',
         title: 'bg-yellow-100 text-yellow-900 dark:bg-yellow-300 dark:text-yellow-900',
         body: 'text-gray-900 dark:text-dark-50',
-        dismiss: 'dark:hover:bg-yellow-600 dark:hover:text-yellow-50',
+        dismiss:
+            'hover:bg-yellow-700 hover:text-white dark:hover:bg-yellow-600 dark:hover:text-yellow-50',
     },
 };
 
@@ -92,7 +96,7 @@ export function Notification({
                         onClick={onDismiss}
                         aria-label="Dismiss"
                         className={cn(
-                            'flex shrink-0 cursor-pointer rounded outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:pt-0.5 dark:-m-1 dark:p-1 dark:transition-default dark:hover:opacity-100 dark:sm:pt-1',
+                            '-m-1 flex shrink-0 cursor-pointer rounded p-1 outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:-mt-0.5',
                             classNames.dismiss,
                         )}
                     >
