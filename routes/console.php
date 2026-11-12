@@ -7,7 +7,6 @@ use App\Jobs\SyncBlogPosts;
 use App\Jobs\SyncDelegates;
 use App\Jobs\SyncMilestones;
 use App\Jobs\SyncPeers;
-use App\Jobs\TrackMissedBlocks;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -29,8 +28,6 @@ Schedule::job(new SyncPeers)->everyFifteenMinutes();
 Schedule::job(new NotifyMilestoneProgress)->everyFifteenMinutes();
 
 Schedule::job(new NotifyUpgradeThresholdReached)->everyFifteenMinutes();
-
-Schedule::job(new TrackMissedBlocks)->everyFiveMinutes();
 
 Schedule::command('horizon:snapshot')
     ->everyFiveMinutes()
