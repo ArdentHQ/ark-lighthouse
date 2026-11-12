@@ -23,14 +23,14 @@ export function PasswordWithRequirements({
     return (
         <div
             className={cn(
-                'flex flex-col gap-2 rounded bg-gray-200 pb-2 ring-1 ring-gray-400 ring-inset',
+                'flex flex-col gap-2 rounded bg-gray-200 pb-2 ring-1 ring-gray-400 ring-inset dark:bg-dark-950 dark:ring-dark-500',
                 containerClassName,
             )}
         >
             <PasswordInput
                 value={value}
                 error={error}
-                className={cn('rounded-b-none', className)}
+                className={cn('rounded-b-none dark:border-dark-500', className)}
                 {...props}
             />
             <PasswordRequirements
