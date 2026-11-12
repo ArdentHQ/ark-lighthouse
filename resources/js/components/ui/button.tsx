@@ -19,7 +19,7 @@ const buttonVariants = cva(
         ghost: "text-gray-700 hover:bg-gray-100 hover:text-gray-900",
         link: "text-blue-600 hover:bg-blue-200 hover:text-blue-700",
         primary:
-          "cursor-pointer rounded bg-blue-600 font-semibold text-white shadow-none transition-default hover:bg-blue-700 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100",
+          "cursor-pointer rounded bg-blue-600 font-semibold text-white shadow-none transition-default hover:bg-blue-700 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100 dark:bg-dark-blue-500 dark:hover:bg-dark-blue-600 dark:disabled:bg-dark-800 dark:disabled:text-dark-500 dark:disabled:ring-1 dark:disabled:ring-dark-600 dark:disabled:ring-inset",
       },
       size: {
         default: "h-9 px-3 py-2",
