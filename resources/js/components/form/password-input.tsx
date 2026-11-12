@@ -1,17 +1,14 @@
 import { Eye } from 'lucide-react';
 import { useId, useState } from 'react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
-import type { AuthInputProperties } from '@/components/auth/auth-input';
-import {
-    authInputClassName,
-    useFieldFocus,
-} from '@/components/auth/auth-input';
-import { FieldErrorHint } from '@/components/auth/field-error-hint';
+import { FieldErrorHint } from '@/components/form/field-error-hint';
+import type { InputProperties } from '@/components/form/input';
+import { inputClassName, useFieldFocus } from '@/components/form/input';
 import { cn } from '@/lib/utils';
 
-type AuthPasswordInputProperties = Omit<AuthInputProperties, 'type'>;
+type PasswordInputProperties = Omit<InputProperties, 'type'>;
 
-export function AuthPasswordInput({
+export function PasswordInput({
     error,
     status,
     className,
@@ -19,7 +16,7 @@ export function AuthPasswordInput({
     onFocus,
     onBlur,
     ...props
-}: AuthPasswordInputProperties) {
+}: PasswordInputProperties) {
     const errorId = useId();
     const [isVisible, setIsVisible] = useState(false);
     const { isFocused, handleFocus, handleBlur } = useFieldFocus({
@@ -37,7 +34,7 @@ export function AuthPasswordInput({
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 className={cn(
-                    authInputClassName,
+                    inputClassName,
                     'group-hover/password:not-focus:ring-gray-200 group-hover/password:not-focus:enabled:border-blue-400 group-hover/password:not-focus:enabled:ring-3 aria-invalid:group-hover/password:not-focus:border-red-400 aria-invalid:group-hover/password:not-focus:ring-red-100',
                     error || status ? 'pr-15' : 'pr-11',
                     className,
