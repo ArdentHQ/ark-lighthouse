@@ -16,6 +16,14 @@
     background-size: 100% 1px;
     background-position: top;
     background-repeat: no-repeat;
+
+    &:is(.dark *) {
+        background-image: repeating-linear-gradient(
+            to right,
+            var(--color-dark-700) 0 2px,
+            transparent 2px 4px
+        );
+    }
 }
 
 @utility transition-default {
@@ -66,6 +74,7 @@
     --color-dark-900: #23272d;
     --color-dark-950: #191d22;
 
+    --color-dark-blue-200: #cbdfff;
     --color-dark-blue-300: #8bb9ff;
     --color-dark-blue-400: #64a1ff;
     --color-dark-blue-500: #468af1;
@@ -94,6 +103,7 @@
     --color-yellow-200: #ffd486;
     --color-yellow-300: #ffc359;
     --color-yellow-600: #fc9f0f;
+    --color-yellow-800: #f27c0b;
     --color-yellow-900: #ec5c08;
 
     --radius-lg: var(--radius);
@@ -239,11 +249,11 @@
         }
 
         & li::before {
-            @apply absolute top-2 left-0 size-1.5 rounded-full bg-gray-500 content-[''];
+            @apply absolute top-2 left-0 size-1.5 rounded-full bg-gray-500 content-[''] dark:bg-dark-500;
         }
 
         & a {
-            @apply font-semibold text-blue-600 underline;
+            @apply font-semibold text-blue-600 underline dark:text-dark-blue-400;
         }
 
         & strong,
@@ -251,11 +261,11 @@
         & h2,
         & h3,
         & h4 {
-            @apply font-semibold text-gray-900;
+            @apply font-semibold text-gray-900 dark:text-dark-50;
         }
 
         & code {
-            @apply rounded bg-gray-200 px-1;
+            @apply rounded bg-gray-200 px-1 dark:bg-dark-800;
         }
     }
 }
