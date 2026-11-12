@@ -20,7 +20,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ReleaseResource extends JsonResource
 {
     /**
-     * @return array{id: int, version: string, title: string|null, type: string, status: string, summary: string, github_url: string|null, notes: string|null, notify_delegates: bool, milestone_heights: list<int>, milestones: list<array{height: int, activatesAt: string}>, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
+     * @return array{id: int, version: string, title: string|null, type: string, status: string, summary: string, github_url: string|null, notes: string|null, notify_delegates: bool, milestone_heights: list<int>, removed_milestone_heights: list<int>, milestones: list<array{height: int, activatesAt: string}>, published_at: string|null, activation_height: int|null, activates_at: string|null, confirmed: int, active_count: int, required_confirmations: int}
      */
     public function toArray(Request $request): array
     {
@@ -41,6 +41,7 @@ class ReleaseResource extends JsonResource
             'notes' => $this->notes,
             'notify_delegates' => $this->notify_delegates,
             'milestone_heights' => $milestoneHeights,
+            'removed_milestone_heights' => array_values(array_intersect($milestoneHeights, $this->milestones->whereNotNull('removed_at')->pluck('height')->all())),
             'milestones' => $blockRate === null ? [] : array_map(
                 fn (int $height): array => MilestoneActivation::estimate($height, $blockRate)->toArray(),
                 $milestoneHeights,
