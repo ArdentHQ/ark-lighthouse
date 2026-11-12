@@ -58,11 +58,11 @@ describe('show', function () {
                     'address' => TestDelegate::Alpha->address(),
                     'rank' => 4,
                     'status' => 'active',
-                    'explorer_url' => 'https://live.arkscan.io/addresses/'.TestDelegate::Alpha->address(),
+                    'explorer_url' => config()->string('services.ark.explorer_url').'/addresses/'.TestDelegate::Alpha->address(),
                     'is_claimed' => false,
                 ])
                 ->where('challenge', [
-                    'message' => 'ark-claim:'.TestDelegate::Alpha->address().':'.now()->getTimestamp(),
+                    'message' => app(Network::class)->claimMessage(TestDelegate::Alpha->address(), now()->getTimestamp()),
                     'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                     'isVerified' => false,
                 ]),
@@ -198,7 +198,7 @@ describe('verify', function () {
 
     it('rejects a signature when no message was requested in this session', function () {
         $delegate = claimableDelegate();
-        $message = 'ark-claim:'.TestDelegate::Alpha->address().':'.now()->getTimestamp();
+        $message = app(Network::class)->claimMessage(TestDelegate::Alpha->address(), now()->getTimestamp());
 
         $this->post(route('delegates.claim.verify', $delegate), [
             'signature' => signArkMessage($message)['signature'],
