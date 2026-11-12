@@ -28,6 +28,36 @@ function signArkMessage(string $message, TestDelegate $delegate = TestDelegate::
 }
 
 /**
+ * A node URL on the network the suite runs against, so a test fakes the address
+ * the application actually calls instead of one network's host.
+ */
+function nodeUrl(string $path = ''): string
+{
+    $base = rtrim(config()->string('services.ark.api_url'), '/');
+
+    return $path === '' ? $base : $base.'/'.ltrim($path, '/');
+}
+
+/**
+ * The path segment the node serves its validator list under: `delegates` on
+ * Core, `validators` on Mainsail.
+ */
+function validatorsEndpoint(): string
+{
+    return config()->string('services.ark.validators_endpoint');
+}
+
+/**
+ * The word the active network shows for several delegates, so a test names the
+ * people the application actually addresses: `delegates` on Core, `validators`
+ * on Mainsail.
+ */
+function delegateTermPlural(): string
+{
+    return app(Network::class)->delegateTermPlural();
+}
+
+/**
  * Fake the GitHub API so any release tag lookup returns the given release.
  */
 function fakeGitHubRelease(string $tag, ?string $name = null, string $body = ''): void
@@ -51,10 +81,10 @@ function fakeBlockRate(int $height = 30_000_000, int $forgedAt = 1_800_000_000, 
     $epoch = $forgedAt - 1_490_101_200;
 
     Http::fake([
-        'api.ark.io/api/blocks/last' => Http::response([
+        nodeUrl('blocks/last') => Http::response([
             'data' => ['height' => $height, 'timestamp' => ['epoch' => $epoch, 'unix' => $forgedAt]],
         ]),
-        'api.ark.io/api/blocks?limit=1&timestamp.from='.($epoch - 86_400) => Http::response([
+        nodeUrl('blocks?limit=1&timestamp.from=').($epoch - 86_400) => Http::response([
             'meta' => ['totalCount' => (int) round(86_400 / $secondsPerBlock)],
         ]),
     ]);
@@ -66,7 +96,7 @@ function fakeBlockRate(int $height = 30_000_000, int $forgedAt = 1_800_000_000, 
 function fakeForgedBlock(int $height, int $forgedAt): void
 {
     Http::fake([
-        "api.ark.io/api/blocks/{$height}" => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
+        nodeUrl("blocks/{$height}") => Http::response(['data' => ['height' => $height, 'timestamp' => ['unix' => $forgedAt]]]),
     ]);
 }
 
