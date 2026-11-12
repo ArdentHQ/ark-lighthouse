@@ -26,6 +26,8 @@ use Illuminate\Support\Facades\Cache;
  * @property string $public_key
  * @property int|null $rank
  * @property bool $is_resigned
+ * @property int $missed_blocks Blocks missed in a row since the delegate last forged.
+ * @property int|null $missed_block_height Height of the latest of those missed blocks.
  * @property string|null $observed_ip
  * @property string|null $observed_version
  * @property bool $is_notified Loaded by withNotificationSummary().
@@ -249,6 +251,8 @@ class Delegate extends Model
         return [
             'rank' => 'integer',
             'is_resigned' => 'boolean',
+            'missed_blocks' => 'integer',
+            'missed_block_height' => 'integer',
         ];
     }
 

@@ -65,6 +65,11 @@ it('builds the message for each kind of notification', function (Closure $build,
         NotificationKind::ForgingResumed,
         'nova_node is forging again after missing 3 blocks.',
     ],
+    'forging resumed after a single missed block' => [
+        fn (Delegate $delegate) => CenterNotification::forgingResumed($delegate, 1),
+        NotificationKind::ForgingResumed,
+        'nova_node is forging again after missing 1 block.',
+    ],
     'delegate left active set' => [
         fn (Delegate $delegate) => CenterNotification::delegateLeftActiveSet($delegate, 51),
         NotificationKind::DelegateLeftActiveSet,

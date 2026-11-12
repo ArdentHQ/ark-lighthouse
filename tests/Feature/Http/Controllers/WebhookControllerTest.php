@@ -18,12 +18,14 @@ use Tests\Fixtures\TestDelegate;
 const REGISTERED_WEBHOOK_TOKEN = 'a95da8109fdf0217f2738201e2bbf3b8a8ddf59b2a87eee8071a851b3bc85594';
 const RESIGNED_WEBHOOK_TOKEN = '5281a1f95dd6d6d794b34b7e9ab82db3227e2f43f0bfab77eda86dc92ace7ba4';
 const ROUND_WEBHOOK_TOKEN = 'c0f5b3e2a1d4978e6b5a4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f';
+const MISSED_WEBHOOK_TOKEN = '7e3c9a1f5b2d8e4c6a0f9b3d7e1c5a2f8b4d0e6c9a3f7b1d5e2c8a4f0b6d9e3c';
 
 beforeEach(function () {
     config([
         'services.ark.webhook_tokens.delegate_registered' => REGISTERED_WEBHOOK_TOKEN,
         'services.ark.webhook_tokens.delegate_resigned' => RESIGNED_WEBHOOK_TOKEN,
         'services.ark.webhook_tokens.round_created' => ROUND_WEBHOOK_TOKEN,
+        'services.ark.webhook_tokens.block_missed' => MISSED_WEBHOOK_TOKEN,
     ]);
 });
 
@@ -46,18 +48,50 @@ function webhookPayload(string $event, array $data = []): array
 
 /**
  * @param  array<string, int>  $voteBalances  Keyed by delegate address.
+ * @param  array<string, int>  $lastForgedHeights  Keyed by delegate address, left out for a delegate that never forged.
  * @return array{timestamp: int, data: list<array<string, mixed>>, event: string}
  */
-function roundPayload(array $voteBalances, int $round = 508116): array
+function roundPayload(array $voteBalances, int $round = 508116, array $lastForgedHeights = []): array
 {
     return [
         'timestamp' => 1793876272514,
         'data' => array_map(fn (string $address, int $voteBalance): array => [
             'address' => $address,
-            'attributes' => ['attributes' => ['delegate' => ['voteBalance' => (string) $voteBalance, 'round' => $round]]],
+            'attributes' => ['attributes' => ['delegate' => [
+                'voteBalance' => (string) $voteBalance,
+                'round' => $round,
+                ...(isset($lastForgedHeights[$address]) ? ['lastBlock' => ['height' => $lastForgedHeights[$address]]] : []),
+            ]]],
         ], array_keys($voteBalances), $voteBalances),
         'event' => 'round.created',
     ];
+}
+
+/**
+ * @return array{timestamp: int, data: array<string, mixed>, event: string}
+ */
+function missedBlockPayload(Delegate $delegate, int $height): array
+{
+    return [
+        'timestamp' => 1794497440000,
+        'data' => [
+            'delegate' => ['username' => $delegate->username, 'publicKey' => $delegate->public_key, 'address' => $delegate->address],
+            'round' => 1243,
+            'slot' => 38049048,
+            'height' => $height,
+        ],
+        'event' => 'block.missed',
+    ];
+}
+
+/**
+ * The type and message of every notification center entry of the user, oldest first.
+ *
+ * @return list<array{0: string, 1: string}>
+ */
+function centerMessages(User $user): array
+{
+    return $user->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
 }
 
 /**
@@ -133,6 +167,7 @@ it('should reject a webhook without the matching token', function (string $event
     'full token' => ['delegate.registered', REGISTERED_WEBHOOK_TOKEN],
     'other event token' => ['delegate.resigned', substr(REGISTERED_WEBHOOK_TOKEN, 0, 32)],
     'round token' => ['delegate.registered', substr(ROUND_WEBHOOK_TOKEN, 0, 32)],
+    'missed block token' => ['delegate.registered', substr(MISSED_WEBHOOK_TOKEN, 0, 32)],
     'unknown event' => ['wallet.vote', substr(REGISTERED_WEBHOOK_TOKEN, 0, 32)],
 ]);
 
@@ -321,7 +356,7 @@ it('should require the delegates of the round', function () {
 });
 
 it('should require the address, vote balance and round of every delegate', function () {
-    $payload = ['event' => 'round.created', 'data' => [['attributes' => ['attributes' => ['delegate' => ['voteBalance' => '1.5']]]]]];
+    $payload = ['event' => 'round.created', 'data' => [['attributes' => ['attributes' => ['delegate' => ['voteBalance' => '1.5', 'lastBlock' => ['height' => 'latest']]]]]]];
 
     sendWebhook($payload, substr(ROUND_WEBHOOK_TOKEN, 0, 32))
         ->assertUnprocessable()
@@ -329,5 +364,137 @@ it('should require the address, vote balance and round of every delegate', funct
             'data.0.address' => 'The data.0.address field is required.',
             'data.0.attributes.attributes.delegate.voteBalance' => 'The data.0.attributes.attributes.delegate.voteBalance field format is invalid.',
             'data.0.attributes.attributes.delegate.round' => 'The data.0.attributes.attributes.delegate.round field is required.',
+            'data.0.attributes.attributes.delegate.lastBlock.height' => 'The data.0.attributes.attributes.delegate.lastBlock.height field must be an integer.',
+        ]);
+});
+
+it('should notify the owners when a delegate misses its first block in a row', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,247. Check that the node is online and synced.'],
+    ])
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(1)
+        ->missed_block_height->toBe(63247);
+});
+
+it('should not notify the owners again while the delegate keeps missing blocks', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 2, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(missedBlockPayload($delegate, 63298), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(3)
+        ->missed_block_height->toBe(63298);
+});
+
+it('should ignore a missed block that is not newer than the latest one counted', function (int $height) {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 0, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(missedBlockPayload($delegate, $height), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(0)
+        ->missed_block_height->toBe(63247);
+})->with([
+    'repeated' => 63247,
+    'late' => 63196,
+]);
+
+it('should ignore a missed block of an unknown delegate', function () {
+    $unknown = Delegate::factory()->make();
+
+    sendWebhook(missedBlockPayload($unknown, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Delegate::count())->toBe(0);
+});
+
+it('should not notify owners that turned missed blocks off or never verified their email', function (User $owner) {
+    $delegate = Delegate::factory()->claimed($owner)->create();
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: [$delegate->address => 63298]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh()->missed_blocks)->toBe(0);
+})->with([
+    'turned off' => fn () => User::factory()->create(['notify_missed_blocks' => false]),
+    'unverified' => fn () => User::factory()->unverified()->create(['notify_missed_blocks' => true]),
+]);
+
+it('should notify the owners once a delegate forges again after missing blocks', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $delegate->forceFill(['missed_blocks' => 3, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: [$delegate->address => 63298]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::ForgingResumed->value, 'nova_node is forging again after missing 3 blocks.'],
+    ])
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(0)
+        ->missed_block_height->toBe(63247);
+});
+
+it('should not notify the owners while the delegate has not forged since its latest missed block', function (?int $lastForgedHeight) {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 1, 'missed_block_height' => 63247])->save();
+    $lastForgedHeights = $lastForgedHeight === null ? [] : [$delegate->address => $lastForgedHeight];
+
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: $lastForgedHeights), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh()->missed_blocks)->toBe(1);
+})->with([
+    'forged before it' => 63196,
+    'never forged' => null,
+]);
+
+it('should notify the first missed block of every run between blocks forged', function () {
+    Mail::fake();
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $token = substr(MISSED_WEBHOOK_TOKEN, 0, 32);
+    $roundToken = substr(ROUND_WEBHOOK_TOKEN, 0, 32);
+
+    sendWebhook(missedBlockPayload($delegate, 63247), $token)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1241, [$delegate->address => 63196]), $roundToken)->assertNoContent();
+    sendWebhook(missedBlockPayload($delegate, 63298), $token)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1242, [$delegate->address => 63196]), $roundToken)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1243, [$delegate->address => 63349]), $roundToken)->assertNoContent();
+    sendWebhook(missedBlockPayload($delegate, 63400), $token)->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,247. Check that the node is online and synced.'],
+        [NotificationKind::ForgingResumed->value, 'nova_node is forging again after missing 2 blocks.'],
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,400. Check that the node is online and synced.'],
+    ]);
+});
+
+it('should require the delegate and height of a missed block', function () {
+    sendWebhook(['event' => 'block.missed', 'data' => ['delegate' => ['publicKey' => 'not-a-public-key'], 'height' => 0]], substr(MISSED_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'data.delegate.publicKey' => 'The data.delegate.public key field format is invalid.',
+            'data.height' => 'The data.height field must be at least 1.',
+        ]);
+
+    sendWebhook(['event' => 'block.missed', 'data' => []], substr(MISSED_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'data.delegate.publicKey' => 'The data.delegate.public key field is required.',
+            'data.height' => 'The data.height field is required.',
         ]);
 });
