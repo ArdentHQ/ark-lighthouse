@@ -106,7 +106,7 @@ export function DelegateSummary({ delegate }: DelegateSummaryProperties) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`View ${delegateName(delegate)} on ARKScan`}
-                        className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:p-1 max-sm:text-gray-700 max-sm:hover:bg-gray-200 max-sm:hover:text-gray-900 sm:ml-auto dark:text-dark-blue-400 dark:hover:font-medium dark:hover:text-dark-blue-500 dark:hover:underline dark:max-sm:text-dark-200 dark:max-sm:hover:bg-dark-700 dark:max-sm:hover:text-dark-50 dark:max-sm:hover:no-underline"
+                        className="flex shrink-0 items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:p-1 max-sm:text-gray-700 max-sm:hover:bg-gray-200 max-sm:hover:text-gray-900 sm:ml-auto dark:text-dark-blue-400 dark:hover:text-dark-blue-500 dark:hover:underline dark:max-sm:text-dark-200 dark:max-sm:hover:bg-dark-700 dark:max-sm:hover:text-dark-50 dark:max-sm:hover:no-underline"
                     >
                         <span aria-hidden="true" className="max-sm:hidden">
                             View on ARKScan
