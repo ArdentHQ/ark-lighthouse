@@ -26,6 +26,7 @@ import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, cn } from '@/lib/utils';
+import type { NetworkTerms } from '@/types';
 import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
@@ -34,7 +35,6 @@ import {
 } from '@/routes/admin';
 import { index as delegatesIndex } from '@/routes/delegates';
 import { edit as editSettings } from '@/routes/settings';
-import type { NetworkTerms } from '@/types';
 
 type NavigationItem = {
     title: string;
