@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
-import { FieldErrorHint } from '@/components/auth/field-error-hint';
+import { FieldErrorHint } from '@/components/form/field-error-hint';
 import { Modal } from '@/components/modal';
 import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input';
 import { Button } from '@/components/ui/button';

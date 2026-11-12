@@ -1,5 +1,5 @@
 import WarningIcon from '@/../images/icons/warning.svg?react';
-import { FieldHint } from '@/components/auth/field-hint';
+import { FieldHint } from '@/components/form/field-hint';
 
 type FieldErrorHintProperties = {
     message: string;

@@ -21,8 +21,8 @@ it('should estimate when a height is reached from the blocks forged in the past 
 it('should estimate the rate on a network that counts block time in milliseconds', function () {
     Http::preventStrayRequests();
     Http::fake([
-        'api.ark.io/api/blocks/last' => Http::response(['data' => ['number' => 24_000_000, 'timestamp' => '1800000000000']]),
-        'api.ark.io/api/blocks?limit=1&timestamp.from=1799913600000' => Http::response(['meta' => ['totalCount' => 8640]]),
+        nodeUrl('blocks/last') => Http::response(['data' => ['number' => 24_000_000, 'timestamp' => '1800000000000']]),
+        nodeUrl('blocks?limit=1&timestamp.from=1799913600000') => Http::response(['meta' => ['totalCount' => 8640]]),
     ]);
 
     $blockRate = BlockRate::current();
@@ -44,7 +44,7 @@ it('should return the time a reached height was forged', function () {
 it('should fall back to the estimate when a reached block cannot be fetched', function () {
     Http::preventStrayRequests();
     fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
-    Http::fake(['api.ark.io/api/blocks/29999900' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('blocks/29999900') => Http::response(status: 500)]);
 
     expect(BlockRate::current()->timeOfHeight(29_999_900)->timestamp)->toBe(1_799_999_200);
 });
@@ -52,8 +52,8 @@ it('should fall back to the estimate when a reached block cannot be fetched', fu
 it('should return nothing when no blocks were forged in the past day', function () {
     Http::preventStrayRequests();
     Http::fake([
-        'api.ark.io/api/blocks/last' => Http::response(['data' => ['height' => 30_000_000, 'timestamp' => ['epoch' => 300_000_000, 'unix' => 1_790_101_200]]]),
-        'api.ark.io/api/blocks?*' => Http::response(['meta' => ['totalCount' => 0]]),
+        nodeUrl('blocks/last') => Http::response(['data' => ['height' => 30_000_000, 'timestamp' => ['epoch' => 300_000_000, 'unix' => 1_790_101_200]]]),
+        nodeUrl('blocks?*') => Http::response(['meta' => ['totalCount' => 0]]),
     ]);
 
     expect(BlockRate::current())->toBeNull();
@@ -61,7 +61,7 @@ it('should return nothing when no blocks were forged in the past day', function 
 
 it('should return nothing when the last block has no height or timestamp', function () {
     Http::preventStrayRequests();
-    Http::fake(['api.ark.io/api/blocks/last' => Http::response(['data' => []])]);
+    Http::fake([nodeUrl('blocks/last') => Http::response(['data' => []])]);
 
     expect(BlockRate::current())->toBeNull();
 
@@ -70,7 +70,7 @@ it('should return nothing when the last block has no height or timestamp', funct
 
 it('should return nothing when the network cannot be reached', function () {
     Http::preventStrayRequests();
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
 
     expect(BlockRate::current())->toBeNull();
 });
@@ -99,7 +99,7 @@ it('should fetch a reached block once', function () {
 
 it('should not retry a failed lookup within the same request', function () {
     Http::preventStrayRequests();
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
 
     BlockRate::current();
     BlockRate::current();
@@ -109,7 +109,7 @@ it('should not retry a failed lookup within the same request', function () {
 
 it('should retry a failed lookup in the next queued job', function () {
     Http::preventStrayRequests();
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
 
     BlockRate::current();
     event(new Looping('redis', 'default'));

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FieldErrorHint } from '@/components/auth/field-error-hint';
+import { FieldErrorHint } from '@/components/form/field-error-hint';
 
 type SignatureInputProperties = Omit<
     React.ComponentPropsWithoutRef<'textarea'>,

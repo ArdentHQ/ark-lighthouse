@@ -20,27 +20,35 @@ type NotificationProperties = {
 
 const VARIANT_CLASS_NAMES: Record<
     NotificationVariant,
-    { container: string; title: string; body: string }
+    { container: string; title: string; body: string; dismiss: string }
 > = {
     success: {
-        container: 'bg-green-50',
-        title: 'bg-green-100 text-green-700',
-        body: 'text-gray-900',
+        container: 'bg-green-50 dark:bg-dark-800',
+        title: 'bg-green-100 text-green-700 dark:bg-green-600 dark:text-green-50',
+        body: 'text-gray-900 dark:text-dark-50',
+        dismiss:
+            'text-green-600 hover:bg-green-500 hover:text-white dark:text-green-200 dark:hover:bg-green-700 dark:hover:text-green-50',
     },
     error: {
-        container: 'bg-red-50',
-        title: 'bg-red-100 text-red-700',
-        body: 'text-gray-900',
+        container: 'bg-red-50 dark:bg-dark-800',
+        title: 'bg-red-100 text-red-700 dark:bg-red-400 dark:text-red-50',
+        body: 'text-gray-900 dark:text-dark-50',
+        dismiss:
+            'text-red-400 hover:bg-red-400 hover:text-white dark:text-red-200 dark:hover:bg-red-600 dark:hover:text-red-50',
     },
     info: {
-        container: 'bg-blue-50',
-        title: 'bg-blue-100 text-blue-700',
-        body: 'text-gray-900',
+        container: 'bg-blue-50 dark:bg-dark-800',
+        title: 'bg-blue-100 text-blue-700 dark:bg-dark-blue-700 dark:text-dark-blue-200',
+        body: 'text-gray-900 dark:text-dark-50',
+        dismiss:
+            'text-blue-600 hover:bg-blue-300 hover:text-blue-700 dark:text-dark-blue-200 dark:hover:bg-dark-blue-500 dark:hover:text-dark-blue-50',
     },
     warning: {
-        container: 'bg-yellow-50',
-        title: 'bg-yellow-100 text-yellow-900',
-        body: 'text-gray-900',
+        container: 'bg-yellow-50 dark:bg-dark-800',
+        title: 'bg-yellow-100 text-yellow-900 dark:bg-yellow-300 dark:text-yellow-900',
+        body: 'text-gray-900 dark:text-dark-50',
+        dismiss:
+            'hover:bg-yellow-700 hover:text-white dark:hover:bg-yellow-600 dark:hover:text-yellow-50',
     },
 };
 
@@ -87,7 +95,10 @@ export function Notification({
                         type="button"
                         onClick={onDismiss}
                         aria-label="Dismiss"
-                        className="flex shrink-0 cursor-pointer rounded outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:pt-0.5"
+                        className={cn(
+                            '-m-1 flex shrink-0 cursor-pointer rounded p-1 outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:-mt-0.5',
+                            classNames.dismiss,
+                        )}
                     >
                         <X aria-hidden="true" className="size-4" />
                     </button>

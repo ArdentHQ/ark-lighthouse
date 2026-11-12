@@ -2,11 +2,11 @@ import { Form, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import spinnerIcon from '@/../images/icons/spinner.svg';
-import { AuthInput } from '@/components/auth/auth-input';
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import { meetsPasswordRequirements } from '@/components/auth/password-requirements';
-import { PasswordWithRequirements } from '@/components/auth/password-with-requirements';
 import { ClaimStep } from '@/components/claim/claim-step';
+import { Input } from '@/components/form/input';
+import { PasswordInput } from '@/components/form/password-input';
+import { meetsPasswordRequirements } from '@/components/form/password-requirements';
+import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
@@ -94,7 +94,7 @@ export function CreateAccountStep({
                                     id="email"
                                     label="Email address"
                                 >
-                                    <AuthInput
+                                    <Input
                                         id="email"
                                         name="email"
                                         type="email"
@@ -142,7 +142,7 @@ export function CreateAccountStep({
                                     id="password_confirmation"
                                     label="Confirm password"
                                 >
-                                    <AuthPasswordInput
+                                    <PasswordInput
                                         id="password_confirmation"
                                         name="password_confirmation"
                                         required

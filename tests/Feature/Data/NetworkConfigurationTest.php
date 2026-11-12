@@ -19,11 +19,12 @@ it('should report no active set when the node leaves it out', function () {
 });
 
 it('should ask the node for its validator list under the configured path', function () {
+    expect(NetworkConfiguration::validatorsEndpoint())
+        ->toBe(config()->string('services.ark.validators_endpoint'));
+
+    config()->set('services.ark.validators_endpoint', '/delegates/');
+
     expect(NetworkConfiguration::validatorsEndpoint())->toBe('delegates');
-
-    config()->set('services.ark.validators_endpoint', '/validators/');
-
-    expect(NetworkConfiguration::validatorsEndpoint())->toBe('validators');
 });
 
 it('should read a validator name under either spelling', function () {

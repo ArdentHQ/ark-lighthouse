@@ -1,8 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { FieldErrorHint } from '@/components/auth/field-error-hint';
 import { CopyButton } from '@/components/copy-button';
+import { FieldErrorHint } from '@/components/form/field-error-hint';
 import { Notification } from '@/components/notification';
 import { RecoveryCodesList } from '@/components/settings/recovery-codes-list';
 import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input';
