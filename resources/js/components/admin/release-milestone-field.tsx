@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
+import { Label } from '@/components/form/label';
 import InputError from '@/components/input-error';
 import {
     DropdownMenu,
@@ -351,12 +352,7 @@ export function ReleaseMilestoneField({
                 {isLinking ? (
                     <div className="flex flex-col gap-3 border-t border-gray-300 px-4 py-3">
                         <div className="flex flex-col gap-1">
-                            <label
-                                htmlFor={fieldId}
-                                className="text-sm leading-5 font-medium text-gray-700"
-                            >
-                                Add milestone
-                            </label>
+                            <Label htmlFor={fieldId}>Add milestone</Label>
                             <MilestoneSelect
                                 id={fieldId}
                                 milestones={milestones}
@@ -385,12 +381,7 @@ export function ReleaseMilestoneField({
                 ) : (
                     <div className="flex flex-col gap-3 border-t border-gray-300 px-4 py-3">
                         <div className="flex flex-col gap-1">
-                            <label
-                                htmlFor={fieldId}
-                                className="text-sm leading-5 font-medium text-gray-700"
-                            >
-                                Add milestone
-                            </label>
+                            <Label htmlFor={fieldId}>Add milestone</Label>
                             <MilestoneSelect
                                 id={fieldId}
                                 milestones={milestones}

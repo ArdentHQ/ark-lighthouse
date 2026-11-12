@@ -11,6 +11,7 @@ import type { PreviewedRelease } from '@/components/admin/release-preview-dialog
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { FieldHint } from '@/components/form/field-hint';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import InputError from '@/components/input-error';
 import { Notification } from '@/components/notification';
 import { SidePanel } from '@/components/side-panel';
@@ -99,12 +100,7 @@ const previewFailureMessage =
 function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
     return (
         <div className="flex flex-col gap-1">
-            <label
-                htmlFor={htmlFor}
-                className="text-sm leading-5 font-medium text-gray-700"
-            >
-                {label}
-            </label>
+            <Label htmlFor={htmlFor}>{label}</Label>
             {children}
         </div>
     );

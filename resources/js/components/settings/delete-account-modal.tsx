@@ -4,6 +4,7 @@ import { useId } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
@@ -88,12 +89,9 @@ export function DeleteAccountModal({
                     </Notification>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <label
-                        htmlFor={`${fieldId}-confirmation`}
-                        className="text-sm leading-5 font-medium text-gray-700"
-                    >
+                    <Label htmlFor={`${fieldId}-confirmation`}>
                         Type {CONFIRMATION_WORD} to confirm
-                    </label>
+                    </Label>
                     <Input
                         id={`${fieldId}-confirmation`}
                         autoComplete="off"
