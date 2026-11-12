@@ -49,7 +49,8 @@ enum NotificationKind: string
             self::RegularRelease => 'notify_releases',
             self::MilestoneScheduled, self::MilestoneTimeUpdated, self::MilestoneIn24Hours, self::MilestoneActivated => 'notify_milestone_reminders',
             self::MissedBlock, self::ForgingResumed => 'notify_missed_blocks',
-            self::NetworkUpgrade, self::UpgradeThresholdReached, self::DelegateLeftActiveSet => null,
+            self::DelegateJoinedActiveSet, self::DelegateLeftActiveSet => 'notify_active_set_changes',
+            self::NetworkUpgrade, self::UpgradeThresholdReached => null,
         };
     }
 

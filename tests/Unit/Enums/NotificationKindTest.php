@@ -16,5 +16,6 @@ it('should be turned off by the matching user preference', function (Notificatio
     'upgrade threshold reached' => [NotificationKind::UpgradeThresholdReached, null],
     'missed block' => [NotificationKind::MissedBlock, 'notify_missed_blocks'],
     'forging resumed' => [NotificationKind::ForgingResumed, 'notify_missed_blocks'],
-    'delegate left active set' => [NotificationKind::DelegateLeftActiveSet, null],
+    'delegate joined active set' => [NotificationKind::DelegateJoinedActiveSet, 'notify_active_set_changes'],
+    'delegate left active set' => [NotificationKind::DelegateLeftActiveSet, 'notify_active_set_changes'],
 ]);
