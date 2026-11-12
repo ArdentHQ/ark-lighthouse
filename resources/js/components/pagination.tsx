@@ -55,7 +55,7 @@ export function Pagination({
             aria-label={label}
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-            <div className="flex items-center justify-center gap-2 text-sm leading-5 font-medium text-gray-700">
+            <div className="flex items-center justify-center gap-2 text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                 <span id={`${perPageId}-label`}>Show</span>
                 <Select
                     value={String(resource.meta.per_page)}
@@ -64,19 +64,19 @@ export function Pagination({
                 >
                     <SelectTrigger
                         aria-labelledby={`${perPageId}-label ${perPageId}-suffix`}
-                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 disabled:[&_svg]:text-gray-500"
+                        className="h-auto cursor-pointer gap-2 rounded border-gray-300 bg-white py-1 pr-1 pl-3 leading-5 font-normal text-gray-700 shadow-none focus-visible:border-gray-300 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 dark:border-dark-700 dark:bg-transparent dark:text-dark-200 dark:hover:bg-dark-800 dark:disabled:bg-dark-800 dark:disabled:text-dark-500 [&_svg]:mx-1.5 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 disabled:[&_svg]:text-gray-500 dark:[&_svg]:text-dark-200 dark:disabled:[&_svg]:text-dark-500"
                     >
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent
                         side="top"
-                        className="min-w-0 rounded-lg border-gray-300 bg-white"
+                        className="min-w-0 rounded-lg border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900"
                     >
                         {perPageOptions.map((option) => (
                             <SelectItem
                                 key={option}
                                 value={String(option)}
-                                className="cursor-pointer justify-center rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden"
+                                className="cursor-pointer justify-center rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50 dark:data-[state=checked]:bg-dark-blue-800 dark:data-[state=checked]:text-dark-blue-400 [&>span:first-child]:hidden"
                             >
                                 {option}
                             </SelectItem>
@@ -110,7 +110,7 @@ export function Pagination({
                 >
                     <ChevronDownIcon aria-hidden="true" className="rotate-90" />
                 </PaginationLink>
-                <span className="col-span-4 rounded bg-blue-100 px-3 py-2 text-center text-base leading-5 font-semibold text-blue-600 max-sm:order-1">
+                <span className="col-span-4 rounded bg-blue-100 px-3 py-2 text-center text-base leading-5 font-semibold text-blue-600 max-sm:order-1 dark:bg-dark-800 dark:text-dark-50 dark:inset-ring dark:inset-ring-dark-600">
                     Page {currentPage} of {lastPage}
                 </span>
                 <PaginationLink
@@ -160,7 +160,7 @@ function PaginationLink({
                 aria-label={label}
                 className={cn(
                     baseClassName,
-                    'cursor-not-allowed bg-gray-200 text-gray-500',
+                    'cursor-not-allowed bg-gray-200 text-gray-500 dark:bg-dark-800 dark:text-dark-500 dark:inset-ring dark:inset-ring-dark-600',
                     className,
                 )}
             >
@@ -176,7 +176,7 @@ function PaginationLink({
             aria-label={label}
             className={cn(
                 baseClassName,
-                'cursor-pointer bg-blue-100 text-blue-600 outline-none transition-default hover:bg-blue-700 hover:text-white focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                'cursor-pointer bg-blue-100 text-blue-600 outline-none transition-default hover:bg-blue-700 hover:text-white focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:bg-dark-800 dark:text-dark-50 dark:inset-ring dark:inset-ring-dark-600 dark:hover:bg-dark-blue-600 dark:hover:text-white dark:hover:inset-ring-dark-blue-600',
                 className,
             )}
         >

@@ -13,7 +13,7 @@ type DelegateAddressProperties = {
 const compactIconClassName = 'md:max-lg:size-3 md:max-lg:[&>svg]:size-full';
 
 const iconButtonClassName =
-    'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50';
 
 export function DelegateAddress({
     delegate,
