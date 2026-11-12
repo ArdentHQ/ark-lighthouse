@@ -27,21 +27,21 @@ const VARIANT_CLASS_NAMES: Record<
         title: 'bg-green-100 text-green-700 dark:bg-green-600 dark:text-green-50',
         body: 'text-gray-900 dark:text-dark-50',
         dismiss:
-            'hover:bg-green-500 hover:text-white dark:hover:bg-green-700 dark:hover:text-green-50',
+            'text-green-600 hover:bg-green-500 hover:text-white dark:text-green-200 dark:hover:bg-green-700 dark:hover:text-green-50',
     },
     error: {
         container: 'bg-red-50 dark:bg-dark-800',
         title: 'bg-red-100 text-red-700 dark:bg-red-400 dark:text-red-50',
         body: 'text-gray-900 dark:text-dark-50',
         dismiss:
-            'hover:bg-red-400 hover:text-white dark:hover:bg-red-600 dark:hover:text-red-50',
+            'text-red-400 hover:bg-red-400 hover:text-white dark:text-red-200 dark:hover:bg-red-600 dark:hover:text-red-50',
     },
     info: {
         container: 'bg-blue-50 dark:bg-dark-800',
         title: 'bg-blue-100 text-blue-700 dark:bg-dark-blue-700 dark:text-dark-blue-200',
         body: 'text-gray-900 dark:text-dark-50',
         dismiss:
-            'hover:bg-blue-300 dark:hover:bg-dark-blue-500 dark:hover:text-dark-blue-50',
+            'text-blue-600 hover:bg-blue-300 hover:text-blue-700 dark:text-dark-blue-200 dark:hover:bg-dark-blue-500 dark:hover:text-dark-blue-50',
     },
     warning: {
         container: 'bg-yellow-50 dark:bg-dark-800',
