@@ -84,6 +84,16 @@ it('should reject a milestone another release is linked to', function () {
         ->assertSessionHasErrors(['milestone_heights.0' => 'This milestone is no longer available']);
 });
 
+it('should reject a milestone removed from the milestones file', function () {
+    Milestone::factory()->removed()->create(['height' => 30_000_800]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.releases.drafts.store'), draftPayload(['milestone_heights' => [30_000_800]]))
+        ->assertSessionHasErrors('milestone_heights.0');
+
+    expect(Release::count())->toBe(0);
+});
+
 it('should reject a draft for a version that already exists', function () {
     Release::factory()->create(['version' => '3.7.0']);
 

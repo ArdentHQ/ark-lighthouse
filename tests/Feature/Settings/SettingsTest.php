@@ -10,7 +10,7 @@ it('redirects guests to the login page', function () {
         ->assertRedirect(route('login'));
 });
 
-it('enables milestone reminders and releases for new accounts', function () {
+it('enables milestone reminders, releases and active set changes for new accounts', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('settings.edit'))
         ->assertOk()
@@ -20,6 +20,7 @@ it('enables milestone reminders and releases for new accounts', function () {
                 'notify_releases' => true,
                 'notify_milestone_reminders' => true,
                 'notify_missed_blocks' => false,
+                'notify_active_set_changes' => true,
             ])
             ->where('twoFactorEnabled', false),
         );
@@ -40,6 +41,7 @@ it('updates the optional notifications', function () {
             'notify_releases' => false,
             'notify_milestone_reminders' => true,
             'notify_missed_blocks' => true,
+            'notify_active_set_changes' => false,
         ])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('settings.edit'));
@@ -47,11 +49,12 @@ it('updates the optional notifications', function () {
     expect($user->refresh())
         ->notify_releases->toBeFalse()
         ->notify_milestone_reminders->toBeTrue()
-        ->notify_missed_blocks->toBeTrue();
+        ->notify_missed_blocks->toBeTrue()
+        ->notify_active_set_changes->toBeFalse();
 });
 
 it('requires a choice for every optional notification', function () {
     $this->actingAs(User::factory()->create())
         ->put(route('notifications.update'), ['notify_releases' => 'maybe'])
-        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks']);
+        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks', 'notify_active_set_changes']);
 });

@@ -70,7 +70,7 @@ p {
     border-top: 1px solid #dbdee5;
 }
 
-.release-section {
+.intro-section {
     padding: 24px;
 }
 
@@ -209,7 +209,7 @@ p {
     color: #ec5c08;
 }
 
-.status-confirmed {
+.status-success {
     background-color: #f0fdf4;
     border-color: #b0dbbc;
     color: #307845;
