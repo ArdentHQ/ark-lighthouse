@@ -33,6 +33,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $notify_milestone_reminders
  * @property bool $notify_releases
  * @property bool $notify_missed_blocks
+ * @property bool $notify_active_set_changes
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -57,6 +58,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_releases',
         'notify_milestone_reminders',
         'notify_missed_blocks',
+        'notify_active_set_changes',
     ];
 
     /**
@@ -69,6 +71,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_milestone_reminders' => true,
         'notify_releases' => true,
         'notify_missed_blocks' => false,
+        'notify_active_set_changes' => true,
     ];
 
     /**
@@ -142,6 +145,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'notify_milestone_reminders' => 'boolean',
             'notify_releases' => 'boolean',
             'notify_missed_blocks' => 'boolean',
+            'notify_active_set_changes' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }

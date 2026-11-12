@@ -9,6 +9,7 @@ export type NotificationKind =
     | 'missed_block'
     | 'missed_blocks'
     | 'forging_resumed'
+    | 'delegate_joined_active_set'
     | 'delegate_left_active_set';
 
 export type CenterNotification = {
