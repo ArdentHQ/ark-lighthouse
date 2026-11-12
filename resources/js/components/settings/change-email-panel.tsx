@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
 import { Notification } from '@/components/notification';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
@@ -73,7 +73,7 @@ export function ChangeEmailPanel({
                         >
                             Current email
                         </label>
-                        <AuthInput
+                        <Input
                             id={`${fieldId}-current`}
                             type="email"
                             value={currentEmail}
@@ -88,7 +88,7 @@ export function ChangeEmailPanel({
                         >
                             New email address
                         </label>
-                        <AuthInput
+                        <Input
                             id={`${fieldId}-new`}
                             type="email"
                             autoComplete="email"

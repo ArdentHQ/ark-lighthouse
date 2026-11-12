@@ -2,9 +2,9 @@ import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import { meetsPasswordRequirements } from '@/components/auth/password-requirements';
-import { PasswordWithRequirements } from '@/components/auth/password-with-requirements';
+import { PasswordInput } from '@/components/form/password-input';
+import { meetsPasswordRequirements } from '@/components/form/password-requirements';
+import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
@@ -82,7 +82,7 @@ export function ChangePasswordPanel({
                     >
                         Current Password
                     </label>
-                    <AuthPasswordInput
+                    <PasswordInput
                         id={`${fieldId}-current`}
                         autoComplete="current-password"
                         value={current_password}
@@ -123,7 +123,7 @@ export function ChangePasswordPanel({
                     >
                         Confirm new password
                     </label>
-                    <AuthPasswordInput
+                    <PasswordInput
                         id={`${fieldId}-confirmation`}
                         autoComplete="new-password"
                         value={password_confirmation}

@@ -9,8 +9,8 @@ import { ReleaseNotesEditor } from '@/components/admin/release-notes-editor';
 import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
 import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
-import { AuthInput } from '@/components/auth/auth-input';
-import { FieldHint } from '@/components/auth/field-hint';
+import { FieldHint } from '@/components/form/field-hint';
+import { Input } from '@/components/form/input';
 import InputError from '@/components/input-error';
 import { Notification } from '@/components/notification';
 import { SidePanel } from '@/components/side-panel';
@@ -507,7 +507,7 @@ export function ReleasePanel({
                             label="GitHub release URL"
                             htmlFor={`${fieldId}-github-url`}
                         >
-                            <AuthInput
+                            <Input
                                 id={`${fieldId}-github-url`}
                                 type="url"
                                 value={form.data.github_url}
@@ -529,7 +529,7 @@ export function ReleasePanel({
                             label="Version"
                             htmlFor={`${fieldId}-version`}
                         >
-                            <AuthInput
+                            <Input
                                 id={`${fieldId}-version`}
                                 value={form.data.version}
                                 onChange={(event) =>
@@ -546,7 +546,7 @@ export function ReleasePanel({
                             label="Title"
                             htmlFor={`${fieldId}-title`}
                         >
-                            <AuthInput
+                            <Input
                                 id={`${fieldId}-title`}
                                 value={form.data.title}
                                 onChange={(event) =>
