@@ -48,6 +48,16 @@ function validatorsEndpoint(): string
 }
 
 /**
+ * The word the active network shows for several delegates, so a test names the
+ * people the application actually addresses: `delegates` on Core, `validators`
+ * on Mainsail.
+ */
+function delegateTermPlural(): string
+{
+    return app(Network::class)->delegateTermPlural();
+}
+
+/**
  * Fake the GitHub API so any release tag lookup returns the given release.
  */
 function fakeGitHubRelease(string $tag, ?string $name = null, string $body = ''): void

@@ -30,14 +30,14 @@ it('should name the delegate when only one joined or left', function (ActiveSetC
 
 it('should list every delegate that changed when more than one did', function () {
     activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
-        ->assertHasSubject('Your delegates moved in the active set')
+        ->assertHasSubject('Your '.delegateTermPlural().' moved in the active set')
         ->assertSeeInOrderInHtml(['nova_node', 'Joined', 'konjice_forge', 'Left']);
 });
 
 it('should send a plain text version alongside the html', function () {
     activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
         ->assertSeeInOrderInText([
-            'Active set: Your delegates moved in the active set',
+            'Active set: Your '.delegateTermPlural().' moved in the active set',
             'Round: 508,116',
             'nova_node (Joined)',
             'konjice_forge (Left)',
