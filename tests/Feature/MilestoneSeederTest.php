@@ -15,7 +15,7 @@ it('should seed upcoming milestones above the chain height', function () {
 });
 
 it('should not seed when the chain height is unknown', function () {
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
 
     $this->seed(MilestoneSeeder::class);
 
