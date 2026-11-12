@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
  * @property int $id
  * @property int $height
  * @property array<string, mixed> $settings
+ * @property Carbon|null $removed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -49,6 +50,7 @@ class Milestone extends Model
     protected function availableAbove(Builder $query, int $height, ?Release $linkedTo = null): void
     {
         $query->where('height', '>', $height)
+            ->whereNull('removed_at')
             ->whereNotIn('height', DB::table('milestone_release')
                 ->when($linkedTo, fn (QueryBuilder $links, Release $release) => $links->where('release_id', '!=', $release->id))
                 ->select('milestone_height'))
@@ -65,6 +67,7 @@ class Milestone extends Model
         return [
             'height' => 'integer',
             'settings' => 'array',
+            'removed_at' => 'datetime',
         ];
     }
 }

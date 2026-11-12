@@ -24,4 +24,9 @@ class MilestoneFactory extends Factory
             'settings' => ['reward' => fake()->numberBetween(0, 200_000_000)],
         ];
     }
+
+    public function removed(): static
+    {
+        return $this->state(fn (): array => ['removed_at' => now()]);
+    }
 }

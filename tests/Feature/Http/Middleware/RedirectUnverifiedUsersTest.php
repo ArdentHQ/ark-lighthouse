@@ -13,7 +13,7 @@ it('sends unverified users to the verify step of their latest claim', function (
     $this->actingAs($user)
         ->get(route($routeName))
         ->assertRedirect(route('delegates.claim.show', $latestDelegate));
-})->with(['home', 'dashboard', 'delegates.index', 'settings.edit', 'verification.notice']);
+})->with(['home', 'dashboard', 'delegates.index', 'verification.notice']);
 
 it('sends unverified users away from the claim of another delegate', function () {
     $user = User::factory()->unverified()->create();
@@ -23,6 +23,13 @@ it('sends unverified users away from the claim of another delegate', function ()
     $this->actingAs($user)
         ->get(route('delegates.claim.show', $otherDelegate))
         ->assertRedirect(route('delegates.claim.show', $delegate));
+});
+
+it('lets unverified users open settings to change their email', function () {
+    $user = User::factory()->unverified()->create();
+    Delegate::factory()->claimed($user)->create();
+
+    $this->actingAs($user)->get(route('settings.edit'))->assertOk();
 });
 
 it('lets unverified users see the verify step of their claim', function () {

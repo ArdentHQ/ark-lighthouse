@@ -44,6 +44,11 @@ function optionalNotifications(terms: NetworkTerms): {
             title: 'Missed blocks',
             description: `Receive an alert when one of your ${terms.plural} misses a scheduled block.`,
         },
+        {
+            preference: 'notify_active_set_changes',
+            title: 'Active set changes',
+            description: `Receive an alert when one of your ${terms.plural} joins or leaves the active set.`,
+        },
     ];
 }
 

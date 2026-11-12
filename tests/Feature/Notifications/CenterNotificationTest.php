@@ -98,6 +98,7 @@ it('titles each kind of notification', function (NotificationKind $kind, string 
     [NotificationKind::UpgradeThresholdReached, 'Upgrade threshold reached'],
     [NotificationKind::MissedBlock, 'Missed block'],
     [NotificationKind::ForgingResumed, 'Forging resumed'],
+    [NotificationKind::DelegateJoinedActiveSet, 'Delegate joined active set'],
     [NotificationKind::DelegateLeftActiveSet, 'Delegate left active set'],
 ]);
 
