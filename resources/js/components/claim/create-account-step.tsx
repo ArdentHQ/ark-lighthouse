@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimStep } from '@/components/claim/claim-step';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { PasswordInput } from '@/components/form/password-input';
 import { meetsPasswordRequirements } from '@/components/form/password-requirements';
 import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
@@ -226,12 +227,7 @@ function CreateAccountField({
 }: CreateAccountFieldProperties) {
     return (
         <div className="flex flex-col gap-1">
-            <label
-                htmlFor={id}
-                className="text-sm leading-5 font-medium text-gray-700"
-            >
-                {label}
-            </label>
+            <Label htmlFor={id}>{label}</Label>
             {children}
         </div>
     );
