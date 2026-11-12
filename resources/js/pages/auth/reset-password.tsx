@@ -77,7 +77,7 @@ export default function ResetPassword({
                             >
                                 <Link href={request()}>Request a new link</Link>
                             </Button>
-                            <p className="flex items-start gap-1.5 text-xs leading-4 font-medium text-gray-700">
+                            <p className="flex items-start gap-1.5 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                                 <span className="flex h-4 w-3 shrink-0 rotate-180 items-center justify-center">
                                     <StatusWarningIcon aria-hidden="true" />
                                 </span>
@@ -99,7 +99,7 @@ export default function ResetPassword({
                                     <div className="flex flex-col gap-1">
                                         <label
                                             htmlFor="password"
-                                            className="text-sm leading-5 font-medium text-gray-700"
+                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
                                         >
                                             New password
                                         </label>
@@ -123,7 +123,7 @@ export default function ResetPassword({
                                     <div className="flex flex-col gap-1">
                                         <label
                                             htmlFor="password_confirmation"
-                                            className="text-sm leading-5 font-medium text-gray-700"
+                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
                                         >
                                             Confirm password
                                         </label>

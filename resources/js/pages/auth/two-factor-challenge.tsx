@@ -10,7 +10,7 @@ import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
 
 const linkClassName =
-    'cursor-pointer rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'cursor-pointer rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 const GENERIC_ERROR = "Couldn't verify your code. Please try again.";
 
@@ -92,7 +92,7 @@ export default function TwoFactorChallenge() {
                                     <div className="flex flex-col gap-1">
                                         <label
                                             htmlFor="recovery_code"
-                                            className="text-sm leading-5 font-medium text-gray-700"
+                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
                                         >
                                             Enter recovery code
                                         </label>
@@ -144,7 +144,7 @@ export default function TwoFactorChallenge() {
                                         Continue
                                     </Button>
 
-                                    <p className="flex flex-col items-center gap-1 text-center text-xs leading-4 font-medium text-gray-700 sm:flex-row sm:gap-1.5">
+                                    <p className="flex flex-col items-center gap-1 text-center text-xs leading-4 font-medium text-gray-700 sm:flex-row sm:gap-1.5 dark:text-dark-200">
                                         {isRecoveryMode
                                             ? 'Have access to your authenticator?'
                                             : "Can't access your authenticator?"}

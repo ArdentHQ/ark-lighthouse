@@ -48,7 +48,7 @@ export default function ForgotPassword({ status }: ForgotPasswordProperties) {
                                 <div className="flex flex-col gap-1">
                                     <label
                                         htmlFor="email"
-                                        className="text-sm leading-5 font-medium text-gray-700"
+                                        className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
                                     >
                                         Email address
                                     </label>
