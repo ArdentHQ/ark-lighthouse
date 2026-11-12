@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { PasswordInput } from '@/components/form/password-input';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -43,12 +44,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                         <>
                             <div className="flex flex-col gap-3">
                                 <div className="flex flex-col gap-1">
-                                    <label
-                                        htmlFor="email"
-                                        className="text-sm leading-5 font-medium text-gray-700"
-                                    >
-                                        Email
-                                    </label>
+                                    <Label htmlFor="email">Email</Label>
                                     <Input
                                         id="email"
                                         type="email"
@@ -63,12 +59,9 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
 
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between text-sm leading-5">
-                                        <label
-                                            htmlFor="password"
-                                            className="font-medium text-gray-700"
-                                        >
+                                        <Label htmlFor="password">
                                             Password
-                                        </label>
+                                        </Label>
                                         {canResetPassword && (
                                             <Link
                                                 href={request()}
