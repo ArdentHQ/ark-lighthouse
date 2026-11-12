@@ -12,7 +12,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 
-const MILESTONES_URL = 'https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json';
+/**
+ * The milestones document for the network the suite runs against.
+ */
+function milestonesUrl(): string
+{
+    return config()->string('services.ark.milestones_url');
+}
 
 /**
  * @param  list<array<string, mixed>>|string  $body
@@ -20,7 +26,7 @@ const MILESTONES_URL = 'https://raw.githubusercontent.com/ArkEcosystem/typescrip
 function fakeMilestones(array|string $body, int $status = 200): void
 {
     Http::preventStrayRequests();
-    Http::fake([MILESTONES_URL => Http::response($body, $status)]);
+    Http::fake([milestonesUrl() => Http::response($body, $status)]);
 }
 
 it('should store every milestone keyed by height', function () {

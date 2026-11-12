@@ -12,7 +12,11 @@ use Database\Seeders\ReleaseSeeder;
 it('should mark half of the claimed active delegates as emailed about the latest release', function () {
     $this->seed([DelegateSeeder::class, ReleaseSeeder::class, ReleaseNotificationSeeder::class]);
 
-    expect(ReleaseNotification::query()->whereBelongsTo(Release::latestPublished())->count())->toBe(23)
+    $expected = Delegate::query()->active()->claimed()->orderBy('rank')->get()
+        ->filter(fn (Delegate $delegate, int $index): bool => $index % 2 === 0)
+        ->count();
+
+    expect(ReleaseNotification::query()->whereBelongsTo(Release::latestPublished())->count())->toBe($expected)
         ->and(Delegate::query()->unclaimed()->whereHas('releaseNotifications')->exists())->toBeFalse();
 });
 
