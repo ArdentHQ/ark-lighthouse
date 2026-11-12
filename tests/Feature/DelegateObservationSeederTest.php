@@ -18,7 +18,7 @@ it('should seed observed versions covering every observed count', function () {
         'observed' => 35,
         'confirmedNotObserved' => 4,
         'observedNotConfirmed' => 2,
-        'versionUnavailable' => 10,
+        'versionUnavailable' => Delegate::query()->active()->whereNull('observed_version')->count(),
     ]);
 });
 

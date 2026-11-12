@@ -54,7 +54,7 @@ it('should estimate the activation of the earliest linked milestone', function (
 
 it('should flag the activation as unavailable when the network cannot be reached', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 30_000_800]);
     $release = Release::factory()->published()->create();
     $release->milestones()->attach(30_000_800);
