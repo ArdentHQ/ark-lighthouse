@@ -15,7 +15,7 @@ export default function PublicLayout({
     flushBottomOnMobile?: boolean;
 }) {
     return (
-        <div className="flex min-h-svh flex-col bg-white text-gray-900">
+        <div className="flex min-h-svh flex-col bg-white text-gray-900 dark:bg-dark-900 dark:text-white">
             <PublicHeader />
             <UnclaimedDelegatesNotice />
             <main
