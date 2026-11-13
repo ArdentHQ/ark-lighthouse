@@ -2,9 +2,10 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { AuthCard } from '@/components/auth/auth-card';
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import { meetsPasswordRequirements } from '@/components/auth/password-requirements';
-import { PasswordWithRequirements } from '@/components/auth/password-with-requirements';
+import { Label } from '@/components/form/label';
+import { PasswordInput } from '@/components/form/password-input';
+import { meetsPasswordRequirements } from '@/components/form/password-requirements';
+import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -97,12 +98,9 @@ export default function ResetPassword({
                             <>
                                 <div className="flex flex-col gap-3">
                                     <div className="flex flex-col gap-1">
-                                        <label
-                                            htmlFor="password"
-                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
-                                        >
+                                        <Label htmlFor="password">
                                             New password
-                                        </label>
+                                        </Label>
                                         <PasswordWithRequirements
                                             id="password"
                                             name="password"
@@ -121,13 +119,10 @@ export default function ResetPassword({
                                     </div>
 
                                     <div className="flex flex-col gap-1">
-                                        <label
-                                            htmlFor="password_confirmation"
-                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
-                                        >
+                                        <Label htmlFor="password_confirmation">
                                             Confirm password
-                                        </label>
-                                        <AuthPasswordInput
+                                        </Label>
+                                        <PasswordInput
                                             id="password_confirmation"
                                             name="password_confirmation"
                                             required

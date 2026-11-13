@@ -31,15 +31,17 @@ function relayLogBlock(string $timestamp, string $height, string $ip, Delegate $
 function fakeRelayLog(array $blocks): void
 {
     Storage::fake('local');
-    Storage::disk('local')->put('core-logs/ark-mainnet-relay-current.log', implode("\n", $blocks)."\n");
+    Storage::disk(config()->string('services.ark.relay_log.disk'))->put(config()->string('services.ark.relay_log.path'), implode("\n", $blocks)."\n");
 }
 
 /**
  * @param  array<string, string>  $versionsByIp
  * @return array<string, PromiseInterface>
  */
-function fakePeers(array $versionsByIp, string $apiUrl = 'https://api.ark.io/api'): array
+function fakePeers(array $versionsByIp, ?string $apiUrl = null): array
 {
+    $apiUrl ??= config()->array('services.ark.peer_sources')[0];
+
     return [
         "{$apiUrl}/peers?page=1&limit=100" => Http::response([
             'meta' => ['next' => null],
@@ -150,7 +152,8 @@ it('should clear earlier observations of delegates that are no longer observed',
 });
 
 it('should combine the peers of every configured node across all pages', function () {
-    config(['services.ark.peer_sources' => ['https://api.ark.io/api', 'https://node.example.com/api']]);
+    $secondSource = 'https://node.example.com/api';
+    config(['services.ark.peer_sources' => [nodeUrl(), $secondSource]]);
     $alpha = Delegate::factory()->create();
     $bravo = Delegate::factory()->create();
     $charlie = Delegate::factory()->create();
@@ -161,15 +164,15 @@ it('should combine the peers of every configured node across all pages', functio
     ]);
     Http::preventStrayRequests();
     Http::fake([
-        'https://api.ark.io/api/peers?page=1&limit=100' => Http::response([
+        nodeUrl('peers?page=1&limit=100') => Http::response([
             'meta' => ['next' => '/peers?limit=100&page=2'],
             'data' => [['ip' => '95.216.18.147', 'version' => '3.13.0']],
         ]),
-        'https://api.ark.io/api/peers?page=2&limit=100' => Http::response([
+        nodeUrl('peers?page=2&limit=100') => Http::response([
             'meta' => ['next' => null],
             'data' => [['ip' => '95.179.136.183', 'version' => '3.12.1']],
         ]),
-        ...fakePeers(['78.46.171.77' => '3.13.0'], apiUrl: 'https://node.example.com/api'),
+        ...fakePeers(['78.46.171.77' => '3.13.0'], apiUrl: $secondSource),
     ]);
 
     ObserveDelegateVersions::dispatchSync();
@@ -187,7 +190,7 @@ it('should leave existing observations untouched when the peers fail to load', f
     Sleep::fake();
     Http::preventStrayRequests();
     Http::fake([
-        'https://api.ark.io/api/peers?page=1&limit=100' => Http::response(status: 500),
+        nodeUrl('peers?page=1&limit=100') => Http::response(status: 500),
     ]);
 
     expect(fn () => ObserveDelegateVersions::dispatchSync())->toThrow(RequestException::class);

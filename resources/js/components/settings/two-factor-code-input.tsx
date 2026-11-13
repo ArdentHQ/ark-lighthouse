@@ -66,9 +66,9 @@ function TwoFactorCodeSlot({
     return (
         <div
             className={cn(
-                'relative flex h-9 w-9.5 items-center justify-center rounded border border-gray-400 bg-white text-sm leading-5 text-gray-900 transition-default sm:h-11 sm:w-12 sm:text-base sm:leading-6 dark:border-dark-500 dark:bg-dark-900 dark:text-dark-50',
+                'relative flex h-9 w-9.5 items-center justify-center rounded border border-gray-400 bg-white text-sm leading-5 text-gray-900 transition-default sm:h-11 sm:w-12 sm:text-base sm:leading-6 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-50',
                 isActive &&
-                    'border-blue-600 ring-3 ring-blue-200 dark:border-dark-blue-600 dark:ring-dark-blue-800',
+                    'border-blue-600 ring-3 ring-blue-200 dark:border-dark-blue-500 dark:ring-dark-blue-700',
                 hasError && 'border-red-400 dark:border-red-400',
                 hasError && isActive && 'ring-red-100 dark:ring-red-800',
                 isFullWidth && 'w-auto flex-1 sm:w-auto',

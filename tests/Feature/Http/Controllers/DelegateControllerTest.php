@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Delegate;
 use App\Models\User;
+use App\Networks\Network;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -157,14 +158,14 @@ it('should open the claim panel with a message to sign for the requested delegat
             ->where('claim.delegate.username', $username)
             ->where('claim.delegate.is_claimed', $isClaimed)
             ->where('claim.challenge', [
-                'message' => sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()),
+                'message' => app(Network::class)->claimMessage($delegate->address, now()->getTimestamp()),
                 'expiresAt' => now()->addMinutes(30)->toIso8601String(),
                 'isVerified' => false,
             ]),
         );
 
     expect(session('claim.challenges.'.$delegate->id.'.message'))
-        ->toBe(sprintf('ark-claim:%s:%d', $delegate->address, now()->getTimestamp()));
+        ->toBe(app(Network::class)->claimMessage($delegate->address, now()->getTimestamp()));
 })->with([
     'unclaimed' => ['active_unclaimed', false],
     'claimed by another user' => ['standby_claimed', true],

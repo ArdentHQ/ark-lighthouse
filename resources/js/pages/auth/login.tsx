@@ -1,7 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { AuthCard } from '@/components/auth/auth-card';
-import { AuthInput } from '@/components/auth/auth-input';
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
+import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
+import { PasswordInput } from '@/components/form/password-input';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
@@ -43,13 +44,8 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                         <>
                             <div className="flex flex-col gap-3">
                                 <div className="flex flex-col gap-1">
-                                    <label
-                                        htmlFor="email"
-                                        className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
-                                    >
-                                        Email
-                                    </label>
-                                    <AuthInput
+                                    <Label htmlFor="email">Email</Label>
+                                    <Input
                                         id="email"
                                         type="email"
                                         name="email"
@@ -63,12 +59,9 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
 
                                 <div className="flex flex-col gap-1">
                                     <div className="flex items-center justify-between text-sm leading-5">
-                                        <label
-                                            htmlFor="password"
-                                            className="font-medium text-gray-700 dark:text-dark-200"
-                                        >
+                                        <Label htmlFor="password">
                                             Password
-                                        </label>
+                                        </Label>
                                         {canResetPassword && (
                                             <Link
                                                 href={request()}
@@ -78,7 +71,7 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                             </Link>
                                         )}
                                     </div>
-                                    <AuthPasswordInput
+                                    <PasswordInput
                                         id="password"
                                         name="password"
                                         required

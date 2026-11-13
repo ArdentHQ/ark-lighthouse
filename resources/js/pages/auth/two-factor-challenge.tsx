@@ -2,7 +2,8 @@ import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { AuthBackAction, AuthCard } from '@/components/auth/auth-card';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -90,13 +91,10 @@ export default function TwoFactorChallenge() {
                             <div className="flex flex-col gap-4">
                                 {isRecoveryMode ? (
                                     <div className="flex flex-col gap-1">
-                                        <label
-                                            htmlFor="recovery_code"
-                                            className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200"
-                                        >
+                                        <Label htmlFor="recovery_code">
                                             Enter recovery code
-                                        </label>
-                                        <AuthInput
+                                        </Label>
+                                        <Input
                                             id="recovery_code"
                                             name="recovery_code"
                                             required
