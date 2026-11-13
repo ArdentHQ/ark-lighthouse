@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 import { FieldErrorHint } from '@/components/form/field-error-hint';
+import { Label } from '@/components/form/label';
 import { Modal } from '@/components/modal';
 import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input';
 import { Button } from '@/components/ui/button';
@@ -68,15 +69,15 @@ export function DisableTwoFactorModal({
             }
         >
             <div className="flex flex-col gap-1">
-                <p className="flex items-center gap-2 text-sm leading-5 font-medium text-gray-700">
-                    <label htmlFor={codeId}>Verification code</label>
+                <div className="flex items-center gap-2">
+                    <Label htmlFor={codeId}>Verification code</Label>
                     {form.errors.code && (
                         <FieldErrorHint
                             message={form.errors.code}
                             isFieldFocused
                         />
                     )}
-                </p>
+                </div>
                 <TwoFactorCodeInput
                     id={codeId}
                     value={form.data.code}
