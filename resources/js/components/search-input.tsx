@@ -29,7 +29,7 @@ export function SearchInput({
     return (
         <div
             className={cn(
-                'flex items-center gap-2 rounded border bg-white px-4 transition-default focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-200',
+                'flex items-center gap-2 rounded border bg-white px-4 transition-default focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-200 dark:border-dark-500 dark:bg-dark-900 dark:focus-within:border-dark-blue-500 dark:focus-within:ring-dark-blue-700',
                 className,
             )}
         >
@@ -50,7 +50,7 @@ export function SearchInput({
                 autoComplete="off"
                 spellCheck={false}
                 className={cn(
-                    'min-w-0 flex-1 bg-transparent text-ellipsis text-gray-900 outline-none placeholder:text-gray-500 [&::-webkit-search-cancel-button]:hidden',
+                    'min-w-0 flex-1 bg-transparent text-ellipsis text-gray-900 outline-none placeholder:text-gray-500 dark:text-dark-50 dark:placeholder:text-dark-500 [&::-webkit-search-cancel-button]:hidden',
                     inputClassName,
                 )}
             />
@@ -59,7 +59,7 @@ export function SearchInput({
                     type="button"
                     onClick={handleClear}
                     aria-label="Clear search"
-                    className="flex shrink-0 cursor-pointer items-center rounded p-1 text-sm leading-5 font-semibold whitespace-nowrap text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:px-2 sm:py-0.5"
+                    className="flex shrink-0 cursor-pointer items-center rounded p-1 text-sm leading-5 font-semibold whitespace-nowrap text-blue-600 outline-none transition-default hover:bg-blue-200 hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:px-2 sm:py-0.5 dark:text-dark-blue-400 dark:hover:bg-dark-blue-800 dark:hover:text-dark-blue-300"
                 >
                     <span aria-hidden="true" className="max-sm:hidden">
                         Clear search
