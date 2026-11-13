@@ -329,9 +329,7 @@ function ConfirmationsChart({
     const gridColor = isDark
         ? 'var(--color-dark-700)'
         : 'var(--color-gray-300)';
-    const tickFill = isDark
-        ? 'var(--color-dark-200)'
-        : 'var(--color-gray-700)';
+    const tickFill = isDark ? 'var(--color-dark-200)' : 'var(--color-gray-700)';
     const gradientEndColor = isDark ? 'var(--color-dark-900)' : 'white';
     const dotFill = isDark ? 'var(--color-dark-900)' : 'white';
 
@@ -352,7 +350,11 @@ function ConfirmationsChart({
             <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="var(--color-blue-600)" />
-                    <stop offset="1" stopColor={gradientEndColor} stopOpacity={0} />
+                    <stop
+                        offset="1"
+                        stopColor={gradientEndColor}
+                        stopOpacity={0}
+                    />
                 </linearGradient>
             </defs>
             {activationDay !== null && (
@@ -503,7 +505,9 @@ function ConfirmationsOverview({
                         aria-hidden="true"
                         className="size-5 text-blue-600"
                     />
-                    <span className="text-gray-900 dark:text-dark-50">Active set confirmed</span>
+                    <span className="text-gray-900 dark:text-dark-50">
+                        Active set confirmed
+                    </span>
                     <span className="text-gray-700 dark:text-dark-200">
                         {formatNumber(confirmed)} of {formatNumber(activeTotal)}
                     </span>
@@ -562,7 +566,9 @@ function ConfirmationsLoading() {
                         aria-hidden="true"
                         className="size-5 text-blue-600"
                     />
-                    <span className="text-gray-900 dark:text-dark-50">Active set confirmed</span>
+                    <span className="text-gray-900 dark:text-dark-50">
+                        Active set confirmed
+                    </span>
                     <ValueSkeleton className="h-3.5 w-8" />
                 </p>
                 <ValueSkeleton className="h-6 w-28" />

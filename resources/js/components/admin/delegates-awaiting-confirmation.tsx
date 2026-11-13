@@ -217,7 +217,9 @@ function DelegatesAwaitingConfirmationLoadingCard() {
                     <ValueSkeleton className="h-3.5 w-26 bg-gray-300 dark:bg-dark-700" />
                 </span>
             }
-            action={<ValueSkeleton className="h-3.5 w-8 bg-gray-300 dark:bg-dark-700" />}
+            action={
+                <ValueSkeleton className="h-3.5 w-8 bg-gray-300 dark:bg-dark-700" />
+            }
         >
             <dl className="flex flex-col gap-4 px-4 pt-3 pb-4 sm:grid sm:grid-cols-[1fr_11.375rem_6rem] sm:gap-0">
                 <DelegateCardField
