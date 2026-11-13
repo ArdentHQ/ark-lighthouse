@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -46,12 +47,7 @@ export default function ForgotPassword({ status }: ForgotPasswordProperties) {
                         {({ processing, errors }) => (
                             <>
                                 <div className="flex flex-col gap-1">
-                                    <label
-                                        htmlFor="email"
-                                        className="text-sm leading-5 font-medium text-gray-700"
-                                    >
-                                        Email address
-                                    </label>
+                                    <Label htmlFor="email">Email address</Label>
                                     <Input
                                         id="email"
                                         type="email"

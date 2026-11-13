@@ -11,12 +11,14 @@ use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
+use App\Notifications\CenterNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -80,13 +82,29 @@ class SendReleaseEmail implements ShouldQueue
         /** @var list<int> $heights */
         $heights = $this->release->milestones()->pluck('height')->all();
 
-        $mail = new ReleasePublished($this->release, $delegates, MilestoneActivation::earliestUpcoming($heights), route('dashboard'));
+        $activation = MilestoneActivation::earliestUpcoming($heights);
 
-        Mail::to($this->user)->send($mail);
+        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, $activation, route('dashboard')));
 
-        $this->release->notifications()->createMany(
-            $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
-        );
+        DB::transaction(function () use ($delegates, $activation): void {
+            $this->user->notify($this->centerNotification($activation));
+
+            $this->release->notifications()->createMany(
+                $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
+            );
+        });
+    }
+
+    /**
+     * A network upgrade without a known activation is announced as urgent.
+     */
+    private function centerNotification(?MilestoneActivation $activation): CenterNotification
+    {
+        return match (true) {
+            $this->release->type === ReleaseType::Regular => CenterNotification::regularRelease($this->release->version),
+            $activation !== null => CenterNotification::networkUpgrade($this->release->version, $activation->height, $activation->activatesAt),
+            default => CenterNotification::urgentNetworkUpgrade($this->release->version),
+        };
     }
 
     /**
