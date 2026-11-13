@@ -1,11 +1,12 @@
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import BellIcon from '@/../images/icons/bell.svg?react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
-import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
+import { ChatWebhookSettingsList } from '@/components/settings/chat-webhook-settings';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
@@ -15,17 +16,19 @@ import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { NotificationPreferences } from '@/types';
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
     twoFactorEnabled: boolean;
+    chatWebhooks: ChatWebhooks;
 };
 
 export default function Settings({
     notificationPreferences,
     twoFactorEnabled,
+    chatWebhooks,
 }: SettingsProperties) {
     const terms = useNetworkTerms();
     const { auth } = usePage().props;
@@ -60,7 +63,7 @@ export default function Settings({
                         Settings
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700">
-                        Email preferences, account security and the{' '}
+                        Notification preferences, account security and the{' '}
                         {terms.plural} linked to your account.
                     </p>
                 </section>
@@ -68,11 +71,13 @@ export default function Settings({
                 <div className="flex flex-col sm:gap-6">
                     <SettingsCard
                         title="Notifications"
-                        icon={EmailActionEditIcon}
+                        icon={BellIcon}
+                        className="flex flex-col gap-1 sm:p-2"
                     >
                         <NotificationPreferencesList
                             preferences={notificationPreferences}
                         />
+                        <ChatWebhookSettingsList webhooks={chatWebhooks} />
                     </SettingsCard>
 
                     <SettingsCard
@@ -167,7 +172,7 @@ export default function Settings({
                     >
                         <SettingsRow
                             title="Delete Account"
-                            description={`Unclaims all your ${terms.plural} and stops every email. This can't be undone.`}
+                            description={`Unclaims all your ${terms.plural} and stops every notification. This can't be undone.`}
                             action={
                                 <Button
                                     onClick={() => setIsDeletingAccount(true)}

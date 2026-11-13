@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { showNotificationToast } from '@/components/notification-toast';
+import { SettingsSwitch } from '@/components/settings/settings-switch';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
 import type { NetworkTerms, NotificationPreferences } from '@/types';
@@ -100,7 +101,7 @@ export function NotificationPreferencesList({
     };
 
     return (
-        <div className="flex flex-col gap-1 sm:p-2">
+        <div className="flex flex-col gap-1">
             <NotificationPreferenceRow
                 id="notify_mandatory_releases"
                 title="Network Upgrade"
@@ -159,32 +160,13 @@ function NotificationPreferenceRow({
                         Always on
                     </span>
                 )}
-                <button
+                <SettingsSwitch
                     id={id}
-                    type="button"
-                    role="switch"
-                    aria-checked={isEnabled}
                     aria-labelledby={`${id}-title`}
-                    disabled={isLocked}
+                    isChecked={isEnabled}
+                    isLocked={isLocked}
                     onClick={onToggle}
-                    className={cn(
-                        'relative inline-flex h-5 w-8.5 shrink-0 cursor-pointer rounded-full outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
-                        isLocked
-                            ? 'bg-blue-200'
-                            : isEnabled
-                              ? 'bg-blue-600'
-                              : 'bg-gray-300',
-                    )}
-                >
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            'absolute top-0.5 left-0.5 size-4 rounded-full transition-transform duration-200',
-                            isLocked ? 'bg-blue-100' : 'bg-white',
-                            isEnabled && 'translate-x-3.5',
-                        )}
-                    />
-                </button>
+                />
             </span>
             <span className="col-span-2 text-xs leading-4 text-gray-700 sm:col-span-1 sm:max-w-105 sm:text-sm sm:leading-5">
                 {description}

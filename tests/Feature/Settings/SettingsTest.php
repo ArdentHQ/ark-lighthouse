@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\ChatWebhook;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -30,6 +31,17 @@ it('shows whether two-factor authentication is enabled', function () {
     $this->actingAs(User::factory()->withTwoFactor()->create())
         ->get(route('settings.edit'))
         ->assertInertia(fn (Assert $page) => $page->where('twoFactorEnabled', true));
+});
+
+it('shares the chat webhooks', function () {
+    $webhook = ChatWebhook::factory()->create(['destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']]);
+
+    $this->actingAs($webhook->user)
+        ->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('chatWebhooks', [
+            'slack' => ['enabled' => true, 'destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']],
+            'discord' => ['enabled' => false, 'destination' => null],
+        ]));
 });
 
 it('updates the optional notifications', function () {
