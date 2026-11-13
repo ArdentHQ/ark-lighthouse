@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Networks\Crypto;
 
 use ArkEcosystem\Crypto\Utils\Message;
-use InvalidArgumentException;
 
 /**
  * The Mainsail signing behaviour: the Ethereum style personal_sign signature
@@ -27,15 +26,11 @@ final class MainsailSigner implements MessageSigner
 
     public function verify(string $message, string $publicKey, string $signature): bool
     {
-        try {
-            return Message::new([
-                'publicKey' => $publicKey,
-                'signature' => $signature,
-                'message' => $message,
-            ])->verify();
-        } catch (InvalidArgumentException) {
-            return false;
-        }
+        return Message::new([
+            'publicKey' => $publicKey,
+            'signature' => $signature,
+            'message' => $message,
+        ])->verify();
     }
 
     public function publicKeyPattern(): string
