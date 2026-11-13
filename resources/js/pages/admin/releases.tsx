@@ -55,11 +55,11 @@ export default function AdminReleases({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                     <section className="flex flex-col gap-0.5">
                         <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                            <HighlightedText className="px-2.5 md:px-3">
+                            <HighlightedText className="px-2.5 md:px-3 dark:px-0">
                                 Releases
                             </HighlightedText>
                         </h1>
-                        <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
+                        <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none dark:text-dark-200">
                             Publish upgrade notices for {terms.software}{' '}
                             releases and track which {terms.plural} have
                             confirmed.
