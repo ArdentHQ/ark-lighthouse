@@ -31,7 +31,7 @@ export default function Delegates(tableProperties: DelegatesProperties) {
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
                     <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                        <HighlightedText className="px-3">
+                        <HighlightedText className="px-3 dark:px-0">
                             Claim
                         </HighlightedText>{' '}
                         {capitalise(terms.singular)}
