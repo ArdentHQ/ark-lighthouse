@@ -18,10 +18,10 @@ const INVALID_CODE_MESSAGE =
     'Invalid or expired code. Try again with a new code.';
 
 const SECTION_CLASS_NAME =
-    'flex flex-col gap-1 max-sm:border-t max-sm:border-gray-300 max-sm:px-6 max-sm:py-4';
+    'flex flex-col gap-1 max-sm:border-t max-sm:border-gray-300 max-sm:px-6 max-sm:py-4 dark:max-sm:border-dark-700';
 
 const HEADING_CLASS_NAME =
-    'text-sm leading-5 font-semibold text-gray-700 sm:text-base sm:leading-6';
+    'text-sm leading-5 font-semibold text-gray-700 sm:text-base sm:leading-6 dark:text-dark-200';
 
 type SetupStep = 'verify' | 'recovery-codes';
 
@@ -152,11 +152,11 @@ export function TwoFactorSetupPanel({
                         <h3 className={HEADING_CLASS_NAME}>
                             1. Scan the QR code
                         </h3>
-                        <div className="flex flex-col gap-2 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:px-2 sm:pt-3 sm:pb-2">
-                            <p className="text-xs leading-4 text-gray-700 sm:px-2 sm:text-sm sm:leading-5">
+                        <div className="flex flex-col gap-2 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:px-2 sm:pt-3 sm:pb-2 dark:sm:border-dark-700 dark:sm:bg-dark-900">
+                            <p className="text-xs leading-4 text-gray-700 sm:px-2 sm:text-sm sm:leading-5 dark:text-dark-200">
                                 Scan this QR code with your authenticator app.
                             </p>
-                            <div className="flex flex-col items-start gap-3 rounded-lg border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 to-97% p-4 sm:flex-row sm:items-center sm:p-2">
+                            <div className="flex flex-col items-start gap-3 rounded-lg border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 to-97% p-4 sm:flex-row sm:items-center sm:p-2 dark:border-dark-700 dark:bg-dark-950 dark:bg-none">
                                 <div className="flex size-29 shrink-0 items-center justify-center rounded bg-white p-2">
                                     {qrCodeSvg ? (
                                         <div
@@ -173,15 +173,15 @@ export function TwoFactorSetupPanel({
                                 </div>
                                 <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto">
                                     <div className="flex flex-col gap-0.5">
-                                        <p className="text-sm leading-5 font-semibold text-blue-gray-900">
+                                        <p className="text-sm leading-5 font-semibold text-blue-gray-900 dark:text-dark-50">
                                             Can't scan the code?
                                         </p>
-                                        <p className="text-sm leading-5 text-gray-700">
+                                        <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
                                             Enter this setup key manually:
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white py-1 pr-1 pl-3 sm:rounded">
-                                        <span className="min-w-0 flex-1 text-sm leading-5 font-medium break-all text-blue-gray-700">
+                                    <div className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white py-1 pr-1 pl-3 sm:rounded dark:border-dark-700 dark:bg-dark-900">
+                                        <span className="min-w-0 flex-1 text-sm leading-5 font-medium break-all text-blue-gray-700 dark:text-dark-200">
                                             {manualSetupKey
                                                 ? formatSetupKey(manualSetupKey)
                                                 : '••••••••'}
@@ -191,7 +191,7 @@ export function TwoFactorSetupPanel({
                                             successMessage="Setup key copied to clipboard"
                                             disabled={!manualSetupKey}
                                             aria-label="Copy setup key"
-                                            className="size-9 shrink-0 items-center justify-center bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
+                                            className="size-9 shrink-0 items-center justify-center bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:border dark:border-dark-600 dark:bg-dark-800 dark:text-dark-50 dark:hover:border-dark-blue-600 dark:hover:bg-dark-blue-600 dark:hover:text-white dark:disabled:bg-dark-800 dark:disabled:text-dark-500"
                                         />
                                     </div>
                                 </div>
@@ -215,8 +215,8 @@ export function TwoFactorSetupPanel({
                                 />
                             )}
                         </h3>
-                        <div className="flex flex-col gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-4">
-                            <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                        <div className="flex flex-col gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-4 dark:sm:border-dark-700 dark:sm:bg-dark-900">
+                            <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5 dark:text-dark-200">
                                 Enter the 6-digit code generated by your
                                 authenticator app.
                             </p>
@@ -263,7 +263,7 @@ function SetupProgress({ step }: { step: SetupStep }) {
                     'w-1/2',
                     step === 'recovery-codes'
                         ? 'bg-yellow-300'
-                        : 'bg-blue-gray-100',
+                        : 'bg-blue-gray-100 dark:bg-dark-700',
                 )}
             />
         </div>
