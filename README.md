@@ -94,3 +94,5 @@ block.missed
 ```
 
 The `block.missed` event requires the `@arkecosystem/missed-blocks-plugin` to be installed before it's available. Refer to https://github.com/ArkEcosystem/core-missed-blocks for details on how to install it.
+
+Once a webhook is created, it will provide you with a token. You need to set this token in your `.env`. For the list of `webhook_tokens`, please see the `config/services.php` configuration file.
