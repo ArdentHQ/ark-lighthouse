@@ -54,13 +54,13 @@ export function SidePanel({
             <header
                 className={cn(
                     'flex h-12 shrink-0 items-center justify-between px-6 py-3',
-                    progress === undefined && 'border-b border-gray-300',
+                    progress === undefined && 'border-b border-gray-300 dark:border-dark-700',
                 )}
             >
-                <SheetTitle className="text-base leading-6 font-semibold text-gray-900">
+                <SheetTitle className="text-base leading-6 font-semibold text-gray-900 dark:text-dark-50">
                     {title}
                 </SheetTitle>
-                <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
+                <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50">
                     <span className="flex size-4 items-center justify-center">
                         <CloseIcon aria-hidden="true" />
                     </span>
@@ -70,7 +70,7 @@ export function SidePanel({
             {progress}
             <SidePanelBody toolbar={toolbar} className={bodyClassName}>
                 {description !== undefined && (
-                    <SheetDescription className="px-6 text-sm leading-5 text-gray-700">
+                    <SheetDescription className="px-6 text-sm leading-5 text-gray-700 dark:text-dark-200">
                         {description}
                     </SheetDescription>
                 )}
@@ -79,7 +79,7 @@ export function SidePanel({
             {footer !== undefined && (
                 <footer
                     className={cn(
-                        'flex min-h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 pt-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))]',
+                        'flex min-h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 pt-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] dark:border-dark-700',
                         footerClassName,
                     )}
                 >
@@ -99,7 +99,7 @@ export function SidePanel({
                 showCloseButton={false}
                 overlayClassName="bg-gray-900/10 backdrop-blur-md"
                 className={cn(
-                    'w-full gap-0 border-l-0 bg-white sm:max-w-150',
+                    'w-full gap-0 border-l-0 bg-white sm:max-w-150 dark:bg-dark-950',
                     className,
                 )}
             >
@@ -144,7 +144,7 @@ function SidePanelBody({
                     {isScrolled && (
                         <span
                             aria-hidden="true"
-                            className="absolute inset-x-3.5 bottom-0 h-px bg-gray-300"
+                            className="absolute inset-x-3.5 bottom-0 h-px bg-gray-300 dark:bg-dark-700"
                         />
                     )}
                 </div>

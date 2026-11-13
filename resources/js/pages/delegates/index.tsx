@@ -36,7 +36,7 @@ export default function Delegates(tableProperties: DelegatesProperties) {
                         </HighlightedText>{' '}
                         {capitalise(terms.singular)}
                     </h1>
-                    <p className="text-sm leading-5 font-medium text-gray-700">
+                    <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Find the {terms.singular} you operate and verify
                         ownership to link it to your account.
                     </p>

@@ -41,7 +41,7 @@ export function StatusTabs<Tab extends string>({
     };
 
     return (
-        <div className="bg-gray-200 px-4 py-3 md:px-6 md:py-2">
+        <div className="bg-gray-200 px-4 py-3 md:px-6 md:py-2 dark:bg-dark-800">
             <nav aria-label={label} className="max-md:hidden">
                 <ul className="flex gap-1">
                     {tabs.map((tab) => (
@@ -60,16 +60,16 @@ export function StatusTabs<Tab extends string>({
             <Select value={activeTab} onValueChange={handleValueChange}>
                 <SelectTrigger
                     aria-label={label}
-                    className="h-auto w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden dark:bg-white dark:hover:bg-white [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                    className="h-auto w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden dark:border-dark-700 dark:bg-dark-900 dark:text-dark-50 [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 dark:[&_svg]:text-dark-200"
                 >
                     <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-lg border-gray-300 bg-white">
+                <SelectContent className="rounded-lg border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900">
                     {tabs.map((tab) => (
                         <SelectItem
                             key={tab}
                             value={tab}
-                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden"
+                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50 dark:data-[state=checked]:bg-dark-blue-800 dark:data-[state=checked]:text-dark-blue-400"
                         >
                             {labels[tab]} {formatNumber(counts[tab])}
                         </SelectItem>
@@ -95,12 +95,12 @@ function StatusTabLink({
             className={cn(
                 'flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-base leading-6 font-semibold whitespace-nowrap outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
                 isActive
-                    ? 'bg-white text-gray-900'
-                    : 'text-gray-700 hover:bg-white/60 hover:text-gray-900',
+                    ? 'bg-white text-gray-900 dark:bg-dark-700 dark:text-dark-50'
+                    : 'text-gray-700 hover:bg-white/60 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-700/60 dark:hover:text-dark-50',
             )}
         >
             {label}
-            <span className={isActive ? 'text-gray-900' : 'text-gray-500'}>
+            <span className={isActive ? 'text-gray-900 dark:text-dark-50' : 'text-gray-500 dark:text-dark-500'}>
                 {formatNumber(count)}
             </span>
         </Link>

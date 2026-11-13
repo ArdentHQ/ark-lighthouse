@@ -27,7 +27,7 @@ export function DelegateDetailList({
     return (
         <dl
             className={cn(
-                'flex flex-col gap-2 border-gray-300 bg-white p-4',
+                'flex flex-col gap-2 border-gray-300 bg-white p-4 dark:border-dark-700 dark:bg-dark-950',
                 className,
             )}
         >
@@ -47,8 +47,8 @@ export function DelegateDetailList({
 function DelegateDetail({ label, children }: DelegateDetailProperties) {
     return (
         <div className="flex flex-col gap-0.5 text-sm leading-5 sm:flex-row sm:items-center sm:justify-between">
-            <dt className="text-gray-700">{label}</dt>
-            <dd className="flex font-semibold text-gray-900">{children}</dd>
+            <dt className="text-gray-700 dark:text-dark-200">{label}</dt>
+            <dd className="flex font-semibold text-gray-900 dark:text-dark-50">{children}</dd>
         </div>
     );
 }
