@@ -10,7 +10,7 @@ export function StatEmpty({ label, expandsFrom }: StatEmptyProperties) {
         <Stat
             label={label}
             value="-"
-            footer={<span className="text-gray-500">N/A</span>}
+            footer={<span className="text-gray-500 dark:text-dark-500">N/A</span>}
             expandsFrom={expandsFrom}
         />
     );

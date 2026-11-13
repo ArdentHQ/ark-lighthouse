@@ -14,6 +14,7 @@ import {
 import ArrowRightSmallIcon from '@/../images/icons/arrow-right-small.svg?react';
 import LineMarkerIcon from '@/../images/icons/line-marker.svg?react';
 import { ValueSkeleton } from '@/components/value-skeleton';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useElementWidth } from '@/hooks/use-element-width';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate } from '@/lib/dates';
@@ -91,19 +92,13 @@ const dayFormatter = new Intl.DateTimeFormat('en-US', {
 
 const dayMarkerTones = {
     neutral: {
-        line: 'text-gray-700',
-        pill: 'border-gray-200 bg-gray-100 text-gray-700',
+        line: 'text-gray-700 dark:text-dark-300',
+        pill: 'border-gray-200 bg-gray-100 text-gray-700 dark:border-dark-600 dark:bg-dark-800 dark:text-dark-200',
     },
     accent: {
-        line: 'text-blue-600',
-        pill: 'border-blue-200 bg-blue-50 text-blue-600',
+        line: 'text-blue-600 dark:text-dark-blue-400',
+        pill: 'border-blue-200 bg-blue-50 text-blue-600 dark:border-dark-blue-700 dark:bg-dark-blue-800 dark:text-dark-blue-300',
     },
-};
-
-const tickStyle = {
-    fill: 'var(--color-gray-700)',
-    fontSize: 12,
-    fontWeight: 500,
 };
 
 function parseDay(date: string): number {
@@ -252,7 +247,7 @@ function EstimatedActivationColumn({
                 y={plotArea.y}
                 width={plotArea.x + plotArea.width - Math.round(x)}
                 height={plotArea.height}
-                className="fill-gray-200"
+                className="fill-gray-200 dark:fill-dark-800"
             />
         </ZIndexLayer>
     );
@@ -280,16 +275,16 @@ function MajorityLine({ majorityThreshold, untilDay }: MajorityLineProperties) {
                 y2={lineY}
                 stroke="currentColor"
                 strokeDasharray="1 1"
-                className="text-gray-700"
+                className="text-gray-700 dark:text-dark-300"
             />
             <ChartPill
                 x={plotArea.x + 30}
                 y={lineY - 4.5 - PILL_HEIGHT}
                 align="start"
-                className="border-gray-200 bg-gray-100 text-gray-700"
+                className="border-gray-200 bg-gray-100 text-gray-700 dark:border-dark-600 dark:bg-dark-800 dark:text-dark-200"
             >
                 {formatNumber(majorityThreshold)}
-                <span className="h-3 w-px bg-gray-300" />
+                <span className="h-3 w-px bg-gray-300 dark:bg-dark-600" />
                 majority of the active set
             </ChartPill>
         </ZIndexLayer>
@@ -303,6 +298,8 @@ function ConfirmationsChart({
     width,
 }: ConfirmationsChartProperties) {
     const gradientId = useId();
+    const { resolvedAppearance } = useAppearance();
+    const isDark = resolvedAppearance === 'dark';
     const { days, today, estimatedActivation } = history;
     const firstDate = days[0].date;
     const historyLastDay = days.length - 1;
@@ -329,6 +326,21 @@ function ConfirmationsChart({
         confirmed: day.confirmed,
     }));
 
+    const gridColor = isDark
+        ? 'var(--color-dark-700)'
+        : 'var(--color-gray-300)';
+    const tickFill = isDark
+        ? 'var(--color-dark-200)'
+        : 'var(--color-gray-700)';
+    const gradientEndColor = isDark ? 'var(--color-dark-900)' : 'white';
+    const dotFill = isDark ? 'var(--color-dark-900)' : 'white';
+
+    const tickStyle = {
+        fill: tickFill,
+        fontSize: 12,
+        fontWeight: 500,
+    };
+
     return (
         <ComposedChart
             width={width}
@@ -340,13 +352,13 @@ function ConfirmationsChart({
             <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="var(--color-blue-600)" />
-                    <stop offset="1" stopColor="white" stopOpacity={0} />
+                    <stop offset="1" stopColor={gradientEndColor} stopOpacity={0} />
                 </linearGradient>
             </defs>
             {activationDay !== null && (
                 <EstimatedActivationColumn day={activationDay} />
             )}
-            <CartesianGrid stroke="var(--color-gray-300)" />
+            <CartesianGrid stroke={gridColor} />
             <XAxis
                 dataKey="day"
                 type="number"
@@ -381,12 +393,12 @@ function ConfirmationsChart({
                 stroke="var(--color-blue-600)"
                 strokeWidth={2}
                 fill={`url(#${gradientId})`}
-                fillOpacity={0.6}
+                fillOpacity={isDark ? 0.4 : 0.6}
                 dot={
                     daySpacing >= MIN_DOT_SPACING
                         ? {
                               r: 3,
-                              fill: 'white',
+                              fill: dotFill,
                               stroke: 'var(--color-blue-600)',
                               strokeWidth: 2,
                           }
@@ -417,10 +429,10 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
     const hasActivation = estimatedActivation !== null;
 
     return (
-        <div className="flex items-stretch text-xs leading-4 font-semibold text-gray-700">
+        <div className="flex items-stretch text-xs leading-4 font-semibold text-gray-700 dark:text-dark-200">
             <span
                 className={cn(
-                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px] whitespace-nowrap',
+                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px] whitespace-nowrap dark:border-dark-600 dark:bg-dark-800',
                     hasActivation ? 'rounded-l' : 'rounded',
                 )}
             >
@@ -438,7 +450,7 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
                 )}
             </span>
             {hasActivation && (
-                <span className="flex items-center rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px]">
+                <span className="flex items-center rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px] dark:border-dark-600 dark:bg-dark-800">
                     Estimated activation{' '}
                     {formatActivationDate(estimatedActivation)} UTC
                 </span>
@@ -465,7 +477,7 @@ function ConfirmationsOverview({
                 ref={chartReference}
                 role="img"
                 aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active ${terms.plural} confirmed ${terms.software} ${version} since ${formatDay(days[0].date)}.`}
-                className="text-gray-700"
+                className="text-gray-700 dark:text-dark-200"
                 style={{ height: CHART_HEIGHT * scale }}
             >
                 {chartWidth > 0 && (
@@ -491,8 +503,8 @@ function ConfirmationsOverview({
                         aria-hidden="true"
                         className="size-5 text-blue-600"
                     />
-                    <span className="text-gray-900">Active set confirmed</span>
-                    <span className="text-gray-700">
+                    <span className="text-gray-900 dark:text-dark-50">Active set confirmed</span>
+                    <span className="text-gray-700 dark:text-dark-200">
                         {formatNumber(confirmed)} of {formatNumber(activeTotal)}
                     </span>
                 </p>
@@ -527,7 +539,7 @@ function ConfirmationsLoading() {
                             >
                                 <ValueSkeleton className="h-3 w-4" />
                             </span>
-                            <span className="h-px flex-1 bg-gray-300" />
+                            <span className="h-px flex-1 bg-gray-300 dark:bg-dark-700" />
                         </div>
                     ))}
                 </div>
@@ -550,7 +562,7 @@ function ConfirmationsLoading() {
                         aria-hidden="true"
                         className="size-5 text-blue-600"
                     />
-                    <span className="text-gray-900">Active set confirmed</span>
+                    <span className="text-gray-900 dark:text-dark-50">Active set confirmed</span>
                     <ValueSkeleton className="h-3.5 w-8" />
                 </p>
                 <ValueSkeleton className="h-6 w-28" />
@@ -575,16 +587,16 @@ export function ConfirmationsSincePublication({
         <section
             aria-labelledby="confirmations-since-publication-heading"
             aria-busy={isLoading}
-            className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-6 pt-4 pb-6"
+            className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-6 pt-4 pb-6 dark:border-dark-700 dark:bg-dark-900"
         >
             <div className="flex flex-col gap-0.5">
                 <h2
                     id="confirmations-since-publication-heading"
-                    className="text-lg leading-7.5 font-semibold text-gray-900"
+                    className="text-lg leading-7.5 font-semibold text-gray-900 dark:text-dark-50"
                 >
                     Confirmations since publication
                 </h2>
-                <p className="text-sm leading-5 text-gray-700">
+                <p className="text-sm leading-5 text-gray-700 dark:text-dark-300">
                     Cumulative active-set confirmations for {terms.software}{' '}
                     {version}.
                 </p>
