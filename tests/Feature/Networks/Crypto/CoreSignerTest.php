@@ -6,6 +6,8 @@ use App\Models\Delegate;
 use App\Networks\Crypto\CoreSigner;
 
 it('verifies a DER encoded ECDSA signature', function () {
+    $this->skipUnlessNetworkProfileIs('core');
+
     expect((new CoreSigner)->verify(
         'ark-claim:test:ADDR:1792155604',
         '034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192',
@@ -14,6 +16,8 @@ it('verifies a DER encoded ECDSA signature', function () {
 });
 
 it('verifies a schnorr signature the way ARK Vault signs messages', function () {
+    $this->skipUnlessNetworkProfileIs('core');
+
     $message = 'ark-claim:boldninja:ARMy9u1XvrZ124JzQq3oeJpjmBEnYkyU7D:1792155604';
     $publicKey = '02a9e9ffca444eb13c0c544db53b90ee69bb4d14d5708c26ee11ff46149bded83c';
     $signature = '6d692a28909b59d7b28a52ff6a64f5854e4749ef120781e541553377be9fbf761634f03c58c7f942c2a79104e3a9eb33c025de0c56d7549680d8314a4dfdb517';
@@ -23,6 +27,8 @@ it('verifies a schnorr signature the way ARK Vault signs messages', function () 
 });
 
 it('signs a message it can verify', function () {
+    $this->skipUnlessNetworkProfileIs('core');
+
     $signer = new CoreSigner;
     $signed = $signer->sign('ark-claim:test', 'lighthouse core network');
 

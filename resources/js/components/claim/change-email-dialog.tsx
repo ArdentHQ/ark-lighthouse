@@ -2,7 +2,7 @@ import { Form } from '@inertiajs/react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import {
@@ -95,7 +95,7 @@ export function ChangeEmailDialog({
                                             id="current_email"
                                             label="Current email"
                                         >
-                                            <AuthInput
+                                            <Input
                                                 id="current_email"
                                                 type="email"
                                                 value={currentEmail}
@@ -108,7 +108,7 @@ export function ChangeEmailDialog({
                                             id="email"
                                             label="New email address"
                                         >
-                                            <AuthInput
+                                            <Input
                                                 id="email"
                                                 name="email"
                                                 type="email"

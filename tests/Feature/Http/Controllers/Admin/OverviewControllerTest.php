@@ -292,7 +292,7 @@ it('should estimate when the next milestone linked to the release activates', fu
 });
 
 it('should not estimate the activation while the network cannot be reached', function () {
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 31_000_000]);
 
     Release::factory()->published()->create()->milestones()->attach(31_000_000);
