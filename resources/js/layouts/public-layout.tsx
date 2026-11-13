@@ -7,23 +7,15 @@ export default function PublicLayout({
     children,
     topSpacing = 'default',
     flushBottomOnMobile = false,
-    supportsDarkMode = false,
 }: {
     children: React.ReactNode;
     /** Pages that start with a back link use `compact` (12px below the header); `medium` caps the default at 32px. */
     topSpacing?: 'compact' | 'medium' | 'default';
     /** Pages whose last section spans the full width on mobile sit directly on the footer. */
     flushBottomOnMobile?: boolean;
-    /** Pages without dark styles keep a light page in dark mode, so their content stays readable. */
-    supportsDarkMode?: boolean;
 }) {
     return (
-        <div
-            className={cn(
-                'flex min-h-svh flex-col bg-white text-gray-900',
-                supportsDarkMode && 'dark:bg-dark-900 dark:text-dark-50',
-            )}
-        >
+        <div className="flex min-h-svh flex-col bg-white text-gray-900 dark:bg-dark-900 dark:text-white">
             <PublicHeader />
             <UnclaimedDelegatesNotice />
             <main

@@ -7,6 +7,7 @@ import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
+import { Label } from '@/components/form/label';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
@@ -188,12 +189,9 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                     </div>
 
                     <div className="flex flex-col gap-1 border-t border-gray-300 bg-white p-4">
-                        <label
-                            htmlFor="signature"
-                            className="text-sm leading-5 font-semibold text-gray-700"
-                        >
+                        <Label htmlFor="signature" className="font-semibold">
                             2. Signature
-                        </label>
+                        </Label>
                         <SignatureInput
                             value={form.data.signature}
                             onChange={(event) =>
