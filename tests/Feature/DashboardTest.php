@@ -106,7 +106,7 @@ it('shows no activation for a release without milestones', function () {
 });
 
 it('shows no activation when the network cannot be reached', function () {
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     Milestone::factory()->create(['height' => 30_000_800]);
@@ -293,7 +293,7 @@ it('lists at most five milestones', function () {
 });
 
 it('lists milestones by height without times when the network cannot be reached', function () {
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
     $release = Release::factory()->published()->create();

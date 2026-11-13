@@ -10,6 +10,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -164,4 +165,45 @@ it('should not email a user whose delegates all resigned before their turn', fun
     runQueuedEmail($email);
 
     Mail::assertNothingSent();
+});
+
+it('should list the release in the user\'s notification center', function (ReleaseType $type, array $milestoneHeights, string $kind, string $message) {
+    Http::preventStrayRequests();
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create(['type' => $type, 'version' => '3.7.0']);
+    $release->milestones()->attach(array_map(fn (int $height): int => Milestone::factory()->create(['height' => $height])->height, $milestoneHeights));
+    $email = queueReleaseEmail($release, $user);
+
+    runQueuedEmail($email);
+
+    expect($user->notifications->sole())
+        ->type->toBe($kind)
+        ->data->toBe(['message' => $message]);
+})->with([
+    'regular release' => [ReleaseType::Regular, [], 'regular_release', 'Core 3.7.0 is available!'],
+    'network upgrade at a milestone' => [
+        ReleaseType::NetworkUpgrade,
+        [30_005_400],
+        'network_upgrade',
+        'Core 3.7.0 is available. Update your nodes before milestone 30,005,400 (est. 15 Jan, 20:00 UTC) to keep forging after activation.',
+    ],
+    'network upgrade without a milestone' => [
+        ReleaseType::NetworkUpgrade,
+        [],
+        'network_upgrade',
+        'Core 3.7.0 is available. Upgrade as soon as possible. Details are in the release notes.',
+    ],
+]);
+
+it('should not list the release in the notification center when the email is not recorded', function () {
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    $email = queueReleaseEmail(Release::factory()->published()->create(), $user);
+    ReleaseNotification::creating(fn () => throw new RuntimeException('Database unavailable'));
+
+    expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
+
+    expect($user->notifications()->exists())->toBeFalse();
 });

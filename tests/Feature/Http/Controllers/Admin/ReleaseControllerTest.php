@@ -229,7 +229,7 @@ it('should flag the milestones of a release removed from the milestones file', f
 
 it('should offer no milestones when the network cannot be reached', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 30_000_800]);
 
     $this->actingAs(User::factory()->admin()->create())
@@ -280,7 +280,7 @@ it('should reject a milestone that is not available', function (Closure $setUp) 
 
 it('should ask to retry when milestones cannot be checked', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 30_000_800]);
     fakeGitHubRelease('3.6.2');
 

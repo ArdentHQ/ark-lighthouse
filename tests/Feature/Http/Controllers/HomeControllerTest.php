@@ -94,7 +94,7 @@ it('should expose the delegate details needed by the table', function () {
                 'address' => TestDelegate::Alpha->address(),
                 'rank' => 1,
                 'status' => 'active',
-                'explorer_url' => 'https://live.arkscan.io/addresses/'.TestDelegate::Alpha->address(),
+                'explorer_url' => config()->string('services.ark.explorer_url').'/addresses/'.TestDelegate::Alpha->address(),
                 'is_claimed' => false,
             ]),
         );

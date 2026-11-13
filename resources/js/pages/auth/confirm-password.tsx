@@ -1,8 +1,8 @@
 import { Form, Head } from '@inertiajs/react';
+import { Label } from '@/components/form/label';
+import { PasswordInput } from '@/components/form/password-input';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
 

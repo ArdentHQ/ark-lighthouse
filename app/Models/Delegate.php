@@ -326,6 +326,24 @@ class Delegate extends Model
     }
 
     /**
+     * Match delegates that confirmed neither the release nor one published
+     * after it. A later release carries the earlier one's changes, so a
+     * delegate that skipped ahead is already on them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notUpgradedToOrPast(Builder $query, Release $release): void
+    {
+        $query->whereDoesntHave('upgrades', fn (Builder $upgrades) => $upgrades->whereHas(
+            'release',
+            fn (Builder $releases) => $releases->where(fn (Builder $releases) => $releases
+                ->whereKey($release->id)
+                ->orWhere('published_at', '>', $release->published_at)),
+        ));
+    }
+
+    /**
      * Add the `confirmed_version` of the newest published release the
      * delegate confirmed upgrading to, or null when it confirmed none.
      *

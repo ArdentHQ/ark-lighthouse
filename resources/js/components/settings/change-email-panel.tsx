@@ -1,7 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Notification } from '@/components/notification';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
@@ -67,13 +68,10 @@ export function ChangeEmailPanel({
             <div className="flex flex-col gap-4 px-6">
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-1">
-                        <label
-                            htmlFor={`${fieldId}-current`}
-                            className="text-sm leading-5 font-medium text-gray-700"
-                        >
+                        <Label htmlFor={`${fieldId}-current`}>
                             Current email
-                        </label>
-                        <AuthInput
+                        </Label>
+                        <Input
                             id={`${fieldId}-current`}
                             type="email"
                             value={currentEmail}
@@ -82,13 +80,10 @@ export function ChangeEmailPanel({
                         />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <label
-                            htmlFor={`${fieldId}-new`}
-                            className="text-sm leading-5 font-medium text-gray-700"
-                        >
+                        <Label htmlFor={`${fieldId}-new`}>
                             New email address
-                        </label>
-                        <AuthInput
+                        </Label>
+                        <Input
                             id={`${fieldId}-new`}
                             type="email"
                             autoComplete="email"

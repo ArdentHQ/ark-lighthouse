@@ -22,6 +22,20 @@ function fakeNetworkConfigPath(string $profile): string
     return $directory;
 }
 
+/**
+ * The profiles the application lists as available: every mapped profile that
+ * also has a settings file on disk.
+ *
+ * @return list<string>
+ */
+function availableProfiles(): array
+{
+    return array_values(array_filter(
+        array_keys(config()->array('networks.classes')),
+        fn (string $name): bool => is_file(config_path("networks/{$name}.php")),
+    ));
+}
+
 it('binds the network class the profile names', function () {
     $configPath = fakeNetworkConfigPath('fake');
     $this->app->useConfigPath($configPath);
@@ -42,15 +56,19 @@ it('rejects a mapped profile that has no settings file', function () {
     config()->set('networks.profile', 'fake');
     config()->set('networks.classes.fake', FakeNetwork::class);
 
+    $available = implode(', ', availableProfiles());
+
     expect(fn () => $this->app->register(AppServiceProvider::class, true))
-        ->toThrow(InvalidArgumentException::class, 'Unknown network profile [fake]. Available profiles: core.');
+        ->toThrow(InvalidArgumentException::class, "Unknown network profile [fake]. Available profiles: {$available}.");
 });
 
 it('rejects an unknown profile and names the profiles it knows', function () {
-    config()->set('networks.profile', 'mainsail');
+    config()->set('networks.profile', 'unheard-of');
+
+    $available = implode(', ', availableProfiles());
 
     expect(fn () => $this->app->register(AppServiceProvider::class, true))
-        ->toThrow(InvalidArgumentException::class, 'Unknown network profile [mainsail]. Available profiles: core.');
+        ->toThrow(InvalidArgumentException::class, "Unknown network profile [unheard-of]. Available profiles: {$available}.");
 });
 
 it('rejects a profile whose class does not implement the network contract', function () {

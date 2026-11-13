@@ -26,6 +26,7 @@ import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, cn } from '@/lib/utils';
+import type { NetworkTerms } from '@/types';
 import { dashboard, home, login, logout } from '@/routes';
 import {
     delegates as adminDelegates,
@@ -34,7 +35,6 @@ import {
 } from '@/routes/admin';
 import { index as delegatesIndex } from '@/routes/delegates';
 import { edit as editSettings } from '@/routes/settings';
-import type { NetworkTerms } from '@/types';
 
 type NavigationItem = {
     title: string;
@@ -141,9 +141,9 @@ function AccountNavigationItem({ item, isActive }: NavigationItemProperties) {
             aria-current={isActive ? 'page' : undefined}
             className={cn(
                 className,
-                'outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:hover:bg-dark-800 dark:hover:text-dark-50',
+                'outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:hover:bg-dark-700 dark:hover:text-dark-50',
                 isActive &&
-                    'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50 dark:hover:bg-dark-800 dark:hover:text-dark-50',
+                    'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50 dark:hover:bg-dark-950 dark:hover:text-dark-50',
             )}
         >
             {item.title}
@@ -155,7 +155,7 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
     const className = cn(
         'mx-1 my-0.5 cursor-pointer rounded-lg px-3 py-2 leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50',
         isActive &&
-            'bg-gray-200 text-blue-600 focus:bg-gray-200 focus:text-blue-600 dark:bg-dark-800 dark:text-dark-blue-400 dark:focus:bg-dark-800 dark:focus:text-dark-blue-400',
+            'bg-gray-200 text-blue-600 focus:bg-gray-200 focus:text-blue-600 dark:bg-dark-950 dark:text-dark-50 dark:focus:bg-dark-950 dark:focus:text-dark-50',
     );
 
     if (item.href === null) {
@@ -191,7 +191,7 @@ function ThemeToggleButton() {
             type="button"
             aria-label="Toggle theme"
             onClick={handleToggle}
-            className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:border dark:border-dark-700 dark:p-1.75 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50"
+            className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
         >
             <span className="flex size-4 items-center justify-center">
                 <SunIcon aria-hidden="true" className="dark:hidden" />
@@ -226,9 +226,9 @@ function MobileThemeOption({
             aria-label={option.label}
             onSelect={handleSelect}
             className={cn(
-                'cursor-pointer rounded p-1.5 text-gray-700 focus:bg-gray-100 focus:text-gray-900 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50',
+                'cursor-pointer rounded p-1.5 text-gray-700 focus:bg-gray-100 focus:text-gray-900 dark:text-dark-200 dark:focus:bg-dark-900 dark:focus:text-dark-50',
                 isSelected &&
-                    'rounded-md bg-white text-gray-900 focus:bg-white focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:bg-dark-700 dark:text-dark-50 dark:focus:bg-dark-700',
+                    'rounded-md bg-white text-gray-900 focus:bg-white focus-visible:ring-2 focus-visible:ring-blue-600/50 dark:bg-dark-800 dark:text-dark-50 dark:focus:bg-dark-800',
             )}
         >
             <Icon aria-hidden="true" className="size-3 text-current" />
@@ -329,8 +329,8 @@ export function PublicHeader() {
                             className={cn(
                                 'h-auto rounded px-3 py-1.5 font-semibold shadow-none transition-default',
                                 isOnDelegates
-                                    ? 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50 dark:hover:bg-dark-800 dark:hover:text-dark-50'
-                                    : 'border-transparent bg-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50',
+                                    ? 'border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-600 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50 dark:hover:bg-dark-950 dark:hover:text-dark-50'
+                                    : 'border-transparent bg-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50',
                             )}
                         >
                             <Link
@@ -351,7 +351,7 @@ export function PublicHeader() {
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                         aria-label="Open menu"
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
                     >
                         <span className="flex size-4 items-center justify-center">
                             <MenuIcon aria-hidden="true" />
@@ -360,7 +360,7 @@ export function PublicHeader() {
                     <DropdownMenuContent
                         align="end"
                         sideOffset={9}
-                        className="flex min-w-25 flex-col rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)] dark:border-dark-700 dark:bg-dark-900"
+                        className="flex min-w-25 flex-col rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)] dark:border-dark-700 dark:bg-dark-900 dark:shadow-[0px_5px_1px_rgba(25,29,34,0.01),0px_3px_1px_rgba(25,29,34,0.05),0px_1px_0.5px_rgba(25,29,34,0.09),0px_0px_0.5px_rgba(25,29,34,0.1)]"
                     >
                         {navigationItems.map((item) => (
                             <MobileNavigationItem
@@ -391,7 +391,7 @@ export function PublicHeader() {
                         as="button"
                         aria-label="Log out"
                         onClick={handleLogout}
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50"
+                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
                     >
                         <span className="flex size-4 items-center justify-center">
                             <LogoutIcon aria-hidden="true" />
@@ -402,9 +402,9 @@ export function PublicHeader() {
                         asChild
                         variant="primary"
                         className={cn(
-                            'px-3 dark:bg-dark-blue-500 dark:hover:bg-dark-blue-600',
+                            'px-3 dark:bg-dark-blue-500 dark:hover:bg-blue-700',
                             isOnAuthPage &&
-                                'bg-gray-200 text-gray-500 hover:bg-gray-200 dark:bg-dark-800 dark:text-dark-500 dark:hover:bg-dark-800',
+                                'bg-gray-200 text-gray-500 hover:bg-gray-200 dark:bg-dark-700 dark:text-dark-200 dark:hover:bg-dark-700',
                         )}
                     >
                         <Link
