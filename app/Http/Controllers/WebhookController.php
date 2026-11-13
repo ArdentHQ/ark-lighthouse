@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Delegates\NotifyActiveSetChanges;
+use App\Actions\Delegates\TrackMissedBlocks;
 use App\Actions\Delegates\UnclaimResignedDelegates;
 use App\Enums\WebhookEvent;
 use App\Http\Requests\WebhookRequest;
@@ -17,12 +18,13 @@ class WebhookController extends Controller
     /**
      * Apply a delegate registration or resignation pushed by Core, so the
      * delegate list changes without waiting for the next scheduled sync, or
-     * track the active set of a new round.
+     * track the active set and missed blocks of the delegates forging.
      */
     public function __invoke(
         WebhookRequest $request,
         UnclaimResignedDelegates $unclaimResignedDelegates,
         NotifyActiveSetChanges $notifyActiveSetChanges,
+        TrackMissedBlocks $trackMissedBlocks,
         Network $network,
     ): Response {
         $publicKey = $request->string('data.senderPublicKey')->lower()->value();
@@ -33,10 +35,21 @@ class WebhookController extends Controller
                 ['username' => $request->string('data.asset.delegate.username')->value(), 'public_key' => $publicKey],
             ),
             WebhookEvent::DelegateResigned => $this->resign($publicKey, $unclaimResignedDelegates),
-            WebhookEvent::RoundCreated => $notifyActiveSetChanges->handle($request->round(), $request->roundDelegates()),
+            WebhookEvent::RoundCreated => $this->roundCreated($request, $notifyActiveSetChanges, $trackMissedBlocks),
+            WebhookEvent::BlockMissed => $trackMissedBlocks->missed(
+                $request->string('data.delegate.publicKey')->lower()->value(),
+                $request->integer('data.height'),
+            ),
         };
 
         return response()->noContent();
+    }
+
+    private function roundCreated(WebhookRequest $request, NotifyActiveSetChanges $notifyActiveSetChanges, TrackMissedBlocks $trackMissedBlocks): void
+    {
+        $notifyActiveSetChanges->handle($request->round(), $request->roundDelegates());
+
+        $trackMissedBlocks->forged($request->lastForgedHeights());
     }
 
     /**
