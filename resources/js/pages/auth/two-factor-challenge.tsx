@@ -172,7 +172,7 @@ function CodeError({ message }: { message: string }) {
     return (
         <p
             role="alert"
-            className="flex items-center gap-2 rounded border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 font-medium text-yellow-900"
+            className="flex items-center gap-2 rounded border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 font-medium text-yellow-900 dark:border-yellow-300 dark:bg-dark-900 dark:text-yellow-800"
         >
             <span className="flex size-4 shrink-0 items-center justify-center">
                 <WarningIcon aria-hidden="true" />
