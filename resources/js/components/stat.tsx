@@ -44,7 +44,7 @@ export function Stat({
             </dd>
             <dd
                 className={cn(
-                    'bg-gray-100 px-4 py-1.5 text-xs leading-4 font-medium text-gray-700 dark:bg-dark-800 dark:text-dark-200',
+                    'bg-gray-100 px-4 py-1.5 text-xs leading-4 font-medium text-gray-700 dark:bg-dark-950 dark:text-dark-200',
                     expandedLabelClasses[expandsFrom],
                 )}
             >

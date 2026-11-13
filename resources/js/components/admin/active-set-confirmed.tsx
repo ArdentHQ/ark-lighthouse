@@ -106,19 +106,19 @@ function ConfirmationProgress({
         >
             <div
                 aria-hidden="true"
-                className="relative h-4 overflow-hidden rounded-xs bg-gray-100 dark:bg-dark-700"
+                className="relative h-4 overflow-hidden rounded-xs bg-gray-100 dark:bg-dark-900"
             >
                 <div
-                    className="absolute inset-y-0 left-0 rounded-xs bg-gradient-to-r from-blue-200 to-blue-600"
+                    className="absolute inset-y-0 left-0 rounded-xs bg-gradient-to-r from-blue-200 to-blue-600 dark:from-dark-blue-700 dark:to-dark-blue-400"
                     style={{ width: `${confirmedShare}%` }}
                 />
                 {confirmed > 0 && (
                     <span
-                        className="absolute inset-y-0 w-1.5 rounded-xs bg-blue-600"
+                        className="absolute inset-y-0 w-1.5 rounded-xs bg-blue-600 dark:bg-dark-blue-400"
                         style={{ left: `calc(${confirmedShare}% + 2px)` }}
                     />
                 )}
-                <span className="absolute inset-y-0.5 left-(--majority-share) w-1 rounded-[1px] bg-blue-200 dark:bg-dark-blue-800" />
+                <span className="absolute inset-y-0.5 left-(--majority-share) w-1 rounded-[1px] bg-blue-200 dark:bg-dark-blue-700" />
             </div>
             <div className="relative flex items-center text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                 <span>{formatNumber(0)}</span>
@@ -157,7 +157,7 @@ function ActiveSetConfirmedFrame({
                 </h2>
                 {children}
             </div>
-            <p className="border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700 dark:border-dark-700 dark:bg-dark-800 dark:text-dark-300">
+            <p className="border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-300">
                 {footer}
             </p>
         </section>
@@ -194,9 +194,9 @@ function ActiveSetConfirmedLoading() {
             <div className="flex flex-col gap-1 rounded bg-gray-200 p-2 dark:bg-dark-800">
                 <div
                     aria-hidden="true"
-                    className="relative h-4 overflow-hidden rounded-xs bg-gray-100 dark:bg-dark-700"
+                    className="relative h-4 overflow-hidden rounded-xs bg-gray-100 dark:bg-dark-900"
                 >
-                    <span className="absolute inset-y-0.5 left-1/2 w-1 rounded-[1px] bg-blue-200 dark:bg-dark-blue-800" />
+                    <span className="absolute inset-y-0.5 left-1/2 w-1 rounded-[1px] bg-blue-200 dark:bg-dark-blue-700" />
                 </div>
                 <div className="flex items-center justify-between text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                     <span>{formatNumber(0)}</span>

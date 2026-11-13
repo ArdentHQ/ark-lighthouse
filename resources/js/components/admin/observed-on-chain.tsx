@@ -53,7 +53,7 @@ export function ObservedOnChain({
                 >
                     Observed on-chain
                 </h2>
-                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9 dark:border-dark-700 dark:from-dark-800 dark:to-dark-800">
+                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9 dark:border-dark-800 dark:from-dark-900 dark:to-dark-800">
                     {counts === undefined ? (
                         <ValueSkeleton className="h-5 w-5 bg-gray-300 sm:h-6 sm:w-6.5 dark:bg-dark-700" />
                     ) : (
@@ -86,7 +86,7 @@ export function ObservedOnChain({
                     />
                 </div>
             </div>
-            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700 dark:border-dark-700 dark:bg-dark-800 dark:text-dark-300">
+            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-300">
                 Estimated from recent block activity
                 <Tooltip>
                     <TooltipTrigger

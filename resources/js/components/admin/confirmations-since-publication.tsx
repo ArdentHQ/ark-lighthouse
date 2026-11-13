@@ -247,7 +247,7 @@ function EstimatedActivationColumn({
                 y={plotArea.y}
                 width={plotArea.x + plotArea.width - Math.round(x)}
                 height={plotArea.height}
-                className="fill-gray-200 dark:fill-dark-800"
+                className="fill-gray-200 dark:fill-dark-950"
             />
         </ZIndexLayer>
     );
@@ -434,7 +434,7 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
         <div className="flex items-stretch text-xs leading-4 font-semibold text-gray-700 dark:text-dark-200">
             <span
                 className={cn(
-                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px] whitespace-nowrap dark:border-dark-600 dark:bg-dark-800',
+                    'flex items-center gap-1 border border-gray-300 bg-gray-200 px-2 py-[3px] whitespace-nowrap dark:border-dark-700 dark:bg-transparent',
                     hasActivation ? 'rounded-l' : 'rounded',
                 )}
             >
@@ -452,7 +452,7 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
                 )}
             </span>
             {hasActivation && (
-                <span className="flex items-center rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px] dark:border-dark-600 dark:bg-dark-800">
+                <span className="flex items-center rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-[3px] dark:border-dark-700 dark:bg-transparent">
                     Estimated activation{' '}
                     {formatActivationDate(estimatedActivation)} UTC
                 </span>
