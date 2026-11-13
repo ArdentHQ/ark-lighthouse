@@ -25,7 +25,8 @@ class NotifyDelegatesOfRelease implements ShouldQueue
     /**
      * The send id is saved before any email is queued, so emails from an
      * earlier or concurrent send of the release never see their own id and
-     * skip themselves.
+     * skip themselves. The emails announce the milestones, so they are not
+     * announced again on their own.
      */
     public function handle(): void
     {
@@ -34,6 +35,8 @@ class NotifyDelegatesOfRelease implements ShouldQueue
         }
 
         $sendId = $this->release->startNotificationSend();
+
+        $this->release->recordAnnouncedMilestones();
 
         $startsAt = now();
 
