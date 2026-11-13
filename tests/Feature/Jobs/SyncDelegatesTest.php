@@ -33,7 +33,7 @@ function delegatesPage(array $delegates, ?string $next = null): array
 function nodeConfiguration(int $activeDelegates = 51): array
 {
     return [
-        'https://api.ark.io/api/node/configuration' => Http::response([
+        nodeUrl('node/configuration') => Http::response([
             'data' => ['constants' => ['activeDelegates' => $activeDelegates]],
         ]),
     ];
@@ -62,11 +62,11 @@ it('should store delegates from every page', function () {
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 1), apiDelegate(TestDelegate::Bravo, 2)],
             next: '/delegates?limit=100&page=2',
         )),
-        'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=2&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Charlie, 3)],
         )),
     ]);
@@ -89,7 +89,7 @@ it('should store the active delegate count from the network configuration', func
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(activeDelegates: 53),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 1)],
         )),
     ]);
@@ -103,7 +103,7 @@ it('should store resigned delegates without a rank', function () {
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, null, isResigned: true)],
         )),
     ]);
@@ -128,7 +128,7 @@ it('should update existing delegates instead of duplicating them', function () {
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, null, isResigned: true)],
         )),
     ]);
@@ -145,11 +145,11 @@ it('should store a delegate once when it appears on more than one page', functio
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 1), apiDelegate(TestDelegate::Bravo, 2)],
             next: '/delegates?limit=100&page=2',
         )),
-        'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=2&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 3)],
         )),
     ]);
@@ -166,7 +166,7 @@ it('should keep delegates that are no longer returned by the network', function 
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 1)],
         )),
     ]);
@@ -184,11 +184,11 @@ it('should leave existing delegates untouched when a page fails to load', functi
     Http::preventStrayRequests();
     Http::fake([
         ...nodeConfiguration(activeDelegates: 53),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, 1)],
             next: '/delegates?limit=100&page=2',
         )),
-        'https://api.ark.io/api/delegates?page=2&limit=100' => Http::response(status: 500),
+        nodeUrl(validatorsEndpoint().'?page=2&limit=100') => Http::response(status: 500),
     ]);
 
     expect(fn () => SyncDelegates::dispatchSync())->toThrow(RequestException::class);
@@ -203,10 +203,10 @@ it('should store validators from a network that spells its fields differently', 
 
     Http::preventStrayRequests();
     Http::fake([
-        'https://api.ark.io/api/node/configuration' => Http::response([
+        nodeUrl('node/configuration') => Http::response([
             'data' => ['constants' => ['roundValidators' => 53]],
         ]),
-        'https://api.ark.io/api/validators?page=1&limit=100' => Http::response(delegatesPage([
+        nodeUrl('validators?page=1&limit=100') => Http::response(delegatesPage([
             ['address' => TestDelegate::Alpha->address(), 'publicKey' => TestDelegate::Alpha->publicKey(), 'attributes' => ['username' => TestDelegate::Alpha->username(), 'validatorRank' => 1, 'validatorResigned' => false]],
             ['address' => TestDelegate::Bravo->address(), 'publicKey' => TestDelegate::Bravo->publicKey(), 'attributes' => ['username' => TestDelegate::Bravo->username(), 'validatorResigned' => true]],
         ])),
@@ -229,7 +229,7 @@ it('should keep the stored active set when the node reports none', function () {
 
     Http::preventStrayRequests();
     Http::fake([
-        'https://api.ark.io/api/node/configuration' => Http::response(['data' => ['constants' => []]]),
+        nodeUrl('node/configuration') => Http::response(['data' => ['constants' => []]]),
     ]);
 
     expect(fn () => SyncDelegates::dispatchSync())->toThrow(UnexpectedValueException::class);
@@ -252,7 +252,7 @@ it('should unclaim delegates that resigned since the last sync and notify their 
     $staying = Delegate::factory()->claimed($owner)->create(['username' => TestDelegate::Bravo->username(), 'address' => TestDelegate::Bravo->address()]);
     Http::fake([
         ...nodeConfiguration(),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response(delegatesPage(
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response(delegatesPage(
             [apiDelegate(TestDelegate::Alpha, null, isResigned: true), apiDelegate(TestDelegate::Bravo, 1)],
         )),
     ]);

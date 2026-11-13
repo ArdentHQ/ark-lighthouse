@@ -205,9 +205,31 @@ it('should offer upcoming milestones that no release has claimed', function () {
         );
 });
 
+it('should not offer milestones removed from the milestones file', function () {
+    Milestone::factory()->removed()->create(['height' => 30_000_800]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page->where('availableMilestones', []));
+});
+
+it('should flag the milestones of a release removed from the milestones file', function () {
+    $release = Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_000_800]);
+    Milestone::factory()->removed()->create(['height' => 30_002_000]);
+    $release->milestones()->attach([30_000_800, 30_002_000]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.releases'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('releases.data.0.milestone_heights', [30_000_800, 30_002_000])
+            ->where('releases.data.0.removed_milestone_heights', [30_002_000]),
+        );
+});
+
 it('should offer no milestones when the network cannot be reached', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 30_000_800]);
 
     $this->actingAs(User::factory()->admin()->create())
@@ -258,7 +280,7 @@ it('should reject a milestone that is not available', function (Closure $setUp) 
 
 it('should ask to retry when milestones cannot be checked', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     Milestone::factory()->create(['height' => 30_000_800]);
     fakeGitHubRelease('3.6.2');
 
@@ -394,6 +416,7 @@ it('should describe a release by its earliest milestone and its confirmations', 
             'notes' => $release->notes,
             'notify_delegates' => true,
             'milestone_heights' => [30_000_800, 30_002_000],
+            'removed_milestone_heights' => [],
             'milestones' => [
                 ['height' => 30_000_800, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String()],
                 ['height' => 30_002_000, 'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_016_000)->toIso8601String()],

@@ -1,24 +1,24 @@
 import type { ComponentPropsWithoutRef, FocusEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
-import { FieldErrorHint } from '@/components/auth/field-error-hint';
+import { FieldErrorHint } from '@/components/form/field-error-hint';
 import { cn } from '@/lib/utils';
 
-export type AuthInputProperties = ComponentPropsWithoutRef<'input'> & {
+export type InputProperties = ComponentPropsWithoutRef<'input'> & {
     error?: string;
     status?: ReactNode;
 };
 
-export const authInputClassName =
+export const inputClassName =
     'h-9 w-full rounded border border-gray-400 bg-white pl-4 text-sm leading-5 text-gray-900 outline-none transition-default placeholder:text-gray-500 hover:border-blue-400 hover:ring-3 hover:ring-gray-200 focus:border-blue-600 focus:ring-3 focus:ring-blue-200 aria-invalid:border-red-400 aria-invalid:hover:border-red-400 aria-invalid:hover:ring-red-100 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-100 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-700 disabled:ring-0 sm:h-11 sm:text-base sm:leading-6';
 
 /**
- * Tracks focus on an auth field so its error hint can stay visible while the
+ * Tracks focus on a field so its error hint can stay visible while the
  * user is typing in it.
  */
 export function useFieldFocus({
     onFocus,
     onBlur,
-}: Pick<AuthInputProperties, 'onFocus' | 'onBlur'>): {
+}: Pick<InputProperties, 'onFocus' | 'onBlur'>): {
     isFocused: boolean;
     handleFocus: (event: FocusEvent<HTMLInputElement>) => void;
     handleBlur: (event: FocusEvent<HTMLInputElement>) => void;
@@ -38,14 +38,14 @@ export function useFieldFocus({
     };
 }
 
-export function AuthInput({
+export function Input({
     error,
     status,
     className,
     onFocus,
     onBlur,
     ...props
-}: AuthInputProperties) {
+}: InputProperties) {
     const errorId = useId();
     const { isFocused, handleFocus, handleBlur } = useFieldFocus({
         onFocus,
@@ -60,7 +60,7 @@ export function AuthInput({
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 className={cn(
-                    authInputClassName,
+                    inputClassName,
                     error || status ? 'pr-9 sm:pr-10' : 'pr-1.5 sm:pr-2.5',
                     className,
                 )}

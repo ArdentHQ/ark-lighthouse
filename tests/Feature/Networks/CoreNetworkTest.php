@@ -7,6 +7,10 @@ use App\Networks\CoreNetwork;
 use App\Networks\Crypto\CoreSigner;
 use App\Networks\Network;
 
+beforeEach(function () {
+    $this->skipUnlessNetworkProfileIs('core');
+});
+
 it('binds the core network', function () {
     expect(app(Network::class))->toBeInstanceOf(CoreNetwork::class);
 });
