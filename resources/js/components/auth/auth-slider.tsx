@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import slideIllustrationCompactDark from '@/../images/login/slide-illustration-compact-dark.svg';
 import slideIllustrationCompact from '@/../images/login/slide-illustration-compact.svg';
 import slideIllustrationDark from '@/../images/login/slide-illustration-dark.svg';
 import slideIllustration from '@/../images/login/slide-illustration.svg';
@@ -18,6 +19,7 @@ type Slide = {
     image: string;
     darkImage: string;
     compactImage: string;
+    compactDarkImage: string;
 };
 
 function buildSlides(terms: NetworkTerms): Slide[] {
@@ -31,6 +33,7 @@ function buildSlides(terms: NetworkTerms): Slide[] {
             image: slideIllustration,
             darkImage: slideIllustrationDark,
             compactImage: slideIllustrationCompact,
+            compactDarkImage: slideIllustrationCompactDark,
         },
         {
             lines: [
@@ -42,6 +45,7 @@ function buildSlides(terms: NetworkTerms): Slide[] {
             image: slideIllustration,
             darkImage: slideIllustrationDark,
             compactImage: slideIllustrationCompact,
+            compactDarkImage: slideIllustrationCompactDark,
         },
         {
             lines: [
@@ -52,6 +56,7 @@ function buildSlides(terms: NetworkTerms): Slide[] {
             image: slideIllustration,
             darkImage: slideIllustrationDark,
             compactImage: slideIllustrationCompact,
+            compactDarkImage: slideIllustrationCompactDark,
         },
         {
             lines: [
@@ -63,6 +68,7 @@ function buildSlides(terms: NetworkTerms): Slide[] {
             image: slideIllustration,
             darkImage: slideIllustrationDark,
             compactImage: slideIllustrationCompact,
+            compactDarkImage: slideIllustrationCompactDark,
         },
     ];
 }
@@ -160,7 +166,14 @@ function LoginSlide({
                 alt=""
                 width={226.766}
                 height={237.774}
-                className="absolute top-1 right-0 max-w-none lg:hidden"
+                className="absolute top-1 right-0 max-w-none lg:hidden dark:hidden"
+            />
+            <img
+                src={slide.compactDarkImage}
+                alt=""
+                width={228}
+                height={238}
+                className="absolute top-1 right-0 hidden max-w-none dark:block dark:lg:hidden"
             />
             <img
                 src={slide.image}
