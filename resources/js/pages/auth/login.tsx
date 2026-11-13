@@ -14,11 +14,10 @@ const linkClassName =
     'rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 type LoginProperties = {
-    status?: string;
     canResetPassword: boolean;
 };
 
-export default function Login({ status, canResetPassword }: LoginProperties) {
+export default function Login({ canResetPassword }: LoginProperties) {
     const terms = useNetworkTerms();
 
     return (
@@ -29,12 +28,6 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                 title="Welcome back"
                 description={`Sign in to manage your ${terms.singular} and alerts.`}
             >
-                {status && (
-                    <p className="text-sm leading-5 font-medium text-green-700">
-                        {status}
-                    </p>
-                )}
-
                 <Form
                     {...store.form()}
                     resetOnSuccess={['password']}
