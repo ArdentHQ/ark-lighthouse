@@ -8,6 +8,7 @@ import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { Label } from '@/components/form/label';
+import { Button } from '@/components/ui/button';
 import {
     Collapsible,
     CollapsibleContent,
@@ -139,6 +140,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                             <div className="flex flex-col gap-1">
                                 <Label
                                     htmlFor="signature"
+                                    disabled={isExpired}
                                     className="font-semibold"
                                 >
                                     2. Signature
@@ -159,10 +161,11 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                         </div>
 
                         <div className="flex sm:justify-end">
-                            <button
+                            <Button
                                 type="submit"
+                                variant="primary"
                                 disabled={processing || isExpired}
-                                className="flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-600 px-3 py-2 text-sm leading-5 font-semibold text-white outline-none hover:bg-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 max-sm:w-full dark:bg-dark-blue-500 dark:hover:bg-dark-blue-600 dark:disabled:bg-dark-800 dark:disabled:text-dark-500 dark:disabled:ring-1 dark:disabled:ring-dark-600 dark:disabled:ring-inset"
+                                className="max-sm:w-full"
                             >
                                 {processing && (
                                     <img
@@ -178,7 +181,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                                     : hasServerError
                                       ? 'Try again'
                                       : 'Verify Signature'}
-                            </button>
+                            </Button>
                         </div>
                     </div>
 

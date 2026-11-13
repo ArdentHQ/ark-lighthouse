@@ -30,7 +30,7 @@ export function PasswordWithRequirements({
             <PasswordInput
                 value={value}
                 error={error}
-                className={cn('rounded-b-none dark:border-dark-500', className)}
+                className={cn('rounded-b-none', className)}
                 {...props}
             />
             <PasswordRequirements
