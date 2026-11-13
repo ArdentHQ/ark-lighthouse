@@ -116,7 +116,7 @@ export default function ResetPassword({
                                                 setPassword(event.target.value)
                                             }
                                             error={errors.password}
-                                            containerClassName="ring-transparent has-[input:not(:placeholder-shown)]:ring-gray-400"
+                                            containerClassName="ring-transparent has-[input:not(:placeholder-shown)]:ring-gray-400 dark:ring-transparent dark:has-[input:not(:placeholder-shown)]:ring-dark-500"
                                         />
                                     </div>
 

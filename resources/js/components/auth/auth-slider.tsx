@@ -95,7 +95,7 @@ export function AuthSlider() {
             onMouseLeave={() => setIsPaused(false)}
             onFocus={() => setIsPaused(true)}
             onBlur={() => setIsPaused(false)}
-            className="relative h-60 w-full overflow-hidden rounded-lg border border-blue-200 bg-[linear-gradient(-12deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] lg:h-137.5 lg:bg-[linear-gradient(-39.44deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] xl:bg-[linear-gradient(-31.47deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] dark:border-dark-blue-800 dark:bg-[linear-gradient(-12deg,#2c528d_51.65%,var(--color-dark-blue-800)_101.2%)] dark:lg:bg-[linear-gradient(-39.44deg,#2c528d_51.65%,var(--color-dark-blue-800)_101.2%)] dark:xl:bg-[linear-gradient(-31.47deg,#2c528d_51.65%,var(--color-dark-blue-800)_101.2%)]"
+            className="relative h-60 w-full overflow-hidden rounded-lg border border-blue-200 bg-[linear-gradient(-12deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] lg:h-137.5 lg:bg-[linear-gradient(-39.44deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] xl:bg-[linear-gradient(-31.47deg,var(--color-blue-50)_51.65%,#c2dbf2_101.2%)] dark:border-dark-blue-800 dark:bg-[linear-gradient(-12deg,var(--color-dark-blue-700)_51.65%,var(--color-dark-blue-800)_101.2%)] dark:lg:bg-[linear-gradient(-39.44deg,var(--color-dark-blue-700)_51.65%,var(--color-dark-blue-800)_101.2%)] dark:xl:bg-[linear-gradient(-31.47deg,var(--color-dark-blue-700)_51.65%,var(--color-dark-blue-800)_101.2%)]"
         >
             {slides.map((slide, index) => (
                 <LoginSlide
