@@ -11,14 +11,13 @@ import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
 const linkClassName =
-    'rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 type LoginProperties = {
-    status?: string;
     canResetPassword: boolean;
 };
 
-export default function Login({ status, canResetPassword }: LoginProperties) {
+export default function Login({ canResetPassword }: LoginProperties) {
     const terms = useNetworkTerms();
 
     return (
@@ -29,12 +28,6 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                 title="Welcome back"
                 description={`Sign in to manage your ${terms.singular} and alerts.`}
             >
-                {status && (
-                    <p className="text-sm leading-5 font-medium text-green-700">
-                        {status}
-                    </p>
-                )}
-
                 <Form
                     {...store.form()}
                     resetOnSuccess={['password']}
@@ -88,13 +81,13 @@ export default function Login({ status, canResetPassword }: LoginProperties) {
                                     variant="primary"
                                     disabled={processing}
                                     data-test="login-button"
-                                    className="w-full group-has-[input:placeholder-shown]/form:bg-gray-200 group-has-[input:placeholder-shown]/form:text-gray-500"
+                                    className="w-full group-has-[input:placeholder-shown]/form:bg-gray-200 group-has-[input:placeholder-shown]/form:text-gray-500 dark:group-has-[input:placeholder-shown]/form:border dark:group-has-[input:placeholder-shown]/form:border-dark-600 dark:group-has-[input:placeholder-shown]/form:bg-dark-800 dark:group-has-[input:placeholder-shown]/form:text-dark-500"
                                 >
                                     {processing && <Spinner />}
                                     Log in
                                 </Button>
 
-                                <p className="flex gap-1.5 text-xs leading-4 font-medium text-gray-700">
+                                <p className="flex gap-1.5 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                                     Don't have an account?
                                     <Link
                                         href={register()}

@@ -11,7 +11,7 @@ import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
 
 const linkClassName =
-    'cursor-pointer rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'cursor-pointer rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 const GENERIC_ERROR = "Couldn't verify your code. Please try again.";
 
@@ -142,7 +142,7 @@ export default function TwoFactorChallenge() {
                                         Continue
                                     </Button>
 
-                                    <p className="flex flex-col items-center gap-1 text-center text-xs leading-4 font-medium text-gray-700 sm:flex-row sm:gap-1.5">
+                                    <p className="flex flex-col items-center gap-1 text-center text-xs leading-4 font-medium text-gray-700 sm:flex-row sm:gap-1.5 dark:text-dark-200">
                                         {isRecoveryMode
                                             ? 'Have access to your authenticator?'
                                             : "Can't access your authenticator?"}
@@ -172,7 +172,7 @@ function CodeError({ message }: { message: string }) {
     return (
         <p
             role="alert"
-            className="flex items-center gap-2 rounded border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 font-medium text-yellow-900"
+            className="flex items-center gap-2 rounded border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm leading-5 font-medium text-yellow-900 dark:border-yellow-300 dark:bg-dark-900 dark:text-yellow-800"
         >
             <span className="flex size-4 shrink-0 items-center justify-center">
                 <WarningIcon aria-hidden="true" />
