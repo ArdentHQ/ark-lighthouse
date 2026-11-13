@@ -66,17 +66,18 @@ function TwoFactorCodeSlot({
     return (
         <div
             className={cn(
-                'relative flex h-9 w-9.5 items-center justify-center rounded border border-gray-400 bg-white text-sm leading-5 text-gray-900 transition-default sm:h-11 sm:w-12 sm:text-base sm:leading-6',
-                isActive && 'border-blue-600 ring-3 ring-blue-200',
-                hasError && 'border-red-400',
-                hasError && isActive && 'ring-red-100',
+                'relative flex h-9 w-9.5 items-center justify-center rounded border border-gray-400 bg-white text-sm leading-5 text-gray-900 transition-default sm:h-11 sm:w-12 sm:text-base sm:leading-6 dark:border-dark-500 dark:bg-dark-900 dark:text-dark-50',
+                isActive &&
+                    'border-blue-600 ring-3 ring-blue-200 dark:border-dark-blue-500 dark:ring-dark-blue-700',
+                hasError && 'border-red-400 dark:border-red-400',
+                hasError && isActive && 'ring-red-100 dark:ring-red-800',
                 isFullWidth && 'w-auto flex-1 sm:w-auto',
             )}
         >
             {char}
             {hasFakeCaret && (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <span className="h-4 w-px animate-caret-blink bg-gray-900 duration-1000" />
+                    <span className="h-4 w-px animate-caret-blink bg-gray-900 duration-1000 dark:bg-dark-50" />
                 </span>
             )}
         </div>

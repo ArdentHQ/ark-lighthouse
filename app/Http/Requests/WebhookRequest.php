@@ -39,6 +39,7 @@ class WebhookRequest extends FormRequest
             ...match ($this->event()) {
                 WebhookEvent::DelegateRegistered, WebhookEvent::DelegateResigned => $this->transactionRules(),
                 WebhookEvent::RoundCreated => $this->roundRules(),
+                WebhookEvent::BlockMissed => $this->missedBlockRules(),
             },
         ];
     }
@@ -71,6 +72,20 @@ class WebhookRequest extends FormRequest
             'data.*.address' => ['required', 'string', 'distinct'],
             'data.*.attributes.attributes.delegate.voteBalance' => ['required', 'string', 'regex:/^\d+$/'],
             'data.*.attributes.attributes.delegate.round' => ['required', 'integer'],
+            'data.*.attributes.attributes.delegate.lastBlock.height' => ['nullable', 'integer'],
+        ];
+    }
+
+    /**
+     * A missed block names the delegate that was due to forge it.
+     *
+     * @return array<string, array<mixed>>
+     */
+    private function missedBlockRules(): array
+    {
+        return [
+            'data.delegate.publicKey' => ['required', 'string', 'regex:'.app(Network::class)->signer()->publicKeyPattern()],
+            'data.height' => ['required', 'integer', 'min:1'],
         ];
     }
 
@@ -104,5 +119,22 @@ class WebhookRequest extends FormRequest
         usort($wallets, fn (array $first, array $second): int => (int) $second['attributes']['attributes']['delegate']['voteBalance'] <=> (int) $first['attributes']['attributes']['delegate']['voteBalance']);
 
         return array_column($wallets, 'address');
+    }
+
+    /**
+     * The height of the last block each delegate of a new round forged, keyed
+     * by address, or null for a delegate that never forged.
+     *
+     * @return array<string, int|null>
+     */
+    public function lastForgedHeights(): array
+    {
+        /** @var list<array{address: string, attributes: array{attributes: array{delegate: array{lastBlock?: array{height?: int|null}}}}}> $wallets */
+        $wallets = $this->validated('data');
+
+        return array_combine(
+            array_column($wallets, 'address'),
+            array_map(fn (array $wallet): ?int => $wallet['attributes']['attributes']['delegate']['lastBlock']['height'] ?? null, $wallets),
+        );
     }
 }

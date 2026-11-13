@@ -36,7 +36,7 @@ export function AuthCard({
         <div className="mx-auto flex max-w-300 flex-col gap-2 lg:mt-8">
             {back && <div className="flex md:hidden">{back}</div>}
 
-            <div className="flex flex-col rounded-lg border border-gray-300 bg-white pt-3 pb-4 sm:rounded-xl sm:py-4 md:gap-2 md:p-2 lg:flex-row">
+            <div className="flex flex-col rounded-lg border border-gray-300 bg-white pt-3 pb-4 sm:rounded-xl sm:py-4 md:gap-2 md:p-2 lg:flex-row dark:border-dark-700 dark:bg-dark-900">
                 <div className="hidden md:block lg:w-128 lg:shrink-0 xl:w-auto xl:flex-1">
                     <AuthSlider />
                 </div>
@@ -59,17 +59,17 @@ export function AuthCard({
                     )}
 
                     <div className={cn(contentClassName, 'gap-1')}>
-                        <h1 className="text-xl leading-8 font-semibold text-gray-900 sm:text-2xl sm:leading-9 sm:font-bold">
+                        <h1 className="text-xl leading-8 font-semibold text-gray-900 sm:text-2xl sm:leading-9 sm:font-bold dark:text-dark-50">
                             {title}
                         </h1>
                         {description && (
-                            <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                            <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5 dark:text-dark-200">
                                 {description}
                             </p>
                         )}
                     </div>
 
-                    <hr className="border-gray-300 md:hidden" />
+                    <hr className="border-gray-300 md:hidden dark:border-dark-700" />
 
                     <div className={cn(contentClassName, 'gap-4')}>
                         {children}
@@ -88,7 +88,7 @@ type AuthBackActionProperties = {
 );
 
 const backActionClassName =
-    'flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50';
 
 /**
  * Small "back" control shown above the auth form, either as a link or as a
