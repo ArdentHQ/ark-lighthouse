@@ -191,7 +191,7 @@ export function TwoFactorSetupPanel({
                                             successMessage="Setup key copied to clipboard"
                                             disabled={!manualSetupKey}
                                             aria-label="Copy setup key"
-                                            className="size-9 shrink-0 items-center justify-center bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:border dark:border-dark-600 dark:bg-dark-800 dark:text-dark-50 dark:hover:border-dark-blue-600 dark:hover:bg-dark-blue-600 dark:hover:text-white dark:disabled:bg-dark-800 dark:disabled:text-dark-500"
+                                            className="size-9 shrink-0 items-center justify-center bg-blue-100 text-blue-600 hover:bg-blue-700 hover:text-white disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:border dark:border-dark-600 dark:bg-dark-800 dark:text-dark-50 dark:hover:border-dark-blue-600 dark:hover:bg-dark-blue-600 dark:hover:text-white dark:disabled:border-dark-600 dark:disabled:bg-dark-800 dark:disabled:text-dark-500"
                                         />
                                     </div>
                                 </div>
