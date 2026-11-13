@@ -69,7 +69,7 @@ export function StatusTabs<Tab extends string>({
                         <SelectItem
                             key={tab}
                             value={tab}
-                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50 dark:data-[state=checked]:bg-dark-blue-800 dark:data-[state=checked]:text-dark-blue-400"
+                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50 dark:data-[state=checked]:bg-dark-blue-800 dark:data-[state=checked]:text-dark-blue-400 [&>span:first-child]:hidden"
                         >
                             {labels[tab]} {formatNumber(counts[tab])}
                         </SelectItem>
@@ -100,7 +100,13 @@ function StatusTabLink({
             )}
         >
             {label}
-            <span className={isActive ? 'text-gray-900 dark:text-dark-50' : 'text-gray-500 dark:text-dark-500'}>
+            <span
+                className={
+                    isActive
+                        ? 'text-gray-900 dark:text-dark-50'
+                        : 'text-gray-500 dark:text-dark-500'
+                }
+            >
                 {formatNumber(count)}
             </span>
         </Link>

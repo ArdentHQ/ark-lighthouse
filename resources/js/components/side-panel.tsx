@@ -54,7 +54,8 @@ export function SidePanel({
             <header
                 className={cn(
                     'flex h-12 shrink-0 items-center justify-between px-6 py-3',
-                    progress === undefined && 'border-b border-gray-300 dark:border-dark-700',
+                    progress === undefined &&
+                        'border-b border-gray-300 dark:border-dark-700',
                 )}
             >
                 <SheetTitle className="text-base leading-6 font-semibold text-gray-900 dark:text-dark-50">

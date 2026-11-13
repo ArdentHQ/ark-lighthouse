@@ -48,7 +48,9 @@ function DelegateDetail({ label, children }: DelegateDetailProperties) {
     return (
         <div className="flex flex-col gap-0.5 text-sm leading-5 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-gray-700 dark:text-dark-200">{label}</dt>
-            <dd className="flex font-semibold text-gray-900 dark:text-dark-50">{children}</dd>
+            <dd className="flex font-semibold text-gray-900 dark:text-dark-50">
+                {children}
+            </dd>
         </div>
     );
 }

@@ -73,7 +73,9 @@ export function AdminListEmptyState({
                 illustration={blankSlate.illustration}
                 title={blankSlate.title}
             >
-                <p className="text-gray-700 dark:text-dark-200">{blankSlate.description}</p>
+                <p className="text-gray-700 dark:text-dark-200">
+                    {blankSlate.description}
+                </p>
             </AdminListEmptyStateLayout>
         );
     }
@@ -108,7 +110,9 @@ function AdminListEmptyStateLayout({
         <div className="flex flex-col items-center gap-2 text-center text-sm leading-5">
             <IllustrationComponent aria-hidden="true" />
             <div className="flex flex-col gap-0.5">
-                <p className="font-semibold text-gray-900 dark:text-dark-50">{title}</p>
+                <p className="font-semibold text-gray-900 dark:text-dark-50">
+                    {title}
+                </p>
                 {children}
             </div>
         </div>
