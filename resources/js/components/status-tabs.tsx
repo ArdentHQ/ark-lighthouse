@@ -41,7 +41,7 @@ export function StatusTabs<Tab extends string>({
     };
 
     return (
-        <div className="bg-gray-200 px-4 py-3 md:px-6 md:py-2 dark:bg-dark-800">
+        <div className="bg-gray-200 px-4 py-3 md:px-6 md:py-2 dark:bg-dark-950">
             <nav aria-label={label} className="max-md:hidden">
                 <ul className="flex gap-1">
                     {tabs.map((tab) => (
