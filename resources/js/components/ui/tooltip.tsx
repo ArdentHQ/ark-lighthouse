@@ -106,14 +106,14 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          "bg-gray-900 text-gray-50 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-w-64 rounded-[5px] px-3 py-1 text-xs leading-4 font-normal",
+          "bg-gray-900 text-gray-50 dark:bg-dark-700 dark:text-dark-50 animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 max-w-64 rounded-[5px] px-3 py-1 text-xs leading-4 font-normal",
           className
         )}
         {...props}
       >
         {children}
         <TooltipPrimitive.Arrow asChild width={10} height={6}>
-          <span className="-mt-px flex text-gray-900">
+          <span className="-mt-px flex text-gray-900 dark:text-dark-700">
             <HintArrowIcon />
           </span>
         </TooltipPrimitive.Arrow>

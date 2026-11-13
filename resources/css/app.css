@@ -73,6 +73,13 @@
     --color-blue-gray-700: #4b5770;
     --color-blue-gray-900: #202b3e;
 
+    --color-dark-300: #788a98;
+    --color-dark-400: #5d6f7d;
+    --color-dark-500: #505d6a;
+    --color-dark-600: #454f59;
+
+    --color-dark-blue-300: #8bb9ff;
+
     --color-green-50: #f0fdf4;
     --color-green-100: #e2f0e6;
     --color-green-200: #b0dbbc;
@@ -80,6 +87,7 @@
     --color-green-600: #289548;
     --color-green-700: #307845;
     --color-green-800: #2b4f35;
+    --color-green-900: #26372b;
 
     --color-red-50: #fff5f2;
     --color-red-100: #ffe0da;
