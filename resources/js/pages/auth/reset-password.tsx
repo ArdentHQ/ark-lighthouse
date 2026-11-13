@@ -2,9 +2,9 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { AuthCard } from '@/components/auth/auth-card';
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import { meetsPasswordRequirements } from '@/components/auth/password-requirements';
-import { PasswordWithRequirements } from '@/components/auth/password-with-requirements';
+import { PasswordInput } from '@/components/form/password-input';
+import { meetsPasswordRequirements } from '@/components/form/password-requirements';
+import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -127,7 +127,7 @@ export default function ResetPassword({
                                         >
                                             Confirm password
                                         </label>
-                                        <AuthPasswordInput
+                                        <PasswordInput
                                             id="password_confirmation"
                                             name="password_confirmation"
                                             required

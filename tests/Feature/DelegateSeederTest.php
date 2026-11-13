@@ -14,7 +14,8 @@ it('should seed ranked and resigned delegates with an active set', function () {
 
     expect(Delegate::query()->whereNotNull('rank')->count())->toBe(60)
         ->and(Delegate::query()->where('is_resigned', true)->count())->toBe(5)
-        ->and(Delegate::query()->active()->count())->toBe(51)
+        ->and(Delegate::query()->active()->count())
+        ->toBe(config()->integer('services.ark.active_set_size'))
         ->and(Delegate::query()->whereNull('username')->pluck('rank')->sort()->values()->all())->toBe([10, 20, 30, 40, 50, 60]);
 });
 
@@ -22,9 +23,12 @@ it('should claim all but 1 in 9 active delegates for the regular user', function
     $this->seed(DelegateSeeder::class);
 
     $user = User::query()->firstWhere('email', 'user@example.com');
+    $expectedClaims = Delegate::query()->active()->get()
+        ->reject(fn (Delegate $delegate, int $index): bool => $index % 9 === 2)
+        ->count();
 
-    expect($user->delegates()->count())->toBe(45)
-        ->and(Delegate::query()->claimed()->count())->toBe(45)
+    expect($user->delegates()->count())->toBe($expectedClaims)
+        ->and(Delegate::query()->claimed()->count())->toBe($expectedClaims)
         ->and(Delegate::query()->firstWhere('rank', 1)->users->modelKeys())->toBe([$user->id])
         ->and(Delegate::query()->firstWhere('rank', 3)->isClaimed())->toBeFalse();
 });

@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Http;
 it('should sync delegates and report how many were synced', function () {
     Http::preventStrayRequests();
     Http::fake([
-        'https://api.ark.io/api/node/configuration' => Http::response([
+        nodeUrl('node/configuration') => Http::response([
             'data' => ['constants' => ['activeDelegates' => 51]],
         ]),
-        'https://api.ark.io/api/delegates?page=1&limit=100' => Http::response([
+        nodeUrl(validatorsEndpoint().'?page=1&limit=100') => Http::response([
             'meta' => ['next' => null],
             'data' => [
                 ['username' => 'alpha', 'address' => 'Aalphaaddress', 'publicKey' => '02alphapublickey', 'rank' => 1, 'isResigned' => false],

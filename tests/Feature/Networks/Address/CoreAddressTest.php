@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Networks\Address\CoreAddress;
 
+beforeEach(function () {
+    $this->skipUnlessNetworkProfileIs('core');
+});
+
 const CORE_ADDRESS_PUBLIC_KEY = '029b247dc939c62b8447e0654bb67a59dd1b050485afa7979b43fd9e803214951f';
 
 it('accepts mainnet and devnet webhooks', function () {

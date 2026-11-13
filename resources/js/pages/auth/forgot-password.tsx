@@ -1,7 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -52,7 +52,7 @@ export default function ForgotPassword({ status }: ForgotPasswordProperties) {
                                     >
                                         Email address
                                     </label>
-                                    <AuthInput
+                                    <Input
                                         id="email"
                                         type="email"
                                         name="email"

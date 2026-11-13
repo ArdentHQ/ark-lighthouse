@@ -3,7 +3,7 @@ import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import WarningDiamond from '@/../images/warning-diamond.svg?react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
@@ -94,7 +94,7 @@ export function DeleteAccountModal({
                     >
                         Type {CONFIRMATION_WORD} to confirm
                     </label>
-                    <AuthInput
+                    <Input
                         id={`${fieldId}-confirmation`}
                         autoComplete="off"
                         value={form.data.confirmation}
