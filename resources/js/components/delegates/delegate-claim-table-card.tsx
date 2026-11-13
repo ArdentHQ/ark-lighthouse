@@ -19,10 +19,10 @@ export function DelegateClaimTableCard({
     return (
         <DelegateCard
             title={
-                <span className="truncate text-gray-900">
+                <span className="truncate text-gray-900 dark:text-dark-50">
                     {delegate.rank !== null && (
                         <>
-                            <span className="text-gray-700">
+                            <span className="text-gray-700 dark:text-dark-200">
                                 {formatRank(delegate.rank)}.
                             </span>{' '}
                         </>
@@ -36,7 +36,7 @@ export function DelegateClaimTableCard({
                 <DelegateCardField label="Address">
                     <DelegateAddress
                         delegate={delegate}
-                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:w-45"
+                        className="justify-between text-sm leading-5 font-semibold text-gray-700 sm:w-45 dark:text-dark-200"
                     />
                 </DelegateCardField>
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">

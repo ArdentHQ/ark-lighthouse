@@ -6,8 +6,10 @@ use App\Enums\ReleaseType;
 use App\Jobs\NotifyDelegatesOfRelease;
 use App\Jobs\SendReleaseEmail;
 use App\Models\Delegate;
+use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 
@@ -98,3 +100,25 @@ it('should respect the release preference for regular releases only', function (
     'regular release' => [ReleaseType::Regular, 0],
     'network upgrade' => [ReleaseType::NetworkUpgrade, 1],
 ]);
+
+it('should record the activation estimate of the milestones the emails announce', function () {
+    Http::preventStrayRequests();
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    $release = Release::factory()->published()->create();
+    $release->milestones()->attach(Milestone::factory()->create(['height' => 30_005_400])->height);
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_005_400, 'announced_activates_at' => '2027-01-15 20:00:00']);
+});
+
+it('should leave the milestones to be announced later when the chain cannot be reached', function () {
+    Http::preventStrayRequests();
+    Http::fake(['api.ark.io/api/blocks/last' => Http::response(status: 503)]);
+    $release = Release::factory()->published()->create();
+    $release->milestones()->attach(Milestone::factory()->create(['height' => 30_005_400])->height);
+
+    new NotifyDelegatesOfRelease($release)->handle();
+
+    $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_005_400, 'announced_activates_at' => null]);
+});

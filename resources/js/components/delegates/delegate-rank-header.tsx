@@ -31,10 +31,10 @@ export function DelegateRankHeader({
                 })}
                 preserveScroll
                 aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
-                className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:hover:bg-dark-800"
             >
                 Rank
-                <span className="flex shrink-0 p-1 text-gray-700">
+                <span className="flex shrink-0 p-1 text-gray-700 dark:text-dark-200">
                     <ArrowDownIcon
                         aria-hidden="true"
                         className={cn(direction === 'asc' && 'rotate-180')}

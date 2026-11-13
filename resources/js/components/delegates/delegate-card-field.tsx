@@ -18,7 +18,7 @@ export function DelegateCardField({
         <div className={cn('flex flex-col gap-1', className)} {...properties}>
             <dt
                 className={cn(
-                    'text-xs leading-4 font-semibold text-gray-700',
+                    'text-xs leading-4 font-semibold text-gray-700 dark:text-dark-200',
                     labelClassName,
                 )}
             >

@@ -78,7 +78,7 @@ export default function ResetPassword({
                             >
                                 <Link href={request()}>Request a new link</Link>
                             </Button>
-                            <p className="flex items-start gap-1.5 text-xs leading-4 font-medium text-gray-700">
+                            <p className="flex items-start gap-1.5 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                                 <span className="flex h-4 w-3 shrink-0 rotate-180 items-center justify-center">
                                     <StatusWarningIcon aria-hidden="true" />
                                 </span>
@@ -114,7 +114,7 @@ export default function ResetPassword({
                                                 setPassword(event.target.value)
                                             }
                                             error={errors.password}
-                                            containerClassName="ring-transparent has-[input:not(:placeholder-shown)]:ring-gray-400"
+                                            containerClassName="ring-transparent has-[input:not(:placeholder-shown)]:ring-gray-400 dark:ring-transparent dark:has-[input:not(:placeholder-shown)]:ring-dark-500"
                                         />
                                     </div>
 

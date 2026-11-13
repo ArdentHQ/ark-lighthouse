@@ -1,5 +1,7 @@
 <?php
 
+use App\Jobs\NotifyMilestoneProgress;
+use App\Jobs\NotifyUpgradeThresholdReached;
 use App\Jobs\ObserveDelegateVersions;
 use App\Jobs\SyncBlogPosts;
 use App\Jobs\SyncDelegates;
@@ -22,6 +24,10 @@ Schedule::job(new SyncMilestones)->daily();
 Schedule::job(new ObserveDelegateVersions)->dailyAt('08:00');
 
 Schedule::job(new SyncPeers)->everyFifteenMinutes();
+
+Schedule::job(new NotifyMilestoneProgress)->everyFifteenMinutes();
+
+Schedule::job(new NotifyUpgradeThresholdReached)->everyFifteenMinutes();
 
 Schedule::command('horizon:snapshot')
     ->everyFiveMinutes()
