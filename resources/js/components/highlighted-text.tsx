@@ -15,13 +15,15 @@ export function HighlightedText({
     children,
     ...properties
 }: HighlightedTextProperties) {
-    const markerColor = muted ? 'bg-gray-500' : 'bg-blue-600';
+    const markerColor = muted
+        ? 'bg-gray-500 dark:bg-dark-500'
+        : 'bg-blue-600 dark:bg-dark-blue-400';
 
     return (
         <span
             className={cn(
                 'relative isolate inline-block [--highlight-height:0.73em]',
-                muted ? 'text-gray-500' : 'text-blue-800',
+                muted ? 'text-gray-500 dark:text-dark-500' : 'text-blue-800 dark:text-dark-blue-400',
                 className,
             )}
             {...properties}
@@ -30,7 +32,7 @@ export function HighlightedText({
                 aria-hidden="true"
                 className={cn(
                     'absolute inset-x-0.75 top-[0.4375em] -z-10 h-(--highlight-height)',
-                    muted ? 'bg-gray-200' : 'bg-blue-100',
+                    muted ? 'bg-gray-200 dark:bg-dark-700' : 'bg-blue-100 dark:bg-dark-blue-800',
                     !compact && 'md:inset-x-1',
                     markerClassName,
                 )}
