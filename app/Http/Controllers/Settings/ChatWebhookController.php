@@ -71,13 +71,19 @@ class ChatWebhookController extends Controller
 
     public function check(ChatWebhookCheckRequest $request, ChatApp $chatApp): RedirectResponse
     {
+        abort_unless($chatApp->isAvailable(), 404);
+
         try {
             Notification::route(ChatWebhookChannel::ROUTE, [$chatApp->value => $request->destination()])
                 ->notifyNow(new ChatWebhookCheck($chatApp));
-        } catch (ConnectionException|RequestException) {
-            throw ValidationException::withMessages($chatApp->connectsThroughBot()
-                ? ['destination' => __(':app did not accept the test message. Connect the chat again and try again.', ['app' => $chatApp->label()])]
-                : ['destination.url' => __(':app did not accept the test message. Check the webhook URL and try again.', ['app' => $chatApp->label()])]);
+        } catch (ConnectionException|RequestException $exception) {
+            $field = $chatApp->connectsThroughBot() ? 'destination' : 'destination.url';
+
+            throw ValidationException::withMessages([$field => match (true) {
+                $exception instanceof ConnectionException => __(':app could not be reached. Try again in a moment.', ['app' => $chatApp->label()]),
+                $chatApp->connectsThroughBot() => __(':app did not accept the test message. Connect the chat again.', ['app' => $chatApp->label()]),
+                default => __(':app did not accept the test message. Check the webhook URL and try again.', ['app' => $chatApp->label()]),
+            }]);
         }
 
         Inertia::flash('toast', [

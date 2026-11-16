@@ -134,6 +134,14 @@ it('reports a webhook that rejects the test message', function () {
         ->assertSessionHasErrors(['destination.url' => 'Slack did not accept the test message. Check the webhook URL and try again.']);
 });
 
+it('reports an app that could not be reached', function () {
+    Http::fake([SLACK_WEBHOOK_URL => Http::failedConnection()]);
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('chat-webhooks.check', ChatApp::Slack), ['destination' => ['url' => SLACK_WEBHOOK_URL]])
+        ->assertSessionHasErrors(['destination.url' => 'Slack could not be reached. Try again in a moment.']);
+});
+
 it('deletes the chat webhooks with the user', function () {
     $webhook = ChatWebhook::factory()->create();
 
