@@ -41,7 +41,7 @@ export function DelegatesFilterPanel({
     const terms = useNetworkTerms();
 
     return (
-        <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
+        <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl dark:border-dark-700 dark:bg-dark-900">
             <StatusTabs
                 label={`${capitalise(terms.singular)} status`}
                 tabs={statusTabs}
