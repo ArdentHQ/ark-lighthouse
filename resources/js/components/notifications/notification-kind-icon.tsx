@@ -3,6 +3,7 @@ import BoxIcon from '@/../images/icons/box.svg?react';
 import CheckIcon from '@/../images/icons/check-large.svg?react';
 import FlagCheckIcon from '@/../images/icons/flag-check.svg?react';
 import MilestoneFlagIcon from '@/../images/icons/milestone-flag.svg?react';
+import UserLoginIcon from '@/../images/icons/user-login.svg?react';
 import UserLogoutIcon from '@/../images/icons/user-logout.svg?react';
 import WarningIcon from '@/../images/icons/warning-large.svg?react';
 import WrenchIcon from '@/../images/icons/wrench-large.svg?react';
@@ -60,6 +61,11 @@ const KIND_APPEARANCES: Record<NotificationKind, KindAppearance> = {
     missed_blocks: missedBlockAppearance,
     forging_resumed: {
         icon: CheckIcon,
+        background: 'bg-green-100',
+        color: 'text-green-700',
+    },
+    delegate_joined_active_set: {
+        icon: UserLoginIcon,
         background: 'bg-green-100',
         color: 'text-green-700',
     },

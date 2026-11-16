@@ -2,7 +2,8 @@ import { Form } from '@inertiajs/react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import {
@@ -95,7 +96,7 @@ export function ChangeEmailDialog({
                                             id="current_email"
                                             label="Current email"
                                         >
-                                            <AuthInput
+                                            <Input
                                                 id="current_email"
                                                 type="email"
                                                 value={currentEmail}
@@ -108,7 +109,7 @@ export function ChangeEmailDialog({
                                             id="email"
                                             label="New email address"
                                         >
-                                            <AuthInput
+                                            <Input
                                                 id="email"
                                                 name="email"
                                                 type="email"
@@ -166,12 +167,7 @@ export function ChangeEmailDialog({
 function ChangeEmailField({ id, label, children }: ChangeEmailFieldProperties) {
     return (
         <div className="flex flex-col gap-1">
-            <label
-                htmlFor={id}
-                className="text-sm leading-5 font-medium text-gray-700"
-            >
-                {label}
-            </label>
+            <Label htmlFor={id}>{label}</Label>
             {children}
         </div>
     );

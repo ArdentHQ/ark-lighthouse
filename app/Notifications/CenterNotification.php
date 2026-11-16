@@ -85,6 +85,19 @@ class CenterNotification extends Notification implements SendsChatMessage, Shoul
         ]));
     }
 
+    /**
+     * A reminder for a delegate that never confirmed upgrading, so its
+     * current version is unknown.
+     */
+    public static function milestoneIn24HoursUnconfirmed(int $height, Delegate $delegate, string $requiredVersion): self
+    {
+        return new self(NotificationKind::MilestoneIn24Hours, __('Milestone :height activates in about 24 hours. :delegate has not confirmed upgrading to Core :version yet.', [
+            'height' => self::height($height),
+            'delegate' => $delegate->displayName(),
+            'version' => $requiredVersion,
+        ]));
+    }
+
     public static function milestoneActivated(int $height, string $version): self
     {
         return new self(NotificationKind::MilestoneActivated, __('Milestone :height is live. All your delegates are on Core :version.', [
@@ -112,7 +125,7 @@ class CenterNotification extends Notification implements SendsChatMessage, Shoul
 
     public static function forgingResumed(Delegate $delegate, int $missedCount): self
     {
-        return new self(NotificationKind::ForgingResumed, __(':delegate is forging again after missing :count blocks.', [
+        return new self(NotificationKind::ForgingResumed, trans_choice(':delegate is forging again after missing :count block.|:delegate is forging again after missing :count blocks.', $missedCount, [
             'delegate' => $delegate->displayName(),
             'count' => $missedCount,
         ]));

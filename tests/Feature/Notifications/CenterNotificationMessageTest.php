@@ -45,6 +45,11 @@ it('builds the message for each kind of notification', function (Closure $build,
         NotificationKind::MilestoneIn24Hours,
         'Milestone 4,318,452 activates in about 24 hours. nova_node is still on Core 3.6.3.',
     ],
+    'milestone in 24 hours without a confirmed version' => [
+        fn (Delegate $delegate) => CenterNotification::milestoneIn24HoursUnconfirmed(4318452, $delegate, '3.7.0'),
+        NotificationKind::MilestoneIn24Hours,
+        'Milestone 4,318,452 activates in about 24 hours. nova_node has not confirmed upgrading to Core 3.7.0 yet.',
+    ],
     'milestone activated' => [
         fn () => CenterNotification::milestoneActivated(4318452, '3.7.0'),
         NotificationKind::MilestoneActivated,
@@ -64,6 +69,11 @@ it('builds the message for each kind of notification', function (Closure $build,
         fn (Delegate $delegate) => CenterNotification::forgingResumed($delegate, 3),
         NotificationKind::ForgingResumed,
         'nova_node is forging again after missing 3 blocks.',
+    ],
+    'forging resumed after a single missed block' => [
+        fn (Delegate $delegate) => CenterNotification::forgingResumed($delegate, 1),
+        NotificationKind::ForgingResumed,
+        'nova_node is forging again after missing 1 block.',
     ],
     'delegate left active set' => [
         fn (Delegate $delegate) => CenterNotification::delegateLeftActiveSet($delegate, 51),

@@ -7,6 +7,7 @@ import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
+import { Label } from '@/components/form/label';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
@@ -155,11 +156,11 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
             <div className="flex flex-col gap-3 px-6">
                 <DelegateDetails delegate={delegate} />
 
-                <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300 sm:rounded-xl">
-                    <div className="flex flex-col gap-3 bg-white p-4">
+                <div className="flex flex-col overflow-hidden rounded-lg border border-gray-300 sm:rounded-xl dark:border-dark-700">
+                    <div className="flex flex-col gap-3 bg-white p-4 dark:bg-dark-950">
                         <div className="flex flex-col gap-1">
                             <div className="flex items-center justify-between gap-2">
-                                <h3 className="text-sm leading-5 font-semibold text-gray-700">
+                                <h3 className="text-sm leading-5 font-semibold text-gray-700 dark:text-dark-200">
                                     1. Message
                                 </h3>
                                 <ClaimExpiryBadge
@@ -168,10 +169,10 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                             </div>
                             <p
                                 className={cn(
-                                    'rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm leading-5 break-all sm:text-base sm:leading-6',
+                                    'rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm leading-5 break-all sm:text-base sm:leading-6 dark:border-dark-700 dark:bg-dark-800',
                                     isExpired
-                                        ? 'text-gray-500'
-                                        : 'text-gray-700',
+                                        ? 'text-gray-500 dark:text-dark-500'
+                                        : 'text-gray-700 dark:text-dark-200',
                                 )}
                             >
                                 {challenge.message}
@@ -187,13 +188,10 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 border-t border-gray-300 bg-white p-4">
-                        <label
-                            htmlFor="signature"
-                            className="text-sm leading-5 font-semibold text-gray-700"
-                        >
+                    <div className="flex flex-col gap-1 border-t border-gray-300 bg-white p-4 dark:border-dark-700 dark:bg-dark-950">
+                        <Label htmlFor="signature" className="font-semibold">
                             2. Signature
-                        </label>
+                        </Label>
                         <SignatureInput
                             value={form.data.signature}
                             onChange={(event) =>
@@ -212,11 +210,11 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                         />
                     </div>
 
-                    <div className="flex flex-col gap-1 bg-gray-100 px-4 py-3">
-                        <h3 className="text-sm leading-5 font-semibold text-gray-900">
+                    <div className="flex flex-col gap-1 bg-gray-100 px-4 py-3 dark:bg-dark-800">
+                        <h3 className="text-sm leading-5 font-semibold text-gray-900 dark:text-dark-50">
                             How to sign this message
                         </h3>
-                        <ol className="flex flex-col gap-1 text-xs leading-4 text-gray-700">
+                        <ol className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
                             {signingSteps.map((step, index) => (
                                 <li key={step} className="flex gap-1.5">
                                     <span className="w-3 shrink-0">
@@ -248,10 +246,10 @@ function DelegateDetails({ delegate }: DelegateDetailsProperties) {
             />
             <div
                 className={cn(
-                    'flex flex-col gap-1 rounded-b-lg border-x border-b px-4 pt-2 pb-3 text-sm leading-5 font-medium text-gray-700 sm:flex-row sm:justify-between sm:gap-4 sm:rounded-b-xl',
+                    'flex flex-col gap-1 rounded-b-lg border-x border-b px-4 pt-2 pb-3 text-sm leading-5 font-medium text-gray-700 sm:flex-row sm:justify-between sm:gap-4 sm:rounded-b-xl dark:text-dark-200',
                     isClaimedByOthers
-                        ? 'border-green-200 bg-green-100 sm:items-end'
-                        : 'border-gray-300 bg-gray-100 sm:items-start',
+                        ? 'border-green-200 bg-green-100 sm:items-end dark:border-green-500 dark:bg-green-900'
+                        : 'border-gray-300 bg-gray-100 sm:items-start dark:border-dark-700 dark:bg-dark-800',
                 )}
             >
                 <p className="sm:max-w-90">

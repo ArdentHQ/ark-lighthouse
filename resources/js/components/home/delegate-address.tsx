@@ -12,8 +12,12 @@ type DelegateAddressProperties = {
 /** The icons shrink to 12px on tablet widths, from 768 up to 1024. */
 const compactIconClassName = 'md:max-lg:size-3 md:max-lg:[&>svg]:size-full';
 
+/** Keeps each glyph at its drawn size inside the 16px box, so the hover background keeps an even inset. */
+const copyIconClassName = '[&>svg]:h-4 [&>svg]:w-3.5';
+const externalLinkIconClassName = '[&>svg]:size-3.5';
+
 const iconButtonClassName =
-    'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50';
 
 export function DelegateAddress({
     delegate,
@@ -30,7 +34,7 @@ export function DelegateAddress({
                     successMessage="Address copied"
                     aria-label={`Copy address of ${delegateName(delegate)}`}
                     className={iconButtonClassName}
-                    iconClassName={compactIconClassName}
+                    iconClassName={cn(copyIconClassName, compactIconClassName)}
                 />
                 <a
                     href={delegate.explorer_url}
@@ -42,6 +46,7 @@ export function DelegateAddress({
                     <span
                         className={cn(
                             'flex size-4 items-center justify-center',
+                            externalLinkIconClassName,
                             compactIconClassName,
                         )}
                     >

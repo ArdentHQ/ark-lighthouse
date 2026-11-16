@@ -54,8 +54,8 @@ function ReleaseTimelineTabButton({
             className={cn(
                 'flex-1 cursor-pointer rounded px-2 py-1 text-sm leading-5 font-semibold whitespace-nowrap outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
                 isSelected
-                    ? 'bg-white text-gray-900'
-                    : 'text-gray-700 hover:text-gray-900',
+                    ? 'bg-white text-gray-900 dark:bg-dark-900 dark:text-dark-50'
+                    : 'text-gray-700 hover:text-gray-900 dark:text-dark-200 dark:hover:text-dark-50',
             )}
         >
             {tabLabels[tab]}
@@ -114,11 +114,11 @@ export function ReleaseTimelineTabs({
     }
 
     return (
-        <div className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0">
+        <div className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0 dark:border-dark-700 dark:bg-dark-900 dark:sm:bg-transparent">
             <div
                 role="tablist"
                 aria-label="Release timeline"
-                className="flex gap-1 rounded-lg bg-gray-200 p-1 sm:hidden"
+                className="flex gap-1 rounded-lg bg-gray-200 p-1 sm:hidden dark:bg-dark-950"
             >
                 {tabs.map((tab) => (
                     <ReleaseTimelineTabButton

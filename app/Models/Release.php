@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\BlockRate;
 use App\Enums\ReleaseFilter;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
@@ -29,6 +30,7 @@ use Illuminate\Support\Str;
  * @property string|null $changelog
  * @property bool $notify_delegates
  * @property string|null $notification_send_id
+ * @property Carbon|null $upgrade_threshold_notified_at
  * @property Carbon|null $published_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -49,7 +51,27 @@ class Release extends Model
      */
     public function milestones(): BelongsToMany
     {
-        return $this->belongsToMany(Milestone::class, 'milestone_release', 'release_id', 'milestone_height', 'id', 'height');
+        return $this->belongsToMany(Milestone::class, 'milestone_release', 'release_id', 'milestone_height', 'id', 'height')
+            ->withPivot(['announced_activates_at', 'reminded_at', 'activation_notified_at']);
+    }
+
+    /**
+     * Record the activation estimate users were told about, so a later change
+     * of the estimate can be announced. Left unrecorded when the chain cannot
+     * be reached, so the milestone is announced later on its own.
+     */
+    public function recordAnnouncedMilestones(): void
+    {
+        $heights = $this->milestones()->pluck('height');
+        $blockRate = $heights->isEmpty() ? null : BlockRate::current();
+
+        if ($blockRate === null) {
+            return;
+        }
+
+        $heights->each(fn (int $height): int => $this->milestones()->updateExistingPivot($height, [
+            'announced_activates_at' => $blockRate->timeOfHeight($height),
+        ]));
     }
 
     /**
@@ -243,6 +265,7 @@ class Release extends Model
         return [
             'type' => ReleaseType::class,
             'notify_delegates' => 'boolean',
+            'upgrade_threshold_notified_at' => 'datetime',
             'published_at' => 'datetime',
         ];
     }

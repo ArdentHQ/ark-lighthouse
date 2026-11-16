@@ -96,7 +96,7 @@ it('should show the top active delegates as sample delegates', function () {
 
 it('should flag the activation as unavailable when the network cannot be reached', function () {
     Http::swap(new Factory);
-    Http::fake(['api.ark.io/*' => Http::response(status: 500)]);
+    Http::fake([nodeUrl('*') => Http::response(status: 500)]);
     fakeGitHubRelease('3.6.2');
 
     $this->actingAs(User::factory()->admin()->create())

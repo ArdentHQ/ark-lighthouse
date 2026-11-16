@@ -2,21 +2,30 @@
 
 declare(strict_types=1);
 
+use App\Actions\Delegates\NotifyActiveSetChanges;
 use App\Enums\DelegateStatus;
+use App\Enums\NotificationKind;
+use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\TestDelegate;
 
 const REGISTERED_WEBHOOK_TOKEN = 'a95da8109fdf0217f2738201e2bbf3b8a8ddf59b2a87eee8071a851b3bc85594';
 const RESIGNED_WEBHOOK_TOKEN = '5281a1f95dd6d6d794b34b7e9ab82db3227e2f43f0bfab77eda86dc92ace7ba4';
+const ROUND_WEBHOOK_TOKEN = 'c0f5b3e2a1d4978e6b5a4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f';
+const MISSED_WEBHOOK_TOKEN = '7e3c9a1f5b2d8e4c6a0f9b3d7e1c5a2f8b4d0e6c9a3f7b1d5e2c8a4f0b6d9e3c';
 
 beforeEach(function () {
     config([
         'services.ark.webhook_tokens.delegate_registered' => REGISTERED_WEBHOOK_TOKEN,
         'services.ark.webhook_tokens.delegate_resigned' => RESIGNED_WEBHOOK_TOKEN,
+        'services.ark.webhook_tokens.round_created' => ROUND_WEBHOOK_TOKEN,
+        'services.ark.webhook_tokens.block_missed' => MISSED_WEBHOOK_TOKEN,
     ]);
 });
 
@@ -35,6 +44,54 @@ function webhookPayload(string $event, array $data = []): array
         ],
         'event' => $event,
     ];
+}
+
+/**
+ * @param  array<string, int>  $voteBalances  Keyed by delegate address.
+ * @param  array<string, int>  $lastForgedHeights  Keyed by delegate address, left out for a delegate that never forged.
+ * @return array{timestamp: int, data: list<array<string, mixed>>, event: string}
+ */
+function roundPayload(array $voteBalances, int $round = 508116, array $lastForgedHeights = []): array
+{
+    return [
+        'timestamp' => 1793876272514,
+        'data' => array_map(fn (string $address, int $voteBalance): array => [
+            'address' => $address,
+            'attributes' => ['attributes' => ['delegate' => [
+                'voteBalance' => (string) $voteBalance,
+                'round' => $round,
+                ...(isset($lastForgedHeights[$address]) ? ['lastBlock' => ['height' => $lastForgedHeights[$address]]] : []),
+            ]]],
+        ], array_keys($voteBalances), $voteBalances),
+        'event' => 'round.created',
+    ];
+}
+
+/**
+ * @return array{timestamp: int, data: array<string, mixed>, event: string}
+ */
+function missedBlockPayload(Delegate $delegate, int $height): array
+{
+    return [
+        'timestamp' => 1794497440000,
+        'data' => [
+            'delegate' => ['username' => $delegate->username, 'publicKey' => $delegate->public_key, 'address' => $delegate->address],
+            'round' => 1243,
+            'slot' => 38049048,
+            'height' => $height,
+        ],
+        'event' => 'block.missed',
+    ];
+}
+
+/**
+ * The type and message of every notification center entry of the user, oldest first.
+ *
+ * @return list<array{0: string, 1: string}>
+ */
+function centerMessages(User $user): array
+{
+    return $user->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
 }
 
 /**
@@ -109,6 +166,8 @@ it('should reject a webhook without the matching token', function (string $event
     'wrong' => ['delegate.registered', str_repeat('0', 32)],
     'full token' => ['delegate.registered', REGISTERED_WEBHOOK_TOKEN],
     'other event token' => ['delegate.resigned', substr(REGISTERED_WEBHOOK_TOKEN, 0, 32)],
+    'round token' => ['delegate.registered', substr(ROUND_WEBHOOK_TOKEN, 0, 32)],
+    'missed block token' => ['delegate.registered', substr(MISSED_WEBHOOK_TOKEN, 0, 32)],
     'unknown event' => ['wallet.vote', substr(REGISTERED_WEBHOOK_TOKEN, 0, 32)],
 ]);
 
@@ -157,4 +216,285 @@ it('should reject a network it cannot derive addresses for', function () {
         ->assertJsonValidationErrors(['data.network' => 'The selected data.network is invalid.']);
 
     expect(Delegate::count())->toBe(0);
+});
+
+it('should only remember the active set of the first round it sees', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+
+    sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$delegate->address]])
+        ->and($owner->notifications)->toBeEmpty();
+    Mail::assertNothingQueued();
+});
+
+it('should notify the owners of delegates that joined or left the active set', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $staying = Delegate::factory()->claimed($owner)->create(['username' => 'staying']);
+    $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
+    $leaving = Delegate::factory()->claimed($owner)->create(['username' => 'leaving']);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$staying->address, $leaving->address]]);
+
+    sendWebhook(roundPayload([$staying->address => 200, $joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all())->toBe([
+        [NotificationKind::DelegateJoinedActiveSet->value, 'joining joined the active set in round 508,116.'],
+        [NotificationKind::DelegateLeftActiveSet->value, 'leaving left the active set in round 508,116.'],
+    ])
+        ->and(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($owner->email)
+        && $mail->round === 508116
+        && $mail->joined->modelKeys() === [$joining->id]
+        && $mail->left->modelKeys() === [$leaving->id]);
+});
+
+it('should send one email to an owner whose delegates changed together', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $first = Delegate::factory()->claimed($owner)->create(['username' => 'alpha']);
+    $second = Delegate::factory()->claimed($owner)->create(['username' => 'bravo']);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$second->address => 200, $first->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$first->id, $second->id]);
+});
+
+it('should notify every owner of a delegate that changed', function () {
+    Mail::fake();
+    [$firstOwner, $secondOwner] = User::factory()->count(2)->create();
+    $delegate = Delegate::factory()->claimed($firstOwner)->create();
+    $delegate->users()->attach($secondOwner);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($firstOwner->email));
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($secondOwner->email));
+});
+
+it('should not notify anyone when the active set did not change', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$delegate->address]]);
+
+    sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty();
+    Mail::assertNothingQueued();
+});
+
+it('should not notify owners that turned active set changes off or never verified their email', function (User $owner) {
+    Mail::fake();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty();
+    Mail::assertNothingQueued();
+})->with([
+    'turned off' => fn () => User::factory()->create(['notify_active_set_changes' => false]),
+    'unverified' => fn () => User::factory()->unverified()->create(),
+]);
+
+it('should only count the delegates with the most votes up to the active delegate count', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $top = Delegate::factory()->create();
+    $standby = Delegate::factory()->claimed($owner)->create();
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 1);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$standby->address => 99, $top->address => 1000]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$top->address]]);
+    Mail::assertNothingQueued();
+});
+
+it('should only notify the net change since the last round seen after missed rounds', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
+    $leaving = Delegate::factory()->claimed($owner)->create(['username' => 'leaving']);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508110, 'addresses' => [$leaving->address]]);
+
+    sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$joining->address]]);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$joining->id]
+        && $mail->left->modelKeys() === [$leaving->id]);
+});
+
+it('should ignore a round that is not newer than the last round seen', function (int $round) {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508116, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$delegate->address => 100], $round), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => []])
+        ->and($owner->notifications)->toBeEmpty();
+    Mail::assertNothingQueued();
+})->with([
+    'repeated' => 508116,
+    'late' => 508115,
+]);
+
+it('should require the delegates of the round', function () {
+    sendWebhook(['event' => 'round.created', 'data' => []], substr(ROUND_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['data' => 'The data field is required.']);
+
+    expect(Cache::has(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBeFalse();
+});
+
+it('should require the address, vote balance and round of every delegate', function () {
+    $payload = ['event' => 'round.created', 'data' => [['attributes' => ['attributes' => ['delegate' => ['voteBalance' => '1.5', 'lastBlock' => ['height' => 'latest']]]]]]];
+
+    sendWebhook($payload, substr(ROUND_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'data.0.address' => 'The data.0.address field is required.',
+            'data.0.attributes.attributes.delegate.voteBalance' => 'The data.0.attributes.attributes.delegate.voteBalance field format is invalid.',
+            'data.0.attributes.attributes.delegate.round' => 'The data.0.attributes.attributes.delegate.round field is required.',
+            'data.0.attributes.attributes.delegate.lastBlock.height' => 'The data.0.attributes.attributes.delegate.lastBlock.height field must be an integer.',
+        ]);
+});
+
+it('should notify the owners when a delegate misses its first block in a row', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,247. Check that the node is online and synced.'],
+    ])
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(1)
+        ->missed_block_height->toBe(63247);
+});
+
+it('should not notify the owners again while the delegate keeps missing blocks', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 2, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(missedBlockPayload($delegate, 63298), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(3)
+        ->missed_block_height->toBe(63298);
+});
+
+it('should ignore a missed block that is not newer than the latest one counted', function (int $height) {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 0, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(missedBlockPayload($delegate, $height), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(0)
+        ->missed_block_height->toBe(63247);
+})->with([
+    'repeated' => 63247,
+    'late' => 63196,
+]);
+
+it('should ignore a missed block of an unknown delegate', function () {
+    $unknown = Delegate::factory()->make();
+
+    sendWebhook(missedBlockPayload($unknown, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(Delegate::count())->toBe(0);
+});
+
+it('should not notify owners that turned missed blocks off or never verified their email', function (User $owner) {
+    $delegate = Delegate::factory()->claimed($owner)->create();
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: [$delegate->address => 63298]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh()->missed_blocks)->toBe(0);
+})->with([
+    'turned off' => fn () => User::factory()->create(['notify_missed_blocks' => false]),
+    'unverified' => fn () => User::factory()->unverified()->create(['notify_missed_blocks' => true]),
+]);
+
+it('should notify the owners once a delegate forges again after missing blocks', function () {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $delegate->forceFill(['missed_blocks' => 3, 'missed_block_height' => 63247])->save();
+
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: [$delegate->address => 63298]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::ForgingResumed->value, 'nova_node is forging again after missing 3 blocks.'],
+    ])
+        ->and($delegate->fresh())
+        ->missed_blocks->toBe(0)
+        ->missed_block_height->toBe(63247);
+});
+
+it('should not notify the owners while the delegate has not forged since its latest missed block', function (?int $lastForgedHeight) {
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create();
+    $delegate->forceFill(['missed_blocks' => 1, 'missed_block_height' => 63247])->save();
+    $lastForgedHeights = $lastForgedHeight === null ? [] : [$delegate->address => $lastForgedHeight];
+
+    sendWebhook(roundPayload([$delegate->address => 100], lastForgedHeights: $lastForgedHeights), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty()
+        ->and($delegate->fresh()->missed_blocks)->toBe(1);
+})->with([
+    'forged before it' => 63196,
+    'never forged' => null,
+]);
+
+it('should notify the first missed block of every run between blocks forged', function () {
+    Mail::fake();
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
+    $token = substr(MISSED_WEBHOOK_TOKEN, 0, 32);
+    $roundToken = substr(ROUND_WEBHOOK_TOKEN, 0, 32);
+
+    sendWebhook(missedBlockPayload($delegate, 63247), $token)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1241, [$delegate->address => 63196]), $roundToken)->assertNoContent();
+    sendWebhook(missedBlockPayload($delegate, 63298), $token)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1242, [$delegate->address => 63196]), $roundToken)->assertNoContent();
+    sendWebhook(roundPayload([$delegate->address => 100], 1243, [$delegate->address => 63349]), $roundToken)->assertNoContent();
+    sendWebhook(missedBlockPayload($delegate, 63400), $token)->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,247. Check that the node is online and synced.'],
+        [NotificationKind::ForgingResumed->value, 'nova_node is forging again after missing 2 blocks.'],
+        [NotificationKind::MissedBlock->value, 'nova_node missed a block at height 63,400. Check that the node is online and synced.'],
+    ]);
+});
+
+it('should require the delegate and height of a missed block', function () {
+    sendWebhook(['event' => 'block.missed', 'data' => ['delegate' => ['publicKey' => 'not-a-public-key'], 'height' => 0]], substr(MISSED_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'data.delegate.publicKey' => 'The data.delegate.public key field format is invalid.',
+            'data.height' => 'The data.height field must be at least 1.',
+        ]);
+
+    sendWebhook(['event' => 'block.missed', 'data' => []], substr(MISSED_WEBHOOK_TOKEN, 0, 32))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'data.delegate.publicKey' => 'The data.delegate.public key field is required.',
+            'data.height' => 'The data.height field is required.',
+        ]);
 });

@@ -19,6 +19,7 @@ enum NotificationKind: string
     case UpgradeThresholdReached = 'upgrade_threshold_reached';
     case MissedBlock = 'missed_block';
     case ForgingResumed = 'forging_resumed';
+    case DelegateJoinedActiveSet = 'delegate_joined_active_set';
     case DelegateLeftActiveSet = 'delegate_left_active_set';
 
     public function title(): string
@@ -33,7 +34,23 @@ enum NotificationKind: string
             self::UpgradeThresholdReached => __('Upgrade threshold reached'),
             self::MissedBlock => __('Missed block'),
             self::ForgingResumed => __('Forging resumed'),
+            self::DelegateJoinedActiveSet => __('Delegate joined active set'),
             self::DelegateLeftActiveSet => __('Delegate left active set'),
+        };
+    }
+
+    /**
+     * The user preference that turns the kind on or off, or null when it is
+     * always sent.
+     */
+    public function preference(): ?string
+    {
+        return match ($this) {
+            self::RegularRelease => 'notify_releases',
+            self::MilestoneScheduled, self::MilestoneTimeUpdated, self::MilestoneIn24Hours, self::MilestoneActivated => 'notify_milestone_reminders',
+            self::MissedBlock, self::ForgingResumed => 'notify_missed_blocks',
+            self::DelegateJoinedActiveSet, self::DelegateLeftActiveSet => 'notify_active_set_changes',
+            self::NetworkUpgrade, self::UpgradeThresholdReached => null,
         };
     }
 

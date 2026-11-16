@@ -7,6 +7,7 @@ import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
 import { SignatureInput } from '@/components/claim/signature-input';
+import { Label } from '@/components/form/label';
 import {
     Collapsible,
     CollapsibleContent,
@@ -134,12 +135,12 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
                             <SigningInstructions />
 
                             <div className="flex flex-col gap-1">
-                                <label
+                                <Label
                                     htmlFor="signature"
-                                    className="text-sm leading-5 font-semibold text-gray-700"
+                                    className="font-semibold"
                                 >
                                     2. Signature
-                                </label>
+                                </Label>
                                 <SignatureInput
                                     errorMessage={
                                         hasServerError

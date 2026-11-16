@@ -35,6 +35,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $notify_milestone_reminders
  * @property bool $notify_releases
  * @property bool $notify_missed_blocks
+ * @property bool $notify_active_set_changes
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -59,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_releases',
         'notify_milestone_reminders',
         'notify_missed_blocks',
+        'notify_active_set_changes',
     ];
 
     /**
@@ -71,6 +73,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_milestone_reminders' => true,
         'notify_releases' => true,
         'notify_missed_blocks' => false,
+        'notify_active_set_changes' => true,
     ];
 
     /**
@@ -100,7 +103,41 @@ class User extends Authenticatable implements MustVerifyEmail
         $query
             ->whereNotNull('email_verified_at')
             ->when($release->type === ReleaseType::Regular, fn (Builder $query) => $query->where('notify_releases', true))
-            ->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+            ->withUnresignedDelegate();
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withUnresignedDelegate(Builder $query): void
+    {
+        $query->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false));
+    }
+
+    /**
+     * Match verified users that have not turned the kind of notification off.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function receivingNotificationsOf(Builder $query, NotificationKind $kind): void
+    {
+        $query
+            ->whereNotNull('email_verified_at')
+            ->when($kind->preference(), fn (Builder $query, string $preference) => $query->where($preference, true));
+    }
+
+    /**
+     * Match users owning an unresigned delegate that has confirmed neither
+     * the release nor a later one.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withDelegateNotUpgradedTo(Builder $query, Release $release): void
+    {
+        $query->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false)->notUpgradedToOrPast($release));
     }
 
     /**
@@ -180,6 +217,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'notify_milestone_reminders' => 'boolean',
             'notify_releases' => 'boolean',
             'notify_missed_blocks' => 'boolean',
+            'notify_active_set_changes' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }

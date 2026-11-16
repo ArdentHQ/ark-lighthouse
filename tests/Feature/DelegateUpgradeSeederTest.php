@@ -14,12 +14,16 @@ it('should seed upgrades for the latest release', function () {
     $this->seed([DelegateSeeder::class, ReleaseSeeder::class, DelegateUpgradeSeeder::class]);
 
     $release = Release::latestPublished();
+    $activeTotal = Delegate::query()->active()->count();
+    $confirmed = 41;
 
+    // The seeder confirms a fixed number of delegates, so the majority and the
+    // remainder follow the active set of whichever network the suite runs on.
     expect(ActiveSetConfirmations::current($release)->jsonSerialize())->toMatchArray([
-        'activeTotal' => 51,
-        'confirmed' => 41,
-        'aboveMajority' => 15,
-        'notConfirmed' => 10,
+        'activeTotal' => $activeTotal,
+        'confirmed' => $confirmed,
+        'aboveMajority' => max(0, $confirmed - ActiveSetConfirmations::majorityThreshold($activeTotal)),
+        'notConfirmed' => max(0, $activeTotal - $confirmed),
         'unclaimed' => 6,
     ])
         ->and(Delegate::query()->unclaimed()->upgradedTo($release)->exists())->toBeFalse();

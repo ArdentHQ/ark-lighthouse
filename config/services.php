@@ -38,6 +38,8 @@ return [
         'webhook_tokens' => [
             'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
             'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),
+            'round_created' => env('ARK_WEBHOOK_ROUND_CREATED_TOKEN'),
+            'block_missed' => env('ARK_WEBHOOK_BLOCK_MISSED_TOKEN'),
         ],
         'relay_log' => [
             'disk' => env('ARK_RELAY_LOG_DISK', 'local'),

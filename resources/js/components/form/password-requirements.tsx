@@ -80,11 +80,13 @@ function PasswordRequirementItem({
     hasError,
 }: PasswordRequirementItemProperties) {
     return (
-        <li className="flex items-center gap-2 text-xs leading-4 font-medium text-gray-700">
+        <li className="flex items-center gap-2 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
             <span
                 className={cn(
                     'flex size-3 items-center justify-center',
-                    isMet ? 'text-green-700' : 'text-gray-300',
+                    isMet
+                        ? 'text-green-700 dark:text-green-600'
+                        : 'text-gray-300 dark:text-dark-500',
                 )}
             >
                 {isMet ? (

@@ -1,9 +1,9 @@
-import { AuthPasswordInput } from '@/components/auth/auth-password-input';
-import { PasswordRequirements } from '@/components/auth/password-requirements';
+import { PasswordInput } from '@/components/form/password-input';
+import { PasswordRequirements } from '@/components/form/password-requirements';
 import { cn } from '@/lib/utils';
 
 type PasswordWithRequirementsProperties = React.ComponentProps<
-    typeof AuthPasswordInput
+    typeof PasswordInput
 > & {
     value: string;
     containerClassName?: string;
@@ -23,11 +23,11 @@ export function PasswordWithRequirements({
     return (
         <div
             className={cn(
-                'flex flex-col gap-2 rounded bg-gray-200 pb-2 ring-1 ring-gray-400 ring-inset',
+                'flex flex-col gap-2 rounded bg-gray-200 pb-2 ring-1 ring-gray-400 ring-inset dark:bg-dark-950 dark:ring-dark-500',
                 containerClassName,
             )}
         >
-            <AuthPasswordInput
+            <PasswordInput
                 value={value}
                 error={error}
                 className={cn('rounded-b-none', className)}

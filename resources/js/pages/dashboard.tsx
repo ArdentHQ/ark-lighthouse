@@ -34,7 +34,7 @@ export default function Dashboard({
     news,
 }: DashboardProperties) {
     const terms = useNetworkTerms();
-    setLayoutProps({ topSpacing: 'medium' });
+    setLayoutProps({ topSpacing: 'medium', supportsDarkMode: true });
 
     return (
         <>
@@ -43,11 +43,11 @@ export default function Dashboard({
             <div className="flex flex-col gap-6 md:gap-3">
                 <section className="flex flex-col gap-0.5">
                     <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                        <HighlightedText className="px-2.5 md:px-3">
+                        <HighlightedText className="px-2.5 md:px-3 dark:px-0 dark:text-dark-50 dark:[&>[aria-hidden]]:hidden">
                             Dashboard
                         </HighlightedText>
                     </h1>
-                    <p className="text-sm leading-5 font-medium text-gray-700">
+                    <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Track releases, {terms.singular} updates, and upcoming
                         milestones.
                     </p>
