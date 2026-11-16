@@ -61,7 +61,7 @@ export function SidePanel({
                 <SheetTitle className="text-base leading-6 font-semibold text-gray-900 dark:text-dark-50">
                     {title}
                 </SheetTitle>
-                <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50">
+                <SheetClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50">
                     <span className="flex size-4 items-center justify-center">
                         <CloseIcon aria-hidden="true" />
                     </span>
@@ -98,9 +98,9 @@ export function SidePanel({
                     'aria-describedby': undefined,
                 })}
                 showCloseButton={false}
-                overlayClassName="bg-gray-900/10 backdrop-blur-md"
+                overlayClassName="bg-gray-900/10 backdrop-blur-md dark:bg-dark-950/75"
                 className={cn(
-                    'w-full gap-0 border-l-0 bg-white sm:max-w-150 dark:bg-dark-950',
+                    'w-full gap-0 border-l-0 bg-white sm:max-w-150 dark:bg-dark-900',
                     className,
                 )}
             >
