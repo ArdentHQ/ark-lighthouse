@@ -114,11 +114,11 @@ export function UserDelegatesTable({
 
             <section
                 aria-labelledby="user-delegates-heading"
-                className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white"
+                className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
                 <h2
                     id="user-delegates-heading"
-                    className="text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
+                    className="text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2 dark:text-dark-200"
                 >
                     {search === '' && !hasFilters
                         ? `All ${formatNumber(total)} ${delegatesLabel}`
@@ -166,7 +166,7 @@ export function UserDelegatesTable({
                 </DelegateTable>
 
                 {isEmpty && (
-                    <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:hidden">
+                    <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:hidden dark:border-dark-700 dark:bg-dark-950">
                         {emptyState}
                     </div>
                 )}
@@ -192,7 +192,7 @@ export function UserDelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
+                <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4 dark:border-dark-700">
                     <Pagination
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}

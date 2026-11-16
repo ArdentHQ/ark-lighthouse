@@ -164,9 +164,9 @@ function UnclaimPanel({
                                 delegate={delegate}
                                 className="rounded-t-lg border-x border-t sm:rounded-t-xl"
                             />
-                            <div className="flex items-start justify-between gap-4 rounded-b-lg border-x border-b border-gray-300 bg-gray-100 px-4 pt-2 pb-3 text-sm leading-5 font-medium text-gray-700 sm:rounded-b-xl">
+                            <div className="flex items-start justify-between gap-4 rounded-b-lg border-x border-b border-gray-300 bg-gray-100 px-4 pt-2 pb-3 text-sm leading-5 font-medium text-gray-700 sm:rounded-b-xl dark:border-dark-700 dark:bg-dark-800 dark:text-dark-200">
                                 Claimed by
-                                <span className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs leading-4 font-semibold">
+                                <span className="rounded border border-gray-300 bg-white px-2 py-0.5 text-xs leading-4 font-semibold dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50">
                                     You
                                 </span>
                             </div>
