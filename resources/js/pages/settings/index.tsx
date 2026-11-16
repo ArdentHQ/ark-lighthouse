@@ -38,7 +38,7 @@ export default function Settings({
     const [isViewingRecoveryCodes, setIsViewingRecoveryCodes] = useState(false);
     const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
 
-    setLayoutProps({ topSpacing: 'medium', supportsDarkMode: true });
+    setLayoutProps({ topSpacing: 'medium' });
 
     const handleSetUpTwoFactor = () => {
         router.visit(enableTwoFactor(), {
