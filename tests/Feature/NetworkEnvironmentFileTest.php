@@ -25,7 +25,7 @@ function environmentValues(string $path, string $prefix = ''): array
  * The keys a deployment sets for itself rather than by choosing a network, so
  * they never appear in the commented block.
  */
-const DEPLOYMENT_KEYS = ['ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN', 'ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN', 'ARK_WEBHOOK_ROUND_CREATED_TOKEN'];
+const DEPLOYMENT_KEYS = ['ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN', 'ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN', 'ARK_WEBHOOK_ROUND_CREATED_TOKEN', 'ARK_WEBHOOK_BLOCK_MISSED_TOKEN'];
 
 it('should offer both networks under the same keys', function () {
     $ark = array_diff(array_keys(environmentValues(base_path('.env.example'))), DEPLOYMENT_KEYS);
