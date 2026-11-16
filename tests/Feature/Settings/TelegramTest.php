@@ -92,7 +92,18 @@ it('reports a chat that rejects the test message', function () {
 
     $this->actingAs($webhook->user)
         ->post(route('chat-webhooks.check', ChatApp::Telegram))
-        ->assertSessionHasErrors(['destination' => 'Telegram did not accept the test message. Connect the chat again and try again.']);
+        ->assertSessionHasErrors(['destination' => 'Telegram did not accept the test message. Connect the chat again.']);
+});
+
+it('does not report a test message as sent without a bot', function () {
+    config(['services.telegram.bot_token' => null]);
+    $webhook = ChatWebhook::factory()->telegram()->create();
+
+    $this->actingAs($webhook->user)
+        ->post(route('chat-webhooks.check', ChatApp::Telegram))
+        ->assertNotFound();
+
+    Http::assertNothingSent();
 });
 
 it('needs a connected chat to send a test message', function () {
