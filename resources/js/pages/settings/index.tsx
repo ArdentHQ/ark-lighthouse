@@ -38,7 +38,7 @@ export default function Settings({
     const [isViewingRecoveryCodes, setIsViewingRecoveryCodes] = useState(false);
     const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
 
-    setLayoutProps({ topSpacing: 'medium', supportsDarkMode: true });
+    setLayoutProps({ topSpacing: 'medium' });
 
     const handleSetUpTwoFactor = () => {
         router.visit(enableTwoFactor(), {
@@ -56,7 +56,7 @@ export default function Settings({
 
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 md:text-blue-800 dark:text-dark-50">
+                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                         Settings
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
