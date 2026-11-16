@@ -1,8 +1,8 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
-import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 import { showNotificationToast } from '@/components/notification-toast';
 import type { ChatApp } from '@/types';
+import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 
 export function useChatAppToggle(
     app: ChatApp,
