@@ -9,9 +9,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class TelegramWebhookRequest extends FormRequest
 {
-    /**
-     * Telegram sends back the secret the webhook was registered with.
-     */
     public function authorize(): bool
     {
         $secret = config('services.telegram.webhook_secret');
@@ -52,9 +49,6 @@ class TelegramWebhookRequest extends FormRequest
         return (string) $this->integer('message.chat.id');
     }
 
-    /**
-     * The group's title, or the user's name in a private chat.
-     */
     public function chatTitle(): string
     {
         $title = $this->string('message.chat.title')->value();

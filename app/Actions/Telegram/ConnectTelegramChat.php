@@ -18,9 +18,6 @@ class ConnectTelegramChat
 {
     private const int CODE_MINUTES = 15;
 
-    /**
-     * Create a code the user hands to the bot from the chat to connect.
-     */
     public function code(User $user): string
     {
         $code = Str::random(32);

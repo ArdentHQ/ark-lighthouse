@@ -1,12 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 import { showNotificationToast } from '@/components/notification-toast';
 import type { ChatApp } from '@/types';
-import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 
-/**
- * Pauses or resumes an app, showing the new state until the server answers.
- */
 export function useChatAppToggle(
     app: ChatApp,
     title: string,

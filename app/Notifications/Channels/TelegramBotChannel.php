@@ -8,16 +8,8 @@ use App\Enums\ChatApp;
 use App\Notifications\Messages\ChatMessage;
 use Illuminate\Http\Client\Response;
 
-/**
- * Telegram has no incoming webhooks, so messages are sent by the Lighthouse
- * bot to the chat the user connected it to.
- */
 class TelegramBotChannel extends ChatWebhookChannel
 {
-    /**
-     * The Bot API URL of a method. It carries the bot token, so it is only
-     * built where the bot is set up.
-     */
     public static function apiUrl(string $method): ?string
     {
         $token = config('services.telegram.bot_token');
