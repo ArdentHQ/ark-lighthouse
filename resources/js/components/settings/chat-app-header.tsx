@@ -17,9 +17,6 @@ type ChatAppHeaderProperties = {
     onToggle: () => void;
 };
 
-/**
- * The card around a chat app's settings, highlighted while it is on.
- */
 export const chatAppCardClassName = (isEnabled: boolean): string =>
     cn(
         'flex flex-col gap-3 rounded-lg border px-4 py-3 transition-default',

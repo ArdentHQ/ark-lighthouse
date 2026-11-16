@@ -35,18 +35,11 @@ enum ChatApp: string
         };
     }
 
-    /**
-     * Whether the user connects a chat to the Lighthouse bot from Telegram
-     * instead of entering a webhook URL.
-     */
     public function connectsThroughBot(): bool
     {
         return $this === self::Telegram;
     }
 
-    /**
-     * Whether the deployment is set up to offer the app.
-     */
     public function isAvailable(): bool
     {
         return match ($this) {
@@ -76,8 +69,6 @@ enum ChatApp: string
     }
 
     /**
-     * The request rules for a `destination` made of the app's fields.
-     *
      * @return array<string, list<string>>
      */
     public function destinationRequestRules(): array

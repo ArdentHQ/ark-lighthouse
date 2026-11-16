@@ -30,8 +30,6 @@ class SettingsController extends Controller
     }
 
     /**
-     * The apps the deployment offers, with the user's settings for each.
-     *
      * @return array<string, array{enabled: bool, destination: array<string, string>|null}>
      */
     private function chatWebhooks(User $user): array

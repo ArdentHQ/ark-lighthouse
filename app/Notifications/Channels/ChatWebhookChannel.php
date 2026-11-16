@@ -39,10 +39,6 @@ abstract class ChatWebhookChannel
         return $destination['url'] ?? null;
     }
 
-    /**
-     * Whether the app refused the message for good, such as when the user
-     * removed the destination on the app's side.
-     */
     protected function isGone(Response $response): bool
     {
         return false;
@@ -52,6 +48,7 @@ abstract class ChatWebhookChannel
      * A connection error names the URL, which can hold a secret, so it is
      * replaced before it reaches the logs. A destination that is gone is
      * turned off rather than retried.
+     *
      * @throws ConnectionException
      * @throws RequestException
      */
