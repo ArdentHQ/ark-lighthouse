@@ -1,12 +1,12 @@
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import { showNotificationToast } from '@/components/notification-toast';
+import { SettingsSwitch } from '@/components/settings/settings-switch';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { cn } from '@/lib/utils';
 import type { NetworkTerms, NotificationPreferences } from '@/types';
 
 import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
-import { SettingsSwitch } from '@/components/settings/settings-switch';
-import { cn } from '@/lib/utils';
-import { router } from '@inertiajs/react';
-import { showNotificationToast } from '@/components/notification-toast';
-import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { useState } from 'react';
 
 type NotificationPreference = keyof NotificationPreferences;
 
