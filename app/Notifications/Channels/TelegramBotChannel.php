@@ -6,6 +6,10 @@ namespace App\Notifications\Channels;
 
 use App\Enums\ChatApp;
 use App\Notifications\Messages\ChatMessage;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 class TelegramBotChannel extends ChatWebhookChannel
 {
@@ -14,6 +18,26 @@ class TelegramBotChannel extends ChatWebhookChannel
         $token = config('services.telegram.bot_token');
 
         return is_string($token) && $token !== '' ? "https://api.telegram.org/bot{$token}/{$method}" : null;
+    }
+
+    /**
+     * A connection error names the URL, which holds the bot token, so it is
+     * replaced before it can reach a log.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ConnectionException
+     * @throws RequestException
+     */
+    public static function post(string $method, array $data): void
+    {
+        $url = self::apiUrl($method) ?? throw new RuntimeException('The Telegram bot is not set up.');
+
+        try {
+            Http::timeout(10)->post($url, $data)->throw();
+        } catch (ConnectionException) {
+            throw new ConnectionException('Could not reach Telegram.');
+        }
     }
 
     protected function app(): ChatApp

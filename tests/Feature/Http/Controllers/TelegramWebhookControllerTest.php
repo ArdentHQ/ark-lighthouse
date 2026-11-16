@@ -90,6 +90,20 @@ it('ignores other messages', function () {
     Http::assertNothingSent();
 });
 
+it('ignores a start meant for another bot', function () {
+    sendTelegramMessage('/start@OtherBot abc', ['id' => -1009876543210, 'type' => 'supergroup', 'title' => 'Validator ops'])->assertNoContent();
+
+    Http::assertNothingSent();
+});
+
+it('does not reply without a bot token', function () {
+    config(['services.telegram.bot_token' => null]);
+
+    sendTelegramMessage('/start')->assertNoContent();
+
+    Http::assertNothingSent();
+});
+
 it('keeps the chat connected when the reply fails', function () {
     Http::fake([TELEGRAM_UPDATE_SEND_URL => Http::response(['ok' => false], 500)]);
     $user = User::factory()->create();

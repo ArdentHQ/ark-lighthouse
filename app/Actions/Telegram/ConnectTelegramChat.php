@@ -28,9 +28,6 @@ class ConnectTelegramChat
     }
 
     /**
-     * Connect the chat to the user the code belongs to and turn it on, or
-     * return null when the code is unknown, expired or already used.
-     *
      * @param  array{chat_id: string, chat_title: string}  $destination
      */
     public function connect(string $code, array $destination): ?User

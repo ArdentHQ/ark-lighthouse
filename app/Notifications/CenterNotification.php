@@ -14,6 +14,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
 
 /**
@@ -25,6 +26,7 @@ use Illuminate\Queue\Attributes\Tries;
  * transaction to commit, so a send that is rolled back posts nothing.
  */
 #[Tries(3)]
+#[DeleteWhenMissingModels]
 #[Backoff(60, 300)]
 class CenterNotification extends Notification implements SendsChatMessage, ShouldQueueAfterCommit
 {

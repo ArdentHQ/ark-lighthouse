@@ -28,16 +28,13 @@ class TelegramWebhookRequest extends FormRequest
         return [];
     }
 
-    /**
-     * The code of a `/start <code>` message, which in a group reads
-     * `/start@bot_name <code>`. An empty string for a bare `/start`, and
-     * null for any other update.
-     */
     public function startCode(): ?string
     {
         $text = $this->input('message.text');
 
-        if (! is_string($text) || preg_match('#^/start(?:@\w+)?(?:\s+([A-Za-z0-9]{1,64}))?\s*$#', $text, $match) !== 1) {
+        $bot = preg_quote((string) config('services.telegram.bot_username'), '#');
+
+        if (! is_string($text) || preg_match("#^/start(?:@{$bot})?(?:\\s+([A-Za-z0-9]{1,64}))?\\s*$#i", $text, $match) !== 1) {
             return null;
         }
 

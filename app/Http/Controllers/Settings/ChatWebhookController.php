@@ -21,9 +21,6 @@ use Inertia\Inertia;
 
 class ChatWebhookController extends Controller
 {
-    /**
-     * Save the app's webhook URL and turn it on.
-     */
     public function update(ChatWebhookUpdateRequest $request, ChatApp $chatApp): RedirectResponse
     {
         /** @var User $user */
@@ -43,9 +40,6 @@ class ChatWebhookController extends Controller
         return back();
     }
 
-    /**
-     * Pause or resume the app, keeping its destination.
-     */
     public function toggle(Request $request, ChatApp $chatApp): RedirectResponse
     {
         $request->validate([

@@ -21,7 +21,7 @@ export function TelegramSettingsItem({
     settings,
 }: TelegramSettingsItemProperties) {
     const titleId = useId();
-    const hasOpenedTelegram = useRef(false);
+    const pendingConnection = useRef<{ chatId: string | null } | null>(null);
     const [isChecking, setIsChecking] = useState(false);
     const { isEnabled, isToggling, handleToggle } = useChatAppToggle(
         'telegram',
@@ -29,12 +29,13 @@ export function TelegramSettingsItem({
         settings.enabled,
     );
 
+    const chatId = settings.destination?.chat_id ?? null;
     const chatTitle = settings.destination?.chat_title;
     const isConnected = settings.destination !== null;
 
     useEffect(() => {
         const handleFocus = () => {
-            if (hasOpenedTelegram.current) {
+            if (pendingConnection.current) {
                 router.reload({ only: ['chatWebhooks'] });
             }
         };
@@ -44,8 +45,14 @@ export function TelegramSettingsItem({
         return () => window.removeEventListener('focus', handleFocus);
     }, []);
 
+    useEffect(() => {
+        if (pendingConnection.current?.chatId !== chatId) {
+            pendingConnection.current = null;
+        }
+    }, [chatId]);
+
     const handleOpenTelegram = () => {
-        hasOpenedTelegram.current = true;
+        pendingConnection.current = { chatId };
     };
 
     const handleCheck = () => {
