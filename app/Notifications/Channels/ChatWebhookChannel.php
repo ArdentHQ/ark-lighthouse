@@ -39,14 +39,13 @@ abstract class ChatWebhookChannel
     }
 
     /**
-     * The Telegram bot answers 404 for a bad bot token, which is ours to
-     * fix, so only a blocked bot counts as gone there.
+     * The statuses with which the app reports the destination as removed.
      *
      * @return list<int>
      */
-    private function goneStatuses(): array
+    protected function goneStatuses(): array
     {
-        return $this->app()->connectsThroughBot() ? [403] : [403, 404, 410];
+        return [403, 404, 410];
     }
 
     /**
