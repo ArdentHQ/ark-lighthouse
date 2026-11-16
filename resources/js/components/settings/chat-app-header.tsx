@@ -19,8 +19,10 @@ type ChatAppHeaderProperties = {
 
 export const chatAppCardClassName = (isEnabled: boolean): string =>
     cn(
-        'flex flex-col gap-3 rounded-lg border px-4 py-3 transition-default',
-        isEnabled ? 'border-blue-200 bg-gray-100' : 'border-gray-300 bg-white',
+        'flex flex-col gap-3 rounded-lg border px-4 py-3 transition-default dark:border-dark-700',
+        isEnabled
+            ? 'border-blue-200 bg-gray-100 dark:bg-dark-950'
+            : 'border-gray-300 bg-white dark:bg-dark-900',
     );
 
 export function ChatAppHeader({
@@ -40,6 +42,7 @@ export function ChatAppHeader({
                 className={cn(
                     'text-sm leading-5 font-medium sm:text-base sm:leading-6 sm:font-semibold',
                     isEnabled ? 'text-blue-600' : 'text-gray-900',
+                    'dark:text-dark-50',
                 )}
             >
                 {title}
@@ -69,7 +72,7 @@ export function ChatAppHeader({
                     <TooltipContent>{setUpHint}</TooltipContent>
                 </Tooltip>
             )}
-            <span className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+            <span className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5 dark:text-dark-200">
                 {description}
             </span>
         </div>

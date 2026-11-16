@@ -98,9 +98,9 @@ export function TelegramSettingsItem({
             />
 
             {chatTitle && (
-                <p className="text-sm leading-5 text-gray-700">
+                <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
                     Posting to{' '}
-                    <span className="font-semibold text-gray-900">
+                    <span className="font-semibold text-gray-900 dark:text-dark-50">
                         {chatTitle}
                     </span>
                 </p>
