@@ -3,6 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import CloseIcon from '@/../images/icons/close.svg?react';
+import DeleteReleaseIllustration from '@/../images/delete-release.svg?react';
 import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
@@ -79,14 +80,17 @@ export function DeleteReleaseDialog({
                             Release {release.version} will be permanently
                             deleted and cannot be recovered.
                         </DialogDescription>
-                        <Notification
-                            title="This action cannot be undone"
-                            variant="warning"
-                            className="w-full rounded-xl"
-                        >
-                            All upgrade confirmations from delegates will also
-                            be removed.
-                        </Notification>
+                        <div className="flex w-full flex-col items-center gap-4">
+                            <DeleteReleaseIllustration aria-hidden="true" />
+                            <Notification
+                                title="This action cannot be undone"
+                                variant="warning"
+                                className="w-full rounded-xl"
+                            >
+                                All upgrade confirmations from delegates will
+                                also be removed.
+                            </Notification>
+                        </div>
                     </div>
                     <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
                         <DialogClose asChild>
