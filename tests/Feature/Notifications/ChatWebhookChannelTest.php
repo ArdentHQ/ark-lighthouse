@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ChatApp;
 use App\Enums\NotificationKind;
 use App\Models\ChatWebhook;
 use App\Models\User;
@@ -87,8 +88,8 @@ it('turns telegram off once the bot is blocked', function () {
     expect($webhook->refresh()->enabled)->toBeFalse();
 });
 
-it('retries other telegram errors', function () {
-    Http::fake([TELEGRAM_URL => Http::response(['ok' => false], 429)]);
+it('keeps telegram on when the bot token is rejected', function () {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => false, 'error_code' => 401, 'description' => 'Unauthorized'], 401)]);
     $webhook = ChatWebhook::factory()->telegram()->create();
 
     expect(fn () => $webhook->user->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
@@ -96,14 +97,31 @@ it('retries other telegram errors', function () {
     expect($webhook->refresh()->enabled)->toBeTrue();
 });
 
-it('keeps webhooks that fail on and retries them', function () {
-    $webhook = ChatWebhook::factory()->create(['destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/GONE']]);
-    Http::fake(['https://hooks.slack.com/services/T000/B000/GONE' => Http::response('no_service', 404)]);
+it('turns off a webhook that was removed on the app side', function (ChatApp $app, string $url, mixed $response, int $status) {
+    $webhook = ChatWebhook::factory()->create(['app' => $app, 'destination' => ['url' => $url]]);
+    Http::fake([$url => Http::response($response, $status)]);
+
+    $webhook->user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+    expect($webhook->refresh()->enabled)->toBeFalse();
+})->with([
+    'deleted slack webhook' => [ChatApp::Slack, 'https://hooks.slack.com/services/T000/B000/GONE', 'no_service', 404],
+    'archived slack channel' => [ChatApp::Slack, 'https://hooks.slack.com/services/T000/B000/GONE', 'channel_is_archived', 410],
+    'deleted discord webhook' => [ChatApp::Discord, 'https://discord.com/api/webhooks/123456/gone', ['code' => 10015, 'message' => 'Unknown Webhook'], 404],
+]);
+
+it('keeps a webhook on and retries other errors', function (ChatApp $app, string $url, mixed $response, int $status) {
+    $webhook = ChatWebhook::factory()->create(['app' => $app, 'destination' => ['url' => $url]]);
+    Http::fake([$url => Http::response($response, $status)]);
 
     expect(fn () => $webhook->user->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
         ->toThrow(RequestException::class);
     expect($webhook->refresh()->enabled)->toBeTrue();
-});
+})->with([
+    'slack payload error' => [ChatApp::Slack, 'https://hooks.slack.com/services/T000/B000/FAIL', 'invalid_payload', 400],
+    'slack outage' => [ChatApp::Slack, 'https://hooks.slack.com/services/T000/B000/FAIL', 'server error', 500],
+    'discord rate limit' => [ChatApp::Discord, 'https://discord.com/api/webhooks/123456/fail', ['message' => 'You are being rate limited.', 'retry_after' => 1.5], 429],
+]);
 
 it('keeps the url out of connection errors', function () {
     Http::fake([TELEGRAM_URL => Http::failedConnection('cURL error 28 for '.TELEGRAM_URL)]);
