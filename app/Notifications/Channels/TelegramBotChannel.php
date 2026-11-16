@@ -54,6 +54,17 @@ class TelegramBotChannel extends ChatWebhookChannel
     }
 
     /**
+     * The bot answers 404 for a bad bot token, which is ours to fix, so only
+     * a blocked bot counts as gone.
+     *
+     * @return list<int>
+     */
+    protected function goneStatuses(): array
+    {
+        return [403];
+    }
+
+    /**
      * @param  array<string, string>  $destination
      * @return array{chat_id: string, text: string, parse_mode: string, link_preview_options: array{is_disabled: bool}}
      */
