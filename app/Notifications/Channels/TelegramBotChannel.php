@@ -6,7 +6,6 @@ namespace App\Notifications\Channels;
 
 use App\Enums\ChatApp;
 use App\Notifications\Messages\ChatMessage;
-use Illuminate\Http\Client\Response;
 
 class TelegramBotChannel extends ChatWebhookChannel
 {
@@ -28,15 +27,6 @@ class TelegramBotChannel extends ChatWebhookChannel
     protected function endpoint(array $destination): ?string
     {
         return isset($destination['chat_id']) ? self::apiUrl('sendMessage') : null;
-    }
-
-    /**
-     * Telegram answers 403 once the user blocked the bot or removed it from
-     * the group.
-     */
-    protected function isGone(Response $response): bool
-    {
-        return $response->forbidden();
     }
 
     /**

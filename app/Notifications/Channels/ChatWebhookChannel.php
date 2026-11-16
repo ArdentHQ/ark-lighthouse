@@ -10,7 +10,6 @@ use App\Notifications\Contracts\SendsChatMessage;
 use App\Notifications\Messages\ChatMessage;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Client\Response;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
@@ -39,15 +38,10 @@ abstract class ChatWebhookChannel
         return $destination['url'] ?? null;
     }
 
-    protected function isGone(Response $response): bool
-    {
-        return false;
-    }
-
     /**
      * A connection error names the URL, which can hold a secret, so it is
-     * replaced before it reaches the logs. A destination that is gone is
-     * turned off rather than retried.
+     * replaced before it reaches the logs. A destination the app reports as
+     * forbidden, missing or gone is turned off rather than retried.
      *
      * @throws ConnectionException
      * @throws RequestException
@@ -70,7 +64,7 @@ abstract class ChatWebhookChannel
         } catch (ConnectionException) {
             throw new ConnectionException("Could not reach {$this->app()->label()}.");
         } catch (RequestException $exception) {
-            if (! $notifiable instanceof User || ! $this->isGone($exception->response)) {
+            if (! $notifiable instanceof User || ! in_array($exception->response->status(), [403, 404, 410], true)) {
                 throw $exception;
             }
 
