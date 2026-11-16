@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -26,10 +27,13 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
      */
     public function handle(): void
     {
+        $url = config()->string('services.ark.milestones_url');
+
         $file = Http::acceptJson()
+            ->when($this->gitHubTokenFor($url), fn (PendingRequest $request, string $token) => $request->withToken($token))
             ->timeout(10)
             ->retry(3, 1000)
-            ->get(config()->string('services.ark.milestones_url'))
+            ->get($url)
             ->json();
 
         $milestones = $this->milestoneList($file);
@@ -75,6 +79,17 @@ class SyncMilestones implements ShouldBeUnique, ShouldQueue
         Milestone::query()->whereIn('height', $newlyRemovedHeights)->update(['removed_at' => now()]);
 
         Log::warning('Milestones assigned to a published release were removed from the milestones file', ['heights' => $newlyRemovedHeights]);
+    }
+
+    private function gitHubTokenFor(string $url): ?string
+    {
+        $token = config('services.github.token');
+
+        if (! is_string($token) || $token === '') {
+            return null;
+        }
+
+        return in_array(parse_url($url, PHP_URL_HOST), ['raw.githubusercontent.com', 'api.github.com'], true) ? $token : null;
     }
 
     /**
