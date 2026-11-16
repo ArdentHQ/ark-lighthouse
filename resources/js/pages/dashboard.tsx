@@ -6,7 +6,6 @@ import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
-import { HighlightedText } from '@/components/highlighted-text';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
@@ -42,10 +41,8 @@ export default function Dashboard({
 
             <div className="flex flex-col gap-6 md:gap-3">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                        <HighlightedText className="px-2.5 md:px-3 dark:px-0 dark:text-dark-50 dark:[&>[aria-hidden]]:hidden">
-                            Dashboard
-                        </HighlightedText>
+                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
+                        Dashboard
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Track releases, {terms.singular} updates, and upcoming
