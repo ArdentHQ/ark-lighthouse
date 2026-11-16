@@ -11,6 +11,14 @@ use Illuminate\Foundation\Http\FormRequest;
 class ChatWebhookUpdateRequest extends FormRequest
 {
     /**
+     * A bot app's chat is connected from Telegram, not entered here.
+     */
+    public function authorize(): bool
+    {
+        return ! $this->chatApp()->connectsThroughBot();
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>

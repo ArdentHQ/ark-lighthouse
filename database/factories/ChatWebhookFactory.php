@@ -41,6 +41,17 @@ class ChatWebhookFactory extends Factory
     }
 
     /**
+     * Indicate that the Lighthouse bot posts to the user's Telegram chat.
+     */
+    public function telegram(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'app' => ChatApp::Telegram,
+            'destination' => ['chat_id' => '-1001234567890', 'chat_title' => 'Validator ops'],
+        ]);
+    }
+
+    /**
      * Indicate that the user turned the webhook off.
      */
     public function disabled(): static

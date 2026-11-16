@@ -3,15 +3,13 @@ import type { SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { Input } from '@/components/form/input';
 import { Label } from '@/components/form/label';
-import { showNotificationToast } from '@/components/notification-toast';
-import { SettingsSwitch } from '@/components/settings/settings-switch';
-import { Button } from '@/components/ui/button';
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+    ChatAppHeader,
+    chatAppCardClassName,
+} from '@/components/settings/chat-app-header';
+import { TelegramSettingsItem } from '@/components/settings/telegram-settings-item';
+import { Button } from '@/components/ui/button';
+import { useChatAppToggle } from '@/hooks/use-chat-app-toggle';
 import type {
     ChatWebhookApp,
     ChatWebhookSettings,
@@ -56,13 +54,22 @@ export function ChatWebhookSettingsList({
 }: ChatWebhookSettingsListProperties) {
     return (
         <div className="flex flex-col gap-1">
-            {CHAT_WEBHOOK_APPS.map((details) => (
-                <ChatWebhookSettingsItem
-                    key={details.app}
-                    {...details}
-                    settings={webhooks[details.app]}
-                />
-            ))}
+            {CHAT_WEBHOOK_APPS.map((details) => {
+                const settings = webhooks[details.app];
+
+                return (
+                    settings && (
+                        <ChatWebhookSettingsItem
+                            key={details.app}
+                            {...details}
+                            settings={settings}
+                        />
+                    )
+                );
+            })}
+            {webhooks.telegram && (
+                <TelegramSettingsItem settings={webhooks.telegram} />
+            )}
         </div>
     );
 }
@@ -78,44 +85,19 @@ function ChatWebhookSettingsItem({
     const savedUrl = settings.destination?.url ?? '';
     const [url, setUrl] = useState(savedUrl);
     const [urlError, setUrlError] = useState<string>();
-    const [pendingEnabled, setPendingEnabled] = useState<boolean | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isChecking, setIsChecking] = useState(false);
+    const { isEnabled, isToggling, handleToggle } = useChatAppToggle(
+        app,
+        title,
+        settings.enabled,
+    );
 
-    const isEnabled = pendingEnabled ?? settings.enabled;
     const trimmedUrl = url.trim();
     const hasSavedUrl = savedUrl !== '';
     const hasUrl = trimmedUrl !== '';
     const canSave =
         hasUrl && (trimmedUrl !== savedUrl || !settings.enabled) && !isSaving;
-
-    const handleToggle = () => {
-        const handleFailure = () => {
-            showNotificationToast({
-                title: "Couldn't save changes",
-                message: `Your ${title} settings weren't updated. Please try again.`,
-                variant: 'error',
-            });
-
-            return false;
-        };
-
-        setPendingEnabled(!isEnabled);
-
-        router.put(
-            ChatWebhookController.toggle(app),
-            { enabled: !isEnabled },
-            {
-                async: true,
-                preserveScroll: true,
-                preserveState: true,
-                onError: handleFailure,
-                onHttpException: handleFailure,
-                onNetworkError: handleFailure,
-                onFinish: () => setPendingEnabled(null),
-            },
-        );
-    };
 
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -165,54 +147,18 @@ function ChatWebhookSettingsItem({
     return (
         <form
             onSubmit={handleSubmit}
-            className={cn(
-                'flex flex-col gap-3 rounded-lg border px-4 py-3 transition-default',
-                isEnabled
-                    ? 'border-blue-200 bg-gray-100'
-                    : 'border-gray-300 bg-white',
-            )}
+            className={chatAppCardClassName(isEnabled)}
         >
-            <div className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-0.5">
-                <span
-                    id={`${fieldId}-title`}
-                    className={cn(
-                        'text-sm leading-5 font-medium sm:text-base sm:leading-6 sm:font-semibold',
-                        isEnabled ? 'text-blue-600' : 'text-gray-900',
-                    )}
-                >
-                    {title}
-                </span>
-                {hasSavedUrl ? (
-                    <SettingsSwitch
-                        aria-labelledby={`${fieldId}-title`}
-                        isChecked={isEnabled}
-                        disabled={pendingEnabled !== null}
-                        onClick={handleToggle}
-                        className="row-span-2 self-start sm:mt-0.5"
-                    />
-                ) : (
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span
-                                tabIndex={0}
-                                className="row-span-2 inline-flex self-start rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 sm:mt-0.5"
-                            >
-                                <SettingsSwitch
-                                    aria-labelledby={`${fieldId}-title`}
-                                    isChecked={false}
-                                    disabled
-                                />
-                            </span>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            Save a webhook URL to turn notifications on
-                        </TooltipContent>
-                    </Tooltip>
-                )}
-                <span className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
-                    {description}
-                </span>
-            </div>
+            <ChatAppHeader
+                titleId={`${fieldId}-title`}
+                title={title}
+                description={description}
+                isEnabled={isEnabled}
+                isToggling={isToggling}
+                isSetUp={hasSavedUrl}
+                setUpHint="Save a webhook URL to turn notifications on"
+                onToggle={handleToggle}
+            />
 
             <div className="flex flex-col gap-1">
                 <Label htmlFor={`${fieldId}-url`}>Webhook URL</Label>

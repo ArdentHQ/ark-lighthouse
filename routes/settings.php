@@ -6,6 +6,7 @@ use App\Http\Controllers\Settings\NotificationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\TelegramConnectController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
@@ -40,4 +41,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/webhooks/{chatApp}/check', [ChatWebhookController::class, 'check'])
         ->middleware('throttle:6,1')
         ->name('chat-webhooks.check');
+
+    Route::get('settings/webhooks/telegram/connect/{chatType}', TelegramConnectController::class)
+        ->whereIn('chatType', ['chat', 'group'])
+        ->middleware('throttle:10,1')
+        ->name('chat-webhooks.telegram.connect');
 });

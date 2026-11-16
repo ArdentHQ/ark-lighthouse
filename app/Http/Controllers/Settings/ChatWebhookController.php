@@ -44,7 +44,7 @@ class ChatWebhookController extends Controller
     }
 
     /**
-     * Pause or resume the app, keeping its webhook URL.
+     * Pause or resume the app, keeping its destination.
      */
     public function toggle(Request $request, ChatApp $chatApp): RedirectResponse
     {
@@ -62,7 +62,7 @@ class ChatWebhookController extends Controller
             'type' => 'success',
             'title' => __(':app settings updated', ['app' => $chatApp->label()]),
             'message' => $webhook->enabled
-                ? __('Notifications will be posted to your :app webhook.', ['app' => $chatApp->label()])
+                ? __('Notifications will be posted to :app.', ['app' => $chatApp->label()])
                 : __('Notifications will no longer be posted to :app.', ['app' => $chatApp->label()]),
         ]);
 
@@ -75,15 +75,15 @@ class ChatWebhookController extends Controller
             Notification::route(ChatWebhookChannel::ROUTE, [$chatApp->value => $request->destination()])
                 ->notifyNow(new ChatWebhookCheck($chatApp));
         } catch (ConnectionException|RequestException) {
-            throw ValidationException::withMessages([
-                'destination.url' => __(':app did not accept the test message. Check the webhook URL and try again.', ['app' => $chatApp->label()]),
-            ]);
+            throw ValidationException::withMessages($chatApp->connectsThroughBot()
+                ? ['destination' => __(':app did not accept the test message. Connect the chat again and try again.', ['app' => $chatApp->label()])]
+                : ['destination.url' => __(':app did not accept the test message. Check the webhook URL and try again.', ['app' => $chatApp->label()])]);
         }
 
         Inertia::flash('toast', [
             'type' => 'success',
             'title' => __('Test message sent'),
-            'message' => __('Check your :app channel for the test message.', ['app' => $chatApp->label()]),
+            'message' => __('Check :app for the test message.', ['app' => $chatApp->label()]),
         ]);
 
         return back();
