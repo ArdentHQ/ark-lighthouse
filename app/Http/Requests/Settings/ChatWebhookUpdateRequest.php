@@ -25,7 +25,7 @@ class ChatWebhookUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->chatApp()->destinationRequestRules();
+        return $this->chatApp()->webhookUrlRules();
     }
 
     /**
@@ -35,8 +35,8 @@ class ChatWebhookUpdateRequest extends FormRequest
     {
         return [
             'destination.required' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
-            'destination.*.required' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
-            'destination.*.regex' => __('Enter a valid :app webhook URL.', ['app' => $this->chatApp()->label()]),
+            'destination.url.required' => __('Enter a webhook URL to turn on :app notifications.', ['app' => $this->chatApp()->label()]),
+            'destination.url.regex' => __('Enter a valid :app webhook URL.', ['app' => $this->chatApp()->label()]),
         ];
     }
 

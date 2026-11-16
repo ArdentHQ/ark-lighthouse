@@ -49,21 +49,17 @@ enum ChatApp: string
     }
 
     /**
-     * The fields the app's destination is made of, without presence rules.
      * Only the app's own webhook hosts are accepted, so the server never
-     * posts to an address the user picked freely.
+     * posts to an address the user picked freely. Empty for an app that
+     * connects through the bot.
      *
      * @return array<string, list<string>>
      */
-    public function destinationRules(): array
+    public function webhookUrlRules(): array
     {
         return match ($this) {
-            self::Slack => [
-                'url' => ['string', 'max:2048', 'regex:#^https://hooks\.slack\.com/services/[A-Za-z0-9_/-]+$#'],
-            ],
-            self::Discord => [
-                'url' => ['string', 'max:2048', 'regex:#^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[A-Za-z0-9_-]+$#'],
-            ],
+            self::Slack => self::urlRules('#^https://hooks\.slack\.com/services/[A-Za-z0-9_/-]+$#'),
+            self::Discord => self::urlRules('#^https://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[A-Za-z0-9_-]+$#'),
             self::Telegram => [],
         };
     }
@@ -71,15 +67,11 @@ enum ChatApp: string
     /**
      * @return array<string, list<string>>
      */
-    public function destinationRequestRules(): array
+    private static function urlRules(string $pattern): array
     {
-        $fields = $this->destinationRules();
-        $rules = ['destination' => ['required', 'array:'.implode(',', array_keys($fields))]];
-
-        foreach ($fields as $field => $fieldRules) {
-            $rules["destination.{$field}"] = ['required', ...$fieldRules];
-        }
-
-        return $rules;
+        return [
+            'destination' => ['required', 'array:url'],
+            'destination.url' => ['required', 'string', 'max:2048', "regex:{$pattern}"],
+        ];
     }
 }

@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Telegram\ConnectTelegramChat;
-use App\Enums\ChatApp;
 use App\Http\Requests\TelegramWebhookRequest;
-use App\Notifications\Channels\ChatWebhookChannel;
 use App\Notifications\Channels\TelegramBotChannel;
-use App\Notifications\ChatWebhookCheck;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Notification;
 
 class TelegramWebhookController extends Controller
 {
@@ -29,15 +25,17 @@ class TelegramWebhookController extends Controller
             return response()->noContent();
         }
 
-        $destination = ['chat_id' => $request->chatId(), 'chat_title' => $request->chatTitle()];
-        $user = $code === '' ? null : $connectTelegramChat->connect($code, $destination);
+        $chatId = $request->chatId();
+        $user = $code === '' ? null : $connectTelegramChat->connect($code, ['chat_id' => $chatId, 'chat_title' => $request->chatTitle()]);
+        $name = config('app.name');
 
-        rescue(fn () => match (true) {
-            $user !== null => Notification::route(ChatWebhookChannel::ROUTE, [ChatApp::Telegram->value => $destination])
-                ->notifyNow(new ChatWebhookCheck(ChatApp::Telegram)),
-            $code === '' => $this->reply($destination['chat_id'], __('To get notifications here, open your settings on :name and connect Telegram.', ['name' => config('app.name')])),
-            default => $this->reply($destination['chat_id'], __('This link has expired or was already used. Open your settings on :name and connect Telegram again.', ['name' => config('app.name')])),
-        });
+        $text = match (true) {
+            $user !== null => __('Connected. :name will post your notifications here.', ['name' => $name]),
+            $code === '' => __('To get notifications here, open your settings on :name and connect Telegram.', ['name' => $name]),
+            default => __('This link has expired or was already used. Open your settings on :name and connect Telegram again.', ['name' => $name]),
+        };
+
+        rescue(fn () => $this->reply($chatId, $text));
 
         return response()->noContent();
     }
