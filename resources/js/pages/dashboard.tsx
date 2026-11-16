@@ -33,7 +33,7 @@ export default function Dashboard({
     news,
 }: DashboardProperties) {
     const terms = useNetworkTerms();
-    setLayoutProps({ topSpacing: 'medium', supportsDarkMode: true });
+    setLayoutProps({ topSpacing: 'medium' });
 
     return (
         <>

@@ -51,7 +51,7 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
                     <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                         Adoption Overview
                     </h1>
-                    <p className="text-sm leading-5 font-medium text-gray-700">
+                    <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Track {terms.singular} update adoption and outreach
                         progress.
                     </p>
@@ -76,7 +76,7 @@ function AdoptionOverview({
 }: PublishedOverviewProperties) {
     return (
         <div className="flex flex-col gap-4 md:gap-6">
-            <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2">
+            <div className="flex flex-col gap-4 sm:gap-3 sm:rounded-xl sm:border sm:border-gray-300 sm:bg-white sm:p-2 dark:sm:border-dark-700 dark:sm:bg-dark-900">
                 <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_21rem]">
                     <ActiveSetConfirmed confirmations={activeSet} />
                     <ObservedOnChain
@@ -84,13 +84,13 @@ function AdoptionOverview({
                         counts={observed}
                     />
                 </div>
-                <hr className="-mx-6 border-gray-300 sm:hidden" />
+                <hr className="-mx-6 border-gray-300 sm:hidden dark:border-dark-700" />
                 <DelegatesAwaitingConfirmation
                     awaitingConfirmation={awaitingConfirmation}
                     targetVersion={targetVersion}
                 />
             </div>
-            <hr className="-mx-6 border-gray-300 sm:hidden" />
+            <hr className="-mx-6 border-gray-300 sm:hidden dark:border-dark-700" />
             <NetworkStats stats={networkStats} />
             <ConfirmationsSincePublication
                 version={targetVersion}
