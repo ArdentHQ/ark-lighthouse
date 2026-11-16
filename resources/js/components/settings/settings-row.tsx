@@ -11,8 +11,10 @@ type SettingsRowProperties = {
 };
 
 const BADGE_CLASS_NAMES: Record<SettingsRowBadgeVariant, string> = {
-    success: 'border-green-200 bg-green-100 text-green-700',
-    warning: 'border-yellow-200 bg-yellow-100 text-yellow-900',
+    success:
+        'border-green-200 bg-green-100 text-green-700 dark:border-green-500 dark:bg-green-900 dark:text-green-500',
+    warning:
+        'border-yellow-200 bg-yellow-100 text-yellow-900 dark:border-yellow-800 dark:bg-transparent dark:text-yellow-800',
 };
 
 /**
@@ -27,7 +29,7 @@ export function SettingsRow({
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between md:gap-40.5">
             <div className="flex flex-col gap-0.5 sm:max-w-85 md:max-w-none">
-                <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:text-base sm:leading-6">
+                <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-gray-900 sm:text-base sm:leading-6 dark:text-dark-50">
                     {title}
                     {badge && (
                         <span
@@ -40,7 +42,7 @@ export function SettingsRow({
                         </span>
                     )}
                 </p>
-                <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5">
+                <p className="text-xs leading-4 text-gray-700 sm:text-sm sm:leading-5 dark:text-dark-200">
                     {description}
                 </p>
             </div>

@@ -70,7 +70,7 @@ function PeersOnLatestVersionStat({
                         ).slice(0, -1)}
                         suffix="%"
                     />
-                    <span className="rounded border border-green-100 bg-green-50 px-1.5 py-0.5 text-xs leading-4 font-semibold text-green-600">
+                    <span className="rounded border border-green-100 bg-green-50 px-1.5 py-0.5 text-xs leading-4 font-semibold text-green-600 dark:border-green-500 dark:bg-green-900 dark:text-green-500">
                         {terms.software} {latestVersion}
                     </span>
                 </span>
