@@ -36,7 +36,7 @@ class ConnectTelegramChat
     public function connect(string $code, array $destination): ?User
     {
         $userId = Cache::pull(self::cacheKey($code));
-        $user = is_int($userId) ? User::query()->find($userId) : null;
+        $user = is_numeric($userId) ? User::query()->find((int) $userId) : null;
 
         $user?->chatWebhooks()->updateOrCreate(['app' => ChatApp::Telegram], [
             'enabled' => true,

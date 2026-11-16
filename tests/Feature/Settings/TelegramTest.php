@@ -7,6 +7,7 @@ use App\Enums\ChatApp;
 use App\Models\ChatWebhook;
 use App\Models\User;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -38,6 +39,14 @@ it('opens the bot with a code that connects the user', function (string $chatTyp
     'private chat' => ['chat', 'start'],
     'group' => ['group', 'startgroup'],
 ]);
+
+it('connects with a user id the cache returns as a string', function () {
+    $user = User::factory()->create();
+    $code = app(ConnectTelegramChat::class)->code($user);
+    Cache::put("telegram-connect:{$code}", (string) $user->id);
+
+    expect(app(ConnectTelegramChat::class)->connect($code, ['chat_id' => '42', 'chat_title' => 'Alice'])?->is($user))->toBeTrue();
+});
 
 it('does not offer telegram without a bot', function () {
     config(['services.telegram.bot_token' => null]);
