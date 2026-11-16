@@ -3,6 +3,7 @@ import type { SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { Input } from '@/components/form/input';
 import { Label } from '@/components/form/label';
+import { showNotificationToast } from '@/components/notification-toast';
 import {
     ChatAppHeader,
     chatAppCardClassName,
@@ -127,6 +128,16 @@ function ChatWebhookSettingsItem({
     };
 
     const handleCheck = () => {
+        const handleFailure = () => {
+            showNotificationToast({
+                title: "Couldn't send the test message",
+                message: 'Please try again in a moment.',
+                variant: 'error',
+            });
+
+            return false;
+        };
+
         router.post(
             ChatWebhookController.check(app),
             { destination: { url: trimmedUrl } },
@@ -139,6 +150,8 @@ function ChatWebhookSettingsItem({
                     setUrlError(undefined);
                 },
                 onError: (errors) => setUrlError(errors['destination.url']),
+                onHttpException: handleFailure,
+                onNetworkError: handleFailure,
                 onFinish: () => setIsChecking(false),
             },
         );
