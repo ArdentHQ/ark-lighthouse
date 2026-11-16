@@ -34,9 +34,6 @@ class ChatWebhookCheckRequest extends FormRequest
     }
 
     /**
-     * The entered destination to try before saving it, or the chat a bot
-     * app is connected to.
-     *
      * @return array<string, string>
      */
     public function destination(): array

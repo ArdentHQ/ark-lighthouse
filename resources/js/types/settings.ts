@@ -19,9 +19,6 @@ export type TelegramSettings = {
     destination: { chat_id: string; chat_title: string } | null;
 };
 
-/**
- * Only the apps the deployment offers are present.
- */
 export type ChatWebhooks = Partial<
     Record<ChatWebhookApp, ChatWebhookSettings> & { telegram: TelegramSettings }
 >;

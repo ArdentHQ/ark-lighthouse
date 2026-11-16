@@ -88,13 +88,29 @@ it('turns telegram off once the bot is blocked', function () {
     expect($webhook->refresh()->enabled)->toBeFalse();
 });
 
-it('keeps telegram on when the bot token is rejected', function () {
-    Http::fake([TELEGRAM_URL => Http::response(['ok' => false, 'error_code' => 401, 'description' => 'Unauthorized'], 401)]);
+it('keeps telegram on when the bot token is rejected', function (int $status) {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => false, 'error_code' => $status], $status)]);
     $webhook = ChatWebhook::factory()->telegram()->create();
 
     expect(fn () => $webhook->user->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
         ->toThrow(RequestException::class);
     expect($webhook->refresh()->enabled)->toBeTrue();
+})->with([
+    'unauthorized' => [401],
+    'malformed token' => [404],
+]);
+
+it('drops queued webhooks for a deleted user', function () {
+    config(['queue.default' => 'database']);
+    $user = ChatWebhook::factory()->create(['destination' => ['url' => SLACK_URL]])->user;
+    $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+    $user->delete();
+    $this->artisan('queue:work', ['--once' => true, '--stop-when-empty' => true]);
+
+    expect(DB::table('jobs')->count())->toBe(0)
+        ->and(DB::table('failed_jobs')->count())->toBe(0);
+    Http::assertNothingSent();
 });
 
 it('turns off a webhook that was removed on the app side', function (ChatApp $app, string $url, mixed $response, int $status) {
