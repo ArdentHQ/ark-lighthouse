@@ -49,15 +49,15 @@ function MyDelegatesTableRow({
 }: MyDelegatesRowProperties) {
     return (
         <tr className="group relative isolate">
-            <td className="py-3 pl-6 text-gray-700">
+            <td className="py-3 pl-6 text-gray-700 dark:text-dark-200">
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-800"
                 />
                 <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
                 {formatRank(delegate.rank)}
             </td>
-            <td className="py-3 pr-4 text-gray-900">
+            <td className="py-3 pr-4 text-gray-900 dark:text-dark-50">
                 <DelegateName delegate={delegate} className="block truncate" />
             </td>
             <td className="py-3">
@@ -93,11 +93,11 @@ function MyDelegatesCard({
             title={
                 <span className="flex min-w-0 items-center gap-3">
                     {delegate.rank !== null && (
-                        <span className="border-r border-gray-300 pr-3 text-gray-700">
+                        <span className="border-r border-gray-300 pr-3 text-gray-700 dark:border-dark-700 dark:text-dark-200">
                             #{formatRank(delegate.rank)}
                         </span>
                     )}
-                    <span className="truncate text-gray-900">
+                    <span className="truncate text-gray-900 dark:text-dark-50">
                         <DelegateName delegate={delegate} />
                     </span>
                 </span>
@@ -149,16 +149,16 @@ export function MyDelegatesTable({
     return (
         <section
             aria-labelledby="my-delegates-heading"
-            className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0"
+            className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
         >
             <h2
                 id="my-delegates-heading"
-                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 md:px-4 md:py-2 md:text-lg md:leading-7.5"
+                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 md:px-4 md:py-2 md:text-lg md:leading-7.5 dark:text-dark-50"
             >
                 <span className="flex size-4 items-center justify-center md:size-5">
                     <UserGroupIcon
                         aria-hidden="true"
-                        className="w-full text-blue-600"
+                        className="w-full text-blue-600 dark:text-dark-blue-500 dark:[&_[fill-rule]]:fill-dark-blue-800"
                     />
                 </span>
                 My {terms.plural}
@@ -177,10 +177,10 @@ export function MyDelegatesTable({
                             type="button"
                             onClick={handleToggleDirection}
                             aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
-                            className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                            className="-ml-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 outline-none transition-default hover:bg-gray-200 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:hover:bg-dark-800"
                         >
                             Rank
-                            <span className="flex shrink-0 p-1 text-gray-700">
+                            <span className="flex shrink-0 p-1 text-gray-700 dark:text-dark-200">
                                 <ArrowDownIcon
                                     aria-hidden="true"
                                     className={cn(
