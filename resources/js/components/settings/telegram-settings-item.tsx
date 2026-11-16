@@ -49,6 +49,18 @@ export function TelegramSettingsItem({
     };
 
     const handleCheck = () => {
+        const handleFailure = (
+            message = 'Please try again in a moment.',
+        ): false => {
+            showNotificationToast({
+                title: "Couldn't send the test message",
+                message,
+                variant: 'error',
+            });
+
+            return false;
+        };
+
         router.post(
             ChatWebhookController.check('telegram'),
             {},
@@ -57,12 +69,9 @@ export function TelegramSettingsItem({
                 preserveScroll: true,
                 preserveState: true,
                 onStart: () => setIsChecking(true),
-                onError: (errors) =>
-                    showNotificationToast({
-                        title: "Couldn't send the test message",
-                        message: errors.destination,
-                        variant: 'error',
-                    }),
+                onError: (errors) => handleFailure(errors.destination),
+                onHttpException: () => handleFailure(),
+                onNetworkError: () => handleFailure(),
                 onFinish: () => setIsChecking(false),
             },
         );
