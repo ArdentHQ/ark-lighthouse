@@ -165,6 +165,20 @@ it('stores the center entry right away and queues the webhooks', function () {
     Http::assertNothingSent();
 });
 
+it('posts nothing for a send that is rolled back', function () {
+    config(['queue.default' => 'database']);
+    $user = ChatWebhook::factory()->create(['destination' => ['url' => SLACK_URL]])->user;
+
+    rescue(fn () => DB::transaction(function () use ($user): void {
+        $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+        throw new RuntimeException('The send failed.');
+    }), report: false);
+
+    expect($user->centerNotifications()->count())->toBe(0)
+        ->and(DB::table('jobs')->count())->toBe(0);
+});
+
 it('skips a webhook paused after the notification was queued', function () {
     $webhook = ChatWebhook::factory()->create(['destination' => ['url' => SLACK_URL]]);
     $webhook->update(['enabled' => false]);
