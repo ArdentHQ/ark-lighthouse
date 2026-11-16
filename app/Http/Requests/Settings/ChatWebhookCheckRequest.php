@@ -18,7 +18,7 @@ class ChatWebhookCheckRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->chatApp()->connectsThroughBot() ? [] : $this->chatApp()->destinationRequestRules();
+        return $this->chatApp()->webhookUrlRules();
     }
 
     /**
@@ -28,8 +28,8 @@ class ChatWebhookCheckRequest extends FormRequest
     {
         return [
             'destination.required' => __('Enter a webhook URL to send a test message.'),
-            'destination.*.required' => __('Enter a webhook URL to send a test message.'),
-            'destination.*.regex' => __('Enter a valid :app webhook URL.', ['app' => $this->chatApp()->label()]),
+            'destination.url.required' => __('Enter a webhook URL to send a test message.'),
+            'destination.url.regex' => __('Enter a valid :app webhook URL.', ['app' => $this->chatApp()->label()]),
         ];
     }
 

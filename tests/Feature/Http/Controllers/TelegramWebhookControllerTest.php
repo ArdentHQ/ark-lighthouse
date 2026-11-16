@@ -47,7 +47,7 @@ it('connects the private chat a user opened the start link in', function () {
         ->destination->toBe(['chat_id' => '42', 'chat_title' => 'Alice Smith']);
 
     Http::assertSent(fn (Request $request) => $request['chat_id'] === '42'
-        && str_contains($request['text'], 'Telegram notifications from ARK Lighthouse are set up'));
+        && $request['text'] === 'Connected. ARK Lighthouse will post your notifications here.');
 });
 
 it('connects the group a user added the bot to', function () {
