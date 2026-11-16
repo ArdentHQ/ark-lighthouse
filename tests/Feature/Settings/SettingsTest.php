@@ -34,6 +34,7 @@ it('shows whether two-factor authentication is enabled', function () {
 });
 
 it('shares the chat webhooks', function () {
+    config(['services.telegram.bot_token' => '123456789:test-token', 'services.telegram.bot_username' => 'LighthouseBot']);
     $webhook = ChatWebhook::factory()->create(['destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']]);
 
     $this->actingAs($webhook->user)
@@ -41,7 +42,16 @@ it('shares the chat webhooks', function () {
         ->assertInertia(fn (Assert $page) => $page->where('chatWebhooks', [
             'slack' => ['enabled' => true, 'destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']],
             'discord' => ['enabled' => false, 'destination' => null],
+            'telegram' => ['enabled' => false, 'destination' => null],
         ]));
+});
+
+it('leaves telegram out without a bot', function () {
+    config(['services.telegram.bot_token' => null]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->missing('chatWebhooks.telegram'));
 });
 
 it('updates the optional notifications', function () {

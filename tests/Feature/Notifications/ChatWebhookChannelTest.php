@@ -7,15 +7,20 @@ use App\Models\ChatWebhook;
 use App\Models\User;
 use App\Notifications\CenterNotification;
 use App\Notifications\Channels\SlackWebhookChannel;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 const SLACK_URL = 'https://hooks.slack.com/services/T000/B000/XXXX';
 const DISCORD_URL = 'https://discord.com/api/webhooks/123456/abc-DEF_789';
+const TELEGRAM_URL = 'https://api.telegram.org/bot123456789:test-token/sendMessage';
 
 beforeEach(function () {
+    config(['services.telegram.bot_token' => '123456789:test-token']);
+
     Http::preventStrayRequests();
     Http::fake([SLACK_URL => Http::response(), DISCORD_URL => Http::response()]);
 });
@@ -49,15 +54,76 @@ it('posts center notifications to discord', function () {
     ]);
 });
 
+it('sends center notifications to the connected telegram chat', function () {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => true])]);
+
+    ChatWebhook::factory()->telegram()->create()->user
+        ->notify(new CenterNotification(NotificationKind::MissedBlock, 'nova_node missed a block at height 4,318,452 <&>.'));
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request) => $request->url() === TELEGRAM_URL && $request->data() === [
+        'chat_id' => '-1001234567890',
+        'text' => "<b>Missed block</b>\nnova_node missed a block at height 4,318,452 &lt;&amp;&gt;.",
+        'parse_mode' => 'HTML',
+        'link_preview_options' => ['is_disabled' => true],
+    ]);
+});
+
+it('skips telegram without a bot', function () {
+    config(['services.telegram.bot_token' => null]);
+
+    ChatWebhook::factory()->telegram()->create()->user
+        ->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+    Http::assertNothingSent();
+});
+
+it('turns telegram off once the bot is blocked', function () {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => false, 'description' => 'Forbidden: bot was blocked by the user'], 403)]);
+    $webhook = ChatWebhook::factory()->telegram()->create();
+
+    $webhook->user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
+
+    expect($webhook->refresh()->enabled)->toBeFalse();
+});
+
+it('retries other telegram errors', function () {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => false], 429)]);
+    $webhook = ChatWebhook::factory()->telegram()->create();
+
+    expect(fn () => $webhook->user->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
+        ->toThrow(RequestException::class);
+    expect($webhook->refresh()->enabled)->toBeTrue();
+});
+
+it('keeps webhooks that fail on and retries them', function () {
+    $webhook = ChatWebhook::factory()->create(['destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/GONE']]);
+    Http::fake(['https://hooks.slack.com/services/T000/B000/GONE' => Http::response('no_service', 404)]);
+
+    expect(fn () => $webhook->user->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
+        ->toThrow(RequestException::class);
+    expect($webhook->refresh()->enabled)->toBeTrue();
+});
+
+it('keeps the url out of connection errors', function () {
+    Http::fake([TELEGRAM_URL => Http::failedConnection('cURL error 28 for '.TELEGRAM_URL)]);
+
+    expect(fn () => ChatWebhook::factory()->telegram()->create()->user
+        ->notifyNow(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!')))
+        ->toThrow(ConnectionException::class, 'Could not reach Telegram.');
+});
+
 it('posts to every chat webhook the user turned on', function () {
+    Http::fake([TELEGRAM_URL => Http::response(['ok' => true])]);
     $user = User::factory()
         ->has(ChatWebhook::factory()->state(['destination' => ['url' => SLACK_URL]]))
         ->has(ChatWebhook::factory()->discord()->state(['destination' => ['url' => DISCORD_URL]]))
+        ->has(ChatWebhook::factory()->telegram())
         ->create();
 
     $user->notify(new CenterNotification(NotificationKind::RegularRelease, 'Core 3.6.3 is available!'));
 
-    Http::assertSentCount(2);
+    Http::assertSentCount(3);
     expect($user->centerNotifications()->count())->toBe(1);
 });
 

@@ -17,9 +17,10 @@ class SlackWebhookChannel extends ChatWebhookChannel
     /**
      * Plain text blocks keep names like `nova_node` from being read as formatting.
      *
+     * @param  array<string, string>  $destination
      * @return array{text: string, blocks: list<array<string, mixed>>}
      */
-    protected function payload(ChatMessage $message): array
+    protected function payload(ChatMessage $message, array $destination): array
     {
         return [
             'text' => $this->escape($message->title.': '.$message->body),

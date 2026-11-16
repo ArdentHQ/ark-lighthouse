@@ -30,6 +30,8 @@ class SettingsController extends Controller
     }
 
     /**
+     * The apps the deployment offers, with the user's settings for each.
+     *
      * @return array<string, array{enabled: bool, destination: array<string, string>|null}>
      */
     private function chatWebhooks(User $user): array
@@ -37,6 +39,7 @@ class SettingsController extends Controller
         $webhooks = $user->chatWebhooks->keyBy(fn (ChatWebhook $webhook): string => $webhook->app->value);
 
         return collect(ChatApp::cases())
+            ->filter(fn (ChatApp $app): bool => $app->isAvailable())
             ->mapWithKeys(fn (ChatApp $app): array => [$app->value => [
                 'enabled' => $webhooks->get($app->value)->enabled ?? false,
                 'destination' => $webhooks->get($app->value)?->destination,

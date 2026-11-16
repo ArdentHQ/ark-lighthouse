@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Settings;
 
 use App\Enums\ChatApp;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -17,7 +18,7 @@ class ChatWebhookCheckRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->chatApp()->destinationRequestRules();
+        return $this->chatApp()->connectsThroughBot() ? [] : $this->chatApp()->destinationRequestRules();
     }
 
     /**
@@ -33,12 +34,22 @@ class ChatWebhookCheckRequest extends FormRequest
     }
 
     /**
+     * The entered destination to try before saving it, or the chat a bot
+     * app is connected to.
+     *
      * @return array<string, string>
      */
     public function destination(): array
     {
-        /** @var array<string, string> */
-        return $this->validated('destination');
+        if (! $this->chatApp()->connectsThroughBot()) {
+            /** @var array<string, string> */
+            return $this->validated('destination');
+        }
+
+        /** @var User $user */
+        $user = $this->user();
+
+        return $user->chatWebhooks()->where('app', $this->chatApp())->firstOrFail()->destination;
     }
 
     public function chatApp(): ChatApp

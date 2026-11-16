@@ -19,9 +19,10 @@ class DiscordWebhookChannel extends ChatWebhookChannel
     /**
      * Mentions are turned off so a message can never ping the server.
      *
+     * @param  array<string, string>  $destination
      * @return array{embeds: list<array{title: string, description: string, color: int}>, allowed_mentions: array{parse: list<string>}}
      */
-    protected function payload(ChatMessage $message): array
+    protected function payload(ChatMessage $message, array $destination): array
     {
         return [
             'embeds' => [
