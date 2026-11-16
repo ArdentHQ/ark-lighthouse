@@ -16,26 +16,34 @@
         <include>
             <directory>app</directory>
         </include>
+        <exclude>
+            <!--
+                This deployment installs the Mainsail crypto build, which has
+                no Core network API. The Core implementations stay for the Core
+                deployment, so coverage cannot reach them here.
+            -->
+            <file>app/Networks/Address/CoreAddress.php</file>
+            <file>app/Networks/CoreNetwork.php</file>
+            <file>app/Networks/Crypto/CoreSigner.php</file>
+        </exclude>
     </source>
     <php>
         <!--
             The ARK_* entries and NETWORK_PROFILE pin the network the suite
-            runs against, which is the active block of .env.example. A
-            developer can point .env at another network without turning the
-            tests red. NETWORK_PROFILE is pinned in $_SERVER as well, because
-            the application reads it there first.
+            runs against: the Mainsail testnet. NETWORK_PROFILE is pinned in
+            $_SERVER as well, because the application reads it there first.
         -->
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
-        <env name="ARK_ACTIVE_SET_SIZE" value="51"/>
-        <env name="ARK_API_URL" value="https://api.ark.io/api"/>
-        <env name="ARK_CLAIM_MESSAGE_PREFIX" value="ark-claim"/>
-        <env name="ARK_EXPLORER_URL" value="https://live.arkscan.io"/>
-        <env name="ARK_MILESTONES_URL" value="https://raw.githubusercontent.com/ArkEcosystem/typescript-crypto-networks/master/src/mainnet/milestones.json"/>
-        <env name="ARK_PEER_SOURCES" value="https://api.ark.io/api"/>
+        <env name="ARK_ACTIVE_SET_SIZE" value="53"/>
+        <env name="ARK_API_URL" value="https://testnet.mainsailhq.com/api"/>
+        <env name="ARK_CLAIM_MESSAGE_PREFIX" value="mainsail-claim"/>
+        <env name="ARK_EXPLORER_URL" value="https://explorer-demo.mainsailhq.com"/>
+        <env name="ARK_MILESTONES_URL" value="https://raw.githubusercontent.com/ArkEcosystem/mainsail-network-config/master/testnet/mainsail/crypto.json"/>
+        <env name="ARK_PEER_SOURCES" value="https://testnet.mainsailhq.com/api"/>
         <env name="ARK_RELAY_LOG_DISK" value="local"/>
-        <env name="ARK_RELAY_LOG_PATH" value="core-logs/ark-mainnet-relay-current.log"/>
-        <env name="ARK_VALIDATORS_ENDPOINT" value="delegates"/>
+        <env name="ARK_RELAY_LOG_PATH" value="core-logs/mainsail-testnet-relay-current.log"/>
+        <env name="ARK_VALIDATORS_ENDPOINT" value="validators"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
@@ -43,8 +51,8 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
-        <env name="NETWORK_PROFILE" value="core" force="true"/>
-        <server name="NETWORK_PROFILE" value="core"/>
+        <env name="NETWORK_PROFILE" value="mainsail" force="true"/>
+        <server name="NETWORK_PROFILE" value="mainsail"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
