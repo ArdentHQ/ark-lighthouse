@@ -107,8 +107,8 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
     const isMilestoneBound = activation !== null || release.type !== 'regular';
 
     return (
-        <div className="rounded-t-lg rounded-b-xs bg-white">
-            <div className="flex flex-col gap-1.5 p-3 text-sm leading-5 font-semibold text-gray-900 sm:hidden">
+        <div className="rounded-t-lg rounded-b-xs bg-white dark:bg-dark-900">
+            <div className="flex flex-col gap-1.5 p-3 text-sm leading-5 font-semibold text-gray-900 sm:hidden dark:text-dark-50">
                 <div className="flex items-center justify-between gap-2">
                     <span>{release.version}</span>
                     <ReleaseTypeBadge type={release.type} />
@@ -116,12 +116,12 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                 <div className="flex flex-col gap-2">
                     <h2 className="dashed-border-top pt-2">{release.title}</h2>
                     {!isMilestoneBound && (
-                        <p className="dashed-border-top pt-2 text-xs leading-4 font-medium text-gray-700">
+                        <p className="dashed-border-top pt-2 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                             Not milestone-bound
                         </p>
                     )}
                     {activation !== null && (
-                        <dl className="flex flex-col gap-2 text-xs leading-4 font-medium text-gray-700">
+                        <dl className="flex flex-col gap-2 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                             <div
                                 className={cn(
                                     'dashed-border-top pt-2',
@@ -158,23 +158,23 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
                 </div>
             </div>
             <div className="hidden flex-col items-start gap-2 px-4 py-3 sm:flex md-lg:flex-row md-lg:items-end md-lg:justify-between">
-                <h2 className="flex items-center gap-3 text-xl leading-8 font-semibold text-gray-900">
+                <h2 className="flex items-center gap-3 text-xl leading-8 font-semibold text-gray-900 dark:text-dark-50">
                     {release.version}
                     <Divider className="h-6" />
                     {release.title}
                 </h2>
                 {!isMilestoneBound && (
-                    <span className="text-sm leading-5 font-medium text-gray-700">
+                    <span className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Not milestone-bound
                     </span>
                 )}
                 {activation !== null && (
                     <span className="flex text-xs leading-4 font-semibold">
-                        <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75 text-gray-700">
+                        <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75 text-gray-700 dark:border-dark-700 dark:bg-dark-800 dark:text-dark-200">
                             Activates in
                         </span>
-                        <span className="flex items-center gap-2 rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 text-gray-700">
-                            <span className="text-gray-900">
+                        <span className="flex items-center gap-2 rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 text-gray-700 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-200">
+                            <span className="text-gray-900 dark:text-dark-50">
                                 {formatTimeUntil(
                                     activation.activatesAt,
                                     renderedAt,
@@ -198,18 +198,18 @@ function ReleaseSummary({ release, activation }: ReleaseSummaryProperties) {
 function UpdateStatusBadge({ isUpdated }: { isUpdated: boolean }) {
     if (!isUpdated) {
         return (
-            <span className="shrink-0 rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap text-gray-700">
+            <span className="shrink-0 rounded border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap text-gray-700 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-200">
                 Not updated
             </span>
         );
     }
 
     return (
-        <span className="flex shrink-0 items-stretch text-xs leading-4 font-semibold whitespace-nowrap text-green-700">
-            <span className="flex items-center rounded-l border border-green-200 bg-green-100 p-1">
+        <span className="flex shrink-0 items-stretch text-xs leading-4 font-semibold whitespace-nowrap text-green-700 dark:text-green-500">
+            <span className="flex items-center rounded-l border border-green-200 bg-green-100 p-1 dark:border-green-500 dark:bg-green-900">
                 <CheckIcon aria-hidden="true" className="size-3" />
             </span>
-            <span className="rounded-r border-y border-r border-green-200 bg-green-50 px-2 py-0.5">
+            <span className="rounded-r border-y border-r border-green-200 bg-green-50 px-2 py-0.5 dark:border-green-500 dark:bg-transparent">
                 Updated
             </span>
         </span>
@@ -228,9 +228,9 @@ function UpgradeConfirmationRow({
     return (
         <li
             className={cn(
-                'flex items-center justify-between gap-2 rounded border border-gray-300 px-3 py-2',
-                isSelected && 'bg-gray-200',
-                isDisabled && 'bg-gray-100',
+                'flex items-center justify-between gap-2 rounded border border-gray-300 px-3 py-2 dark:border-dark-700',
+                isSelected && 'bg-gray-200 dark:bg-dark-800',
+                isDisabled && 'bg-gray-100 dark:bg-dark-950',
             )}
         >
             <label
@@ -244,23 +244,25 @@ function UpgradeConfirmationRow({
                     disabled={isDisabled}
                     onCheckedChange={() => onToggle(delegate.address)}
                     className={cn(
-                        'border-2 border-gray-300',
+                        'border-2 border-gray-300 dark:border-dark-700 dark:bg-dark-900 dark:data-[state=checked]:border-dark-blue-500 dark:data-[state=checked]:bg-dark-blue-500',
                         isConfirmedAlready &&
-                            'disabled:opacity-100 data-[state=checked]:border-gray-300 data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-500',
+                            'disabled:opacity-100 data-[state=checked]:border-gray-300 data-[state=checked]:bg-gray-200 data-[state=checked]:text-gray-500 dark:data-[state=checked]:border-dark-700 dark:data-[state=checked]:bg-dark-800 dark:data-[state=checked]:text-dark-500',
                     )}
                 />
                 <span
                     className={cn(
                         'font-semibold',
-                        isSelected && 'text-blue-600',
-                        isDisabled && 'text-gray-500',
-                        !isSelected && !isDisabled && 'text-gray-900',
+                        isSelected && 'text-blue-600 dark:text-dark-blue-400',
+                        isDisabled && 'text-gray-500 dark:text-dark-500',
+                        !isSelected &&
+                            !isDisabled &&
+                            'text-gray-900 dark:text-dark-50',
                     )}
                 >
                     <DelegateName delegate={delegate} />
                 </span>
                 {delegate.rank !== null && (
-                    <span className="hidden items-center gap-2 text-gray-700 sm:flex">
+                    <span className="hidden items-center gap-2 text-gray-700 sm:flex dark:text-dark-200">
                         <Divider />#{delegate.rank}
                     </span>
                 )}
@@ -350,9 +352,9 @@ function UpgradeConfirmations({
     };
 
     return (
-        <div className="flex flex-col gap-3 rounded-t-xs rounded-b-lg bg-white px-4 py-3 sm:px-2">
+        <div className="flex flex-col gap-3 rounded-t-xs rounded-b-lg bg-white px-4 py-3 sm:px-2 dark:bg-dark-900">
             <div className="flex flex-col gap-2">
-                <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3">
+                <div className="flex flex-col gap-1 text-sm leading-5 text-gray-700 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-3 dark:text-dark-200">
                     <span className="font-semibold">
                         {mode === 'confirm'
                             ? `Mark your ${terms.plural} as updated`
@@ -369,7 +371,7 @@ function UpgradeConfirmations({
                                         onClick={() =>
                                             handleChangeMode('remove')
                                         }
-                                        className="cursor-pointer rounded font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                                        className="cursor-pointer rounded font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300"
                                     >
                                         Edit confirmations
                                     </button>
@@ -456,6 +458,7 @@ export function UpgradeBlock({
             className={cn(
                 'flex flex-col gap-2 px-2 pt-3 pb-2 md:rounded-xl',
                 isNetworkUpgrade ? 'bg-blue-100' : 'bg-gray-200',
+                'dark:bg-dark-950',
             )}
         >
             <header className="flex items-end justify-between gap-2 px-4 sm:px-3.75 md-lg:items-center">
@@ -466,6 +469,7 @@ export function UpgradeBlock({
                             isNetworkUpgrade
                                 ? 'text-blue-900'
                                 : 'text-gray-900',
+                            'dark:text-dark-200',
                         )}
                     >
                         {notUpdatedCount === 1
@@ -476,9 +480,10 @@ export function UpgradeBlock({
                         className={cn(
                             'hidden md-lg:block',
                             isNetworkUpgrade ? 'bg-blue-200' : 'bg-gray-300',
+                            'dark:bg-dark-200',
                         )}
                     />
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-gray-700 dark:text-dark-200">
                         {isNetworkUpgrade
                             ? 'Update each node, then mark it below.'
                             : 'Older version detected. Update when convenient.'}
@@ -490,13 +495,13 @@ export function UpgradeBlock({
             </header>
             <div className="flex flex-col gap-0.5">
                 <ReleaseSummary release={release} activation={activation} />
-                <div className="flex flex-col gap-3 rounded-xs bg-white px-2 pt-2 pb-3 text-sm leading-5">
-                    <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-3 py-2">
-                        <p className="font-semibold text-gray-900">
+                <div className="flex flex-col gap-3 rounded-xs bg-white px-2 pt-2 pb-3 text-sm leading-5 dark:bg-dark-900">
+                    <div className="flex flex-col gap-0.5 rounded bg-gray-200 px-3 py-2 dark:bg-dark-800">
+                        <p className="font-semibold text-gray-900 dark:text-dark-50">
                             From the {terms.software} team:
                         </p>
                         <div
-                            className="markdown-content font-medium text-gray-700"
+                            className="markdown-content font-medium text-gray-700 dark:text-dark-200"
                             dangerouslySetInnerHTML={{
                                 __html: release.notesHtml,
                             }}
@@ -504,7 +509,7 @@ export function UpgradeBlock({
                     </div>
                     <div className="flex flex-col gap-2 pl-3">
                         <div
-                            className="markdown-content text-gray-700"
+                            className="markdown-content text-gray-700 dark:text-dark-200"
                             dangerouslySetInnerHTML={{
                                 __html: release.changelogHtml,
                             }}
@@ -513,7 +518,7 @@ export function UpgradeBlock({
                             href={release.githubUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex w-fit items-center gap-2 rounded font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                            className="flex w-fit items-center gap-2 rounded font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300"
                         >
                             <span className="sm:hidden">
                                 Full release on GitHub
@@ -523,7 +528,7 @@ export function UpgradeBlock({
                             </span>
                             <ExternalLinkIcon
                                 aria-hidden="true"
-                                className="size-3 text-gray-500"
+                                className="size-3 text-gray-500 dark:text-dark-500"
                             />
                         </a>
                     </div>

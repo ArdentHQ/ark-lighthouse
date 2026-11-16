@@ -16,12 +16,12 @@ const compactLabels: Record<ReleaseType, string> = {
 
 const styles: Record<ReleaseType, { icon: string; label: string }> = {
     network_upgrade: {
-        icon: 'border-yellow-200 bg-yellow-100',
-        label: 'border-yellow-200 bg-gray-50 text-yellow-900',
+        icon: 'border-yellow-200 bg-yellow-100 dark:border-yellow-800 dark:bg-yellow-800 dark:text-yellow-50',
+        label: 'border-yellow-200 bg-gray-50 text-yellow-900 dark:border-yellow-800 dark:bg-transparent dark:text-yellow-800',
     },
     regular: {
-        icon: 'border-blue-200 bg-blue-100 text-blue-600',
-        label: 'border-blue-200 bg-blue-50 text-blue-600',
+        icon: 'border-blue-200 bg-blue-100 text-blue-600 dark:border-dark-blue-700 dark:bg-dark-blue-800 dark:text-dark-blue-400',
+        label: 'border-blue-200 bg-blue-50 text-blue-600 dark:border-dark-blue-700 dark:bg-transparent dark:text-dark-blue-400',
     },
 };
 
