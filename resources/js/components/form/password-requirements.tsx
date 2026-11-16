@@ -85,8 +85,8 @@ function PasswordRequirementItem({
                 className={cn(
                     'flex size-3 items-center justify-center',
                     isMet
-                        ? 'text-green-700 dark:text-green-600'
-                        : 'text-gray-300 dark:text-dark-500',
+                        ? 'text-green-700 dark:text-green-500'
+                        : 'text-gray-300 dark:text-dark-900',
                 )}
             >
                 {isMet ? (

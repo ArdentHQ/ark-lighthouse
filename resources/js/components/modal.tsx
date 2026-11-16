@@ -75,7 +75,7 @@ export function Modal({
                         'aria-describedby': undefined,
                     })}
                     className={cn(
-                        'fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100%-2rem)] md:w-[calc(100%-2rem)] md:max-w-150 md:-translate-1/2 md:rounded-xl md:border md:border-gray-300 md:shadow-lg dark:bg-dark-900 dark:md:border-dark-700',
+                        'fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[calc(100%-2rem)] md:w-[calc(100%-2rem)] md:max-w-150 md:-translate-1/2 md:rounded-xl md:border md:border-gray-300 md:shadow-lg dark:border-dark-700 dark:bg-dark-900',
                         className,
                     )}
                 >
