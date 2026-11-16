@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Telegram\ConnectTelegramChat;
 use App\Http\Requests\TelegramWebhookRequest;
 use App\Notifications\Channels\TelegramBotChannel;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -42,8 +43,12 @@ class TelegramWebhookController extends Controller
 
     private function reply(string $chatId, string $text): void
     {
-        Http::timeout(10)
-            ->post((string) TelegramBotChannel::apiUrl('sendMessage'), ['chat_id' => $chatId, 'text' => $text])
-            ->throw();
+        try {
+            Http::timeout(10)
+                ->post((string) TelegramBotChannel::apiUrl('sendMessage'), ['chat_id' => $chatId, 'text' => $text])
+                ->throw();
+        } catch (ConnectionException) {
+            throw new ConnectionException('Could not reach Telegram.');
+        }
     }
 }
