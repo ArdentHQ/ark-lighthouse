@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId, useState } from 'react';
-import { AuthInput } from '@/components/auth/auth-input';
+import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { showNotificationToast } from '@/components/notification-toast';
 import { SettingsSwitch } from '@/components/settings/settings-switch';
 import { Button } from '@/components/ui/button';
@@ -214,15 +215,10 @@ function ChatWebhookSettingsItem({
             </div>
 
             <div className="flex flex-col gap-1">
-                <label
-                    htmlFor={`${fieldId}-url`}
-                    className="text-sm leading-5 font-medium text-gray-700"
-                >
-                    Webhook URL
-                </label>
+                <Label htmlFor={`${fieldId}-url`}>Webhook URL</Label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <div className="flex-1">
-                        <AuthInput
+                        <Input
                             id={`${fieldId}-url`}
                             type="url"
                             inputMode="url"
