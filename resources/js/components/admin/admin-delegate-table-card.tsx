@@ -27,18 +27,18 @@ export function AdminDelegateTableCard({
 }: AdminDelegateTableCardProperties) {
     return (
         <DelegateCard
-            className="rounded-md bg-white sm:rounded"
+            className="rounded-md bg-white sm:rounded dark:bg-dark-900"
             headerClassName="py-3"
             title={
                 <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="shrink-0 text-gray-700">
+                    <span className="shrink-0 text-gray-700 dark:text-dark-300">
                         #{formatRank(delegate.rank)}
                     </span>
                     <span
                         aria-hidden="true"
-                        className="h-4.25 w-px shrink-0 bg-gray-300"
+                        className="h-4.25 w-px shrink-0 bg-gray-300 dark:bg-dark-700"
                     />
-                    <span className="truncate text-gray-900">
+                    <span className="truncate text-gray-900 dark:text-dark-50">
                         <DelegateName delegate={delegate} />
                     </span>
                 </span>

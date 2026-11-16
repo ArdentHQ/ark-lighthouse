@@ -23,15 +23,15 @@ export function AdminDelegateTableRow({
 }: AdminDelegateTableRowProperties) {
     return (
         <tr className="group relative isolate">
-            <td className="py-3 pl-6 text-gray-700">
+            <td className="py-3 pl-6 text-gray-700 dark:text-dark-300">
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-800"
                 />
                 <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
                 {formatRank(delegate.rank)}
             </td>
-            <td className="truncate py-3 pr-4 text-gray-900">
+            <td className="truncate py-3 pr-4 text-gray-900 dark:text-dark-50">
                 <DelegateName delegate={delegate} />
             </td>
             <td className="py-3">
