@@ -33,32 +33,29 @@ export function DeleteReleaseDialog({
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = () => {
-        router.delete(
-            destroy(release.id).url,
-            {
-                preserveScroll: true,
-                onStart: () => setIsDeleting(true),
-                onFinish: () => setIsDeleting(false),
-                onSuccess: () => {
-                    onOpenChange(false);
-                    showNotificationToast({
-                        title: 'Release deleted',
-                        message: `${release.version} has been permanently deleted.`,
-                        variant: 'success',
-                    });
-                },
-                onHttpException: () => {
-                    toast.error(failureMessage);
-
-                    return false;
-                },
-                onNetworkError: () => {
-                    toast.error(failureMessage);
-
-                    return false;
-                },
+        router.delete(destroy(release.id).url, {
+            preserveScroll: true,
+            onStart: () => setIsDeleting(true),
+            onFinish: () => setIsDeleting(false),
+            onSuccess: () => {
+                onOpenChange(false);
+                showNotificationToast({
+                    title: 'Release deleted',
+                    message: `${release.version} has been permanently deleted.`,
+                    variant: 'success',
+                });
             },
-        );
+            onHttpException: () => {
+                toast.error(failureMessage);
+
+                return false;
+            },
+            onNetworkError: () => {
+                toast.error(failureMessage);
+
+                return false;
+            },
+        });
     };
 
     return (
