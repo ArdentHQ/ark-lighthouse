@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import { ClaimDelegateSteps } from '@/components/home/claim-delegate-steps';
 import { DelegatesTable } from '@/components/home/delegates-table';
 import { HomeHero } from '@/components/home/home-hero';
@@ -20,6 +20,8 @@ export default function Welcome({
     search,
 }: WelcomeProperties) {
     const terms = useNetworkTerms();
+
+    setLayoutProps({ supportsDarkMode: true });
 
     return (
         <>

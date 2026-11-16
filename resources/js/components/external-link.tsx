@@ -17,7 +17,7 @@ export function ExternalLink({
             target="_blank"
             rel="noreferrer"
             className={cn(
-                'inline-flex w-fit cursor-pointer items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50',
+                'inline-flex w-fit cursor-pointer items-center gap-2 rounded text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300',
                 className,
             )}
             {...properties}
@@ -25,7 +25,7 @@ export function ExternalLink({
             {children}
             <ExternalLinkIcon
                 aria-hidden="true"
-                className="size-3 shrink-0 text-gray-500"
+                className="size-3 shrink-0 text-gray-500 dark:text-dark-500"
             />
             <span className="sr-only">(opens in a new tab)</span>
         </a>

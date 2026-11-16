@@ -81,3 +81,18 @@ To make an existing user an admin:
 ```bash
 php artisan user:promote someone@example.com
 ```
+
+## Webhooks
+
+Lighthouse relies on certain webhooks for data. Make sure to setup the following events and point them to the `/api/webhooks` endpoint:
+
+```bash
+delegate.registered
+delegate.resigned
+round.created
+block.missed
+```
+
+The `block.missed` event requires the `@arkecosystem/missed-blocks-plugin` to be installed before it's available. Refer to https://github.com/ArkEcosystem/core-missed-blocks for details on how to install it.
+
+Once a webhook is created, it will provide you with a token. You need to set this token in your `.env`. For the list of `webhook_tokens`, please see the `config/services.php` configuration file.

@@ -16,6 +16,14 @@
     background-size: 100% 1px;
     background-position: top;
     background-repeat: no-repeat;
+
+    &:is(.dark *) {
+        background-image: repeating-linear-gradient(
+            to right,
+            var(--color-dark-700) 0 2px,
+            transparent 2px 4px
+        );
+    }
 }
 
 @utility transition-default {
@@ -252,11 +260,11 @@
         }
 
         & li::before {
-            @apply absolute top-2 left-0 size-1.5 rounded-full bg-gray-500 content-[''];
+            @apply absolute top-2 left-0 size-1.5 rounded-full bg-gray-500 content-[''] dark:bg-dark-500;
         }
 
         & a {
-            @apply font-semibold text-blue-600 underline;
+            @apply font-semibold text-blue-600 underline dark:text-dark-blue-400;
         }
 
         & strong,
@@ -264,11 +272,11 @@
         & h2,
         & h3,
         & h4 {
-            @apply font-semibold text-gray-900;
+            @apply font-semibold text-gray-900 dark:text-dark-50;
         }
 
         & code {
-            @apply rounded bg-gray-200 px-1;
+            @apply rounded bg-gray-200 px-1 dark:bg-dark-800;
         }
     }
 }
