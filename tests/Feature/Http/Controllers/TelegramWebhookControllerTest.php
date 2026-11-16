@@ -6,7 +6,9 @@ use App\Actions\Telegram\ConnectTelegramChat;
 use App\Enums\ChatApp;
 use App\Models\ChatWebhook;
 use App\Models\User;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 
@@ -95,6 +97,15 @@ it('keeps the chat connected when the reply fails', function () {
     sendTelegramMessage('/start '.app(ConnectTelegramChat::class)->code($user))->assertNoContent();
 
     expect($user->chatWebhooks()->sole()->enabled)->toBeTrue();
+});
+
+it('keeps the bot token out of a failed reply it reports', function () {
+    Exceptions::fake();
+    Http::fake([TELEGRAM_UPDATE_SEND_URL => Http::failedConnection('cURL error 28 for '.TELEGRAM_UPDATE_SEND_URL)]);
+
+    sendTelegramMessage('/start')->assertNoContent();
+
+    Exceptions::assertReported(fn (ConnectionException $exception) => $exception->getMessage() === 'Could not reach Telegram.');
 });
 
 it('rejects updates without the webhook secret', function (?string $configured, string $sent) {
