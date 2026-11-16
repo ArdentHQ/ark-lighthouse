@@ -3,6 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import {
@@ -166,12 +167,7 @@ export function ChangeEmailDialog({
 function ChangeEmailField({ id, label, children }: ChangeEmailFieldProperties) {
     return (
         <div className="flex flex-col gap-1">
-            <label
-                htmlFor={id}
-                className="text-sm leading-5 font-medium text-gray-700"
-            >
-                {label}
-            </label>
+            <Label htmlFor={id}>{label}</Label>
             {children}
         </div>
     );

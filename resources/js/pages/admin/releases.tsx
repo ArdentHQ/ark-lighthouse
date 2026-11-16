@@ -4,7 +4,6 @@ import AddIcon from '@/../images/icons/add.svg?react';
 import { AdminReleasesList } from '@/components/admin/admin-releases-list';
 import { ReleasePanel } from '@/components/admin/release-panel';
 import { ReleaseStats } from '@/components/admin/release-stats';
-import { HighlightedText } from '@/components/highlighted-text';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
@@ -54,10 +53,8 @@ export default function AdminReleases({
             <div className="flex flex-col gap-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                     <section className="flex flex-col gap-0.5">
-                        <h1 className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                            <HighlightedText className="px-2.5 md:px-3">
-                                Releases
-                            </HighlightedText>
+                        <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
+                            Releases
                         </h1>
                         <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
                             Publish upgrade notices for {terms.software}{' '}

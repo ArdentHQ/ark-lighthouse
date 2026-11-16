@@ -40,7 +40,10 @@ export function DelegateClaimTableHead({
                             aria-label="About claim status"
                             className="flex cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
                         >
-                            <InfoIcon aria-hidden="true" />
+                            <InfoIcon
+                                aria-hidden="true"
+                                className="dark:[&_g>circle]:fill-dark-50 dark:[&_g>path]:stroke-dark-50 dark:[&>path]:fill-dark-700"
+                            />
                         </TooltipTrigger>
                         <TooltipContent className="max-w-sm">
                             Claimed {terms.plural} have proven ownership in ARK

@@ -20,8 +20,8 @@ export function DelegateVersionBadge({
                 className={cn(
                     'flex items-center rounded-l border p-1',
                     isLatest
-                        ? 'border-green-200 bg-green-100 text-green-700'
-                        : 'border-yellow-200 bg-yellow-100 text-yellow-900',
+                        ? 'border-green-200 bg-green-100 text-green-700 dark:border-green-500 dark:bg-green-900 dark:text-green-500'
+                        : 'border-yellow-200 bg-yellow-100 text-yellow-900 dark:border-yellow-800 dark:bg-yellow-800 dark:text-yellow-50',
                 )}
             >
                 <Icon aria-hidden="true" className="size-3" />
@@ -30,8 +30,8 @@ export function DelegateVersionBadge({
                 className={cn(
                     'rounded-r border-y border-r px-2 py-0.5',
                     isLatest
-                        ? 'border-green-200 bg-white text-green-700'
-                        : 'border-yellow-200 bg-gray-50 text-gray-700',
+                        ? 'border-green-200 bg-white text-green-700 dark:border-green-500 dark:bg-transparent dark:text-green-500'
+                        : 'border-yellow-200 bg-gray-50 text-gray-700 dark:border-yellow-800 dark:bg-dark-900 dark:text-dark-200',
                 )}
             >
                 {version === null ? 'N/A' : isLatest ? `v${version}` : version}

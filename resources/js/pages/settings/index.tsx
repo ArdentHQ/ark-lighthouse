@@ -1,23 +1,24 @@
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+
 import BellIcon from '@/../images/icons/bell.svg?react';
-import DeleteIcon from '@/../images/icons/delete.svg?react';
-import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
-import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
+import { Button } from '@/components/ui/button';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { ChatWebhookSettingsList } from '@/components/settings/chat-webhook-settings';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
+import DeleteIcon from '@/../images/icons/delete.svg?react';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
+import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import { RecoveryCodesPanel } from '@/components/settings/recovery-codes-panel';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
+import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
-import { Button } from '@/components/ui/button';
-import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { useState } from 'react';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -59,10 +60,10 @@ export default function Settings({
 
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
-                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 md:text-blue-800">
+                    <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                         Settings
                     </h1>
-                    <p className="text-sm leading-5 font-medium text-gray-700">
+                    <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         Notification preferences, account security and the{' '}
                         {terms.plural} linked to your account.
                     </p>
@@ -83,7 +84,7 @@ export default function Settings({
                     <SettingsCard
                         title="Account & Security"
                         icon={ProtectionShieldIcon}
-                        className="flex flex-col gap-3 *:not-last:border-b *:not-last:border-gray-300 *:not-last:pb-3 sm:px-6 sm:pt-3 sm:pb-4"
+                        className="flex flex-col gap-3 *:not-last:border-b *:not-last:border-gray-300 *:not-last:pb-3 sm:px-6 sm:pt-3 sm:pb-4 dark:*:not-last:border-dark-700"
                     >
                         <SettingsRow
                             title="Email address"
@@ -167,7 +168,7 @@ export default function Settings({
                     <SettingsCard
                         title="Danger Zone"
                         icon={ShieldWarningIcon}
-                        iconClassName="text-red-400"
+                        iconClassName="text-red-400 dark:[&_path[fill]]:fill-red-900"
                         className="sm:px-6 sm:pt-3 sm:pb-4"
                     >
                         <SettingsRow
@@ -176,7 +177,7 @@ export default function Settings({
                             action={
                                 <Button
                                     onClick={() => setIsDeletingAccount(true)}
-                                    className="bg-red-100 text-red-400 hover:bg-red-400 hover:text-white focus-visible:ring-red-400/50"
+                                    className="bg-red-100 text-red-400 hover:bg-red-400 hover:text-white focus-visible:ring-red-400/50 dark:bg-red-400 dark:text-white dark:hover:bg-red-500"
                                 >
                                     <DeleteIcon aria-hidden="true" />
                                     Delete account

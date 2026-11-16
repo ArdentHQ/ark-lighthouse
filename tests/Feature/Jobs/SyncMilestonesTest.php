@@ -7,6 +7,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -153,6 +154,35 @@ it('should read the milestones out of a network configuration file', function ()
 
     expect(Milestone::query()->pluck('height')->all())->toBe([22763438, 22839038])
         ->and(Milestone::firstWhere('height', 22839038)->settings)->toBe(['roundValidators' => 53]);
+});
+
+it('should authenticate with the GitHub token when the file is hosted on GitHub', function (string $url) {
+    config([
+        'services.ark.milestones_url' => $url,
+        'services.github.token' => 'github-token',
+    ]);
+
+    fakeMilestones([['height' => 1, 'reward' => 0]]);
+
+    SyncMilestones::dispatchSync();
+
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer github-token'));
+})->with([
+    'raw file' => ['https://raw.githubusercontent.com/org/repo/main/milestones.json'],
+    'contents api' => ['https://api.github.com/repos/org/repo/contents/milestones.json'],
+]);
+
+it('should not send the GitHub token to other hosts', function () {
+    config([
+        'services.ark.milestones_url' => 'https://example.com/milestones.json',
+        'services.github.token' => 'github-token',
+    ]);
+
+    fakeMilestones([['height' => 1, 'reward' => 0]]);
+
+    SyncMilestones::dispatchSync();
+
+    Http::assertSent(fn (Request $request): bool => ! $request->hasHeader('Authorization'));
 });
 
 it('should keep stored milestones when the file fails to load', function () {

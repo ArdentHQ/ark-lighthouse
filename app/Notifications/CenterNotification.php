@@ -125,7 +125,7 @@ class CenterNotification extends Notification implements SendsChatMessage, Shoul
 
     public static function forgingResumed(Delegate $delegate, int $missedCount): self
     {
-        return new self(NotificationKind::ForgingResumed, __(':delegate is forging again after missing :count blocks.', [
+        return new self(NotificationKind::ForgingResumed, trans_choice(':delegate is forging again after missing :count block.|:delegate is forging again after missing :count blocks.', $missedCount, [
             'delegate' => $delegate->displayName(),
             'count' => $missedCount,
         ]));

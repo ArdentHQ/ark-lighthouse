@@ -2,8 +2,10 @@ import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
+import WarningDiamondDark from '@/../images/warning-diamond-dark.svg?react';
 import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import { Input } from '@/components/form/input';
+import { Label } from '@/components/form/label';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
@@ -76,7 +78,14 @@ export function DeleteAccountModal({
         >
             <div className="flex flex-col gap-3">
                 <div className="flex flex-col items-center gap-4">
-                    <WarningDiamond aria-hidden="true" />
+                    <WarningDiamond
+                        aria-hidden="true"
+                        className="dark:hidden"
+                    />
+                    <WarningDiamondDark
+                        aria-hidden="true"
+                        className="hidden dark:block"
+                    />
                     <Notification
                         variant="warning"
                         title="What happens when you delete your account?"
@@ -88,12 +97,9 @@ export function DeleteAccountModal({
                     </Notification>
                 </div>
                 <div className="flex flex-col gap-1">
-                    <label
-                        htmlFor={`${fieldId}-confirmation`}
-                        className="text-sm leading-5 font-medium text-gray-700"
-                    >
+                    <Label htmlFor={`${fieldId}-confirmation`}>
                         Type {CONFIRMATION_WORD} to confirm
-                    </label>
+                    </Label>
                     <Input
                         id={`${fieldId}-confirmation`}
                         autoComplete="off"

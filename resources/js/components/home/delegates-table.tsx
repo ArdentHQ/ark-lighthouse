@@ -36,7 +36,7 @@ export function DelegatesTable({
     return (
         <section
             aria-labelledby="delegates-heading"
-            className="flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-2 md:rounded-xl"
+            className="flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-2 md:rounded-xl dark:border-dark-700 dark:bg-dark-900"
         >
             <DelegatesSearch
                 search={search}
@@ -44,10 +44,10 @@ export function DelegatesTable({
                 direction={direction}
             />
 
-            <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-300">
+            <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-300 dark:md:border-dark-700">
                 <h2
                     id="delegates-heading"
-                    className="px-2 text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2"
+                    className="px-2 text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2 dark:text-dark-200"
                 >
                     {search === ''
                         ? `All ${formatNumber(total)} ${delegatesLabel}`
@@ -104,7 +104,7 @@ export function DelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4">
+                <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4 dark:border-dark-700">
                     <Pagination
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
@@ -123,11 +123,11 @@ function DelegatesEmptyState({ search }: DelegatesEmptyStateProperties) {
 
     return (
         <div className="flex flex-col items-center gap-0.5 text-center text-sm leading-5">
-            <p className="font-semibold text-gray-900">
+            <p className="font-semibold text-gray-900 dark:text-dark-50">
                 No {terms.plural} found
             </p>
             {search !== '' && (
-                <p className="font-normal break-words text-gray-700">
+                <p className="font-normal break-words text-gray-700 dark:text-dark-200">
                     No {terms.plural} match "{search}". Try another name or
                     address.
                 </p>

@@ -34,8 +34,8 @@ export function RecoveryCodesList({ codes }: RecoveryCodesListProperties) {
     };
 
     return (
-        <div className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-4 pt-3 pb-4">
-            <p className="text-sm leading-5 text-gray-700">
+        <div className="flex flex-col gap-2 rounded-xl border border-gray-300 bg-white px-4 pt-3 pb-4 dark:border-dark-700 dark:bg-dark-900">
+            <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
                 Keep these codes somewhere safe. Each code can be used once to
                 access your account if you lose access to your authenticator
                 app.
@@ -48,7 +48,7 @@ export function RecoveryCodesList({ codes }: RecoveryCodesListProperties) {
                     ? codes.map((code) => (
                           <li
                               key={code}
-                              className="flex h-9 items-center justify-center rounded-lg border border-gray-300 px-3 text-sm leading-5 font-medium text-blue-gray-700"
+                              className="flex h-9 items-center justify-center rounded-lg border border-gray-300 px-3 text-sm leading-5 font-medium text-blue-gray-700 dark:border-dark-700 dark:text-dark-200"
                           >
                               {code}
                           </li>
@@ -70,7 +70,10 @@ export function RecoveryCodesList({ codes }: RecoveryCodesListProperties) {
                     <CopyIcon aria-hidden="true" />
                     Copy
                 </Button>
-                <span aria-hidden="true" className="h-4 w-px bg-gray-300" />
+                <span
+                    aria-hidden="true"
+                    className="h-4 w-px bg-gray-300 dark:bg-dark-700"
+                />
                 <Button
                     type="button"
                     variant="link"

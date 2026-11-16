@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
+import { Label } from '@/components/form/label';
 import { PasswordInput } from '@/components/form/password-input';
 import { meetsPasswordRequirements } from '@/components/form/password-requirements';
 import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
@@ -76,12 +77,9 @@ export function ChangePasswordPanel({
         >
             <div className="flex flex-col gap-3 px-6">
                 <div className="flex flex-col gap-1">
-                    <label
-                        htmlFor={`${fieldId}-current`}
-                        className="text-sm leading-5 font-medium text-gray-700"
-                    >
+                    <Label htmlFor={`${fieldId}-current`}>
                         Current Password
-                    </label>
+                    </Label>
                     <PasswordInput
                         id={`${fieldId}-current`}
                         autoComplete="current-password"
@@ -98,12 +96,7 @@ export function ChangePasswordPanel({
                     />
                 </div>
                 <div className="flex flex-col gap-1">
-                    <label
-                        htmlFor={`${fieldId}-new`}
-                        className="text-sm leading-5 font-medium text-gray-700"
-                    >
-                        New password
-                    </label>
+                    <Label htmlFor={`${fieldId}-new`}>New password</Label>
                     <PasswordWithRequirements
                         id={`${fieldId}-new`}
                         autoComplete="new-password"
@@ -117,12 +110,9 @@ export function ChangePasswordPanel({
                     />
                 </div>
                 <div className="flex flex-col gap-1">
-                    <label
-                        htmlFor={`${fieldId}-confirmation`}
-                        className="text-sm leading-5 font-medium text-gray-700"
-                    >
+                    <Label htmlFor={`${fieldId}-confirmation`}>
                         Confirm new password
-                    </label>
+                    </Label>
                     <PasswordInput
                         id={`${fieldId}-confirmation`}
                         autoComplete="new-password"
@@ -142,7 +132,7 @@ export function ChangePasswordPanel({
                                 <DoubleCheckIcon
                                     role="img"
                                     aria-label="Passwords match"
-                                    className="size-4 text-green-700"
+                                    className="size-4 text-green-700 dark:text-green-500"
                                 />
                             ) : undefined
                         }
