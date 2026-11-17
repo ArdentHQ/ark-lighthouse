@@ -11,20 +11,11 @@ beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::emailVerification());
 });
 
-it('email verification screen can be rendered', function () {
+it('sends unverified users without a delegate to settings to change their email', function () {
     $user = User::factory()->unverified()->create();
 
-    $response = $this->actingAs($user)->get(route('verification.notice'));
-
-    $response->assertOk();
-});
-
-it('unverified users are redirected to the email verification prompt', function () {
-    $user = User::factory()->unverified()->create();
-
-    $response = $this->actingAs($user)->get(route('delegates.index'));
-
-    $response->assertRedirect(route('verification.notice'));
+    $this->actingAs($user)->get(route('verification.notice'))->assertRedirect(route('settings.edit'));
+    $this->actingAs($user)->get(route('delegates.index'))->assertRedirect(route('settings.edit'));
 });
 
 it('email can be verified', function () {
