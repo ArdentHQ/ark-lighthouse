@@ -8,9 +8,11 @@ use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
 use App\Mail\ActiveSetChanged;
 use App\Mail\ConfirmNewEmailAddress;
+use App\Mail\EmailAddressChanged;
 use App\Mail\MilestoneReminder;
 use App\Mail\MissedBlock;
 use App\Mail\ReleasePublished;
+use App\Mail\ResetPassword;
 use App\Mail\VerifyEmailAddress;
 use App\Models\Delegate;
 use App\Models\Release;
@@ -90,6 +92,14 @@ class PreviewMails extends Command
 
         $this->send('Confirm new email address', fn () => Mail::to($to)->send(
             new ConfirmNewEmailAddress('new@example.com', $dashboard),
+        ));
+
+        $this->send('Email address changed', fn () => Mail::to($to)->send(
+            new EmailAddressChanged($to, 'new@example.com'),
+        ));
+
+        $this->send('Reset password', fn () => Mail::to($to)->send(
+            new ResetPassword($dashboard),
         ));
 
         $this->newLine();
