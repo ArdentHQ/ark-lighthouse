@@ -7,9 +7,11 @@ namespace App\Console\Commands;
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
 use App\Mail\ActiveSetChanged;
+use App\Mail\ConfirmNewEmailAddress;
 use App\Mail\MilestoneReminder;
 use App\Mail\MissedBlock;
 use App\Mail\ReleasePublished;
+use App\Mail\VerifyEmailAddress;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
@@ -81,6 +83,14 @@ class PreviewMails extends Command
         } else {
             $this->warn('Release (network upgrade): skipped - no network upgrade release in database');
         }
+
+        $this->send('Verify email address', fn () => Mail::to($to)->send(
+            new VerifyEmailAddress($dashboard),
+        ));
+
+        $this->send('Confirm new email address', fn () => Mail::to($to)->send(
+            new ConfirmNewEmailAddress('new@example.com', $dashboard),
+        ));
 
         $this->newLine();
         $this->line('Open Mailpit: http://127.0.0.1:8025');
