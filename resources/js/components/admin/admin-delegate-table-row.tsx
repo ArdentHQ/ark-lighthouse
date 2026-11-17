@@ -52,10 +52,15 @@ export function AdminDelegateTableRow({
             </td>
             <td className="py-3">
                 <span className="flex md-lg:hidden">
-                    <DelegateIconBadge isPositive={false} label="Pending" />
+                    <DelegateIconBadge
+                        isPositive={delegate.is_confirmed}
+                        label={delegate.is_confirmed ? 'Confirmed' : 'Pending'}
+                    />
                 </span>
                 <span className="flex max-md-lg:hidden">
-                    <DelegateConfirmationBadge />
+                    <DelegateConfirmationBadge
+                        isConfirmed={delegate.is_confirmed}
+                    />
                 </span>
             </td>
             <td className="py-3">
