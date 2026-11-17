@@ -32,7 +32,8 @@ class PreviewMails extends Command
 {
     public function handle(): void
     {
-        $to = $this->option('to') ?? 'user@example.com';
+        $toOption = $this->option('to');
+        $to = is_string($toOption) ? $toOption : 'user@example.com';
 
         $user = User::where('email', $to)->first();
 
