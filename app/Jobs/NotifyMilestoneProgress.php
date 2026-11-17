@@ -12,12 +12,13 @@ use App\Models\Release;
 use App\Models\User;
 use App\Notifications\CenterNotification;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Collection;
 
 class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
 {
@@ -67,76 +68,74 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
 
         if ($announcedActivatesAt === null) {
             if (! $isWithinDay) {
-                $this->notifyOwnersToUpgrade($release, CenterNotification::milestoneScheduled($milestone->height, $activatesAt, $release->version));
+                $this->notifyOwners(
+                    $release,
+                    NotificationKind::MilestoneScheduled,
+                    fn () => CenterNotification::milestoneScheduledConfirmed($milestone->height, $activatesAt, $release->version),
+                    fn () => CenterNotification::milestoneScheduledUnconfirmed($milestone->height, $activatesAt, $release->version),
+                );
             }
 
             $this->updateProgress($release, $milestone, ['announced_activates_at' => $activatesAt]);
         } elseif (! $isWithinDay && abs($announcedActivatesAt->diffInMinutes($activatesAt)) >= self::ESTIMATE_CHANGE_MINUTES) {
-            $this->notifyOwnersToUpgrade($release, CenterNotification::milestoneTimeUpdated($milestone->height, $activatesAt, $release->version));
+            $this->notifyOwners(
+                $release,
+                NotificationKind::MilestoneTimeUpdated,
+                fn () => CenterNotification::milestoneTimeUpdatedConfirmed($milestone->height, $activatesAt),
+                fn () => CenterNotification::milestoneTimeUpdatedUnconfirmed($milestone->height, $activatesAt, $release->version),
+            );
 
             $this->updateProgress($release, $milestone, ['announced_activates_at' => $activatesAt]);
         }
 
         if ($isWithinDay && self::pivotTime($milestone, 'reminded_at') === null) {
-            $this->remindOwners($release, $milestone);
+            $this->notifyOwners(
+                $release,
+                NotificationKind::MilestoneIn24Hours,
+                fn () => CenterNotification::milestoneIn24HoursConfirmed($milestone->height, $release->version),
+                fn (Collection $pending) => CenterNotification::milestoneIn24HoursUnconfirmed($milestone->height, $pending, $release->version),
+            );
 
             $this->updateProgress($release, $milestone, ['reminded_at' => now()]);
         }
     }
 
-    private function notifyOwnersToUpgrade(Release $release, CenterNotification $notification): void
-    {
-        Notification::send(
-            User::query()->receivingNotificationsOf($notification->kind)->withDelegateNotUpgradedTo($release)->get(),
-            $notification,
-        );
-    }
-
     /**
-     * One reminder for each delegate still to confirm the upgrade.
+     * Tell each owner of an unresigned delegate about the milestone, with
+     * the message depending on whether all their delegates confirmed the
+     * release or some are still pending.
+     *
+     * @param  Closure(): CenterNotification  $confirmed
+     * @param  Closure(Collection<int, Delegate>): CenterNotification  $unconfirmed
      */
-    private function remindOwners(Release $release, Milestone $milestone): void
+    private function notifyOwners(Release $release, NotificationKind $kind, Closure $confirmed, Closure $unconfirmed): void
     {
         User::query()
-            ->receivingNotificationsOf(NotificationKind::MilestoneIn24Hours)
-            ->withDelegateNotUpgradedTo($release)
-            ->each(fn (User $user) => $user->delegates()
+            ->receivingNotificationsOf($kind)
+            ->withUnresignedDelegate()
+            ->with(['delegates' => fn (BelongsToMany $delegates) => $delegates
                 ->where('is_resigned', false)
                 ->notUpgradedToOrPast($release)
-                ->withConfirmedVersion()
-                ->orderByName()
-                ->get()
-                ->each(fn (Delegate $delegate) => $user->notify(self::reminder($release, $milestone, $delegate))));
+                ->orderByName()])
+            ->each(function (User $user) use ($confirmed, $unconfirmed): void {
+                $pendingDelegates = $user->delegates;
+
+                $user->notify($pendingDelegates->isEmpty() ? $confirmed() : $unconfirmed($pendingDelegates));
+            });
     }
 
     /**
-     * The reminder names the version the delegate last confirmed, if any.
-     */
-    private static function reminder(Release $release, Milestone $milestone, Delegate $delegate): CenterNotification
-    {
-        /** @var string|null $confirmedVersion */
-        $confirmedVersion = $delegate->getAttribute('confirmed_version');
-
-        return $confirmedVersion === null
-            ? CenterNotification::milestoneIn24HoursUnconfirmed($milestone->height, $delegate, $release->version)
-            : CenterNotification::milestoneIn24Hours($milestone->height, $delegate, $confirmedVersion);
-    }
-
-    /**
-     * Only owners whose every delegate confirmed the upgrade hear it went
-     * live. A milestone reached over a day ago is passed over silently, such
-     * as one already behind the chain when its release was published.
+     * A milestone reached over a day ago is passed over silently, such as
+     * one already behind the chain when its release was published.
      */
     private function notifyActivated(Release $release, Milestone $milestone, CarbonImmutable $activatedAt): void
     {
         if ($activatedAt->gte(now()->subDay())) {
-            Notification::send(
-                User::query()
-                    ->receivingNotificationsOf(NotificationKind::MilestoneActivated)
-                    ->withUnresignedDelegate()
-                    ->whereDoesntHave('delegates', fn (Builder $query) => $query->where('is_resigned', false)->notUpgradedToOrPast($release))
-                    ->get(),
-                CenterNotification::milestoneActivated($milestone->height, $release->version),
+            $this->notifyOwners(
+                $release,
+                NotificationKind::MilestoneActivated,
+                fn () => CenterNotification::milestoneActivatedConfirmed($milestone->height, $release->version),
+                fn (Collection $pending) => CenterNotification::milestoneActivatedUnconfirmed($milestone->height, $pending, $release->version),
             );
         }
 
