@@ -1,24 +1,24 @@
-import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import DeleteIcon from '@/../images/icons/delete.svg?react';
+import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
+import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
+import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
-import DeleteIcon from '@/../images/icons/delete.svg?react';
-import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesPanel } from '@/components/settings/notification-preferences-panel';
 import { NotificationSettingsSummary } from '@/components/settings/notification-settings-summary';
-import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import { RecoveryCodesPanel } from '@/components/settings/recovery-codes-panel';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
-import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
-import { enable as enableTwoFactor } from '@/routes/two-factor';
+import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { useState } from 'react';
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
+import { enable as enableTwoFactor } from '@/routes/two-factor';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;

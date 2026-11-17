@@ -1,7 +1,6 @@
-import type { NetworkTerms, NotificationPreferences } from '@/types';
-
 import { NotificationPreferenceRow } from '@/components/settings/notification-preference-row';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
+import type { NetworkTerms, NotificationPreferences } from '@/types';
 
 export type NotificationPreference = keyof NotificationPreferences;
 
