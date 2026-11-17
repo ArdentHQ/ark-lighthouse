@@ -451,6 +451,7 @@ export function UpgradeBlock({
     const notUpdatedCount = delegates.filter(
         (delegate) => !delegate.isUpdated,
     ).length;
+    const allUpdated = notUpdatedCount === 0;
     const isNetworkUpgrade = release.type === 'network_upgrade';
 
     return (
@@ -472,22 +473,30 @@ export function UpgradeBlock({
                             'dark:text-dark-200',
                         )}
                     >
-                        {notUpdatedCount === 1
-                            ? `1 of your ${terms.plural} hasn't been marked as updated`
-                            : `${notUpdatedCount} of your ${terms.plural} haven't been marked as updated`}
+                        {allUpdated
+                            ? `All your ${terms.plural} have been marked as updated`
+                            : notUpdatedCount === 1
+                              ? `1 of your ${terms.plural} hasn't been marked as updated`
+                              : `${notUpdatedCount} of your ${terms.plural} haven't been marked as updated`}
                     </span>
-                    <Divider
-                        className={cn(
-                            'hidden md-lg:block',
-                            isNetworkUpgrade ? 'bg-blue-200' : 'bg-gray-300',
-                            'dark:bg-dark-200',
-                        )}
-                    />
-                    <span className="font-medium text-gray-700 dark:text-dark-200">
-                        {isNetworkUpgrade
-                            ? 'Update each node, then mark it below.'
-                            : 'Older version detected. Update when convenient.'}
-                    </span>
+                    {!allUpdated && (
+                        <>
+                            <Divider
+                                className={cn(
+                                    'hidden md-lg:block',
+                                    isNetworkUpgrade
+                                        ? 'bg-blue-200'
+                                        : 'bg-gray-300',
+                                    'dark:bg-dark-200',
+                                )}
+                            />
+                            <span className="font-medium text-gray-700 dark:text-dark-200">
+                                {isNetworkUpgrade
+                                    ? 'Update each node, then mark it below.'
+                                    : 'Older version detected. Update when convenient.'}
+                            </span>
+                        </>
+                    )}
                 </p>
                 <span className="hidden shrink-0 sm:flex">
                     <ReleaseTypeBadge type={release.type} />

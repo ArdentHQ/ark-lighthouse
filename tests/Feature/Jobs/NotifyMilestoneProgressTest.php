@@ -44,7 +44,7 @@ function sentCenterMessage(User $user, NotificationKind $kind, string $message):
     Notification::assertSentTo($user, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->kind === $kind && $notification->message === $message);
 }
 
-it('should announce a newly linked milestone to owners of delegates yet to upgrade', function () {
+it('should announce a newly linked milestone to owners depending on whether their delegates upgraded', function () {
     fakeChainAtLastBlock();
     Notification::fake();
     $release = releaseWithMilestone(30_021_600);
@@ -58,7 +58,8 @@ it('should announce a newly linked milestone to owners of delegates yet to upgra
     NotifyMilestoneProgress::dispatchSync();
 
     sentCenterMessage($waiting, NotificationKind::MilestoneScheduled, 'Milestone 30,021,600 is expected to activate on 17 Jan, 08:00 UTC. Update to Core 3.7.0 before activation.');
-    Notification::assertNotSentTo([$upgraded, $resigned], CenterNotification::class);
+    sentCenterMessage($upgraded, NotificationKind::MilestoneScheduled, "Milestone 30,021,600 is expected to activate on 17 Jan, 08:00 UTC. You're already on Core 3.7.0, so no action is needed.");
+    Notification::assertNotSentTo($resigned, CenterNotification::class);
     $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_021_600, 'announced_activates_at' => '2027-01-17 08:00:00']);
 });
 
@@ -102,13 +103,16 @@ it('should only remind about a milestone first linked less than a day before it 
 it('should announce the new estimate once it moved by an hour or more', function () {
     fakeChainAtLastBlock();
     Notification::fake();
-    releaseWithMilestone(30_021_600, ['announced_activates_at' => '2027-01-17 07:00:00']);
+    $release = releaseWithMilestone(30_021_600, ['announced_activates_at' => '2027-01-17 07:00:00']);
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
+    $upgraded = User::factory()->create();
+    Delegate::factory()->claimed($upgraded)->has(DelegateUpgrade::factory()->for($release), 'upgrades')->create();
 
     NotifyMilestoneProgress::dispatchSync();
 
     sentCenterMessage($user, NotificationKind::MilestoneTimeUpdated, 'Milestone 30,021,600 is now expected to activate on 17 Jan, 08:00 UTC. Update to Core 3.7.0 before activation.');
+    sentCenterMessage($upgraded, NotificationKind::MilestoneTimeUpdated, 'Milestone 30,021,600 is now expected to activate on 17 Jan, 08:00 UTC. No action is needed.');
     $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_021_600, 'announced_activates_at' => '2027-01-17 08:00:00']);
 });
 
@@ -124,7 +128,7 @@ it('should not announce an estimate that moved by less than an hour', function (
     $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_021_600, 'announced_activates_at' => '2027-01-17 07:01:00']);
 });
 
-it('should remind owners about each delegate yet to upgrade a day before the milestone', function () {
+it('should remind owners about the delegates yet to upgrade a day before the milestone', function () {
     fakeChainAtLastBlock();
     Notification::fake();
     $earlier = Release::factory()->published()->create(['version' => '3.6.3', 'published_at' => now()->subMonth()]);
@@ -136,9 +140,8 @@ it('should remind owners about each delegate yet to upgrade a day before the mil
 
     NotifyMilestoneProgress::dispatchSync();
 
-    Notification::assertSentToTimes($user, CenterNotification::class, 2);
-    sentCenterMessage($user, NotificationKind::MilestoneIn24Hours, 'Milestone 30,005,400 activates in about 24 hours. alpha is still on Core 3.6.3.');
-    sentCenterMessage($user, NotificationKind::MilestoneIn24Hours, 'Milestone 30,005,400 activates in about 24 hours. bravo has not confirmed upgrading to Core 3.7.0 yet.');
+    Notification::assertSentToTimes($user, CenterNotification::class, 1);
+    sentCenterMessage($user, NotificationKind::MilestoneIn24Hours, 'Milestone 30,005,400 activates in about 24 hours. alpha and bravo have not confirmed upgrading to Core 3.7.0 yet.');
     $this->assertDatabaseHas('milestone_release', ['milestone_height' => 30_005_400, 'reminded_at' => '2027-01-15 08:00:00']);
 });
 
@@ -155,7 +158,21 @@ it('should not remind owners about a delegate that confirmed a later release', f
     NotifyMilestoneProgress::dispatchSync();
 
     Notification::assertSentToTimes($user, CenterNotification::class, 1);
-    Notification::assertSentTo($user, CenterNotification::class, fn (CenterNotification $notification): bool => str_contains($notification->message, 'other_release'));
+    sentCenterMessage($user, NotificationKind::MilestoneIn24Hours, 'Milestone 30,005,400 activates in about 24 hours. other_release has not confirmed upgrading to Core 3.7.0 yet.');
+});
+
+it('should tell owners whose delegates all upgraded that the milestone activates in a day', function () {
+    fakeChainAtLastBlock();
+    Notification::fake();
+    $release = releaseWithMilestone(30_005_400, ['announced_activates_at' => '2027-01-15 20:00:00']);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->has(DelegateUpgrade::factory()->for($release), 'upgrades')->create();
+    Delegate::factory()->claimed($user)->resigned()->create();
+
+    NotifyMilestoneProgress::dispatchSync();
+
+    Notification::assertSentToTimes($user, CenterNotification::class, 1);
+    sentCenterMessage($user, NotificationKind::MilestoneIn24Hours, 'Milestone 30,005,400 activates in about 24 hours. All your delegates have confirmed Core 3.7.0.');
 });
 
 it('should tell owners the milestone is live when their delegates confirmed a later release', function () {
@@ -182,7 +199,7 @@ it('should not remind owners about a milestone twice', function () {
     Notification::assertNothingSent();
 });
 
-it('should tell owners whose delegates all upgraded that the milestone is live', function () {
+it('should tell owners the milestone is live depending on whether their delegates upgraded', function () {
     fakeChainAtLastBlock();
     fakeForgedBlock(29_999_000, forgedAt: 1_800_000_000 - 8_000);
     Notification::fake();
@@ -192,12 +209,12 @@ it('should tell owners whose delegates all upgraded that the milestone is live',
     Delegate::factory()->claimed($ready)->resigned()->create();
     $behind = User::factory()->create();
     Delegate::factory()->claimed($behind)->has(DelegateUpgrade::factory()->for($release), 'upgrades')->create();
-    Delegate::factory()->claimed($behind)->create();
+    Delegate::factory()->claimed($behind)->create(['username' => 'lagging']);
 
     NotifyMilestoneProgress::dispatchSync();
 
     sentCenterMessage($ready, NotificationKind::MilestoneActivated, 'Milestone 29,999,000 is live. All your delegates are on Core 3.7.0.');
-    Notification::assertNotSentTo($behind, CenterNotification::class);
+    sentCenterMessage($behind, NotificationKind::MilestoneActivated, 'Milestone 29,999,000 is live. lagging has not confirmed Core 3.7.0 and may fall out of sync with the network.');
     $this->assertDatabaseHas('milestone_release', ['milestone_height' => 29_999_000, 'activation_notified_at' => '2027-01-15 08:00:00']);
 });
 

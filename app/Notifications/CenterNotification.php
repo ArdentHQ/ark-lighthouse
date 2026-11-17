@@ -8,6 +8,7 @@ use App\Enums\NotificationKind;
 use App\Models\Delegate;
 use Carbon\CarbonInterface;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Collection;
 
 /**
  * A short heads up listed in the user's notification center. The details
@@ -44,7 +45,16 @@ class CenterNotification extends Notification
         return new self(NotificationKind::RegularRelease, __('Core :version is available!', ['version' => $version]));
     }
 
-    public static function milestoneScheduled(int $height, CarbonInterface $activatesAt, string $version): self
+    public static function milestoneScheduledConfirmed(int $height, CarbonInterface $activatesAt, string $version): self
+    {
+        return new self(NotificationKind::MilestoneScheduled, __('Milestone :height is expected to activate on :date. You\'re already on Core :version, so no action is needed.', [
+            'height' => self::height($height),
+            'date' => self::date($activatesAt),
+            'version' => $version,
+        ]));
+    }
+
+    public static function milestoneScheduledUnconfirmed(int $height, CarbonInterface $activatesAt, string $version): self
     {
         return new self(NotificationKind::MilestoneScheduled, __('Milestone :height is expected to activate on :date. Update to Core :version before activation.', [
             'height' => self::height($height),
@@ -53,7 +63,15 @@ class CenterNotification extends Notification
         ]));
     }
 
-    public static function milestoneTimeUpdated(int $height, CarbonInterface $activatesAt, string $version): self
+    public static function milestoneTimeUpdatedConfirmed(int $height, CarbonInterface $activatesAt): self
+    {
+        return new self(NotificationKind::MilestoneTimeUpdated, __('Milestone :height is now expected to activate on :date. No action is needed.', [
+            'height' => self::height($height),
+            'date' => self::date($activatesAt),
+        ]));
+    }
+
+    public static function milestoneTimeUpdatedUnconfirmed(int $height, CarbonInterface $activatesAt, string $version): self
     {
         return new self(NotificationKind::MilestoneTimeUpdated, __('Milestone :height is now expected to activate on :date. Update to Core :version before activation.', [
             'height' => self::height($height),
@@ -62,32 +80,42 @@ class CenterNotification extends Notification
         ]));
     }
 
-    public static function milestoneIn24Hours(int $height, Delegate $delegate, string $currentVersion): self
+    public static function milestoneIn24HoursConfirmed(int $height, string $version): self
     {
-        return new self(NotificationKind::MilestoneIn24Hours, __('Milestone :height activates in about 24 hours. :delegate is still on Core :version.', [
+        return new self(NotificationKind::MilestoneIn24Hours, __('Milestone :height activates in about 24 hours. All your delegates have confirmed Core :version.', [
             'height' => self::height($height),
-            'delegate' => $delegate->displayName(),
-            'version' => $currentVersion,
+            'version' => $version,
         ]));
     }
 
     /**
-     * A reminder for a delegate that never confirmed upgrading, so its
-     * current version is unknown.
+     * @param  Collection<int, Delegate>  $delegates  the owner's delegates still to confirm the release
      */
-    public static function milestoneIn24HoursUnconfirmed(int $height, Delegate $delegate, string $requiredVersion): self
+    public static function milestoneIn24HoursUnconfirmed(int $height, Collection $delegates, string $version): self
     {
-        return new self(NotificationKind::MilestoneIn24Hours, __('Milestone :height activates in about 24 hours. :delegate has not confirmed upgrading to Core :version yet.', [
+        return new self(NotificationKind::MilestoneIn24Hours, trans_choice('Milestone :height activates in about 24 hours. :delegate has not confirmed upgrading to Core :version yet.|Milestone :height activates in about 24 hours. :delegate have not confirmed upgrading to Core :version yet.', $delegates->count(), [
             'height' => self::height($height),
-            'delegate' => $delegate->displayName(),
-            'version' => $requiredVersion,
+            'delegate' => self::delegateNames($delegates),
+            'version' => $version,
         ]));
     }
 
-    public static function milestoneActivated(int $height, string $version): self
+    public static function milestoneActivatedConfirmed(int $height, string $version): self
     {
         return new self(NotificationKind::MilestoneActivated, __('Milestone :height is live. All your delegates are on Core :version.', [
             'height' => self::height($height),
+            'version' => $version,
+        ]));
+    }
+
+    /**
+     * @param  Collection<int, Delegate>  $delegates  the owner's delegates still to confirm the release
+     */
+    public static function milestoneActivatedUnconfirmed(int $height, Collection $delegates, string $version): self
+    {
+        return new self(NotificationKind::MilestoneActivated, trans_choice('Milestone :height is live. :delegate has not confirmed Core :version and may fall out of sync with the network.|Milestone :height is live. :delegate have not confirmed Core :version and may fall out of sync with the network.', $delegates->count(), [
+            'height' => self::height($height),
+            'delegate' => self::delegateNames($delegates),
             'version' => $version,
         ]));
     }
@@ -153,6 +181,14 @@ class CenterNotification extends Notification
         return [
             'message' => $this->message,
         ];
+    }
+
+    /**
+     * @param  Collection<int, Delegate>  $delegates
+     */
+    private static function delegateNames(Collection $delegates): string
+    {
+        return $delegates->map(fn (Delegate $delegate): string => $delegate->displayName())->join(', ', ' and ');
     }
 
     private static function height(int $height): string
