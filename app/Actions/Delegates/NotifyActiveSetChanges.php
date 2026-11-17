@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Actions\Delegates;
 
-use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
-use App\Notifications\CenterNotification;
+use App\Notifications\ActiveSetChangedNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Cache;
@@ -77,10 +76,6 @@ class NotifyActiveSetChanges
      */
     private function notify(User $user, int $round, Collection $joined, Collection $left): void
     {
-        Notification::send(
-            $user,
-            CenterNotification::activeSetChanged($round, $joined, $left)
-                ->withMail(new ActiveSetChanged($round, $joined, $left, route('dashboard'))),
-        );
+        Notification::send($user, new ActiveSetChangedNotification($round, $joined, $left));
     }
 }

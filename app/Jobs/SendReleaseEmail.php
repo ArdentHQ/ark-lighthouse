@@ -7,11 +7,10 @@ namespace App\Jobs;
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
-use App\Mail\ReleasePublished;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
-use App\Notifications\CenterNotification;
+use App\Notifications\ReleasePublishedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
@@ -84,29 +83,17 @@ class SendReleaseEmail implements ShouldQueue
 
         $activation = MilestoneActivation::earliestUpcoming($heights);
 
-        DB::transaction(function () use ($delegates, $activation): void {
-            Notification::sendNow(
-                $this->user,
-                $this->centerNotification($activation)
-                    ->withMail(new ReleasePublished($this->release, $delegates, $activation, route('dashboard'))),
-            );
+        $notification = new ReleasePublishedNotification($this->release, $delegates, $activation);
+
+        Notification::sendNow($this->user, $notification, ['mail']);
+
+        DB::transaction(function () use ($notification, $delegates): void {
+            Notification::sendNow($this->user, $notification, ['database']);
 
             $this->release->notifications()->createMany(
                 $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
             );
         });
-    }
-
-    /**
-     * A network upgrade without a known activation is announced as urgent.
-     */
-    private function centerNotification(?MilestoneActivation $activation): CenterNotification
-    {
-        return match (true) {
-            $this->release->type === ReleaseType::Regular => CenterNotification::regularRelease($this->release->version),
-            $activation !== null => CenterNotification::networkUpgrade($this->release->version, $activation->height, $activation->activatesAt),
-            default => CenterNotification::urgentNetworkUpgrade($this->release->version),
-        };
     }
 
     /**

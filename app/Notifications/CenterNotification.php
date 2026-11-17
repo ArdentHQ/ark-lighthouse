@@ -7,51 +7,18 @@ namespace App\Notifications;
 use App\Enums\NotificationKind;
 use App\Models\Delegate;
 use Carbon\CarbonInterface;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Arr;
 
 /**
- * The center entry is stored right away, while the email is queued so a
- * slow mail server never holds up the sender.
+ * A short heads up listed in the user's notification center. The details
+ * live in the matching email, so only the message is stored.
  */
-class CenterNotification extends Notification implements ShouldQueue
+class CenterNotification extends Notification
 {
-    use Queueable;
-
     public function __construct(
         public readonly NotificationKind $kind,
         public readonly string $message,
-        public readonly ?Mailable $mail = null,
     ) {}
-
-    public function withMail(Mailable $mail): self
-    {
-        return new self($this->kind, $this->message, $mail);
-    }
-
-    /**
-     * A change that includes a delegate leaving is listed as one that left,
-     * since it needs attention.
-     *
-     * @param  Collection<int, Delegate>  $joined
-     * @param  Collection<int, Delegate>  $left
-     */
-    public static function activeSetChanged(int $round, Collection $joined, Collection $left): self
-    {
-        $joinedNames = self::delegateNames($joined);
-        $leftNames = self::delegateNames($left);
-        $replacements = ['joined' => $joinedNames, 'left' => $leftNames, 'round' => number_format($round)];
-
-        return match (true) {
-            $left->isEmpty() => new self(NotificationKind::DelegateJoinedActiveSet, __(':joined joined the active set in round :round.', $replacements)),
-            $joined->isEmpty() => new self(NotificationKind::DelegateLeftActiveSet, __(':left left the active set in round :round.', $replacements)),
-            default => new self(NotificationKind::DelegateLeftActiveSet, __(':joined joined and :left left the active set in round :round.', $replacements)),
-        };
-    }
 
     public static function networkUpgrade(string $version, int $height, CarbonInterface $activatesAt): self
     {
@@ -165,24 +132,7 @@ class CenterNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return $this->mail === null ? ['database'] : ['database', 'mail'];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function viaConnections(): array
-    {
-        return ['database' => 'sync'];
-    }
-
-    /**
-     * The email is copied for each recipient, since one notification can be
-     * sent to many users.
-     */
-    public function toMail(object $notifiable): ?Mailable
-    {
-        return $this->mail === null ? null : (clone $this->mail)->to($notifiable);
+        return ['database'];
     }
 
     /**
@@ -203,14 +153,6 @@ class CenterNotification extends Notification implements ShouldQueue
         return [
             'message' => $this->message,
         ];
-    }
-
-    /**
-     * @param  Collection<int, Delegate>  $delegates
-     */
-    private static function delegateNames(Collection $delegates): string
-    {
-        return Arr::join($delegates->map(fn (Delegate $delegate): string => $delegate->displayName())->all(), ', ', ' and ');
     }
 
     private static function height(int $height): string

@@ -2,6 +2,7 @@
 
 use App\Enums\NotificationKind;
 use App\Models\Delegate;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -86,7 +87,7 @@ it('builds the message for each kind of notification', function (Closure $build,
 it('names every delegate that joined or left the active set', function (array $joinedNames, array $leftNames, NotificationKind $kind, string $message) {
     $delegates = fn (array $names) => new Collection(array_map(fn (string $name) => Delegate::factory()->make(['username' => $name]), $names));
 
-    expect(CenterNotification::activeSetChanged(508116, $delegates($joinedNames), $delegates($leftNames)))
+    expect(new ActiveSetChangedNotification(508116, $delegates($joinedNames), $delegates($leftNames)))
         ->kind->toBe($kind)
         ->message->toBe($message);
 })->with([

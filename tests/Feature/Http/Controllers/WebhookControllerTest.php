@@ -9,7 +9,7 @@ use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
-use App\Notifications\CenterNotification;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
@@ -242,14 +242,24 @@ it('should notify the owners of delegates that joined or left the active set', f
     sendWebhook(roundPayload([$staying->address => 200, $joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
-    Notification::assertSentToTimes($owner, CenterNotification::class, 1);
-    Notification::assertSentTo($owner, fn (CenterNotification $notification, array $channels): bool => $channels === ['database', 'mail']
-        && $notification->kind === NotificationKind::DelegateLeftActiveSet
-        && $notification->message === 'joining joined and leaving left the active set in round 508,116.'
-        && $notification->mail instanceof ActiveSetChanged
-        && $notification->mail->round === 508116
-        && $notification->mail->joined->modelKeys() === [$joining->id]
-        && $notification->mail->left->modelKeys() === [$leaving->id]);
+    Notification::assertSentToTimes($owner, ActiveSetChangedNotification::class, 1);
+    Notification::assertSentTo($owner, fn (ActiveSetChangedNotification $notification, array $channels): bool => $channels === ['database', 'mail']
+        && $notification->round === 508116
+        && $notification->joined->modelKeys() === [$joining->id]
+        && $notification->left->modelKeys() === [$leaving->id]);
+});
+
+it('should list an active set change in the owner\'s notification center', function () {
+    $owner = User::factory()->create();
+    $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
+    $leaving = Delegate::factory()->claimed($owner)->create(['username' => 'leaving']);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$leaving->address]]);
+
+    sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::DelegateLeftActiveSet->value, 'joining joined and leaving left the active set in round 508,116.'],
+    ]);
 });
 
 it('should send one email to an owner whose delegates changed together', function () {

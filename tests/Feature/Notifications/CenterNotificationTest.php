@@ -6,6 +6,7 @@ use App\Enums\NotificationKind;
 use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Database\Eloquent\Collection;
@@ -189,20 +190,13 @@ it('does not let guests change notifications', function (string $method, string 
     'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
 
-it('emails each recipient only their own copy of the email', function () {
+it('emails the details of a change to the active set to each recipient', function () {
     [$first, $second] = User::factory()->count(2)->create();
     $delegate = Delegate::factory()->make(['username' => 'alpha']);
-    $notification = CenterNotification::activeSetChanged(508116, new Collection([$delegate]), new Collection)
-        ->withMail(new ActiveSetChanged(508116, new Collection([$delegate]), new Collection, route('dashboard')));
+    $notification = new ActiveSetChangedNotification(508116, new Collection([$delegate]), new Collection);
 
     expect($notification->via($first))->toBe(['database', 'mail'])
+        ->and($notification->toMail($first))->toBeInstanceOf(ActiveSetChanged::class)
         ->and($notification->toMail($first)->to)->toBe([['name' => $first->name, 'address' => $first->email]])
         ->and($notification->toMail($second)->to)->toBe([['name' => $second->name, 'address' => $second->email]]);
-});
-
-it('only stores the notification when it carries no email', function () {
-    $notification = CenterNotification::regularRelease('3.6.3');
-
-    expect($notification->via(User::factory()->make()))->toBe(['database'])
-        ->and($notification->toMail(User::factory()->make()))->toBeNull();
 });

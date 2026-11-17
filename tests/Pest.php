@@ -5,7 +5,6 @@ use App\Jobs\SendReleaseEmail;
 use App\Models\Release;
 use App\Models\User;
 use App\Networks\Network;
-use App\Notifications\CenterNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Collection;
@@ -132,7 +131,6 @@ function sentNotificationMails(): Collection
     return collect(Notification::sentNotifications())
         ->flatten(3)
         ->filter(fn (array $sent): bool => in_array('mail', $sent['channels'], true))
-        ->map(fn (array $sent): ?Mailable => $sent['notification'] instanceof CenterNotification ? $sent['notification']->toMail($sent['notifiable']) : null)
-        ->filter()
+        ->map(fn (array $sent): Mailable => $sent['notification']->toMail($sent['notifiable']))
         ->values();
 }
