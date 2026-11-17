@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Mail;
 #[Description('Send one of every email template to Mailpit for review')]
 class PreviewMails extends Command
 {
-    public function handle(): void
+    public function handle(): int
     {
         $toOption = $this->option('to');
         $to = is_string($toOption) ? $toOption : 'user@example.com';
@@ -38,7 +38,7 @@ class PreviewMails extends Command
         if ($user === null) {
             $this->error("No user found with email {$to}. Pass --to= with an existing user's email.");
 
-            return;
+            return self::FAILURE;
         }
 
         $delegate = Delegate::whereHas('users', fn ($q) => $q->where('users.id', $user->id))->first();
@@ -46,7 +46,7 @@ class PreviewMails extends Command
         if ($delegate === null) {
             $this->error("User {$to} has no claimed delegates. Claim one first or pick a different user.");
 
-            return;
+            return self::FAILURE;
         }
 
         $delegates = Delegate::whereHas('users', fn ($q) => $q->where('users.id', $user->id))->get();
@@ -104,6 +104,8 @@ class PreviewMails extends Command
 
         $this->newLine();
         $this->line('Open Mailpit: http://127.0.0.1:8025');
+
+        return self::SUCCESS;
     }
 
     private function send(string $label, \Closure $fn): void
