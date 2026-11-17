@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Networks\Network;
 use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -272,7 +273,7 @@ it('should send one email to an owner whose delegates changed together', functio
     sendWebhook(roundPayload([$second->address => 200, $first->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(sentNotificationMails())->toHaveCount(1);
-    expect(sentNotificationMails()->contains(fn ($mail): bool => $mail instanceof ActiveSetChanged
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
         && $mail->joined->modelKeys() === [$first->id, $second->id]))->toBeTrue();
 });
 
@@ -285,9 +286,9 @@ it('should notify every owner of a delegate that changed', function () {
 
     sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    expect(sentNotificationMails()->contains(fn ($mail): bool => $mail instanceof ActiveSetChanged
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
         && $mail->hasTo($firstOwner->email)))->toBeTrue();
-    expect(sentNotificationMails()->contains(fn ($mail): bool => $mail instanceof ActiveSetChanged
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
         && $mail->hasTo($secondOwner->email)))->toBeTrue();
 });
 
@@ -341,7 +342,7 @@ it('should only notify the net change since the last round seen after missed rou
     sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$joining->address]]);
-    expect(sentNotificationMails()->contains(fn ($mail): bool => $mail instanceof ActiveSetChanged
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
         && $mail->joined->modelKeys() === [$joining->id]
         && $mail->left->modelKeys() === [$leaving->id]))->toBeTrue();
 });

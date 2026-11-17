@@ -12,6 +12,7 @@ use App\Models\ReleaseNotification;
 use App\Models\User;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +29,7 @@ it('should email the user about their unresigned delegates by rank', function ()
 
     runQueuedEmail($email);
 
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($user->email)
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->hasTo($user->email)
         && $mail->release->is($release)
         && $mail->delegates->pluck('username')->all() === ['first', 'second']))->toBeTrue();
 });
@@ -61,7 +62,7 @@ it('should show the activation of the milestones linked when the email is sent',
 
     runQueuedEmail($email);
 
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->activation?->height === 30_005_400))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->activation?->height === 30_005_400))->toBeTrue();
 });
 
 it('should record the email to the user for each emailed delegate, keeping earlier sends', function () {

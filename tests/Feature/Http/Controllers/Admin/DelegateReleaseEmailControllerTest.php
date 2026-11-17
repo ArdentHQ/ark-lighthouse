@@ -9,6 +9,7 @@ use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\TestDelegate;
@@ -28,7 +29,7 @@ it('should email the verified owners of the delegate about the latest published 
         ->assertOk()
         ->assertJson(['type' => 'success', 'title' => 'Email sent']);
 
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($owner->email) && $mail->release->is($latest)))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->hasTo($owner->email) && $mail->release->is($latest)))->toBeTrue();
     expect(sentNotificationMails())->toHaveCount(1);
     expect(ReleaseNotification::query()->where('delegate_id', $delegate->id)->where('user_id', $owner->id)->exists())->toBeTrue();
 });
@@ -43,7 +44,7 @@ it('should email the owners of a delegate without a username', function () {
         ->assertOk()
         ->assertJsonPath('message', 'The owner of '.TestDelegate::Alpha->address().' is being emailed about Core '.Release::query()->sole()->version.'.');
 
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($owner->email)))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->hasTo($owner->email)))->toBeTrue();
 });
 
 it('should keep the emails still queued by the send in progress going', function () {
@@ -59,8 +60,8 @@ it('should keep the emails still queued by the send in progress going', function
     runQueuedEmail($waitingEmail);
     runQueuedEmail(Queue::pushed(SendReleaseEmail::class)->last());
 
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($waitingUser->email)))->toBeTrue();
-    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($delegate->users->sole()->email)))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->hasTo($waitingUser->email)))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ReleasePublished && $mail->hasTo($delegate->users->sole()->email)))->toBeTrue();
 });
 
 it('should respect the owner opting out of regular release emails only', function (ReleaseType $type, int $expected) {

@@ -11,11 +11,10 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
-use Illuminate\Queue\SerializesModels;
 
 class ActiveSetChangedNotification extends CenterNotification implements ShouldQueueAfterCommit
 {
-    use Queueable, SerializesModels;
+    use Queueable;
 
     /**
      * A change that includes a delegate leaving is listed as one that left,
