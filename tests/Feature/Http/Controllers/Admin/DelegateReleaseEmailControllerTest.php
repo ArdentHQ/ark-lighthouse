@@ -130,7 +130,7 @@ it('should not email the owners of a delegate that already confirmed the latest 
         ->post(route('admin.delegates.release-email', $delegate))
         ->assertConflict();
 
-    Mail::assertNothingSent();
+    expect(sentNotificationMails())->toBeEmpty();
 });
 
 it('should forbid users without admin access from emailing delegates', function () {
