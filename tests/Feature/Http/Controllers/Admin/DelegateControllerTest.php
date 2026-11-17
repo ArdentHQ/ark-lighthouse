@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Delegate;
+use App\Models\DelegateUpgrade;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
@@ -162,6 +163,46 @@ it('should expose the contact and activity details needed by the delegate panel'
             ->where('delegates.data.1.last_seen', null)
             ->where('delegates.data.1.last_contacted', null)
             ->where('delegates.data.1.observed_version', null),
+        );
+});
+
+it('should expose whether claimed delegates confirmed the latest release', function () {
+    $this->freezeTime();
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 3);
+    $previous = Release::factory()->published()->create(['version' => '3.13.0', 'published_at' => now()->subMonth()]);
+    $latest = Release::factory()->published()->create(['version' => '3.14.0']);
+
+    $confirmed = Delegate::factory()->claimed()->create(['rank' => 1]);
+    DelegateUpgrade::factory()->for($previous)->create(['delegate_id' => $confirmed->id, 'created_at' => now()->subWeek()]);
+    DelegateUpgrade::factory()->for($latest)->create(['delegate_id' => $confirmed->id, 'created_at' => now()->subDay()]);
+    Delegate::factory()->claimed()->create(['rank' => 2])->upgrades()->create(['release_id' => $previous->id]);
+    Delegate::factory()->create(['rank' => 3])->upgrades()->create(['release_id' => $latest->id]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_confirmed', true)
+            ->where('delegates.data.0.confirmed_version', '3.14.0')
+            ->where('delegates.data.0.confirmed_at', now()->subDay()->toIso8601String())
+            ->where('delegates.data.1.is_confirmed', false)
+            ->where('delegates.data.1.confirmed_version', '3.13.0')
+            ->where('delegates.data.2.is_confirmed', false)
+            ->where('delegates.data.2.confirmed_version', null)
+            ->where('delegates.data.2.confirmed_at', null),
+        );
+});
+
+it('should not show delegates as confirmed before a release is published', function () {
+    Delegate::factory()->claimed()->create()->upgrades()->create([
+        'release_id' => Release::factory()->create()->id,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.delegates'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('delegates.data.0.is_confirmed', false)
+            ->where('delegates.data.0.confirmed_version', null)
+            ->where('delegates.data.0.confirmed_at', null),
         );
 });
 

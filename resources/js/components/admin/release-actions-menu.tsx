@@ -7,6 +7,7 @@ import EditIcon from '@/../images/icons/edit.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
 import ViewOffIcon from '@/../images/icons/view-off.svg?react';
 import ViewIcon from '@/../images/icons/view.svg?react';
+import { DeleteReleaseDialog } from '@/components/admin/delete-release-dialog';
 import { ReleasePreviewDialog } from '@/components/admin/release-preview-dialog';
 import type { PreviewedRelease } from '@/components/admin/release-preview-dialog';
 import { UnpublishReleaseDialog } from '@/components/admin/unpublish-release-dialog';
@@ -61,6 +62,7 @@ export function ReleaseActionsMenu({
     onEdit,
 }: ReleaseActionsMenuProperties) {
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isUnpublishOpen, setIsUnpublishOpen] = useState(false);
     const delegateViewRequest = useHttp<
         Record<string, never>,
@@ -130,13 +132,22 @@ export function ReleaseActionsMenu({
                         />
                     )}
                     <DropdownMenuSeparator className="mx-0 my-0 bg-gray-300 dark:bg-dark-700" />
-                    <ReleaseActionsMenuItem icon={DeleteIcon} label="Delete" />
+                    <ReleaseActionsMenuItem
+                        icon={DeleteIcon}
+                        label="Delete"
+                        onSelect={() => setIsDeleteOpen(true)}
+                    />
                 </DropdownMenuContent>
             </DropdownMenu>
             <UnpublishReleaseDialog
                 release={release}
                 open={isUnpublishOpen}
                 onOpenChange={setIsUnpublishOpen}
+            />
+            <DeleteReleaseDialog
+                release={release}
+                open={isDeleteOpen}
+                onOpenChange={setIsDeleteOpen}
             />
             {delegateViewData !== undefined && (
                 <ReleasePreviewDialog

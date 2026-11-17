@@ -7,7 +7,6 @@ import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { delegateName } from '@/components/delegates/delegate-name';
-import { HighlightedText } from '@/components/highlighted-text';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise } from '@/lib/utils';
 import type { Delegate, ClaimChallenge } from '@/types';
@@ -52,11 +51,8 @@ export default function DelegateClaim({
 
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-1">
-                            <h1 className="flex flex-wrap items-center gap-x-2 text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13">
-                                <HighlightedText className="px-2">
-                                    Claim
-                                </HighlightedText>
-                                {capitalise(terms.singular)}
+                            <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
+                                Claim {capitalise(terms.singular)}
                             </h1>
                             <p className="text-sm leading-5 font-medium text-gray-700">
                                 Verify that you operate this {terms.singular} to

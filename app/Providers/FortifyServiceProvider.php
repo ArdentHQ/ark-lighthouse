@@ -9,6 +9,7 @@ use App\Http\Responses\FailedPasswordResetLinkResponse;
 use App\Http\Responses\PasswordUpdatedResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Facades\RateLimiter;
@@ -88,9 +89,6 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure rate limiting.
-     */
-    /**
      * Whether the reset link's token still exists and has not expired for its email.
      */
     private function isResetLinkValid(Request $request): bool
@@ -102,6 +100,9 @@ class FortifyServiceProvider extends ServiceProvider
             && $broker->tokenExists($user, (string) $request->route('token'));
     }
 
+    /**
+     * Configure rate limiting.
+     */
     private function configureRateLimiting(): void
     {
         RateLimiter::for('two-factor', function (Request $request) {
@@ -111,7 +112,27 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(5)
+                ->by($throttleKey)
+                ->response($this->loginLockoutResponse(...));
         });
+    }
+
+    /**
+     * Send locked out users back to the login form with a toast instead of a 429 page.
+     *
+     * @param  array<string, int>  $headers
+     */
+    private function loginLockoutResponse(Request $request, array $headers): RedirectResponse
+    {
+        $minutes = max(1, (int) ceil($headers['Retry-After'] / 60));
+
+        Inertia::flash('toast', [
+            'type' => 'error',
+            'title' => __('Too many login attempts'),
+            'message' => trans_choice('Please try again in :count minute.|Please try again in :count minutes.', $minutes),
+        ]);
+
+        return back()->withInput($request->only(Fortify::username()));
     }
 }
