@@ -85,11 +85,8 @@ class SendReleaseEmail implements ShouldQueue
 
         $notification = new ReleasePublishedNotification($this->release, $delegates, $activation);
 
-        $deliveryChannels = collect($notification->via($this->user))->diff(['database'])->all();
-
-        if ($deliveryChannels !== []) {
-            Notification::sendNow($this->user, $notification, $deliveryChannels);
-        }
+        // Sent outside the transaction so SMTP never holds it open, while the center entry and records commit together.
+        Notification::sendNow($this->user, $notification, ['mail']);
 
         DB::transaction(function () use ($notification, $delegates): void {
             Notification::sendNow($this->user, $notification, ['database']);
