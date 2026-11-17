@@ -5,10 +5,12 @@ declare(strict_types=1);
 use App\Enums\NotificationKind;
 use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
+use App\Models\Release;
 use App\Models\User;
 use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use App\Notifications\ReleasePublishedNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -211,4 +213,11 @@ it('skips the active set email when every delegate in the change was deleted bef
 
     expect($queued->shouldSend($user, 'mail'))->toBeFalse()
         ->and($queued->shouldSend($user, 'database'))->toBeTrue();
+});
+
+it('sends a release to the notification center and by email', function () {
+    $user = User::factory()->create();
+    $notification = new ReleasePublishedNotification(Release::factory()->published()->create(), new Collection, null);
+
+    expect($notification->via($user))->toBe(['database', 'mail']);
 });
