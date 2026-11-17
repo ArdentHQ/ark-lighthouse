@@ -13,4 +13,4 @@
 
 {!! __('Contact support') !!}: {!! $supportUrl !!}
 
-{!! __('© :year :app. This is an automated message.', ['year' => now()->year, 'app' => config('app.name')]) !!}
+@include('mail.partials.footer-text')

@@ -58,14 +58,10 @@
                 </tr>
                 <tr>
                     <td class="footer">
-                        @hasSection('footer')
-                            @yield('footer')
-                        @else
-                            <p>
-                                {{ __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) }}<br>
-                                <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
-                            </p>
-                        @endif
+                        <p>
+                            {{ __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) }}<br>
+                            <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
+                        </p>
                     </td>
                 </tr>
             </table>

@@ -22,7 +22,3 @@
         </td>
     </tr>
 @endsection
-
-@section('footer')
-    @include('mail.partials.automated-footer')
-@endsection
