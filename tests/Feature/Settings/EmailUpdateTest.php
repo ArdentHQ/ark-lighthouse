@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Mail\EmailAddressChanged;
 use App\Models\User;
 use App\Notifications\VerifyNewEmail;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
@@ -48,6 +50,8 @@ it('rejects an email that is invalid or already taken', function (string $email)
 })->with(['not-an-email', 'taken@example.com', 'mine@example.com']);
 
 it('replaces the email once the link is opened', function () {
+    Mail::fake();
+
     $user = User::factory()->unverified()->create(['email' => 'old@example.com', 'pending_email' => 'new@example.com']);
 
     $this->actingAs($user)
@@ -59,9 +63,13 @@ it('replaces the email once the link is opened', function () {
         ->email->toBe('new@example.com')
         ->pending_email->toBeNull()
         ->email_verified_at->not->toBeNull();
+
+    Mail::assertSent(EmailAddressChanged::class, fn (EmailAddressChanged $mail) => $mail->hasTo('old@example.com') && $mail->newEmail === 'new@example.com');
 });
 
 it('drops the change when the new email was taken in the meantime', function () {
+    Mail::fake();
+
     $user = User::factory()->create(['email' => 'old@example.com', 'pending_email' => 'new@example.com']);
     User::factory()->create(['email' => 'new@example.com']);
 
@@ -73,6 +81,8 @@ it('drops the change when the new email was taken in the meantime', function () 
     expect($user->refresh())
         ->email->toBe('old@example.com')
         ->pending_email->toBeNull();
+
+    Mail::assertNothingSent();
 });
 
 it('rejects a link that does not match the pending email', function () {

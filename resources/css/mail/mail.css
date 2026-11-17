@@ -309,3 +309,11 @@ p {
     font-weight: 600;
     color: #212225;
 }
+
+.subtitle {
+    margin: 0 0 4px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #212225;
+}
