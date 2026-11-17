@@ -200,3 +200,15 @@ it('emails the details of a change to the active set to each recipient', functio
         ->and($notification->toMail($first)->to)->toBe([['name' => $first->name, 'address' => $first->email]])
         ->and($notification->toMail($second)->to)->toBe([['name' => $second->name, 'address' => $second->email]]);
 });
+
+it('skips the active set email when every delegate in the change was deleted before it ran', function () {
+    $user = User::factory()->create();
+    $delegate = Delegate::factory()->create();
+    $notification = new ActiveSetChangedNotification(508116, new Collection([$delegate]), new Collection);
+    $delegate->delete();
+
+    $queued = unserialize(serialize($notification));
+
+    expect($queued->shouldSend($user, 'mail'))->toBeFalse()
+        ->and($queued->shouldSend($user, 'database'))->toBeTrue();
+});

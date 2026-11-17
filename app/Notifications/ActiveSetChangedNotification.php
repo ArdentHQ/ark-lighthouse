@@ -60,9 +60,18 @@ class ActiveSetChangedNotification extends CenterNotification implements ShouldQ
         return ['database' => 'sync'];
     }
 
+    /**
+     * The delegates are reloaded when the queued email runs, so a change
+     * whose delegates were all deleted since has nothing left to email.
+     */
+    public function shouldSend(object $notifiable, string $channel): bool
+    {
+        return $channel !== 'mail' || $this->joined->isNotEmpty() || $this->left->isNotEmpty();
+    }
+
     public function toMail(object $notifiable): Mailable
     {
-        return (new ActiveSetChanged($this->round, $this->joined, $this->left, route('dashboard')))
+        return new ActiveSetChanged($this->round, $this->joined, $this->left, route('dashboard'))
             ->to($notifiable);
     }
 

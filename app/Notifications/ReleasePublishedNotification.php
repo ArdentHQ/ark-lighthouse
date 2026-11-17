@@ -43,7 +43,7 @@ class ReleasePublishedNotification extends CenterNotification
 
     public function toMail(object $notifiable): Mailable
     {
-        return (new ReleasePublished($this->release, $this->delegates, $this->activation, route('dashboard')))
+        return new ReleasePublished($this->release, $this->delegates, $this->activation, route('dashboard'))
             ->to($notifiable);
     }
 }
