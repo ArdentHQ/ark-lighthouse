@@ -21,12 +21,12 @@ type ObservedCountProperties = {
 
 function ObservedCount({ label, value }: ObservedCountProperties) {
     return (
-        <div className="flex items-center justify-between gap-2 rounded-xs bg-gray-200 px-3 py-1 text-xs leading-4 sm:text-sm sm:leading-5">
-            <span className="text-gray-700">{label}</span>
+        <div className="flex items-center justify-between gap-2 rounded-xs bg-gray-200 px-3 py-1 text-xs leading-4 sm:text-sm sm:leading-5 dark:bg-dark-800">
+            <span className="text-gray-700 dark:text-dark-300">{label}</span>
             {value === undefined ? (
-                <ValueSkeleton className="h-3.5 w-3 shrink-0 bg-gray-300 lg:w-7" />
+                <ValueSkeleton className="h-3.5 w-3 shrink-0 bg-gray-300 lg:w-7 dark:bg-dark-700" />
             ) : (
-                <span className="font-medium text-gray-900 sm:font-semibold">
+                <span className="font-medium text-gray-900 sm:font-semibold dark:text-dark-50">
                     {formatNumber(value)}
                 </span>
             )}
@@ -44,24 +44,24 @@ export function ObservedOnChain({
         <section
             aria-labelledby="observed-on-chain-heading"
             aria-busy={counts === undefined}
-            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white"
+            className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900"
         >
             <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
                 <h2
                     id="observed-on-chain-heading"
-                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5"
+                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5 dark:text-dark-50"
                 >
                     Observed on-chain
                 </h2>
-                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9">
+                <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9 dark:border-dark-800 dark:from-dark-900 dark:to-dark-800">
                     {counts === undefined ? (
-                        <ValueSkeleton className="h-5 w-5 bg-gray-300 sm:h-6 sm:w-6.5" />
+                        <ValueSkeleton className="h-5 w-5 bg-gray-300 sm:h-6 sm:w-6.5 dark:bg-dark-700" />
                     ) : (
-                        <span className="text-gray-900">
+                        <span className="text-gray-900 dark:text-dark-50">
                             {formatNumber(counts.observed)}
                         </span>
                     )}
-                    <span className="text-gray-500">
+                    <span className="text-gray-500 dark:text-dark-300">
                         {' '}
                         observed
                         {version ? ` on ${version}` : ''}
@@ -86,7 +86,7 @@ export function ObservedOnChain({
                     />
                 </div>
             </div>
-            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700">
+            <p className="flex items-center justify-between gap-2 border-t border-gray-300 bg-gray-100 px-4 py-2 text-xs leading-4 font-medium text-gray-700 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-300">
                 Estimated from recent block activity
                 <Tooltip>
                     <TooltipTrigger
@@ -95,7 +95,7 @@ export function ObservedOnChain({
                     >
                         <InfoOutlineIcon
                             aria-hidden="true"
-                            className="size-3 text-blue-gray-500"
+                            className="size-3 text-blue-gray-500 dark:text-dark-blue-300"
                         />
                     </TooltipTrigger>
                     <TooltipContent className="max-w-84">

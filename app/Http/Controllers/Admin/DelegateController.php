@@ -35,7 +35,8 @@ class DelegateController extends Controller
 
         $query = Delegate::query()
             ->with('users')
-            ->withNotificationSummary(Release::latestPublished())
+            ->withNotificationSummary($release = Release::latestPublished())
+            ->withConfirmationSummary($release)
             ->when($status, fn (Builder $query, DelegateStatus $status) => $query->withStatus($status))
             ->filteredBy($filters)
             ->when($toNotify, fn (Builder $query) => $query->toNotify());

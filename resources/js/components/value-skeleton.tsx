@@ -11,7 +11,7 @@ export function ValueSkeleton({
         <span
             aria-hidden="true"
             className={cn(
-                'inline-block animate-pulse rounded bg-gray-200 align-middle',
+                'inline-block animate-pulse rounded bg-gray-200 align-middle dark:bg-dark-700',
                 className,
             )}
             {...properties}

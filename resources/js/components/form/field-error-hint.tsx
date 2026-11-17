@@ -15,7 +15,7 @@ export function FieldErrorHint({
             message={message}
             icon={<WarningIcon />}
             isFieldFocused={isFieldFocused}
-            className="text-yellow-900"
+            className="text-yellow-900 dark:text-yellow-800"
         />
     );
 }
