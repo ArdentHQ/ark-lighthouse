@@ -7,13 +7,11 @@ namespace App\Console\Commands;
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
 use App\Mail\ActiveSetChanged;
-use App\Mail\ConfirmNewEmailAddress;
 use App\Mail\EmailAddressChanged;
 use App\Mail\MilestoneReminder;
 use App\Mail\MissedBlock;
 use App\Mail\ReleasePublished;
 use App\Mail\ResetPassword;
-use App\Mail\VerifyEmailAddress;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
@@ -86,13 +84,19 @@ class PreviewMails extends Command
             $this->warn('Release (network upgrade): skipped - no network upgrade release in database');
         }
 
-        $this->send('Verify email address', fn () => Mail::to($to)->send(
-            new VerifyEmailAddress($dashboard),
-        ));
+        // VerifyEmailAddress and ConfirmNewEmailAddress are added by PR #141.
+        // VerifyEmailAddress and ConfirmNewEmailAddress are added by PR #141.
+        if (class_exists('App\Mail\VerifyEmailAddress')) {
+            $this->send('Verify email address', fn () => Mail::to($to)->send(new ('App\Mail\VerifyEmailAddress')($dashboard)));
+        } else {
+            $this->warn('Verify email address: skipped - class not available yet (added in PR #141)');
+        }
 
-        $this->send('Confirm new email address', fn () => Mail::to($to)->send(
-            new ConfirmNewEmailAddress('new@example.com', $dashboard),
-        ));
+        if (class_exists('App\Mail\ConfirmNewEmailAddress')) {
+            $this->send('Confirm new email address', fn () => Mail::to($to)->send(new ('App\Mail\ConfirmNewEmailAddress')('new@example.com', $dashboard)));
+        } else {
+            $this->warn('Confirm new email address: skipped - class not available yet (added in PR #141)');
+        }
 
         $this->send('Email address changed', fn () => Mail::to($to)->send(
             new EmailAddressChanged($to, 'new@example.com'),

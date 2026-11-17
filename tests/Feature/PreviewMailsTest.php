@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 use App\Enums\ReleaseType;
 use App\Mail\ActiveSetChanged;
-use App\Mail\ConfirmNewEmailAddress;
 use App\Mail\EmailAddressChanged;
 use App\Mail\MilestoneReminder;
 use App\Mail\MissedBlock;
 use App\Mail\ReleasePublished;
 use App\Mail\ResetPassword;
-use App\Mail\VerifyEmailAddress;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
@@ -37,7 +35,7 @@ it('rejects a user with no claimed delegates', function (): void {
     Mail::assertNothingSent();
 });
 
-it('sends all ten email templates when releases are present', function (): void {
+it('sends the eight own email templates when releases are present', function (): void {
     Mail::fake();
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
@@ -51,8 +49,6 @@ it('sends all ten email templates when releases are present', function (): void 
     Mail::assertSent(MissedBlock::class);
     Mail::assertSent(MilestoneReminder::class);
     Mail::assertSent(ReleasePublished::class, 2);
-    Mail::assertSent(VerifyEmailAddress::class);
-    Mail::assertSent(ConfirmNewEmailAddress::class);
     Mail::assertSent(EmailAddressChanged::class);
     Mail::assertSent(ResetPassword::class);
 });
@@ -71,8 +67,6 @@ it('skips release emails and warns when no releases exist', function (): void {
     Mail::assertSent(ActiveSetChanged::class, 2);
     Mail::assertSent(MissedBlock::class);
     Mail::assertSent(MilestoneReminder::class);
-    Mail::assertSent(VerifyEmailAddress::class);
-    Mail::assertSent(ConfirmNewEmailAddress::class);
     Mail::assertSent(EmailAddressChanged::class);
     Mail::assertSent(ResetPassword::class);
 });
