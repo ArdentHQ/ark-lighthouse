@@ -41,11 +41,11 @@ it('lets unverified users see the verify step of their claim', function () {
         ->assertOk();
 });
 
-it('sends unverified users without a delegate to the verification prompt', function () {
+it('sends unverified users without a delegate to settings', function () {
     $user = User::factory()->unverified()->create();
 
-    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('verification.notice'));
-    $this->actingAs($user)->get(route('verification.notice'))->assertOk();
+    $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('settings.edit'));
+    $this->actingAs($user)->get(route('settings.edit'))->assertOk();
 });
 
 it('lets unverified users open the verification link', function () {
