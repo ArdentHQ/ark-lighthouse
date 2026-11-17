@@ -20,7 +20,7 @@ use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 #[DeleteWhenMissingModels]
@@ -84,10 +84,12 @@ class SendReleaseEmail implements ShouldQueue
 
         $activation = MilestoneActivation::earliestUpcoming($heights);
 
-        Mail::to($this->user)->send(new ReleasePublished($this->release, $delegates, $activation, route('dashboard')));
-
         DB::transaction(function () use ($delegates, $activation): void {
-            $this->user->notify($this->centerNotification($activation));
+            Notification::sendNow(
+                $this->user,
+                $this->centerNotification($activation)
+                    ->withMail(new ReleasePublished($this->release, $delegates, $activation, route('dashboard'))),
+            );
 
             $this->release->notifications()->createMany(
                 $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),

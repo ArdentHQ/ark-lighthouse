@@ -10,13 +10,15 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-
-beforeEach(fn () => Mail::fake());
+use Illuminate\Support\Facades\Notification;
 
 it('should email the user about their unresigned delegates by rank', function () {
+    Notification::fake();
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create(['username' => 'second', 'rank' => 12]);
     Delegate::factory()->claimed($user)->create(['username' => 'first', 'rank' => 3]);
@@ -26,12 +28,13 @@ it('should email the user about their unresigned delegates by rank', function ()
 
     runQueuedEmail($email);
 
-    Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->hasTo($user->email)
+    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->hasTo($user->email)
         && $mail->release->is($release)
-        && $mail->delegates->pluck('username')->all() === ['first', 'second']);
+        && $mail->delegates->pluck('username')->all() === ['first', 'second']))->toBeTrue();
 });
 
 it('should show which of the user\'s delegates already confirmed the release', function () {
+    Notification::fake();
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     Delegate::factory()->claimed($user)->create(['username' => 'pending', 'rank' => 1]);
@@ -40,12 +43,13 @@ it('should show which of the user\'s delegates already confirmed the release', f
 
     runQueuedEmail($email);
 
-    $mail = Mail::sent(ReleasePublished::class)->sole();
+    $mail = sentNotificationMails()->sole();
     $mail->assertSeeInOrderInText(['pending (Not confirmed)', 'upgraded (Confirmed)']);
     $mail->assertSeeInOrderInHtml(['pending', 'Not confirmed', 'upgraded', 'status-success', 'Confirmed']);
 });
 
 it('should show the activation of the milestones linked when the email is sent', function () {
+    Notification::fake();
     fakeBlockRate(height: 30_000_000);
     Milestone::factory()->create(['height' => 30_010_800]);
     Milestone::factory()->create(['height' => 30_005_400]);
@@ -57,7 +61,7 @@ it('should show the activation of the milestones linked when the email is sent',
 
     runQueuedEmail($email);
 
-    Mail::assertSent(ReleasePublished::class, fn (ReleasePublished $mail) => $mail->activation?->height === 30_005_400);
+    expect(sentNotificationMails()->contains(fn ($mail) => $mail instanceof ReleasePublished && $mail->activation?->height === 30_005_400))->toBeTrue();
 });
 
 it('should record the email to the user for each emailed delegate, keeping earlier sends', function () {
@@ -81,17 +85,22 @@ it('should email the user once when a failed send is retried', function () {
     Delegate::factory()->claimed($user)->create();
     $release = Release::factory()->published()->create();
     $email = queueReleaseEmail($release, $user);
-    $mailer = Mail::getFacadeRoot();
-    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP unavailable'));
+    $sentCount = 0;
+    Event::listen(MessageSent::class, function () use (&$sentCount): void {
+        $sentCount++;
+    });
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP unavailable'));
 
     expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
-    expect(ReleaseNotification::query()->exists())->toBeFalse();
+    expect(ReleaseNotification::query()->exists())->toBeFalse()
+        ->and($user->notifications()->exists())->toBeFalse();
 
-    Mail::swap($mailer);
+    Event::forget(MessageSending::class);
     runQueuedEmail($email);
 
-    Mail::assertSentCount(1);
-    expect(ReleaseNotification::query()->count())->toBe(1);
+    expect($sentCount)->toBe(1)
+        ->and(ReleaseNotification::query()->count())->toBe(1)
+        ->and($user->notifications()->count())->toBe(1);
 });
 
 it('should log each failed attempt and the email given up on', function () {
@@ -100,7 +109,7 @@ it('should log each failed attempt and the email given up on', function () {
     Delegate::factory()->claimed($user)->create();
     $release = Release::factory()->published()->create();
     $email = queueReleaseEmail($release, $user);
-    Mail::shouldReceive('to')->andThrow(new RuntimeException('SMTP unavailable'));
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP unavailable'));
 
     expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
     $email->failed(new RuntimeException('SMTP unavailable'));
@@ -130,6 +139,7 @@ it('should log a failed attempt whichever step fails', function () {
 });
 
 it('should not email about a release unpublished before their turn', function () {
+    Notification::fake();
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
     $release = Release::factory()->published()->create();
@@ -138,11 +148,12 @@ it('should not email about a release unpublished before their turn', function ()
 
     runQueuedEmail($email);
 
-    Mail::assertNothingSent();
+    expect(sentNotificationMails())->toBeEmpty();
     expect(ReleaseNotification::query()->exists())->toBeFalse();
 });
 
 it('should respect a release preference turned off before their turn for regular releases only', function (ReleaseType $type, int $expected) {
+    Notification::fake();
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
     $email = queueReleaseEmail(Release::factory()->published()->create(['type' => $type]), $user);
@@ -150,13 +161,14 @@ it('should respect a release preference turned off before their turn for regular
 
     runQueuedEmail($email);
 
-    Mail::assertSentCount($expected);
+    expect(sentNotificationMails())->toHaveCount($expected);
 })->with([
     'regular release' => [ReleaseType::Regular, 0],
     'network upgrade' => [ReleaseType::NetworkUpgrade, 1],
 ]);
 
 it('should not email a user whose delegates all resigned before their turn', function () {
+    Notification::fake();
     $user = User::factory()->create();
     $delegate = Delegate::factory()->claimed($user)->create();
     $email = queueReleaseEmail(Release::factory()->published()->create(), $user);
@@ -164,7 +176,7 @@ it('should not email a user whose delegates all resigned before their turn', fun
 
     runQueuedEmail($email);
 
-    Mail::assertNothingSent();
+    expect(sentNotificationMails())->toBeEmpty();
 });
 
 it('should list the release in the user\'s notification center', function (ReleaseType $type, array $milestoneHeights, string $kind, string $message) {

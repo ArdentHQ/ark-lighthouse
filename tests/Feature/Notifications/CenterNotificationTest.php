@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\NotificationKind;
+use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Notifications\CenterNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use Illuminate\Database\Eloquent\Collection;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('lists the newest center notifications first with the unread count', function () {
@@ -186,3 +188,21 @@ it('does not let guests change notifications', function (string $method, string 
     'mark all as read' => ['POST', 'notifications.read-all'],
     'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
+
+it('emails each recipient only their own copy of the email', function () {
+    [$first, $second] = User::factory()->count(2)->create();
+    $delegate = Delegate::factory()->make(['username' => 'alpha']);
+    $notification = CenterNotification::activeSetChanged(508116, new Collection([$delegate]), new Collection)
+        ->withMail(new ActiveSetChanged(508116, new Collection([$delegate]), new Collection, route('dashboard')));
+
+    expect($notification->via($first))->toBe(['database', 'mail'])
+        ->and($notification->toMail($first)->to)->toBe([['name' => $first->name, 'address' => $first->email]])
+        ->and($notification->toMail($second)->to)->toBe([['name' => $second->name, 'address' => $second->email]]);
+});
+
+it('only stores the notification when it carries no email', function () {
+    $notification = CenterNotification::regularRelease('3.6.3');
+
+    expect($notification->via(User::factory()->make()))->toBe(['database'])
+        ->and($notification->toMail(User::factory()->make()))->toBeNull();
+});

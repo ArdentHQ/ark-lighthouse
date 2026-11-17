@@ -5,8 +5,12 @@ use App\Jobs\SendReleaseEmail;
 use App\Models\Release;
 use App\Models\User;
 use App\Networks\Network;
+use App\Notifications\CenterNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Mailable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Tests\Fixtures\TestDelegate;
 use Tests\TestCase;
@@ -118,4 +122,17 @@ function queueReleaseEmail(Release $release, User $user): SendReleaseEmail
 function runQueuedEmail(SendReleaseEmail $email): void
 {
     unserialize(serialize($email))->handle();
+}
+
+/**
+ * @return Collection<int, Mailable>
+ */
+function sentNotificationMails(): Collection
+{
+    return collect(Notification::sentNotifications())
+        ->flatten(3)
+        ->filter(fn (array $sent): bool => in_array('mail', $sent['channels'], true))
+        ->map(fn (array $sent): ?Mailable => $sent['notification'] instanceof CenterNotification ? $sent['notification']->toMail($sent['notifiable']) : null)
+        ->filter()
+        ->values();
 }
