@@ -1,40 +1,17 @@
 <?php
 
-use Laravel\Fortify\Features;
-
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::registration());
+it('sends visitors from the register page to the delegate list to claim one', function () {
+    $this->get('/register')->assertRedirect('/');
 });
 
-it('registration screen can be rendered', function () {
-    $response = $this->get(route('register'));
-
-    $response->assertOk();
-});
-
-it('new users can register', function () {
-    $response = $this->post(route('register.store'), [
+it('does not let visitors create an account without claiming a delegate', function () {
+    $this->post('/register', [
         'name' => 'Test User',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
-});
-
-it('registers new users as regular users even when a role is submitted', function () {
-    $this->post(route('register.store'), [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-        'role' => 'admin',
-    ]);
-
-    $this->assertDatabaseHas('users', [
-        'email' => 'test@example.com',
-        'role' => 'user',
-    ]);
+    $this->assertGuest();
+    $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
 });
