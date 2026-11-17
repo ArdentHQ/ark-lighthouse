@@ -31,10 +31,10 @@ it('should redirect guests to the login page', function () {
         ->assertRedirect(route('login'));
 });
 
-it('should redirect unverified users to the email verification notice', function () {
+it('should redirect unverified users away from the delegate list', function () {
     $this->actingAs(User::factory()->unverified()->create())
         ->get(route('delegates.index'))
-        ->assertRedirect(route('verification.notice'));
+        ->assertRedirect(route('settings.edit'));
 });
 
 it('should list every delegate ranked with unranked delegates last by default', function () {
