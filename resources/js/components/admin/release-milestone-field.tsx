@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import AddIcon from '@/../images/icons/add.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
+import RefreshIcon from '@/../images/icons/refresh.svg?react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { Label } from '@/components/form/label';
 import InputError from '@/components/input-error';
@@ -18,16 +19,28 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatTimeUntil } from '@/lib/dates';
-import { formatNumber } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import type { MilestoneActivation } from '@/types';
 
 type ReleaseMilestoneFieldProperties = {
     milestones: MilestoneActivation[];
     value: number[];
     onChange: (heights: number[]) => void;
+    onRefresh: () => void;
+    isRefreshing: boolean;
     error?: string;
+};
+
+type RefreshMilestonesButtonProperties = {
+    onClick: () => void;
+    isRefreshing: boolean;
 };
 
 type MilestoneSelectProperties = {
@@ -219,6 +232,31 @@ function LinkAnotherMilestoneButton({
     );
 }
 
+function RefreshMilestonesButton({
+    onClick,
+    isRefreshing,
+}: RefreshMilestonesButtonProperties) {
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <button
+                    type="button"
+                    onClick={onClick}
+                    disabled={isRefreshing}
+                    aria-label="Refresh milestones"
+                    className="-my-0.5 flex size-6 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent"
+                >
+                    <RefreshIcon
+                        aria-hidden="true"
+                        className={cn('size-4', isRefreshing && 'animate-spin')}
+                    />
+                </button>
+            </TooltipTrigger>
+            <TooltipContent>Refresh milestones</TooltipContent>
+        </Tooltip>
+    );
+}
+
 function PrimaryBadge() {
     return (
         <span className="rounded border border-blue-200 bg-blue-100 px-1.5 py-0.5 text-xs leading-4 font-semibold text-blue-600">
@@ -296,6 +334,8 @@ export function ReleaseMilestoneField({
     milestones,
     value,
     onChange,
+    onRefresh,
+    isRefreshing,
     error,
 }: ReleaseMilestoneFieldProperties) {
     const terms = useNetworkTerms();
@@ -311,6 +351,12 @@ export function ReleaseMilestoneField({
     const pending = milestones.find(
         (milestone) => milestone.height === pendingHeight,
     );
+    const hint =
+        milestones.length === 0
+            ? 'No upcoming milestones found. Refresh to check for newly added ones.'
+            : isListed
+              ? `The first upcoming milestone is shown on the ${terms.singular} dashboard. After it activates, the next milestone becomes primary.`
+              : 'The next upcoming milestone was selected automatically. You can change it if needed.';
 
     function handleSingleChange(height: number | null): void {
         onChange(height === null ? [] : [height]);
@@ -333,10 +379,16 @@ export function ReleaseMilestoneField({
     return (
         <div className="flex flex-col">
             <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-gray-300 bg-white pt-2 sm:rounded-t-xl">
-                <p className="px-4 text-sm leading-5 font-semibold text-gray-700">
-                    Milestones{' '}
-                    <span className="text-gray-500">{linked.length}</span>
-                </p>
+                <div className="flex items-center justify-between gap-4 px-4">
+                    <p className="text-sm leading-5 font-semibold text-gray-700">
+                        Milestones{' '}
+                        <span className="text-gray-500">{linked.length}</span>
+                    </p>
+                    <RefreshMilestonesButton
+                        onClick={onRefresh}
+                        isRefreshing={isRefreshing}
+                    />
+                </div>
                 {isListed && (
                     <ol>
                         {linked.map((milestone, index) => (
@@ -411,9 +463,7 @@ export function ReleaseMilestoneField({
                         className="rotate-180"
                     />
                 </span>
-                {isListed
-                    ? `The first upcoming milestone is shown on the ${terms.singular} dashboard. After it activates, the next milestone becomes primary.`
-                    : 'The next upcoming milestone was selected automatically. You can change it if needed.'}
+                {hint}
             </p>
             <InputError message={error} className="mt-1" />
         </div>

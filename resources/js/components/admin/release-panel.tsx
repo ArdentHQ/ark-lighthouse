@@ -1,4 +1,4 @@
-import { useForm, useHttp } from '@inertiajs/react';
+import { router, useForm, useHttp } from '@inertiajs/react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,12 +31,13 @@ import type {
     ReleasePreview,
     ReleaseType,
 } from '@/types';
+import type { RouteDefinition } from '@/wayfinder';
+import { sync as syncMilestones } from '@/routes/admin/milestones';
 import { preview, publish, store, update } from '@/routes/admin/releases';
 import {
     store as storeDraft,
     update as updateDraft,
 } from '@/routes/admin/releases/drafts';
-import type { RouteDefinition } from '@/wayfinder';
 
 type ReleasePanelProperties = {
     open: boolean;
@@ -96,6 +97,9 @@ const genericSaveError =
 
 const previewFailureMessage =
     'The preview could not be loaded. Please try again.';
+
+const milestoneRefreshError =
+    'The milestones could not be refreshed. Please try again.';
 
 function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
     return (
@@ -270,6 +274,7 @@ export function ReleasePanel({
         useState(availableMilestones);
     const [publishError, setPublishError] = useState<string>();
     const [isNotifyingChanges, setIsNotifyingChanges] = useState(false);
+    const [isRefreshingMilestones, setIsRefreshingMilestones] = useState(false);
     const previewRequest = useHttp<Record<string, never>, ReleasePreview>();
     const [previewedRelease, setPreviewedRelease] =
         useState<PreviewedRelease>();
@@ -362,6 +367,25 @@ export function ReleasePanel({
                 setIsPreviewOpen(true);
             })
             .catch(() => toast.error(failureMessage));
+    }
+
+    function handleRefreshMilestones(): void {
+        router.post(syncMilestones(), undefined, {
+            only: ['availableMilestones'],
+            preserveScroll: true,
+            onStart: () => setIsRefreshingMilestones(true),
+            onFinish: () => setIsRefreshingMilestones(false),
+            onHttpException: () => {
+                toast.error(milestoneRefreshError);
+
+                return false;
+            },
+            onNetworkError: () => {
+                toast.error(milestoneRefreshError);
+
+                return false;
+            },
+        });
     }
 
     function submitRelease(
@@ -611,16 +635,16 @@ export function ReleasePanel({
                     </div>
                     <hr className="border-gray-300" />
                     <div className="flex flex-col gap-3 px-6">
-                        {milestones.length > 0 && (
-                            <ReleaseMilestoneField
-                                milestones={milestones}
-                                value={form.data.milestone_heights}
-                                onChange={(heights) =>
-                                    form.setData('milestone_heights', heights)
-                                }
-                                error={milestoneError}
-                            />
-                        )}
+                        <ReleaseMilestoneField
+                            milestones={milestones}
+                            value={form.data.milestone_heights}
+                            onChange={(heights) =>
+                                form.setData('milestone_heights', heights)
+                            }
+                            onRefresh={handleRefreshMilestones}
+                            isRefreshing={isRefreshingMilestones}
+                            error={milestoneError}
+                        />
                         {isPublished ? (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}
