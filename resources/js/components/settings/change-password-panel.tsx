@@ -132,7 +132,7 @@ export function ChangePasswordPanel({
                                 <DoubleCheckIcon
                                     role="img"
                                     aria-label="Passwords match"
-                                    className="size-4 text-green-700"
+                                    className="size-4 text-green-700 dark:text-green-500"
                                 />
                             ) : undefined
                         }

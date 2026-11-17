@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\GitHubReleaseController as AdminGitHubReleaseCont
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\Admin\ReleaseDelegateViewController as AdminReleaseDelegateViewController;
+use App\Http\Controllers\Admin\ReleaseDeleteController as AdminReleaseDeleteController;
 use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftController;
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::get('releases/{release}/delegate-view', AdminReleaseDelegateViewController::class)->name('releases.delegate-view');
         Route::post('releases/{release}/publish', AdminReleasePublishController::class)->name('releases.publish');
         Route::post('releases/{release}/unpublish', AdminReleaseUnpublishController::class)->name('releases.unpublish');
+        Route::delete('releases/{release}', AdminReleaseDeleteController::class)->name('releases.destroy');
     });
 
 require __DIR__.'/settings.php';
