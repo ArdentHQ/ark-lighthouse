@@ -19,6 +19,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
@@ -120,7 +121,7 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
     /**
      * @param  Closure(): CenterNotification  $confirmed
      * @param  Closure(Collection<int, Delegate>): CenterNotification  $unconfirmed
-     * @param  Closure(Collection<int, Delegate>): \Illuminate\Mail\Mailable|null  $mail
+     * @param  Closure(Collection<int, Delegate>): Mailable|null  $mail
      */
     private function notifyOwners(Release $release, NotificationKind $kind, Closure $confirmed, Closure $unconfirmed, ?Closure $mail = null): void
     {
