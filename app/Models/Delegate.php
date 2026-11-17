@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Cache;
  * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
  * @property bool $is_upgraded Loaded by withConfirmationSummary().
  * @property string|null $confirmed_version Loaded by withConfirmedVersion().
- * @property CarbonInterface|null $confirmed_at Loaded by withLastConfirmation().
+ * @property CarbonInterface|null $confirmed_at Loaded by withConfirmationSummary().
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -302,16 +302,6 @@ class Delegate extends Model
             ->withExists(['upgrades as is_upgraded' => fn (Builder $upgrades) => $release === null
                 ? $upgrades->whereKey([])
                 : $upgrades->whereBelongsTo($release)])
-            ->withLastConfirmation();
-    }
-
-    /**
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withLastConfirmation(Builder $query): void
-    {
-        $query
             ->withConfirmedVersion()
             ->addSelect(['confirmed_at' => self::lastConfirmedUpgrade()->select('delegate_upgrades.created_at')])
             ->withCasts(['confirmed_at' => 'datetime']);
