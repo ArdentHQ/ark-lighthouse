@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Data\BlockRate;
 use App\Enums\NotificationKind;
+use App\Mail\MilestoneReminder;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -17,6 +18,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
@@ -97,16 +99,29 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
      */
     private function remindOwners(Release $release, Milestone $milestone): void
     {
+        $activatesAt = CarbonImmutable::now()->addDay();
+
         User::query()
             ->receivingNotificationsOf(NotificationKind::MilestoneIn24Hours)
             ->withDelegateNotUpgradedTo($release)
-            ->each(fn (User $user) => $user->delegates()
-                ->where('is_resigned', false)
-                ->notUpgradedToOrPast($release)
-                ->withConfirmedVersion()
-                ->orderByName()
-                ->get()
-                ->each(fn (Delegate $delegate) => $user->notify(self::reminder($release, $milestone, $delegate))));
+            ->each(function (User $user) use ($release, $milestone, $activatesAt): void {
+                $delegates = $user->delegates()
+                    ->where('is_resigned', false)
+                    ->notUpgradedToOrPast($release)
+                    ->withConfirmedVersion()
+                    ->orderByName()
+                    ->get();
+
+                $delegates->each(fn (Delegate $delegate) => $user->notify(self::reminder($release, $milestone, $delegate)));
+
+                Mail::to($user)->queue(new MilestoneReminder(
+                    version: $release->version,
+                    activationHeight: $milestone->height,
+                    activatesAt: $activatesAt,
+                    delegates: $delegates,
+                    reviewUrl: route('dashboard'),
+                ));
+            });
     }
 
     /**

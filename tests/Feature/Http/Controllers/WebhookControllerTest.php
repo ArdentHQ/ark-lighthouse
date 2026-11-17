@@ -246,12 +246,14 @@ it('should notify the owners of delegates that joined or left the active set', f
     ])
         ->and(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
     Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($owner->email)
-        && $mail->round === 508116
-        && $mail->joined->modelKeys() === [$joining->id]
-        && $mail->left->modelKeys() === [$leaving->id]);
+        && $mail->delegate->is($joining)
+        && $mail->hasJoined === true);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($owner->email)
+        && $mail->delegate->is($leaving)
+        && $mail->hasJoined === false);
 });
 
-it('should send one email to an owner whose delegates changed together', function () {
+it('should send one email per delegate to an owner whose delegates changed together', function () {
     Mail::fake();
     $owner = User::factory()->create();
     $first = Delegate::factory()->claimed($owner)->create(['username' => 'alpha']);
@@ -260,8 +262,9 @@ it('should send one email to an owner whose delegates changed together', functio
 
     sendWebhook(roundPayload([$second->address => 200, $first->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    Mail::assertQueuedCount(1);
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$first->id, $second->id]);
+    Mail::assertQueuedCount(2);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->delegate->is($first) && $mail->hasJoined === true);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->delegate->is($second) && $mail->hasJoined === true);
 });
 
 it('should notify every owner of a delegate that changed', function () {
@@ -327,8 +330,8 @@ it('should only notify the net change since the last round seen after missed rou
     sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$joining->address]]);
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$joining->id]
-        && $mail->left->modelKeys() === [$leaving->id]);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->delegate->is($joining) && $mail->hasJoined === true);
+    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->delegate->is($leaving) && $mail->hasJoined === false);
 });
 
 it('should ignore a round that is not newer than the last round seen', function (int $round) {

@@ -61,33 +61,42 @@ class NotifyActiveSetChanges
             ->orderBy('username')
             ->get();
 
+        $rankByAddress = array_flip($addresses);
+
         $delegates->flatMap(fn (Delegate $delegate) => $delegate->users)
             ->unique('id')
-            ->each(function (User $user) use ($delegates, $joined, $round): void {
+            ->each(function (User $user) use ($delegates, $joined, $round, $rankByAddress): void {
                 [$joinedDelegates, $leftDelegates] = $delegates
                     ->filter(fn (Delegate $delegate): bool => $delegate->users->contains($user))
                     ->partition(fn (Delegate $delegate): bool => in_array($delegate->address, $joined, true));
 
-                $this->notify($user, $round, $joinedDelegates->values(), $leftDelegates->values());
+                $this->notify($user, $round, $joinedDelegates->values(), $leftDelegates->values(), $rankByAddress);
             });
     }
 
     /**
      * @param  Collection<int, Delegate>  $joined
      * @param  Collection<int, Delegate>  $left
+     * @param  array<string, int>  $rankByAddress  Zero-based index of each address in the round's sorted addresses list.
      */
-    private function notify(User $user, int $round, Collection $joined, Collection $left): void
+    private function notify(User $user, int $round, Collection $joined, Collection $left, array $rankByAddress): void
     {
-        $joined->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
-            NotificationKind::DelegateJoinedActiveSet,
-            __(':username joined the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-        )));
+        $joined->each(function (Delegate $delegate) use ($user, $round, $rankByAddress): void {
+            $rank = ($rankByAddress[$delegate->address] ?? 0) + 1;
+            $user->notify(new CenterNotification(
+                NotificationKind::DelegateJoinedActiveSet,
+                __(':username joined the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
+            ));
+            Mail::to($user)->queue(new ActiveSetChanged($delegate, true, $rank, route('dashboard')));
+        });
 
-        $left->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
-            NotificationKind::DelegateLeftActiveSet,
-            __(':username left the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-        )));
-
-        Mail::to($user)->queue(new ActiveSetChanged($round, $joined, $left, route('dashboard')));
+        $left->each(function (Delegate $delegate) use ($user, $round, $rankByAddress): void {
+            $rank = ($rankByAddress[$delegate->address] ?? 0) + 1;
+            $user->notify(new CenterNotification(
+                NotificationKind::DelegateLeftActiveSet,
+                __(':username left the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
+            ));
+            Mail::to($user)->queue(new ActiveSetChanged($delegate, false, $rank, route('dashboard')));
+        });
     }
 }

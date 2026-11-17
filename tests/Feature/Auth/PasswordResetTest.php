@@ -1,9 +1,9 @@
 <?php
 
+use App\Mail\ResetPassword;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
@@ -19,17 +19,17 @@ it('reset password link screen can be rendered', function () {
 });
 
 it('reset password link can be requested', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
     $this->post(route('password.email'), ['email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    Mail::assertQueued(ResetPassword::class, fn (ResetPassword $mail): bool => $mail->hasTo($user->email));
 });
 
 it('shows the sent state after requesting a link', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
@@ -48,7 +48,7 @@ it('shows the sent state after requesting a link', function () {
 });
 
 it('responds to an unknown email the same way as a known one', function () {
-    Notification::fake();
+    Mail::fake();
 
     $response = $this->from(route('password.request'))
         ->post(route('password.email'), ['email' => 'nobody@example.com']);
@@ -58,11 +58,11 @@ it('responds to an unknown email the same way as a known one', function () {
         ->assertRedirect(route('password.request'))
         ->assertSessionHas('status', 'We have emailed your password reset link.');
 
-    Notification::assertNothingSent();
+    Mail::assertNothingQueued();
 });
 
 it('still reports a throttled reset link request', function () {
-    Notification::fake();
+    Mail::fake();
 
     $user = User::factory()->create();
 
@@ -75,19 +75,12 @@ it('still reports a throttled reset link request', function () {
 });
 
 it('reset password screen can be rendered', function () {
-    Notification::fake();
-
     $user = User::factory()->create();
+    $token = Password::createToken($user);
 
-    $this->post(route('password.email'), ['email' => $user->email]);
+    $response = $this->get(route('password.reset', $token));
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-        $response = $this->get(route('password.reset', $notification->token));
-
-        $response->assertOk();
-
-        return true;
-    });
+    $response->assertOk();
 });
 
 it('marks a fresh reset link as valid', function () {
@@ -119,36 +112,29 @@ it('marks an expired reset link as invalid', function () {
 });
 
 it('password can be reset with valid token', function () {
-    Notification::fake();
-
     $user = User::factory()->create();
+    $token = Password::createToken($user);
 
-    $this->post(route('password.email'), ['email' => $user->email]);
+    $resetPage = route('password.reset', ['token' => $token, 'email' => $user->email]);
 
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-        $resetPage = route('password.reset', ['token' => $notification->token, 'email' => $user->email]);
+    $response = $this->from($resetPage)->post(route('password.update'), [
+        'token' => $token,
+        'email' => $user->email,
+        'password' => 'new-Password-123!',
+        'password_confirmation' => 'new-Password-123!',
+    ]);
 
-        $response = $this->from($resetPage)->post(route('password.update'), [
-            'token' => $notification->token,
-            'email' => $user->email,
-            'password' => 'new-Password-123!',
-            'password_confirmation' => 'new-Password-123!',
-        ]);
+    $response
+        ->assertSessionHasNoErrors()
+        ->assertRedirect($resetPage);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect($resetPage);
+    $this->get($resetPage)
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/reset-password')
+            ->where('status', 'Your password has been reset.'),
+        );
 
-        $this->get($resetPage)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('auth/reset-password')
-                ->where('status', 'Your password has been reset.'),
-            );
-
-        expect(Hash::check('new-Password-123!', $user->fresh()->password))->toBeTrue();
-
-        return true;
-    });
+    expect(Hash::check('new-Password-123!', $user->fresh()->password))->toBeTrue();
 });
 
 it('returns the reset status as json when requested', function () {

@@ -6,6 +6,8 @@ use App\Enums\NotificationKind;
 use App\Enums\ReleaseType;
 use App\Enums\UserPermission;
 use App\Enums\UserRole;
+use App\Mail\ResetPassword as ResetPasswordMail;
+use App\Mail\VerifyEmail as VerifyEmailMail;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,6 +21,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -146,6 +151,24 @@ class User extends Authenticatable implements MustVerifyEmail
     public function centerNotifications(): MorphMany
     {
         return $this->notifications()->whereIn('type', NotificationKind::values());
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $url = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(Config::integer('auth.verification.expire', 60)),
+            ['id' => $this->getKey(), 'hash' => sha1($this->getEmailForVerification())],
+        );
+
+        Mail::to($this->email)->queue(new VerifyEmailMail($this, $url));
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $url = route('password.reset', ['token' => $token, 'email' => $this->getEmailForPasswordReset()]);
+
+        Mail::to($this->email)->queue(new ResetPasswordMail($url));
     }
 
     /**
