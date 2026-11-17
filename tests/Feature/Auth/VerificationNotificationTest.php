@@ -1,8 +1,8 @@
 <?php
 
-use App\Mail\VerifyEmail;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -10,7 +10,7 @@ beforeEach(function () {
 });
 
 it('sends verification notification', function () {
-    Mail::fake();
+    Notification::fake();
 
     $user = User::factory()->unverified()->create();
 
@@ -18,11 +18,11 @@ it('sends verification notification', function () {
         ->post(route('verification.send'))
         ->assertRedirect(route('home'));
 
-    Mail::assertQueued(VerifyEmail::class, fn (VerifyEmail $mail): bool => $mail->hasTo($user->email));
+    Notification::assertSentTo($user, VerifyEmail::class);
 });
 
 it('does not send verification notification if email is verified', function () {
-    Mail::fake();
+    Notification::fake();
 
     $user = User::factory()->create();
 
@@ -30,5 +30,5 @@ it('does not send verification notification if email is verified', function () {
         ->post(route('verification.send'))
         ->assertRedirect(route('dashboard', absolute: false));
 
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 });

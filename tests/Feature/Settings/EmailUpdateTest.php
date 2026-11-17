@@ -35,7 +35,7 @@ it('keeps the current email and sends a link to the new one', function () {
         new AnonymousNotifiable,
         VerifyNewEmail::class,
         fn (VerifyNewEmail $notification, array $channels, AnonymousNotifiable $notifiable) => $notifiable->routes['mail'] === 'new@example.com'
-            && str_contains($notification->toMail($notifiable)->verificationUrl, route('pending-email.verify', ['id' => $user->id, 'hash' => sha1('new@example.com')])),
+            && str_contains($notification->toMail($notifiable)->actionUrl, route('pending-email.verify', ['id' => $user->id, 'hash' => sha1('new@example.com')])),
     );
 });
 

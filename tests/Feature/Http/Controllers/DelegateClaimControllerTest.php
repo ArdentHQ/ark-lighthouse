@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Mail\VerifyEmail;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fixtures\TestDelegate;
@@ -281,7 +281,7 @@ describe('verify', function () {
 
 describe('storeAccount', function () {
     it('creates a logged in account that owns the delegate and sends the verification email', function () {
-        Mail::fake();
+        Notification::fake();
         $delegate = claimableDelegate();
         verifyClaimOwnership($delegate);
 
@@ -295,7 +295,7 @@ describe('storeAccount', function () {
             ->and($user->email_verified_at)->toBeNull()
             ->and($user->delegates->modelKeys())->toBe([$delegate->id]);
         $this->assertAuthenticatedAs($user);
-        Mail::assertQueued(VerifyEmail::class, fn (VerifyEmail $mail): bool => $mail->hasTo($user->email));
+        Notification::assertSentTo($user, VerifyEmail::class);
 
         $this->get(route('delegates.claim.show', $delegate))
             ->assertInertia(fn (Assert $page) => $page
@@ -470,7 +470,7 @@ describe('destroy', function () {
 
 describe('updateEmail', function () {
     it('moves the account to the new email and sends a fresh verification link there', function () {
-        Mail::fake();
+        Notification::fake();
         $delegate = claimableDelegate();
         $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
         $user->delegates()->attach($delegate);
@@ -480,13 +480,12 @@ describe('updateEmail', function () {
             ->assertRedirect(route('delegates.claim.show', $delegate))
             ->assertSessionHasNoErrors();
 
-        $user->refresh();
-        expect($user->email)->toBe('new@arkvalidator.io');
-        Mail::assertQueued(VerifyEmail::class, fn (VerifyEmail $mail): bool => $mail->hasTo('new@arkvalidator.io'));
+        expect($user->fresh()->email)->toBe('new@arkvalidator.io');
+        Notification::assertSentTo($user, VerifyEmail::class);
     });
 
     it('waits a minute before the link can be resent', function () {
-        Mail::fake();
+        Notification::fake();
         $this->freezeTime();
         $delegate = claimableDelegate();
         $user = User::factory()->unverified()->create();
@@ -500,7 +499,7 @@ describe('updateEmail', function () {
     });
 
     it('marks the email as unverified again', function () {
-        Mail::fake();
+        Notification::fake();
         $delegate = claimableDelegate();
         $user = User::factory()->create();
         $user->delegates()->attach($delegate);
@@ -563,7 +562,7 @@ describe('updateEmail', function () {
 
 describe('resendVerification', function () {
     it('sends another verification link and waits a minute before the next one', function () {
-        Mail::fake();
+        Notification::fake();
         $this->freezeTime();
         $delegate = claimableDelegate();
         $user = User::factory()->unverified()->create();
@@ -576,13 +575,13 @@ describe('resendVerification', function () {
         $this->post(route('delegates.claim.verification', $delegate))
             ->assertRedirect(route('delegates.claim.show', $delegate));
 
-        Mail::assertQueuedCount(1);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
         $this->get(route('delegates.claim.show', $delegate))
             ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
     });
 
     it('refuses to resend before the minute is over', function () {
-        Mail::fake();
+        Notification::fake();
         $delegate = claimableDelegate();
         $user = User::factory()->unverified()->create();
         $user->delegates()->attach($delegate);
@@ -595,11 +594,11 @@ describe('resendVerification', function () {
         $this->travel(2)->seconds();
 
         $this->post(route('delegates.claim.verification', $delegate))->assertRedirect();
-        Mail::assertQueuedCount(2);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 2);
     });
 
     it('does not send a link to an already verified email', function () {
-        Mail::fake();
+        Notification::fake();
         $delegate = claimableDelegate();
         $user = User::factory()->create();
         $user->delegates()->attach($delegate);
@@ -608,7 +607,7 @@ describe('resendVerification', function () {
             ->post(route('delegates.claim.verification', $delegate))
             ->assertRedirect(route('delegates.claim.show', $delegate));
 
-        Mail::assertNothingQueued();
+        Notification::assertNothingSent();
     });
 
     it('forbids users who did not claim the delegate', function () {

@@ -6,12 +6,10 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\EmailUpdateRequest;
-use App\Mail\EmailChanged;
 use App\Models\User;
 use App\Notifications\VerifyNewEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 
@@ -64,15 +62,11 @@ class EmailController extends Controller
             return to_route('settings.edit');
         }
 
-        $newEmail = $user->pending_email;
-
         $user->forceFill([
-            'email' => $newEmail,
+            'email' => $user->pending_email,
             'email_verified_at' => now(),
             'pending_email' => null,
         ])->save();
-
-        Mail::to($user->email)->queue(new EmailChanged($newEmail, now()));
 
         Inertia::flash('toast', [
             'type' => 'success',

@@ -7,13 +7,9 @@ namespace App\Console\Commands;
 use App\Data\MilestoneActivation;
 use App\Enums\ReleaseType;
 use App\Mail\ActiveSetChanged;
-use App\Mail\ConfirmNewEmail;
-use App\Mail\EmailChanged;
 use App\Mail\MilestoneReminder;
 use App\Mail\MissedBlock;
 use App\Mail\ReleasePublished;
-use App\Mail\ResetPassword;
-use App\Mail\VerifyEmail;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
@@ -23,8 +19,6 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\URL;
 
 #[Signature('mail:preview {--to= : Email address to send to (defaults to user@example.com)}')]
 #[Description('Send one of every email template to Mailpit for review')]
@@ -53,23 +47,6 @@ class PreviewMails extends Command
 
         $delegates = Delegate::whereHas('users', fn ($q) => $q->where('users.id', $user->id))->get();
         $dashboard = route('dashboard');
-        $pendingEmail = 'new@example.com';
-
-        $this->send('Verify email', fn () => Mail::to($to)->send(
-            new VerifyEmail($user, URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => sha1($user->email)])),
-        ));
-
-        $this->send('Reset password', fn () => Mail::to($to)->send(
-            new ResetPassword(route('password.reset', ['token' => Password::createToken($user), 'email' => $to])),
-        ));
-
-        $this->send('Confirm new email', fn () => Mail::to($to)->send(
-            new ConfirmNewEmail($user, URL::temporarySignedRoute('pending-email.verify', now()->addDay(), ['id' => $user->id, 'hash' => sha1($pendingEmail)]), $pendingEmail),
-        ));
-
-        $this->send('Email changed', fn () => Mail::to($to)->send(
-            new EmailChanged($pendingEmail, now()),
-        ));
 
         $this->send('Active set joined', fn () => Mail::to($to)->send(
             new ActiveSetChanged($delegate, true, 5, $dashboard),
