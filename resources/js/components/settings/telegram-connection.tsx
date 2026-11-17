@@ -1,33 +1,22 @@
 import { router } from '@inertiajs/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { showNotificationToast } from '@/components/notification-toast';
-import {
-    ChatAppHeader,
-    chatAppCardClassName,
-} from '@/components/settings/chat-app-header';
 import { Button } from '@/components/ui/button';
-import { useChatAppToggle } from '@/hooks/use-chat-app-toggle';
 import type { TelegramSettings } from '@/types';
 import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
 import TelegramConnectController from '@/actions/App/Http/Controllers/Settings/TelegramConnectController';
 
-type TelegramSettingsItemProperties = {
+type TelegramConnectionProperties = {
     settings: TelegramSettings;
 };
 
-const TITLE = 'Telegram';
-
-export function TelegramSettingsItem({
-    settings,
-}: TelegramSettingsItemProperties) {
-    const titleId = useId();
+/**
+ * Connects the Lighthouse bot to a private chat or a group, picking up the
+ * new chat when the user comes back from Telegram.
+ */
+export function TelegramConnection({ settings }: TelegramConnectionProperties) {
     const pendingConnection = useRef<{ chatId: string | null } | null>(null);
     const [isChecking, setIsChecking] = useState(false);
-    const { isEnabled, isToggling, handleToggle } = useChatAppToggle(
-        'telegram',
-        TITLE,
-        settings.enabled,
-    );
 
     const chatId = settings.destination?.chat_id ?? null;
     const chatTitle = settings.destination?.chat_title;
@@ -85,29 +74,21 @@ export function TelegramSettingsItem({
     };
 
     return (
-        <div className={chatAppCardClassName(isEnabled)}>
-            <ChatAppHeader
-                titleId={titleId}
-                title={TITLE}
-                description="Get notifications from the Lighthouse bot in a private chat or a Telegram group."
-                isEnabled={isEnabled}
-                isToggling={isToggling}
-                isSetUp={isConnected}
-                setUpHint="Connect a chat to turn notifications on"
-                onToggle={handleToggle}
-            />
-
-            {chatTitle && (
-                <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
-                    Posting to{' '}
-                    <span className="font-semibold text-gray-900 dark:text-dark-50">
-                        {chatTitle}
-                    </span>
-                </p>
-            )}
-
+        <div className="flex flex-col gap-2">
+            <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
+                {chatTitle ? (
+                    <>
+                        Posting to{' '}
+                        <span className="font-semibold text-gray-900 dark:text-dark-50">
+                            {chatTitle}
+                        </span>
+                    </>
+                ) : (
+                    'Connect a chat to turn Telegram notifications on.'
+                )}
+            </p>
             <div className="flex flex-col gap-2 sm:flex-row">
-                <Button asChild variant="secondary" className="sm:h-11">
+                <Button asChild variant="secondary">
                     <a
                         href={TelegramConnectController.url('chat')}
                         target="_blank"
@@ -117,7 +98,7 @@ export function TelegramSettingsItem({
                         Connect to my chat
                     </a>
                 </Button>
-                <Button asChild variant="secondary" className="sm:h-11">
+                <Button asChild variant="secondary">
                     <a
                         href={TelegramConnectController.url('group')}
                         target="_blank"
@@ -130,9 +111,10 @@ export function TelegramSettingsItem({
                 {isConnected && (
                     <Button
                         type="button"
+                        variant="secondary"
                         disabled={isChecking}
                         onClick={handleCheck}
-                        className="sm:ml-auto sm:h-11"
+                        className="sm:ml-auto"
                     >
                         Send test
                     </Button>

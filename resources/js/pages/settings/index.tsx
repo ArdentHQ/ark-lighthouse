@@ -1,24 +1,24 @@
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
-import { useState } from 'react';
-import BellIcon from '@/../images/icons/bell.svg?react';
 
-import DeleteIcon from '@/../images/icons/delete.svg?react';
-import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
-import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
+import { Button } from '@/components/ui/button';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
-import { ChatWebhookSettingsList } from '@/components/settings/chat-webhook-settings';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
+import DeleteIcon from '@/../images/icons/delete.svg?react';
+import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
-import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
+import { NotificationPreferencesPanel } from '@/components/settings/notification-preferences-panel';
+import { NotificationSettingsSummary } from '@/components/settings/notification-settings-summary';
+import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import { RecoveryCodesPanel } from '@/components/settings/recovery-codes-panel';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
+import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
-import { Button } from '@/components/ui/button';
-import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { useState } from 'react';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -34,6 +34,8 @@ export default function Settings({
     const terms = useNetworkTerms();
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
+    const [isManagingNotifications, setIsManagingNotifications] =
+        useState(false);
     const [isChangingEmail, setIsChangingEmail] = useState(false);
     const [isChangingPassword, setIsChangingPassword] = useState(false);
     const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -72,13 +74,14 @@ export default function Settings({
                 <div className="flex flex-col sm:gap-6">
                     <SettingsCard
                         title="Notifications"
-                        icon={BellIcon}
-                        className="flex flex-col gap-1 sm:p-2"
+                        icon={EmailActionEditIcon}
+                        className="sm:px-2 sm:pt-3 sm:pb-2"
                     >
-                        <NotificationPreferencesList
+                        <NotificationSettingsSummary
                             preferences={notificationPreferences}
+                            chatWebhooks={chatWebhooks}
+                            onManage={() => setIsManagingNotifications(true)}
                         />
-                        <ChatWebhookSettingsList webhooks={chatWebhooks} />
                     </SettingsCard>
 
                     <SettingsCard
@@ -188,6 +191,12 @@ export default function Settings({
                 </div>
             </div>
 
+            <NotificationPreferencesPanel
+                preferences={notificationPreferences}
+                chatWebhooks={chatWebhooks}
+                open={isManagingNotifications}
+                onOpenChange={setIsManagingNotifications}
+            />
             <ChangeEmailPanel
                 currentEmail={auth.user.email}
                 open={isChangingEmail}

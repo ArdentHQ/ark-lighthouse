@@ -3,12 +3,15 @@ import { cn } from '@/lib/utils';
 
 type SettingsSwitchProperties = Omit<
     ComponentPropsWithoutRef<'button'>,
-    'role' | 'type'
+    'role' | 'type' | 'children'
 > & {
     isChecked: boolean;
     isLocked?: boolean;
 };
 
+/**
+ * Highlights on hover of a parent `group/preference`, so a whole row can act as its label.
+ */
 export function SettingsSwitch({
     isChecked,
     isLocked = false,

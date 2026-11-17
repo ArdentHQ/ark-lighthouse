@@ -119,3 +119,23 @@ function runQueuedEmail(SendReleaseEmail $email): void
 {
     unserialize(serialize($email))->handle();
 }
+
+/**
+ * A full notification settings payload with every chat app turned off.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function notificationSettings(array $overrides = []): array
+{
+    return array_replace_recursive([
+        'notify_releases' => true,
+        'notify_milestone_reminders' => true,
+        'notify_missed_blocks' => false,
+        'notify_active_set_changes' => true,
+        'chat_webhooks' => [
+            'slack' => ['enabled' => false, 'destination' => null],
+            'discord' => ['enabled' => false, 'destination' => null],
+        ],
+    ], $overrides);
+}
