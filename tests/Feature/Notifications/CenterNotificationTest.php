@@ -58,6 +58,12 @@ it('only lists the notifications of the logged in user', function () {
         ->assertJsonCount(0, 'notifications');
 });
 
+it('redirects browser visits to the dashboard', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('notifications.index'))
+        ->assertRedirect(route('dashboard'));
+});
+
 it('requires a logged in user', function () {
     $this->getJson(route('notifications.index'))->assertUnauthorized();
 });

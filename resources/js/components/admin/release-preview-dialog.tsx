@@ -6,7 +6,6 @@ import CloseIcon from '@/../images/icons/close.svg?react';
 import UsersIcon from '@/../images/icons/users.svg?react';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import type { UpgradeBlockRelease } from '@/components/dashboard/upgrade-block';
-import { HighlightedText } from '@/components/highlighted-text';
 import { Notification } from '@/components/notification';
 import { Button } from '@/components/ui/button';
 import {
@@ -102,10 +101,8 @@ function DelegatePreview({ release, preview }: DelegatePreviewProperties) {
                 aria-hidden="true"
                 className="flex flex-col gap-0.5 px-6 md:px-0"
             >
-                <p className="text-2xl leading-9 font-semibold md:text-4xl md:leading-13">
-                    <HighlightedText muted className="px-2.5 md:px-3">
-                        Dashboard
-                    </HighlightedText>
+                <p className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13">
+                    Dashboard
                 </p>
                 <p className="text-sm leading-5 font-medium text-gray-500">
                     Track releases, {terms.singular} updates, and upcoming

@@ -33,6 +33,9 @@ use Illuminate\Support\Facades\Cache;
  * @property bool $is_notified Loaded by withNotificationSummary().
  * @property int $emails_sent Loaded by withNotificationSummary().
  * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
+ * @property bool $is_upgraded Loaded by withConfirmationSummary().
+ * @property string|null $confirmed_version Loaded by withConfirmedVersion().
+ * @property CarbonInterface|null $confirmed_at Loaded by withConfirmationSummary().
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -290,6 +293,36 @@ class Delegate extends Model
     }
 
     /**
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withConfirmationSummary(Builder $query, ?Release $release): void
+    {
+        $query
+            ->withExists(['upgrades as is_upgraded' => fn (Builder $upgrades) => $release === null
+                ? $upgrades->whereKey([])
+                : $upgrades->whereBelongsTo($release)])
+            ->withConfirmedVersion()
+            ->addSelect(['confirmed_at' => self::lastConfirmedUpgrade()->select('delegate_upgrades.created_at')])
+            ->withCasts(['confirmed_at' => 'datetime']);
+    }
+
+    /**
+     * Correlated to the outer delegates query.
+     *
+     * @return Builder<DelegateUpgrade>
+     */
+    private static function lastConfirmedUpgrade(): Builder
+    {
+        return DelegateUpgrade::query()
+            ->join('releases', 'releases.id', '=', 'delegate_upgrades.release_id')
+            ->whereColumn('delegate_upgrades.delegate_id', 'delegates.id')
+            ->whereNotNull('releases.published_at')
+            ->latest('releases.published_at')
+            ->limit(1);
+    }
+
+    /**
      * @param  Builder<ReleaseNotification>  $notifications
      */
     private static function aboutRelease(Builder $notifications, ?Release $release): void
@@ -356,14 +389,7 @@ class Delegate extends Model
     #[Scope]
     protected function withConfirmedVersion(Builder $query): void
     {
-        $query->addSelect(['confirmed_version' => Release::query()
-            ->select('releases.version')
-            ->join('delegate_upgrades', 'delegate_upgrades.release_id', '=', 'releases.id')
-            ->whereColumn('delegate_upgrades.delegate_id', 'delegates.id')
-            ->whereNotNull('releases.published_at')
-            ->latest('releases.published_at')
-            ->limit(1),
-        ]);
+        $query->addSelect(['confirmed_version' => self::lastConfirmedUpgrade()->select('releases.version')]);
     }
 
     /**
