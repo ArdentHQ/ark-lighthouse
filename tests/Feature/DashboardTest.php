@@ -119,7 +119,7 @@ it('shows no activation when the network cannot be reached', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
 });
 
-it('hides the upgrade once every delegate confirmed it', function () {
+it('hides the upgrade once a single delegate confirmed it', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
@@ -127,6 +127,25 @@ it('hides the upgrade once every delegate confirmed it', function () {
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+});
+
+it('shows the upgrade to edit when all multiple delegates confirmed it', function () {
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    $alpha = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
+    $bravo = Delegate::factory()->claimed($user)->create([...TestDelegate::Bravo->attributes(), 'rank' => 239]);
+    $alpha->upgrades()->create(['release_id' => $release->id]);
+    $bravo->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upgrade.release.id', $release->id)
+            ->where('upgrade.delegates', [
+                ['username' => $alpha->username, 'address' => $alpha->address, 'rank' => 4, 'isUpdated' => true],
+                ['username' => $bravo->username, 'address' => $bravo->address, 'rank' => 239, 'isUpdated' => true],
+            ]),
+        );
 });
 
 it('lists the user\'s delegates by rank with the newest release each confirmed', function () {
