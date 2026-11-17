@@ -5,11 +5,7 @@
 @section('button-url', $reviewUrl)
 
 @section('content')
-    <tr>
-        <td class="section">
-            <img src="{{ asset('images/mail/release-hero.png') }}" width="552" alt="" class="hero">
-        </td>
-    </tr>
+    <x-mail.hero src="images/mail/release-hero.png" />
     <tr>
         <td class="intro-section">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
@@ -59,13 +55,7 @@
                     @endforeach
                 </table>
             @endif
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="button-table">
-                <tr>
-                    <td align="center" class="button-cell">
-                        <a href="{{ $reviewUrl }}" target="_blank" class="button">{{ __('Review update') }}</a>
-                    </td>
-                </tr>
-            </table>
+            <x-mail.button :href="$reviewUrl">{{ __('Review update') }}</x-mail.button>
             <p class="secondary-link">
                 <a href="{{ $release->github_url }}" target="_blank">{{ __('View full release notes') }}&nbsp;<img src="{{ asset('images/mail/external-link.png') }}" width="12" height="12" alt=""></a>
             </p>

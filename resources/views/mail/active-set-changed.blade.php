@@ -48,13 +48,7 @@
                     </tr>
                 @endforeach
             </table>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="button-table">
-                <tr>
-                    <td align="center" class="button-cell">
-                        <a href="{{ $dashboardUrl }}" target="_blank" class="button">{{ __('View dashboard') }}</a>
-                    </td>
-                </tr>
-            </table>
+            <x-mail.button :href="$dashboardUrl">{{ __('View dashboard') }}</x-mail.button>
         </td>
     </tr>
 @endsection
