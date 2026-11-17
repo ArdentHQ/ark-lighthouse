@@ -121,6 +121,18 @@ it('should not email the owner of a resigned delegate', function () {
     expect(sentNotificationMails())->toBeEmpty();
 });
 
+it('should not email the owners of a delegate that already confirmed the latest release', function () {
+    $delegate = Delegate::factory()->claimed()->create();
+    $release = Release::factory()->published()->create();
+    $delegate->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.delegates.release-email', $delegate))
+        ->assertConflict();
+
+    Mail::assertNothingSent();
+});
+
 it('should forbid users without admin access from emailing delegates', function () {
     $delegate = Delegate::factory()->claimed()->create();
     Release::factory()->published()->create();

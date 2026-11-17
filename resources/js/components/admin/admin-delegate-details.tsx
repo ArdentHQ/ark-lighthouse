@@ -13,7 +13,8 @@ import { showNotificationToast } from '@/components/notification-toast';
 import { SidePanel } from '@/components/side-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { capitalise, formatRank, truncateMiddle } from '@/lib/utils';
+import { formatCalendarDate } from '@/lib/dates';
+import { capitalise, cn, formatRank, truncateMiddle } from '@/lib/utils';
 import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';
 
@@ -38,6 +39,17 @@ type AdminDelegateDetailsSectionProperties = {
 type AdminDelegateDetailsFieldProperties = {
     label: string;
     children: React.ReactNode;
+};
+
+type AdminDelegateDetailsReleaseProperties = {
+    isConfirmed: boolean;
+    observedVersion: string | null;
+    targetVersion: string;
+};
+
+type AdminDelegateDetailsLastConfirmedProperties = {
+    version: string | null;
+    confirmedAt: string | null;
 };
 
 const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
@@ -72,6 +84,7 @@ export function AdminDelegateDetails({
                     {targetVersion !== null && (
                         <AdminDelegateDetailsSection title="Current release">
                             <AdminDelegateDetailsRelease
+                                isConfirmed={delegate.is_confirmed}
                                 observedVersion={delegate.observed_version}
                                 targetVersion={targetVersion}
                             />
@@ -88,7 +101,10 @@ export function AdminDelegateDetails({
                                 )}
                             </AdminDelegateDetailsField>
                             <AdminDelegateDetailsField label="Last confirmed release">
-                                <NotAvailable />
+                                <AdminDelegateDetailsLastConfirmed
+                                    version={delegate.confirmed_version}
+                                    confirmedAt={delegate.confirmed_at}
+                                />
                             </AdminDelegateDetailsField>
                             <AdminDelegateDetailsField
                                 label={`${capitalise(terms.singular)} address`}
@@ -159,6 +175,7 @@ function ResendButton({
     const canResend =
         delegate !== null &&
         delegate.is_claimed &&
+        !delegate.is_confirmed &&
         delegate.status !== 'resigned' &&
         targetVersion !== null;
 
@@ -236,23 +253,32 @@ function AdminDelegateDetailsIdentity({
 }
 
 function AdminDelegateDetailsRelease({
+    isConfirmed,
     observedVersion,
     targetVersion,
-}: {
-    observedVersion: string | null;
-    targetVersion: string;
-}) {
+}: AdminDelegateDetailsReleaseProperties) {
     const terms = useNetworkTerms();
 
     return (
         <div>
-            <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-yellow-200 bg-white px-2 pt-2 pb-4 sm:rounded-t-xl">
+            <div
+                className={cn(
+                    'flex flex-col gap-2 rounded-t-lg border-x border-t bg-white px-2 pt-2 pb-4 sm:rounded-t-xl',
+                    isConfirmed ? 'border-green-200' : 'border-yellow-200',
+                )}
+            >
                 <p className="rounded border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 px-3 py-1 text-xs leading-4 font-semibold text-gray-900 sm:rounded-lg sm:text-sm sm:leading-5">
                     {targetVersion}
                 </p>
                 <dl className="flex flex-col gap-2 px-2 sm:px-4">
                     <AdminDelegateDetailsField label="Confirmation">
-                        <DelegateConfirmationBadge className="w-auto text-gray-700" />
+                        <DelegateConfirmationBadge
+                            isConfirmed={isConfirmed}
+                            className={cn(
+                                'w-auto',
+                                !isConfirmed && 'text-gray-700',
+                            )}
+                        />
                     </AdminDelegateDetailsField>
                     <AdminDelegateDetailsField label="Running version">
                         {observedVersion ?? <NotAvailable />}
@@ -262,12 +288,26 @@ function AdminDelegateDetailsRelease({
                     </AdminDelegateDetailsField>
                 </dl>
             </div>
-            <div className="flex flex-col gap-0.5 rounded-b-lg border-x border-b border-yellow-200 bg-yellow-50 px-4 pt-2 pb-3 sm:rounded-b-xl sm:px-6">
-                <p className="text-sm leading-5 font-semibold text-yellow-900">
-                    Needs attention
+            <div
+                className={cn(
+                    'flex flex-col gap-0.5 rounded-b-lg border-x border-b px-4 pt-2 pb-3 sm:rounded-b-xl sm:px-6',
+                    isConfirmed
+                        ? 'border-green-200 bg-green-100'
+                        : 'border-yellow-200 bg-yellow-50',
+                )}
+            >
+                <p
+                    className={cn(
+                        'text-sm leading-5 font-semibold',
+                        isConfirmed ? 'text-green-700' : 'text-yellow-900',
+                    )}
+                >
+                    {isConfirmed ? 'Confirmed' : 'Needs attention'}
                 </p>
                 <p className="text-xs leading-4 font-medium text-gray-700">
-                    {`This ${terms.singular} hasn't confirmed ${terms.software} ${targetVersion}.`}
+                    {isConfirmed
+                        ? `This ${terms.singular} is confirmed and running the required version.`
+                        : `This ${terms.singular} hasn't confirmed ${terms.software} ${targetVersion}.`}
                 </p>
             </div>
         </div>
@@ -309,6 +349,34 @@ function AdminDelegateDetailsField({
         >
             {children}
         </DelegateCardField>
+    );
+}
+
+function AdminDelegateDetailsLastConfirmed({
+    version,
+    confirmedAt,
+}: AdminDelegateDetailsLastConfirmedProperties) {
+    const terms = useNetworkTerms();
+
+    if (version === null) {
+        return <NotAvailable />;
+    }
+
+    return (
+        <span className="flex items-center gap-2">
+            {`${terms.software} ${version}`}
+            {confirmedAt !== null && (
+                <>
+                    <span
+                        aria-hidden="true"
+                        className="h-3 w-px shrink-0 bg-gray-300"
+                    />
+                    <time dateTime={confirmedAt}>
+                        {formatCalendarDate(confirmedAt)}
+                    </time>
+                </>
+            )}
+        </span>
     );
 }
 

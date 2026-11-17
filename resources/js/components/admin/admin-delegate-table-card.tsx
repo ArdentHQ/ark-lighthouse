@@ -56,7 +56,9 @@ export function AdminDelegateTableCard({
                     <DelegateClaimBadge isClaimed={delegate.is_claimed} />
                 </AdminDelegateTableCardField>
                 <AdminDelegateTableCardField label="Confirmation">
-                    <DelegateConfirmationBadge />
+                    <DelegateConfirmationBadge
+                        isConfirmed={delegate.is_confirmed}
+                    />
                 </AdminDelegateTableCardField>
                 <AdminDelegateTableCardField label="Notification">
                     <DelegateNotificationBadge
