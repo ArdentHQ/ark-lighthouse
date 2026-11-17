@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\NotificationKind;
 use App\Models\Delegate;
 use App\Notifications\ActiveSetChangedNotification;
