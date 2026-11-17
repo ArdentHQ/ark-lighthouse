@@ -32,7 +32,7 @@ readonly class AwaitingConfirmation implements JsonSerializable
         $awaiting = fn () => Delegate::query()->active()->notUpgradedTo($release);
 
         return new self(
-            delegates: $awaiting()->with('users')->withNotificationSummary($release)->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
+            delegates: $awaiting()->with('users')->withNotificationSummary($release)->withConfirmationSummary($release)->orderBy('rank')->limit(self::PREVIEW_LIMIT)->get(),
             total: $awaiting()->count(),
             unclaimed: $awaiting()->unclaimed()->count(),
         );

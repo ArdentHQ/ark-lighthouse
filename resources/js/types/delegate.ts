@@ -20,6 +20,9 @@ export type AdminDelegate = Delegate & {
     last_contacted: string | null;
     emails_sent: number;
     observed_version: string | null;
+    is_confirmed: boolean;
+    confirmed_version: string | null;
+    confirmed_at: string | null;
 };
 
 export type AwaitingConfirmation = {
