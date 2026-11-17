@@ -85,7 +85,9 @@ class SendReleaseEmail implements ShouldQueue
 
         $notification = new ReleasePublishedNotification($this->release, $delegates, $activation);
 
-        Notification::sendNow($this->user, $notification, ['mail']);
+        $deliveryChannels = collect($notification->via($this->user))->diff(['database'])->all();
+
+        Notification::sendNow($this->user, $notification, $deliveryChannels);
 
         DB::transaction(function () use ($notification, $delegates): void {
             Notification::sendNow($this->user, $notification, ['database']);
