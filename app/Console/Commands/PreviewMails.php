@@ -84,20 +84,6 @@ class PreviewMails extends Command
             $this->warn('Release (network upgrade): skipped - no network upgrade release in database');
         }
 
-        // VerifyEmailAddress and ConfirmNewEmailAddress are added by PR #141.
-        // VerifyEmailAddress and ConfirmNewEmailAddress are added by PR #141.
-        if (class_exists('App\Mail\VerifyEmailAddress')) {
-            $this->send('Verify email address', fn () => Mail::to($to)->send(new ('App\Mail\VerifyEmailAddress')($dashboard)));
-        } else {
-            $this->warn('Verify email address: skipped - class not available yet (added in PR #141)');
-        }
-
-        if (class_exists('App\Mail\ConfirmNewEmailAddress')) {
-            $this->send('Confirm new email address', fn () => Mail::to($to)->send(new ('App\Mail\ConfirmNewEmailAddress')('new@example.com', $dashboard)));
-        } else {
-            $this->warn('Confirm new email address: skipped - class not available yet (added in PR #141)');
-        }
-
         $this->send('Email address changed', fn () => Mail::to($to)->send(
             new EmailAddressChanged($to, 'new@example.com'),
         ));
