@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Enums\NotificationKind;
 use App\Models\Delegate;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 it('builds the message for each kind of notification', function (Closure $build, NotificationKind $kind, string $message) {
     $notification = $build(
@@ -105,4 +109,17 @@ it('builds the message for each kind of notification', function (Closure $build,
         NotificationKind::DelegateLeftActiveSet,
         'nova_node dropped out of the top 51 and is no longer forging.',
     ],
+]);
+
+it('names every delegate that joined or left the active set', function (array $joinedNames, array $leftNames, NotificationKind $kind, string $message) {
+    $delegates = fn (array $names) => new Collection(array_map(fn (string $name) => Delegate::factory()->make(['username' => $name]), $names));
+
+    expect(new ActiveSetChangedNotification(508116, $delegates($joinedNames), $delegates($leftNames)))
+        ->kind->toBe($kind)
+        ->message->toBe($message);
+})->with([
+    'one joined' => [['alpha'], [], NotificationKind::DelegateJoinedActiveSet, 'alpha joined the active set in round 508,116.'],
+    'one left' => [[], ['alpha'], NotificationKind::DelegateLeftActiveSet, 'alpha left the active set in round 508,116.'],
+    'several joined' => [['alpha', 'bravo', 'charlie'], [], NotificationKind::DelegateJoinedActiveSet, 'alpha, bravo and charlie joined the active set in round 508,116.'],
+    'joined and left' => [['alpha'], ['bravo', 'charlie'], NotificationKind::DelegateLeftActiveSet, 'alpha joined and bravo and charlie left the active set in round 508,116.'],
 ]);
