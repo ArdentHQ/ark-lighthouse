@@ -37,7 +37,7 @@ it('should email the user about their unresigned delegates by rank', function ()
 it('should show which of the user\'s delegates already confirmed the release', function () {
     Notification::fake();
     $user = User::factory()->create();
-    $release = Release::factory()->published()->create();
+    $release = Release::factory()->published()->create(['type' => ReleaseType::NetworkUpgrade]);
     Delegate::factory()->claimed($user)->create(['username' => 'pending', 'rank' => 1]);
     Delegate::factory()->claimed($user)->has(DelegateUpgrade::factory()->for($release), 'upgrades')->create(['username' => 'upgraded', 'rank' => 2]);
     $email = queueReleaseEmail($release, $user);
@@ -45,8 +45,8 @@ it('should show which of the user\'s delegates already confirmed the release', f
     runQueuedEmail($email);
 
     $mail = sentNotificationMails()->sole();
-    $mail->assertSeeInOrderInText(['pending (Not confirmed)', 'upgraded (Confirmed)']);
-    $mail->assertSeeInOrderInHtml(['pending', 'Not confirmed', 'upgraded', 'status-success', 'Confirmed']);
+    $mail->assertSeeInOrderInText(['pending (Not marked as updated)', 'upgraded (Confirmed)']);
+    $mail->assertSeeInOrderInHtml(['pending', 'Not marked as updated', 'upgraded', 'status-success', 'Confirmed']);
 });
 
 it('should show the activation of the milestones linked when the email is sent', function () {
