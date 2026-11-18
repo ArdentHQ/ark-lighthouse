@@ -4,6 +4,7 @@ use App\Enums\UserPermission;
 use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
 use App\Http\Controllers\Admin\DelegateReleaseEmailController as AdminDelegateReleaseEmailController;
 use App\Http\Controllers\Admin\GitHubReleaseController as AdminGitHubReleaseController;
+use App\Http\Controllers\Admin\MilestoneSyncController as AdminMilestoneSyncController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\Admin\ReleaseDelegateViewController as AdminReleaseDelegateViewController;
@@ -72,6 +73,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
         Route::post('delegates/{delegate:address}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
+        Route::post('milestones/sync', AdminMilestoneSyncController::class)->middleware('throttle:6,1')->name('milestones.sync');
         Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
         Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
         Route::put('releases/{release}', [AdminReleaseController::class, 'update'])->name('releases.update');
