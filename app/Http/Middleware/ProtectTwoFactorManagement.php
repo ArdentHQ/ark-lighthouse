@@ -16,7 +16,6 @@ readonly class ProtectTwoFactorManagement
     private const array ROUTES = [
         'two-factor.enable',
         'two-factor.confirm',
-        'two-factor.disable',
         'two-factor.qr-code',
         'two-factor.secret-key',
         'two-factor.recovery-codes',
@@ -27,12 +26,16 @@ readonly class ProtectTwoFactorManagement
 
     /**
      * Ask for a fresh two-factor code on Fortify's two-factor management
-     * routes, which otherwise only require a signed in user.
+     * routes, which otherwise only require a signed in user. Fortify's own
+     * disable route is closed so disabling always goes through the settings
+     * route that asks for a code.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
+        abort_if($request->routeIs('two-factor.disable'), 404);
+
         if (! $request->routeIs(...self::ROUTES)) {
             return $next($request);
         }

@@ -58,7 +58,7 @@ it('asks for a new code once the confirmation expires', function () {
     $this->actingAs($user)
         ->post(route('two-factor.confirm-access'), ['code' => app(Google2FA::class)->getCurrentOtp($secret)]);
 
-    $this->travel(15)->minutes();
+    $this->travel(config('auth.two_factor_timeout'))->seconds();
 
     $this->put(route('pending-email.update'), ['email' => 'new@example.com'])
         ->assertSessionHasErrors('two_factor');
@@ -103,9 +103,43 @@ it('locks the two-factor management routes until a code is entered', function (s
     'secret key' => ['GET', 'two-factor.secret-key', []],
     'qr code' => ['GET', 'two-factor.qr-code', []],
     'recovery codes' => ['GET', 'two-factor.recovery-codes', []],
-    'disable without a code' => ['DELETE', 'two-factor.disable', []],
     'replace the secret' => ['POST', 'two-factor.enable', ['force' => true]],
 ]);
+
+it('closes the fortify route that disables two-factor authentication without a code', function () {
+    [$user, $secret] = userWithTwoFactorSecret();
+
+    $this->actingAs($user)
+        ->post(route('two-factor.confirm-access'), ['code' => app(Google2FA::class)->getCurrentOtp($secret)]);
+
+    $this->deleteJson(route('two-factor.disable'))->assertNotFound();
+
+    expect($user->refresh()->hasEnabledTwoFactorAuthentication())->toBeTrue();
+});
+
+it('lets users with an unverified email enter a code', function () {
+    $secret = app(TwoFactorAuthenticationProvider::class)->generateSecretKey();
+    $user = User::factory()->unverified()->withTwoFactor()->create(['two_factor_secret' => encrypt($secret)]);
+
+    $this->actingAs($user)
+        ->post(route('two-factor.confirm-access'), ['code' => app(Google2FA::class)->getCurrentOtp($secret)])
+        ->assertSessionHasNoErrors();
+
+    $this->put(route('pending-email.update'), ['email' => 'new@example.com'])
+        ->assertSessionHasNoErrors();
+});
+
+it('limits how many codes can be tried', function () {
+    [$user] = userWithTwoFactorSecret();
+
+    $this->actingAs($user);
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post(route('two-factor.confirm-access'), ['code' => '000000'])->assertSessionHasErrors('code');
+    }
+
+    $this->post(route('two-factor.confirm-access'), ['code' => '000000'])->assertTooManyRequests();
+});
 
 it('shows the setup secret and recovery codes while setting up two-factor authentication', function () {
     $user = User::factory()->create();

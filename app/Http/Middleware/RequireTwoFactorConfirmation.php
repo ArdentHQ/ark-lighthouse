@@ -14,8 +14,6 @@ class RequireTwoFactorConfirmation
 {
     private const string SESSION_KEY = 'auth.two_factor_confirmed_at';
 
-    private const int TIMEOUT_SECONDS = 15 * 60;
-
     /**
      * Ask users with two-factor authentication enabled for a fresh code
      * before they change sensitive account settings.
@@ -52,7 +50,7 @@ class RequireTwoFactorConfirmation
 
         $confirmedAt = (int) $request->session()->get(self::SESSION_KEY, 0);
 
-        return now()->unix() - $confirmedAt < self::TIMEOUT_SECONDS;
+        return now()->unix() - $confirmedAt < config()->integer('auth.two_factor_timeout');
     }
 
     /**

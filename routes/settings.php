@@ -15,6 +15,10 @@ Route::middleware(['auth'])->group(function () {
         ->middleware(['throttle:6,1', RequireTwoFactorConfirmation::class])
         ->name('pending-email.update');
 
+    Route::post('settings/two-factor/confirm', [SecurityController::class, 'confirmTwoFactor'])
+        ->middleware('throttle:two-factor-code')
+        ->name('two-factor.confirm-access');
+
     Route::get('settings/email/verify/{id}/{hash}', [EmailController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])
         ->name('pending-email.verify');
@@ -29,12 +33,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(['throttle:6,1', RequireTwoFactorConfirmation::class])
         ->name('user-password.update');
 
-    Route::post('settings/two-factor/confirm', [SecurityController::class, 'confirmTwoFactor'])
-        ->middleware('throttle:6,1')
-        ->name('two-factor.confirm-access');
-
     Route::delete('settings/two-factor', [SecurityController::class, 'disableTwoFactor'])
-        ->middleware('throttle:6,1')
+        ->middleware('throttle:two-factor-code')
         ->name('two-factor.disable-confirmed');
 
     Route::put('settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');

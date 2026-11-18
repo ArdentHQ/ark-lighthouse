@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import type { SubmitEvent } from 'react';
+import type { ComponentProps, SubmitEvent } from 'react';
 import { useId } from 'react';
 import { FieldErrorHint } from '@/components/form/field-error-hint';
 import { Label } from '@/components/form/label';
@@ -8,21 +8,33 @@ import { TwoFactorCodeInput } from '@/components/settings/two-factor-code-input'
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
-import { confirmAccess } from '@/routes/two-factor';
+import type { RouteDefinition } from '@/wayfinder';
 
-type ConfirmTwoFactorModalProperties = {
+type TwoFactorCodeModalProperties = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    title: string;
+    description: string;
+    submitLabel: string;
+    submitVariant?: ComponentProps<typeof Button>['variant'];
+    route: RouteDefinition<'post'> | RouteDefinition<'delete'>;
+    onSuccess?: () => void;
 };
 
 /**
- * Asks for a code from the authenticator app before a sensitive setting can
- * be changed. The page reloads with the setting unlocked once it succeeds.
+ * Asks for the 6-digit code from the authenticator app and submits it to the
+ * given route.
  */
-export function ConfirmTwoFactorModal({
+export function TwoFactorCodeModal({
     open,
     onOpenChange,
-}: ConfirmTwoFactorModalProperties) {
+    title,
+    description,
+    submitLabel,
+    submitVariant,
+    route,
+    onSuccess,
+}: TwoFactorCodeModalProperties) {
     const codeId = useId();
     const form = useForm({ code: '' });
 
@@ -41,10 +53,13 @@ export function ConfirmTwoFactorModal({
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        form.submit(confirmAccess(), {
+        form.submit(route, {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => form.reset(),
+            onSuccess: () => {
+                form.reset();
+                onSuccess?.();
+            },
             onError: () => form.reset('code'),
         });
     };
@@ -53,8 +68,8 @@ export function ConfirmTwoFactorModal({
         <Modal
             open={open}
             onOpenChange={handleOpenChange}
-            title="Verify It's You"
-            description="Enter the 6-digit code from your authenticator app to continue."
+            title={title}
+            description={description}
             onSubmit={handleSubmit}
             footer={
                 <>
@@ -63,8 +78,12 @@ export function ConfirmTwoFactorModal({
                             Cancel
                         </Button>
                     </DialogClose>
-                    <Button type="submit" disabled={!canSubmit}>
-                        Continue
+                    <Button
+                        type="submit"
+                        variant={submitVariant}
+                        disabled={!canSubmit}
+                    >
+                        {submitLabel}
                     </Button>
                 </>
             }
