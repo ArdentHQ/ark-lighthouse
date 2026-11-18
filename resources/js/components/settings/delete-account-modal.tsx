@@ -43,7 +43,7 @@ export function DeleteAccountModal({
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        form.submit(destroy());
+        form.submit(destroy(), { preserveState: true });
     };
 
     return (

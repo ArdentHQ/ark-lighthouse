@@ -51,6 +51,7 @@ export function ChangePasswordPanel({
 
         form.submit(update(), {
             preserveScroll: true,
+            preserveState: true,
             onSuccess: () => handleOpenChange(false),
         });
     };
