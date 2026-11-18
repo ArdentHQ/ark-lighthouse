@@ -24,7 +24,7 @@ type TwoFactorCodeModalProperties = {
 };
 
 const linkClassName =
-    'cursor-pointer self-start rounded text-xs leading-4 font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
+    'cursor-pointer rounded font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 export function TwoFactorCodeModal({
     open,
@@ -93,7 +93,11 @@ export function TwoFactorCodeModal({
             footer={
                 <>
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            className="flex-1 md:flex-none"
+                        >
                             Cancel
                         </Button>
                     </DialogClose>
@@ -101,6 +105,7 @@ export function TwoFactorCodeModal({
                         type="submit"
                         variant={submitVariant}
                         disabled={!canSubmit}
+                        className="flex-1 md:flex-none"
                     >
                         {submitLabel}
                     </Button>
@@ -140,28 +145,36 @@ export function TwoFactorCodeModal({
                             autoFocus
                         />
                     ) : (
-                        <TwoFactorCodeInput
-                            id={codeId}
-                            value={form.data.code}
-                            onChange={(code) => {
-                                form.setData('code', code);
-                                form.clearErrors('code');
-                            }}
-                            disabled={form.processing}
-                            hasError={Boolean(form.errors.code)}
-                            autoFocus
-                        />
+                        <div className="w-full md:w-82">
+                            <TwoFactorCodeInput
+                                id={codeId}
+                                value={form.data.code}
+                                onChange={(code) => {
+                                    form.setData('code', code);
+                                    form.clearErrors('code');
+                                }}
+                                disabled={form.processing}
+                                hasError={Boolean(form.errors.code)}
+                                isFullWidth
+                                autoFocus
+                            />
+                        </div>
                     )}
                 </div>
-                <button
-                    type="button"
-                    className={linkClassName}
-                    onClick={handleSwitchMode}
-                >
+                <p className="flex flex-wrap gap-x-1.5 gap-y-1 text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                     {isRecoveryMode
-                        ? 'Use an authentication code'
-                        : "Can't access your authenticator? Use a recovery code"}
-                </button>
+                        ? 'Have access to your authenticator?'
+                        : "Can't access your authenticator?"}
+                    <button
+                        type="button"
+                        className={linkClassName}
+                        onClick={handleSwitchMode}
+                    >
+                        {isRecoveryMode
+                            ? 'Use an authentication code'
+                            : 'Use a recovery code'}
+                    </button>
+                </p>
             </div>
         </Modal>
     );
