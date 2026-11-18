@@ -1,7 +1,7 @@
+import EditIcon from '@/../images/icons/edit.svg?react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import HistoryIcon from '@/../images/icons/history.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
-import PencilIcon from '@/../images/icons/pencil.svg?react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -69,7 +69,7 @@ function EarlierReleaseActionsMenu({
                         className="mx-1 my-0.5 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50"
                     >
                         <span className="flex size-4 items-center justify-center">
-                            <PencilIcon
+                            <EditIcon
                                 aria-hidden="true"
                                 className="text-gray-700 dark:text-dark-200"
                             />

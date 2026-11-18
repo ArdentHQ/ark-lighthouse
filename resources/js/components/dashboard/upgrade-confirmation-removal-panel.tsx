@@ -140,6 +140,7 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
             open={isOpen}
             onOpenChange={handleOpenChange}
             title="Remove update confirmation"
+            bodyClassName="pt-4"
             footer={
                 <>
                     <SheetClose asChild>
@@ -188,6 +189,7 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
                                 )}
                                 isDisabled={isSaving}
                                 onToggle={handleToggle}
+                                className="rounded-lg"
                             />
                         ))}
                     </ul>

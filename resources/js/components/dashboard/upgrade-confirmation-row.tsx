@@ -13,6 +13,7 @@ type UpgradeConfirmationRowProperties = {
     isSelected: boolean;
     isDisabled: boolean;
     onToggle: (address: string) => void;
+    className?: string;
 };
 
 export function UpgradeConfirmationRow({
@@ -21,6 +22,7 @@ export function UpgradeConfirmationRow({
     isSelected,
     isDisabled,
     onToggle,
+    className,
 }: UpgradeConfirmationRowProperties) {
     const isConfirmedAlready = mode === 'confirm' && delegate.isUpdated;
 
@@ -28,8 +30,9 @@ export function UpgradeConfirmationRow({
         <li
             className={cn(
                 'flex items-center justify-between gap-2 rounded border border-gray-300 px-3 py-2 dark:border-dark-700',
-                isSelected && 'bg-gray-200 dark:bg-dark-800',
+                isSelected && 'border-blue-200 bg-gray-200 dark:bg-dark-800',
                 isDisabled && 'bg-gray-100 dark:bg-dark-950',
+                className,
             )}
         >
             <label
