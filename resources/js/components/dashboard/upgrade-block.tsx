@@ -1,7 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
-import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 import type { ConfirmationMode } from '@/components/dashboard/upgrade-confirmation-row';
 import { UpgradeConfirmationRow } from '@/components/dashboard/upgrade-confirmation-row';
 import {
@@ -22,6 +21,7 @@ import type {
     ReleaseType,
     UpgradeDelegate,
 } from '@/types';
+import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 
 export type UpgradeBlockRelease = {
     version: string;
