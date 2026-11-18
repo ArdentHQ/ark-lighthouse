@@ -39,6 +39,8 @@ type UpgradeBlockProperties = {
     delegates: UpgradeDelegate[];
     /** Saves the confirmations for this release. Without it the block is a read-only preview. */
     releaseId?: number;
+    isEditingConfirmations?: boolean;
+    onFinishEditing?: () => void;
 };
 
 type ReleaseSummaryProperties = {
@@ -49,6 +51,8 @@ type ReleaseSummaryProperties = {
 type UpgradeConfirmationsProperties = {
     delegates: UpgradeDelegate[];
     releaseId?: number;
+    isEditingConfirmations?: boolean;
+    onFinishEditing?: () => void;
 };
 
 type UpgradeConfirmationRowProperties = {
@@ -279,9 +283,13 @@ function UpgradeConfirmationRow({
 function UpgradeConfirmations({
     delegates,
     releaseId,
+    isEditingConfirmations = false,
+    onFinishEditing,
 }: UpgradeConfirmationsProperties) {
     const terms = useNetworkTerms();
-    const [mode, setMode] = useState<ConfirmationMode>('confirm');
+    const [mode, setMode] = useState<ConfirmationMode>(
+        isEditingConfirmations ? 'remove' : 'confirm',
+    );
     const [selectedAddresses, setSelectedAddresses] = useState<string[]>([]);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -302,6 +310,11 @@ function UpgradeConfirmations({
     const handleChangeMode = (nextMode: ConfirmationMode) => {
         setMode(nextMode);
         setSelectedAddresses([]);
+    };
+
+    const handleFinishEditing = () => {
+        handleChangeMode('confirm');
+        onFinishEditing?.();
     };
 
     const handleFailure = () => {
@@ -341,7 +354,7 @@ function UpgradeConfirmations({
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {
-                handleChangeMode('confirm');
+                handleFinishEditing();
                 showNotificationToast({ ...toast, variant: 'success' });
             },
             onError: handleFailure,
@@ -419,7 +432,7 @@ function UpgradeConfirmations({
                         <Button
                             variant="secondary"
                             disabled={isSaving}
-                            onClick={() => handleChangeMode('confirm')}
+                            onClick={handleFinishEditing}
                             className="flex-1 sm:flex-none"
                         >
                             Cancel
@@ -446,6 +459,8 @@ export function UpgradeBlock({
     activation,
     delegates,
     releaseId,
+    isEditingConfirmations,
+    onFinishEditing,
 }: UpgradeBlockProperties) {
     const terms = useNetworkTerms();
     const notUpdatedCount = delegates.filter(
@@ -545,6 +560,8 @@ export function UpgradeBlock({
                 <UpgradeConfirmations
                     delegates={delegates}
                     releaseId={releaseId}
+                    isEditingConfirmations={isEditingConfirmations}
+                    onFinishEditing={onFinishEditing}
                 />
             </div>
         </section>

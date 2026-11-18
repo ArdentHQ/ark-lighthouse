@@ -1,4 +1,5 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import { useState } from 'react';
 import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
 import { LatestFromBlog } from '@/components/dashboard/latest-from-blog';
 import { MilestonesBlock } from '@/components/dashboard/milestones-block';
@@ -33,7 +34,15 @@ export default function Dashboard({
     news,
 }: DashboardProperties) {
     const terms = useNetworkTerms();
+    const [isEditingConfirmations, setIsEditingConfirmations] = useState(false);
     setLayoutProps({ topSpacing: 'medium' });
+
+    const isUpgradeHidden =
+        upgrade !== null &&
+        upgrade.delegates.length <= 1 &&
+        upgrade.delegates.every((delegate) => delegate.isUpdated);
+    const isUpgradeVisible =
+        upgrade !== null && (!isUpgradeHidden || isEditingConfirmations);
 
     return (
         <>
@@ -50,13 +59,17 @@ export default function Dashboard({
                     </p>
                 </section>
 
-                {upgrade !== null && (
+                {isUpgradeVisible && (
                     <div className="-mx-6 md:mx-0">
                         <UpgradeBlock
                             release={upgrade.release}
                             activation={upgrade.activation}
                             delegates={upgrade.delegates}
                             releaseId={upgrade.release.id}
+                            isEditingConfirmations={isEditingConfirmations}
+                            onFinishEditing={() =>
+                                setIsEditingConfirmations(false)
+                            }
                         />
                     </div>
                 )}
@@ -67,6 +80,11 @@ export default function Dashboard({
                             <MyDelegatesTable
                                 delegates={delegates}
                                 latestVersion={latestVersion}
+                                onEditConfirmations={
+                                    isUpgradeHidden && !isEditingConfirmations
+                                        ? () => setIsEditingConfirmations(true)
+                                        : undefined
+                                }
                             />
                         )}
                         <ReleaseTimelineTabs

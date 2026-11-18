@@ -119,14 +119,18 @@ it('shows no activation when the network cannot be reached', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
 });
 
-it('hides the upgrade once a single delegate confirmed it', function () {
+it('shows the upgrade to edit once a single delegate confirmed it', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
-    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
+    $delegate = Delegate::factory()->claimed($user)->create();
+    $delegate->upgrades()->create(['release_id' => $release->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upgrade.release.id', $release->id)
+            ->where('upgrade.delegates.0.address', $delegate->address)
+            ->where('upgrade.delegates.0.isUpdated', true));
 });
 
 it('shows the upgrade to edit when all multiple delegates confirmed it', function () {
@@ -377,7 +381,7 @@ it('lists the latest release first once every delegate is updated to it', functi
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('upgrade', null)
+            ->where('upgrade.release.id', $latest->id)
             ->has('earlierReleases', 2)
             ->where('earlierReleases.0.id', $latest->id)
             ->where('earlierReleases.1.id', $previous->id));

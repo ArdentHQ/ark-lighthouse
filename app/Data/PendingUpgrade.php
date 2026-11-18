@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
 /**
- * The latest published release while some of the user's delegates have not
+ * The latest published release with the user's delegates and whether each
  * confirmed upgrading to it.
  */
 readonly class PendingUpgrade implements JsonSerializable
@@ -23,6 +23,15 @@ readonly class PendingUpgrade implements JsonSerializable
         private Release $release,
         private Collection $delegates,
     ) {}
+
+    /**
+     * Whether the user's only delegate confirmed upgrading to the release.
+     */
+    public function isConfirmedBySoleDelegate(): bool
+    {
+        return $this->delegates->count() <= 1
+            && $this->delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
+    }
 
     public static function forUser(User $user): ?self
     {
@@ -39,12 +48,6 @@ readonly class PendingUpgrade implements JsonSerializable
             ->orderBy('rank')
             ->orderByName()
             ->get();
-
-        $allConfirmed = $delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
-
-        if ($allConfirmed && $delegates->count() <= 1) {
-            return null;
-        }
 
         return new self($release, $delegates);
     }

@@ -18,6 +18,8 @@ import type { ClaimedDelegate, SortDirection } from '@/types';
 type MyDelegatesTableProperties = {
     delegates: ClaimedDelegate[];
     latestVersion: string | null;
+    /** Reopens the hidden upgrade so its confirmations can be removed. */
+    onEditConfirmations?: () => void;
 };
 
 type MyDelegatesRowProperties = {
@@ -133,6 +135,7 @@ function MyDelegatesCard({
 export function MyDelegatesTable({
     delegates,
     latestVersion,
+    onEditConfirmations,
 }: MyDelegatesTableProperties) {
     const terms = useNetworkTerms();
     const [direction, setDirection] = useState<SortDirection>('asc');
@@ -151,18 +154,29 @@ export function MyDelegatesTable({
             aria-labelledby="my-delegates-heading"
             className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
         >
-            <h2
-                id="my-delegates-heading"
-                className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 md:px-4 md:py-2 md:text-lg md:leading-7.5 dark:text-dark-50"
-            >
-                <span className="flex size-4 items-center justify-center md:size-5">
-                    <UserGroupIcon
-                        aria-hidden="true"
-                        className="w-full text-blue-600 dark:text-dark-blue-500 dark:[&_[fill-rule]]:fill-dark-blue-800"
-                    />
-                </span>
-                My {terms.plural}
-            </h2>
+            <div className="flex items-center justify-between gap-2 md:px-4 md:py-2">
+                <h2
+                    id="my-delegates-heading"
+                    className="flex items-center gap-2 text-base leading-6 font-semibold text-gray-900 md:text-lg md:leading-7.5 dark:text-dark-50"
+                >
+                    <span className="flex size-4 items-center justify-center md:size-5">
+                        <UserGroupIcon
+                            aria-hidden="true"
+                            className="w-full text-blue-600 dark:text-dark-blue-500 dark:[&_[fill-rule]]:fill-dark-blue-800"
+                        />
+                    </span>
+                    My {terms.plural}
+                </h2>
+                {onEditConfirmations !== undefined && (
+                    <button
+                        type="button"
+                        onClick={onEditConfirmations}
+                        className="cursor-pointer rounded text-sm leading-5 font-semibold text-blue-600 outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300"
+                    >
+                        Edit confirmations
+                    </button>
+                )}
+            </div>
 
             <DelegateTable className="max-md:hidden">
                 <DelegateTableHead rowClassName="border-b">
