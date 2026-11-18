@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
-use App\Models\User;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,14 +53,14 @@ class TwoFactorCodeRequest extends FormRequest
                     return;
                 }
 
-                $this->twoFactorUser()->replaceRecoveryCode($recoveryCode);
+                $this->user()->replaceRecoveryCode($recoveryCode);
             },
         ];
     }
 
     private function isValidCode(): bool
     {
-        $user = $this->twoFactorUser();
+        $user = $this->user();
 
         return $user->two_factor_secret !== null
             && app(TwoFactorAuthenticationProvider::class)->verify(
@@ -72,7 +71,7 @@ class TwoFactorCodeRequest extends FormRequest
 
     private function matchingRecoveryCode(): ?string
     {
-        $user = $this->twoFactorUser();
+        $user = $this->user();
 
         if ($user->two_factor_recovery_codes === null) {
             return null;
@@ -84,13 +83,5 @@ class TwoFactorCodeRequest extends FormRequest
             $user->recoveryCodes(),
             fn (string $code): bool => hash_equals($code, $recoveryCode),
         );
-    }
-
-    private function twoFactorUser(): User
-    {
-        /** @var User $user */
-        $user = $this->user();
-
-        return $user;
     }
 }
