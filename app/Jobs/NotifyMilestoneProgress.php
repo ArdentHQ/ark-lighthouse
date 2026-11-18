@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Data\BlockRate;
 use App\Enums\NotificationKind;
+use App\Mail\MilestoneReminder;
 use App\Models\Delegate;
 use App\Models\Milestone;
 use App\Models\Release;
@@ -18,7 +19,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 
 class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
 {
@@ -94,6 +97,13 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
                 NotificationKind::MilestoneIn24Hours,
                 fn () => CenterNotification::milestoneIn24HoursConfirmed($milestone->height, $release->version),
                 fn (Collection $pending) => CenterNotification::milestoneIn24HoursUnconfirmed($milestone->height, $pending, $release->version),
+                fn (Collection $delegates) => new MilestoneReminder(
+                    version: $release->version,
+                    activationHeight: $milestone->height,
+                    activatesAt: $activatesAt,
+                    delegates: $delegates,
+                    reviewUrl: route('dashboard'),
+                ),
             );
 
             $this->updateProgress($release, $milestone, ['reminded_at' => now()]);
@@ -108,7 +118,12 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
      * @param  Closure(): CenterNotification  $confirmed
      * @param  Closure(Collection<int, Delegate>): CenterNotification  $unconfirmed
      */
-    private function notifyOwners(Release $release, NotificationKind $kind, Closure $confirmed, Closure $unconfirmed): void
+    /**
+     * @param  Closure(): CenterNotification  $confirmed
+     * @param  Closure(Collection<int, Delegate>): CenterNotification  $unconfirmed
+     * @param  Closure(Collection<int, Delegate>): Mailable|null  $mail
+     */
+    private function notifyOwners(Release $release, NotificationKind $kind, Closure $confirmed, Closure $unconfirmed, ?Closure $mail = null): void
     {
         User::query()
             ->receivingNotificationsOf($kind)
@@ -117,10 +132,14 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
                 ->where('is_resigned', false)
                 ->notUpgradedToOrPast($release)
                 ->orderByName()])
-            ->each(function (User $user) use ($confirmed, $unconfirmed): void {
+            ->each(function (User $user) use ($confirmed, $unconfirmed, $mail): void {
                 $pendingDelegates = $user->delegates;
 
                 $user->notify($pendingDelegates->isEmpty() ? $confirmed() : $unconfirmed($pendingDelegates));
+
+                if ($mail !== null) {
+                    Mail::to($user)->queue($mail($pendingDelegates));
+                }
             });
     }
 
