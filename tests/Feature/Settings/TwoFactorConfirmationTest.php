@@ -93,6 +93,12 @@ it('accepts a recovery code once and uses it up', function () {
         ->assertSessionHasErrors('recovery_code');
 });
 
+it('rejects a recovery code when the account has none', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('two-factor.confirm-access'), ['recovery_code' => 'recovery-code-1'])
+        ->assertSessionHasErrors('recovery_code');
+});
+
 it('disables two-factor authentication with a recovery code', function () {
     $user = User::factory()->withTwoFactor()->create();
 
