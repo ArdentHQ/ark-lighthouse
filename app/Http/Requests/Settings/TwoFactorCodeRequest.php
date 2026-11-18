@@ -46,20 +46,17 @@ class TwoFactorCodeRequest extends FormRequest
                     return;
                 }
 
-                if ($this->matchingRecoveryCode() === null) {
+                $recoveryCode = $this->matchingRecoveryCode();
+
+                if ($recoveryCode === null) {
                     $validator->errors()->add('recovery_code', __('The recovery code is invalid or has already been used.'));
+
+                    return;
                 }
+
+                $this->twoFactorUser()->replaceRecoveryCode($recoveryCode);
             },
         ];
-    }
-
-    protected function passedValidation(): void
-    {
-        $recoveryCode = $this->filled('code') ? null : $this->matchingRecoveryCode();
-
-        if ($recoveryCode !== null) {
-            $this->twoFactorUser()->replaceRecoveryCode($recoveryCode);
-        }
     }
 
     private function isValidCode(): bool

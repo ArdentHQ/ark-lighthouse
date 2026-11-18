@@ -72,6 +72,7 @@ export function TwoFactorCodeModal({
             preserveState: true,
             onSuccess: () => {
                 form.reset();
+                setIsRecoveryMode(false);
                 onSuccess?.();
             },
             onError: () => form.reset('code', 'recovery_code'),
