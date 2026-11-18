@@ -10,7 +10,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(fn () => Queue::fake());
@@ -52,7 +52,7 @@ it('should send each group of emails five minutes after the previous one', funct
 });
 
 it('should start over when the release is sent again mid-way, skipping the emails still waiting', function () {
-    Mail::fake();
+    Notification::fake();
     fakeBlockRate();
     Delegate::factory()->count(3)->claimed()->create();
     $release = Release::factory()->published()->create();
@@ -64,11 +64,11 @@ it('should start over when the release is sent again mid-way, skipping the email
     new NotifyDelegatesOfRelease($release)->handle();
     $firstSend->skip(1)->each(runQueuedEmail(...));
 
-    Mail::assertSentCount(1);
+    expect(sentNotificationMails())->toHaveCount(1);
 
     Queue::pushed(SendReleaseEmail::class)->values()->slice(3)->each(runQueuedEmail(...));
 
-    Mail::assertSentCount(4);
+    expect(sentNotificationMails())->toHaveCount(4);
 });
 
 it('should not email about a release unpublished before the send started', function () {
