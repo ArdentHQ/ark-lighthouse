@@ -119,15 +119,13 @@ function AdminListEmptyStateLayout({
 }: AdminListEmptyStateLayoutProperties) {
     return (
         <div className="flex flex-col items-center gap-2 text-center text-sm leading-5">
-            <IllustrationComponent
-                aria-hidden="true"
-                className={cn(DarkIllustrationComponent && 'dark:hidden')}
-            />
+            <div className={cn(DarkIllustrationComponent && 'dark:hidden')}>
+                <IllustrationComponent aria-hidden="true" />
+            </div>
             {DarkIllustrationComponent && (
-                <DarkIllustrationComponent
-                    aria-hidden="true"
-                    className="hidden dark:block"
-                />
+                <div className="hidden dark:block">
+                    <DarkIllustrationComponent aria-hidden="true" />
+                </div>
             )}
             <div className="flex flex-col gap-0.5">
                 <p className="font-semibold text-gray-900 dark:text-dark-50">
