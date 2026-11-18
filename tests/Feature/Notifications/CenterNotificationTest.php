@@ -9,9 +9,11 @@ use App\Models\Release;
 use App\Models\User;
 use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
+use App\Notifications\DelegateActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use App\Notifications\ReleasePublishedNotification;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('lists the newest center notifications first with the unread count', function () {
@@ -192,27 +194,29 @@ it('does not let guests change notifications', function (string $method, string 
     'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
 
-it('emails the details of a change to the active set to each recipient', function () {
+it('lists a change to the active set in the notification center only', function () {
+    $user = User::factory()->create();
+    $notification = new ActiveSetChangedNotification(508116, new Collection([Delegate::factory()->make()]), new Collection);
+
+    expect($notification->via($user))->toBe(['database']);
+});
+
+it('emails each delegate\'s change to the active set to each recipient', function () {
     [$first, $second] = User::factory()->count(2)->create();
     $delegate = Delegate::factory()->make(['username' => 'alpha']);
-    $notification = new ActiveSetChangedNotification(508116, new Collection([$delegate]), new Collection);
+    $notification = new DelegateActiveSetChangedNotification($delegate, true, 5);
 
-    expect($notification->via($first))->toBe(['database', 'mail'])
+    expect($notification->via($first))->toBe(['mail'])
         ->and($notification->toMail($first))->toBeInstanceOf(ActiveSetChanged::class)
         ->and($notification->toMail($first)->to)->toBe([['name' => $first->name, 'address' => $first->email]])
         ->and($notification->toMail($second)->to)->toBe([['name' => $second->name, 'address' => $second->email]]);
 });
 
-it('skips the active set email when every delegate in the change was deleted before it ran', function () {
+it('drops the active set email when its delegate was deleted before it ran', function () {
     $user = User::factory()->create();
-    $delegate = Delegate::factory()->create();
-    $notification = new ActiveSetChangedNotification(508116, new Collection([$delegate]), new Collection);
-    $delegate->delete();
+    $queued = new SendQueuedNotifications($user, new DelegateActiveSetChangedNotification(Delegate::factory()->create(), true, 5), ['mail']);
 
-    $queued = unserialize(serialize($notification));
-
-    expect($queued->shouldSend($user, 'mail'))->toBeFalse()
-        ->and($queued->shouldSend($user, 'database'))->toBeTrue();
+    expect($queued->deleteWhenMissingModels)->toBeTrue();
 });
 
 it('sends a release to the notification center and by email', function () {

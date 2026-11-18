@@ -1,3 +1,2 @@
 --
-{!! __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) !!}
-{!! __('Manage notification preferences') !!}: {!! route('settings.edit') !!}
+{!! __('© :year :app. This is an automated message.', ['year' => date('Y'), 'app' => config('app.name')]) !!}

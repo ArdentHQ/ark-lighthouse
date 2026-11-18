@@ -74,6 +74,13 @@ p {
     padding: 24px;
 }
 
+.illustration {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+}
+
 .hero {
     display: block;
     width: 100%;
@@ -215,6 +222,18 @@ p {
     color: #307845;
 }
 
+.status-active {
+    background-color: #f0fdf4;
+    border-color: #b0dbbc;
+    color: #307845;
+}
+
+.status-standby {
+    background-color: #ffffff;
+    border-color: #dbdee5;
+    color: #637282;
+}
+
 .button-cell {
     border-radius: 4px;
     background-color: #007dff;
@@ -247,6 +266,30 @@ p {
     vertical-align: -1px;
 }
 
+.release-link {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.release-link a {
+    color: #007dff;
+    text-decoration: none;
+}
+
+.release-link img {
+    vertical-align: -1px;
+}
+
+.button-note {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #637282;
+    text-align: center;
+}
+
 .fallback-section {
     padding: 12px 24px 24px;
 }
@@ -272,14 +315,21 @@ p {
     border-radius: 0 0 12px 12px;
 }
 
-.footer p {
+.footer-text {
     font-size: 12px;
     line-height: 16px;
     font-weight: 500;
     color: #637282;
 }
 
-.footer a {
+.footer-link {
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+}
+
+.footer-link a {
     color: #007dff;
     text-decoration: underline;
 }
