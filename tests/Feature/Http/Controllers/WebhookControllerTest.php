@@ -244,10 +244,19 @@ it('should notify the owners of delegates that joined or left the active set', f
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
     Notification::assertSentToTimes($owner, ActiveSetChangedNotification::class, 1);
-    Notification::assertSentTo($owner, fn (ActiveSetChangedNotification $notification, array $channels): bool => $channels === ['database', 'mail']
+    Notification::assertSentTo($owner, fn (ActiveSetChangedNotification $notification, array $channels): bool => $channels === ['database']
         && $notification->round === 508116
         && $notification->joined->modelKeys() === [$joining->id]
         && $notification->left->modelKeys() === [$leaving->id]);
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->hasTo($owner->email)
+        && $mail->delegate->is($joining)
+        && $mail->hasJoined === true
+        && $mail->rank === 2))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->hasTo($owner->email)
+        && $mail->delegate->is($leaving)
+        && $mail->hasJoined === false))->toBeTrue();
 });
 
 it('should list an active set change in the owner\'s notification center', function () {
@@ -263,7 +272,7 @@ it('should list an active set change in the owner\'s notification center', funct
     ]);
 });
 
-it('should send one email to an owner whose delegates changed together', function () {
+it('should send one email per delegate to an owner whose delegates changed together', function () {
     Notification::fake();
     $owner = User::factory()->create();
     $first = Delegate::factory()->claimed($owner)->create(['username' => 'alpha']);
@@ -272,9 +281,11 @@ it('should send one email to an owner whose delegates changed together', functio
 
     sendWebhook(roundPayload([$second->address => 200, $first->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    expect(sentNotificationMails())->toHaveCount(1);
+    expect(sentNotificationMails())->toHaveCount(2);
     expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
-        && $mail->joined->modelKeys() === [$first->id, $second->id]))->toBeTrue();
+        && $mail->delegate->is($first) && $mail->hasJoined === true))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->delegate->is($second) && $mail->hasJoined === true))->toBeTrue();
 });
 
 it('should notify every owner of a delegate that changed', function () {
@@ -343,8 +354,9 @@ it('should only notify the net change since the last round seen after missed rou
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$joining->address]]);
     expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
-        && $mail->joined->modelKeys() === [$joining->id]
-        && $mail->left->modelKeys() === [$leaving->id]))->toBeTrue();
+        && $mail->delegate->is($joining) && $mail->hasJoined === true))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->delegate->is($leaving) && $mail->hasJoined === false))->toBeTrue();
 });
 
 it('should ignore a round that is not newer than the last round seen', function (int $round) {

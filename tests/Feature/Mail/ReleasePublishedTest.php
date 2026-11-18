@@ -30,9 +30,9 @@ it('should send a plain text version alongside the html', function () {
     releasePublishedMail(activation: new MilestoneActivation(32_124_600, CarbonImmutable::parse('2026-09-13 18:00', 'UTC')))
         ->assertSeeInOrderInText([
             'Network upgrade: 3.6.2 - Block serialisation v3',
-            'Activates: est. 13 Sep, 18:00 UTC',
+            'Estimated activation: est. 13 Sep, 18:00 UTC',
             'Activation height: 32,124,600',
-            'nova_node (Not confirmed)',
+            'nova_node (Not marked as updated)',
             'Review update: https://lighthouse.test/dashboard',
         ]);
 });
@@ -42,8 +42,7 @@ it('names validators with the network term', function () {
 
     releasePublishedMail()
         ->assertSeeInHtml('Your '.$network->delegateTermPlural())
-        ->assertSeeInText('Your '.$network->delegateTermPlural().':')
-        ->assertSeeInText('You\'re receiving this because you manage a claimed '.$network->delegateTermSingular().' in');
+        ->assertSeeInText('Your '.$network->delegateTermPlural().':');
 });
 
 it('should preview the activation in the inbox', function () {
@@ -54,8 +53,8 @@ it('should preview the activation in the inbox', function () {
 it('should describe a regular release without an activation', function () {
     releasePublishedMail(ReleaseType::Regular)
         ->assertSeeInHtml('Regular release')
-        ->assertSeeInHtml(ReleaseType::Regular->description())
         ->assertSeeInHtml('3.6.2 is available.')
+        ->assertSeeInHtml('This is a regular release.')
         ->assertDontSeeInHtml('Activation height');
 });
 
