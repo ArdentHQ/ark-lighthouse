@@ -11,9 +11,10 @@ use App\Notifications\Contracts\SendsChatMessage;
 use App\Notifications\Messages\ChatMessage;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
 
 /**
@@ -21,11 +22,13 @@ use Illuminate\Queue\Attributes\Tries;
  * live in the matching email, so only the message is stored.
  *
  * Webhooks are queued so a slow or broken one never holds up the others,
- * while the center entry is stored right away.
+ * while the center entry is stored right away. Both wait for an open
+ * transaction to commit, so a send that is rolled back posts nothing.
  */
 #[Tries(3)]
+#[DeleteWhenMissingModels]
 #[Backoff(60, 300)]
-class CenterNotification extends Notification implements SendsChatMessage, ShouldQueue
+class CenterNotification extends Notification implements SendsChatMessage, ShouldQueueAfterCommit
 {
     use Queueable;
 

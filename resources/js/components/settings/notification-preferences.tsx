@@ -1,12 +1,12 @@
+import { router } from '@inertiajs/react';
+import { useState } from 'react';
+import { showNotificationToast } from '@/components/notification-toast';
+import { SettingsSwitch } from '@/components/settings/settings-switch';
+import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { cn } from '@/lib/utils';
 import type { NetworkTerms, NotificationPreferences } from '@/types';
 
 import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
-import { SettingsSwitch } from '@/components/settings/settings-switch';
-import { cn } from '@/lib/utils';
-import { router } from '@inertiajs/react';
-import { showNotificationToast } from '@/components/notification-toast';
-import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { useState } from 'react';
 
 type NotificationPreference = keyof NotificationPreferences;
 
@@ -170,32 +170,7 @@ function NotificationPreferenceRow({
                     isChecked={isEnabled}
                     isLocked={isLocked}
                     onClick={onToggle}
-                    className={cn(
-                        'relative inline-flex h-5 w-8.5 shrink-0 cursor-pointer rounded-full outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
-                        isLocked
-                            ? 'bg-blue-200 dark:bg-dark-950 dark:inset-ring dark:inset-ring-dark-800'
-                            : isEnabled
-                              ? 'bg-blue-600 dark:bg-dark-blue-500'
-                              : 'bg-gray-300 dark:bg-dark-950 dark:inset-ring dark:inset-ring-dark-800',
-                        !isLocked &&
-                            'dark:group-hover/preference:bg-dark-blue-600 dark:group-hover/preference:inset-ring-0',
-                    )}
-                >
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            'absolute top-0.5 left-0.5 size-4 rounded-full transition-transform duration-200',
-                            isLocked
-                                ? 'bg-blue-100 dark:bg-dark-500'
-                                : isEnabled
-                                  ? 'bg-white dark:bg-dark-blue-100'
-                                  : 'bg-white dark:bg-dark-300',
-                            !isLocked &&
-                                'dark:group-hover/preference:bg-dark-blue-50',
-                            isEnabled && 'translate-x-3.5',
-                        )}
-                    />
-                </SettingsSwitch>
+                />
             </span>
             <span className="col-span-2 text-xs leading-4 text-gray-700 sm:col-span-1 sm:max-w-105 sm:text-sm sm:leading-5 dark:text-dark-200">
                 {description}

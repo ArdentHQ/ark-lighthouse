@@ -7,9 +7,18 @@ export type NotificationPreferences = {
 
 export type ChatWebhookApp = 'slack' | 'discord';
 
+export type ChatApp = ChatWebhookApp | 'telegram';
+
 export type ChatWebhookSettings = {
     enabled: boolean;
     destination: { url: string } | null;
 };
 
-export type ChatWebhooks = Record<ChatWebhookApp, ChatWebhookSettings>;
+export type TelegramSettings = {
+    enabled: boolean;
+    destination: { chat_id: string; chat_title: string } | null;
+};
+
+export type ChatWebhooks = Partial<
+    Record<ChatWebhookApp, ChatWebhookSettings> & { telegram: TelegramSettings }
+>;
