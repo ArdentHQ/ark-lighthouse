@@ -93,7 +93,7 @@ function missedBlockPayload(Delegate $delegate, int $height): array
  */
 function centerMessages(User $user): array
 {
-    return $user->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
+    return $user->centerNotifications()->reorder()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
 }
 
 /**
@@ -485,10 +485,12 @@ it('should notify the first missed block of every run between blocks forged', fu
     $roundToken = substr(ROUND_WEBHOOK_TOKEN, 0, 32);
 
     sendWebhook(missedBlockPayload($delegate, 63247), $token)->assertNoContent();
+    $this->travel(1)->second();
     sendWebhook(roundPayload([$delegate->address => 100], 1241, [$delegate->address => 63196]), $roundToken)->assertNoContent();
     sendWebhook(missedBlockPayload($delegate, 63298), $token)->assertNoContent();
     sendWebhook(roundPayload([$delegate->address => 100], 1242, [$delegate->address => 63196]), $roundToken)->assertNoContent();
     sendWebhook(roundPayload([$delegate->address => 100], 1243, [$delegate->address => 63349]), $roundToken)->assertNoContent();
+    $this->travel(1)->second();
     sendWebhook(missedBlockPayload($delegate, 63400), $token)->assertNoContent();
 
     expect(centerMessages($owner))->toBe([
