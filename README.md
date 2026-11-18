@@ -21,6 +21,37 @@ php artisan migrate --seed
 
 Once ready, run `composer run dev` to start the app, [Horizon](https://laravel.com/docs/horizon) and Vite together. When using valet, you'll be able to access the app through `https://ark-lighthouse.test`, otherwise through `http://localhost:8000/`.
 
+## Development
+
+### Email previews
+
+[Mailpit](https://mailpit.axllent.org/) is a local SMTP server with a web inbox, so you can read what the app sends without delivering it anywhere. Start it in a container (`docker` or `podman`):
+
+```bash
+docker run -d --name mailpit -p 127.0.0.1:2525:1025 -p 127.0.0.1:8025:8025 axllent/mailpit
+```
+
+Then point the app at it in `.env`. The default `MAIL_MAILER=log` only writes to `storage/logs/laravel.log`.
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+```
+
+The app queues its emails, so a worker has to run for them to leave the app. `composer run dev` starts Horizon, which does that. On its own, that is `php artisan queue:work`. `mail:preview` sends straight away and needs no worker.
+
+`php artisan mail:preview` sends one of every template, so you don't have to trigger each flow by hand:
+
+```bash
+php artisan mail:preview
+php artisan mail:preview --to=someone@example.com
+```
+
+It sends to `user@example.com` unless you pass `--to=`. That user has to exist and have a claimed delegate, otherwise the command stops and says what is missing. Release emails are skipped when the database holds no release of that type.
+
+Open the inbox at http://127.0.0.1:8025 to read what arrived.
+
 ## Switching between Core and Mainsail
 
 1. Set every value in the Core or Mainsail block below in `.env`.

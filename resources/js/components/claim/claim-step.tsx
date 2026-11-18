@@ -47,7 +47,7 @@ export function ClaimStep({
             ref={sectionRef}
             aria-labelledby={headingId}
             className={cn(
-                'flex scroll-mt-4 flex-col items-center gap-4 border-t border-gray-300 bg-white px-6 pt-4 pb-6 max-md:-mx-6 md:rounded-xl md:border md:px-2 md:pb-2 md-lg:px-6 md-lg:pb-6',
+                'flex scroll-mt-4 flex-col items-center gap-4 border-t border-gray-300 bg-white px-6 pt-4 pb-6 max-md:-mx-6 md:rounded-xl md:border md:px-2 md:pb-2 md-lg:px-6 md-lg:pb-6 dark:border-dark-700 dark:bg-dark-900',
                 isRevealed &&
                     'motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in-0',
             )}
@@ -57,15 +57,19 @@ export function ClaimStep({
                     ref={headingRef}
                     id={headingId}
                     tabIndex={-1}
-                    className="flex flex-wrap items-center gap-x-2 text-base leading-6 font-semibold text-gray-900 outline-none md:text-xl md:leading-8"
+                    className="flex flex-wrap items-center gap-x-2 text-base leading-6 font-semibold text-gray-900 outline-none md:text-xl md:leading-8 dark:gap-x-1.5 dark:text-dark-50"
                 >
-                    <HighlightedText compact className="px-2">
+                    <HighlightedText
+                        compact
+                        className="px-2 dark:px-0 dark:text-dark-200 dark:[&>[aria-hidden]]:hidden"
+                    >
                         Step {number}
+                        <span className="hidden dark:inline">.</span>
                     </HighlightedText>
                     {title}
                 </h2>
                 {description && (
-                    <p className="text-sm leading-5 text-gray-700">
+                    <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
                         {description}
                     </p>
                 )}

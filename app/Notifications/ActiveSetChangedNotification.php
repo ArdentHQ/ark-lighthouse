@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Enums\NotificationKind;
-use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Mail\Mailable;
 
-class ActiveSetChangedNotification extends CenterNotification implements ShouldQueueAfterCommit
+/**
+ * Lists every delegate of the owner that joined or left the active set in a
+ * round as one entry. Each delegate's change is emailed on its own through
+ * DelegateActiveSetChangedNotification.
+ */
+class ActiveSetChangedNotification extends CenterNotification
 {
-    use Queueable;
-
     /**
      * A change that includes a delegate leaving is listed as one that left,
      * since it needs attention.
@@ -48,30 +47,7 @@ class ActiveSetChangedNotification extends CenterNotification implements ShouldQ
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function viaConnections(): array
-    {
-        return ['database' => 'sync'];
-    }
-
-    /**
-     * The delegates are reloaded when the queued email runs, so a change
-     * whose delegates were all deleted since has nothing left to email.
-     */
-    public function shouldSend(object $notifiable, string $channel): bool
-    {
-        return $channel !== 'mail' || $this->joined->isNotEmpty() || $this->left->isNotEmpty();
-    }
-
-    public function toMail(object $notifiable): Mailable
-    {
-        return new ActiveSetChanged($this->round, $this->joined, $this->left, route('dashboard'))
-            ->to($notifiable);
+        return ['database'];
     }
 
     /**
