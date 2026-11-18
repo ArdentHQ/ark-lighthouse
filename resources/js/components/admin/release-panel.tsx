@@ -370,11 +370,34 @@ export function ReleasePanel({
     }
 
     function handleRefreshMilestones(): void {
+        const isFirstMilestoneChoice =
+            release === undefined && milestones.length === 0;
+
         router.post(syncMilestones(), undefined, {
             only: ['availableMilestones'],
             preserveScroll: true,
             onStart: () => setIsRefreshingMilestones(true),
             onFinish: () => setIsRefreshingMilestones(false),
+            onSuccess: (page) => {
+                const refreshedMilestones = page.props
+                    .availableMilestones as MilestoneActivation[];
+                const selectableHeights = new Set([
+                    ...(release?.milestone_heights ?? []),
+                    ...refreshedMilestones.map((milestone) => milestone.height),
+                ]);
+
+                setLoadedMilestones(refreshedMilestones);
+                form.setData((data) => ({
+                    ...data,
+                    milestone_heights: isFirstMilestoneChoice
+                        ? refreshedMilestones
+                              .slice(0, 1)
+                              .map((milestone) => milestone.height)
+                        : data.milestone_heights.filter((height) =>
+                              selectableHeights.has(height),
+                          ),
+                }));
+            },
             onHttpException: () => {
                 toast.error(milestoneRefreshError);
 

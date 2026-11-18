@@ -244,7 +244,7 @@ function RefreshMilestonesButton({
                     onClick={onClick}
                     disabled={isRefreshing}
                     aria-label="Refresh milestones"
-                    className="-my-0.5 flex size-6 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent"
+                    className="flex size-6 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-gray-500 disabled:hover:bg-transparent"
                 >
                     <RefreshIcon
                         aria-hidden="true"
@@ -379,7 +379,7 @@ export function ReleaseMilestoneField({
     return (
         <div className="flex flex-col">
             <div className="flex flex-col gap-2 rounded-t-lg border-x border-t border-gray-300 bg-white pt-2 sm:rounded-t-xl">
-                <div className="flex items-center justify-between gap-4 px-4">
+                <div className="-mb-0.5 flex items-center justify-between gap-4 px-4">
                     <p className="text-sm leading-5 font-semibold text-gray-700">
                         Milestones{' '}
                         <span className="text-gray-500">{linked.length}</span>
