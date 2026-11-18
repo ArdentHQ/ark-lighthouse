@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Actions\Delegates;
 
-use App\Enums\NotificationKind;
-use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
-use App\Notifications\CenterNotification;
+use App\Notifications\ActiveSetChangedNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 class NotifyActiveSetChanges
 {
@@ -78,16 +76,6 @@ class NotifyActiveSetChanges
      */
     private function notify(User $user, int $round, Collection $joined, Collection $left): void
     {
-        $joined->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
-            NotificationKind::DelegateJoinedActiveSet,
-            __(':username joined the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-        )));
-
-        $left->each(fn (Delegate $delegate) => $user->notify(new CenterNotification(
-            NotificationKind::DelegateLeftActiveSet,
-            __(':username left the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-        )));
-
-        Mail::to($user)->queue(new ActiveSetChanged($round, $joined, $left, route('dashboard')));
+        Notification::send($user, new ActiveSetChangedNotification($round, $joined, $left));
     }
 }

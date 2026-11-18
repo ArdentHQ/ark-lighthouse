@@ -9,9 +9,11 @@ use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\TestDelegate;
 
@@ -91,7 +93,7 @@ function missedBlockPayload(Delegate $delegate, int $height): array
  */
 function centerMessages(User $user): array
 {
-    return $user->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
+    return $user->centerNotifications()->reorder()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all();
 }
 
 /**
@@ -219,7 +221,7 @@ it('should reject a network it cannot derive addresses for', function () {
 });
 
 it('should only remember the active set of the first round it sees', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $delegate = Delegate::factory()->claimed($owner)->create();
 
@@ -227,11 +229,11 @@ it('should only remember the active set of the first round it sees', function ()
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$delegate->address]])
         ->and($owner->notifications)->toBeEmpty();
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 });
 
 it('should notify the owners of delegates that joined or left the active set', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $staying = Delegate::factory()->claimed($owner)->create(['username' => 'staying']);
     $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
@@ -240,19 +242,29 @@ it('should notify the owners of delegates that joined or left the active set', f
 
     sendWebhook(roundPayload([$staying->address => 200, $joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    expect($owner->centerNotifications()->oldest()->get()->map(fn ($notification) => [$notification->type, $notification->data['message']])->all())->toBe([
-        [NotificationKind::DelegateJoinedActiveSet->value, 'joining joined the active set in round 508,116.'],
-        [NotificationKind::DelegateLeftActiveSet->value, 'leaving left the active set in round 508,116.'],
-    ])
-        ->and(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($owner->email)
-        && $mail->round === 508116
-        && $mail->joined->modelKeys() === [$joining->id]
-        && $mail->left->modelKeys() === [$leaving->id]);
+    expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$staying->address, $joining->address]]);
+    Notification::assertSentToTimes($owner, ActiveSetChangedNotification::class, 1);
+    Notification::assertSentTo($owner, fn (ActiveSetChangedNotification $notification, array $channels): bool => $channels === ['database', 'mail']
+        && $notification->round === 508116
+        && $notification->joined->modelKeys() === [$joining->id]
+        && $notification->left->modelKeys() === [$leaving->id]);
+});
+
+it('should list an active set change in the owner\'s notification center', function () {
+    $owner = User::factory()->create();
+    $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
+    $leaving = Delegate::factory()->claimed($owner)->create(['username' => 'leaving']);
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$leaving->address]]);
+
+    sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect(centerMessages($owner))->toBe([
+        [NotificationKind::DelegateLeftActiveSet->value, 'joining joined and leaving left the active set in round 508,116.'],
+    ]);
 });
 
 it('should send one email to an owner whose delegates changed together', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $first = Delegate::factory()->claimed($owner)->create(['username' => 'alpha']);
     $second = Delegate::factory()->claimed($owner)->create(['username' => 'bravo']);
@@ -260,12 +272,13 @@ it('should send one email to an owner whose delegates changed together', functio
 
     sendWebhook(roundPayload([$second->address => 200, $first->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    Mail::assertQueuedCount(1);
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$first->id, $second->id]);
+    expect(sentNotificationMails())->toHaveCount(1);
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->joined->modelKeys() === [$first->id, $second->id]))->toBeTrue();
 });
 
 it('should notify every owner of a delegate that changed', function () {
-    Mail::fake();
+    Notification::fake();
     [$firstOwner, $secondOwner] = User::factory()->count(2)->create();
     $delegate = Delegate::factory()->claimed($firstOwner)->create();
     $delegate->users()->attach($secondOwner);
@@ -273,12 +286,14 @@ it('should notify every owner of a delegate that changed', function () {
 
     sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($firstOwner->email));
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->hasTo($secondOwner->email));
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->hasTo($firstOwner->email)))->toBeTrue();
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->hasTo($secondOwner->email)))->toBeTrue();
 });
 
 it('should not notify anyone when the active set did not change', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $delegate = Delegate::factory()->claimed($owner)->create();
     Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$delegate->address]]);
@@ -286,25 +301,25 @@ it('should not notify anyone when the active set did not change', function () {
     sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect($owner->notifications)->toBeEmpty();
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 });
 
 it('should not notify owners that turned active set changes off or never verified their email', function (User $owner) {
-    Mail::fake();
+    Notification::fake();
     $delegate = Delegate::factory()->claimed($owner)->create();
     Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
 
     sendWebhook(roundPayload([$delegate->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect($owner->notifications)->toBeEmpty();
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 })->with([
     'turned off' => fn () => User::factory()->create(['notify_active_set_changes' => false]),
     'unverified' => fn () => User::factory()->unverified()->create(),
 ]);
 
 it('should only count the delegates with the most votes up to the active delegate count', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $top = Delegate::factory()->create();
     $standby = Delegate::factory()->claimed($owner)->create();
@@ -314,11 +329,11 @@ it('should only count the delegates with the most votes up to the active delegat
     sendWebhook(roundPayload([$standby->address => 99, $top->address => 1000]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$top->address]]);
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 });
 
 it('should only notify the net change since the last round seen after missed rounds', function () {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $joining = Delegate::factory()->claimed($owner)->create(['username' => 'joining']);
     $leaving = Delegate::factory()->claimed($owner)->create(['username' => 'leaving']);
@@ -327,12 +342,13 @@ it('should only notify the net change since the last round seen after missed rou
     sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => [$joining->address]]);
-    Mail::assertQueued(ActiveSetChanged::class, fn (ActiveSetChanged $mail): bool => $mail->joined->modelKeys() === [$joining->id]
-        && $mail->left->modelKeys() === [$leaving->id]);
+    expect(sentNotificationMails()->contains(fn (Mailable $mail): bool => $mail instanceof ActiveSetChanged
+        && $mail->joined->modelKeys() === [$joining->id]
+        && $mail->left->modelKeys() === [$leaving->id]))->toBeTrue();
 });
 
 it('should ignore a round that is not newer than the last round seen', function (int $round) {
-    Mail::fake();
+    Notification::fake();
     $owner = User::factory()->create();
     $delegate = Delegate::factory()->claimed($owner)->create();
     Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508116, 'addresses' => []]);
@@ -341,7 +357,7 @@ it('should ignore a round that is not newer than the last round seen', function 
 
     expect(Cache::get(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY))->toBe(['round' => 508116, 'addresses' => []])
         ->and($owner->notifications)->toBeEmpty();
-    Mail::assertNothingQueued();
+    Notification::assertNothingSent();
 })->with([
     'repeated' => 508116,
     'late' => 508115,
@@ -463,17 +479,18 @@ it('should not notify the owners while the delegate has not forged since its lat
 ]);
 
 it('should notify the first missed block of every run between blocks forged', function () {
-    Mail::fake();
     $owner = User::factory()->create(['notify_missed_blocks' => true]);
     $delegate = Delegate::factory()->claimed($owner)->create(['username' => 'nova_node']);
     $token = substr(MISSED_WEBHOOK_TOKEN, 0, 32);
     $roundToken = substr(ROUND_WEBHOOK_TOKEN, 0, 32);
 
     sendWebhook(missedBlockPayload($delegate, 63247), $token)->assertNoContent();
+    $this->travel(1)->second();
     sendWebhook(roundPayload([$delegate->address => 100], 1241, [$delegate->address => 63196]), $roundToken)->assertNoContent();
     sendWebhook(missedBlockPayload($delegate, 63298), $token)->assertNoContent();
     sendWebhook(roundPayload([$delegate->address => 100], 1242, [$delegate->address => 63196]), $roundToken)->assertNoContent();
     sendWebhook(roundPayload([$delegate->address => 100], 1243, [$delegate->address => 63349]), $roundToken)->assertNoContent();
+    $this->travel(1)->second();
     sendWebhook(missedBlockPayload($delegate, 63400), $token)->assertNoContent();
 
     expect(centerMessages($owner))->toBe([
