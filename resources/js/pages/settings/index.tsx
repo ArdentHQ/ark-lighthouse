@@ -15,12 +15,12 @@ import { TwoFactorCodeModal } from '@/components/settings/two-factor-code-modal'
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
+import type { NotificationPreferences } from '@/types';
 import {
     confirmAccess,
     disableConfirmed,
     enable as enableTwoFactor,
 } from '@/routes/two-factor';
-import type { NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
