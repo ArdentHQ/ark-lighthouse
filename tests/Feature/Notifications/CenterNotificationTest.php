@@ -83,13 +83,13 @@ it('shares the unread count of center notifications', function () {
         ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 1));
 });
 
-it('shares no unread notifications with admins', function () {
+it('shares the unread count with admins', function () {
     $admin = User::factory()->admin()->create();
-    $admin->notify(new CenterNotification(NotificationKind::NetworkUpgrade, 'Core 3.6.3 is available.'));
+    $admin->notify(CenterNotification::upgradeThresholdReached(36, 53, '3.6.3'));
 
     $this->actingAs($admin)
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 1));
 });
 
 it('titles each kind of notification', function (NotificationKind $kind, string $title) {
