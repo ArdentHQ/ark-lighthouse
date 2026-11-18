@@ -26,11 +26,6 @@ type TwoFactorCodeModalProperties = {
 const linkClassName =
     'cursor-pointer self-start rounded text-xs leading-4 font-medium text-blue-600 outline-none transition-default hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
-/**
- * Asks for the 6-digit code from the authenticator app, or one of the
- * recovery codes when the authenticator is lost, and submits it to the
- * given route.
- */
 export function TwoFactorCodeModal({
     open,
     onOpenChange,

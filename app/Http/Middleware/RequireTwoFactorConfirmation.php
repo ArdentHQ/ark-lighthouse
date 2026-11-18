@@ -15,9 +15,6 @@ class RequireTwoFactorConfirmation
     private const string SESSION_KEY = 'auth.two_factor_confirmed_at';
 
     /**
-     * Ask users with two-factor authentication enabled for a fresh code
-     * before they change sensitive account settings.
-     *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
@@ -37,9 +34,6 @@ class RequireTwoFactorConfirmation
         ]);
     }
 
-    /**
-     * Whether the user can change sensitive settings without entering a new code.
-     */
     public static function isConfirmed(Request $request): bool
     {
         $user = $request->user();
@@ -53,9 +47,6 @@ class RequireTwoFactorConfirmation
         return now()->unix() - $confirmedAt < config()->integer('auth.two_factor_timeout');
     }
 
-    /**
-     * Remember that the user just proved they hold their authenticator.
-     */
     public static function markConfirmed(Request $request): void
     {
         $request->session()->put(self::SESSION_KEY, now()->unix());

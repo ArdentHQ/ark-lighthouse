@@ -10,9 +10,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 readonly class ProtectTwoFactorManagement
 {
-    /**
-     * Fortify routes that read or change an enabled two-factor setup.
-     */
     private const array ROUTES = [
         'two-factor.enable',
         'two-factor.confirm',
@@ -25,10 +22,8 @@ readonly class ProtectTwoFactorManagement
     public function __construct(private RequireTwoFactorConfirmation $requireTwoFactorConfirmation) {}
 
     /**
-     * Ask for a fresh two-factor code on Fortify's two-factor management
-     * routes, which otherwise only require a signed in user. Fortify's own
-     * disable route is closed so disabling always goes through the settings
-     * route that asks for a code.
+     * Fortify's own disable route is closed so disabling always goes through
+     * the settings route that asks for a code.
      *
      * @param  Closure(Request): (Response)  $next
      */

@@ -28,9 +28,6 @@ class TwoFactorCodeRequest extends FormRequest
     }
 
     /**
-     * Check the authenticator code, or the recovery code when no authenticator
-     * code is given, against the user's two-factor setup.
-     *
      * @return array<int, Closure(Validator): void>
      */
     public function after(): array
@@ -56,9 +53,6 @@ class TwoFactorCodeRequest extends FormRequest
         ];
     }
 
-    /**
-     * Use up the recovery code so it can't be entered again.
-     */
     protected function passedValidation(): void
     {
         $recoveryCode = $this->filled('code') ? null : $this->matchingRecoveryCode();
