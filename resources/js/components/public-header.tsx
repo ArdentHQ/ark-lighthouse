@@ -85,6 +85,7 @@ function adminNavigationItems(terms: NetworkTerms): NavigationItem[] {
         { title: 'Overview', href: adminOverview() },
         { title: capitalise(terms.plural), href: adminDelegates() },
         { title: 'Releases', href: adminReleases() },
+        { title: 'Settings', href: editSettings() },
     ];
 }
 

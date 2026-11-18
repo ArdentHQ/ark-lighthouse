@@ -85,11 +85,11 @@ export function CreateAccountStep({
 
                     return false;
                 }}
-                className="flex flex-col overflow-hidden rounded-lg border border-gray-300"
+                className="flex flex-col overflow-hidden rounded-lg border border-gray-300 dark:border-dark-700"
             >
                 {({ errors, processing, clearErrors }) => (
                     <>
-                        <div className="flex flex-col gap-4 bg-white p-4">
+                        <div className="flex flex-col gap-4 bg-white p-4 dark:bg-dark-900">
                             <div className="flex flex-col gap-3">
                                 <CreateAccountField
                                     id="email"
@@ -181,7 +181,7 @@ export function CreateAccountStep({
                             )}
                         </div>
 
-                        <div className="flex border-t border-gray-300 bg-white px-4 py-3 sm:justify-end">
+                        <div className="flex border-t border-gray-300 bg-white px-4 py-3 sm:justify-end dark:border-dark-700 dark:bg-dark-900">
                             <Button
                                 type="submit"
                                 variant="primary"
@@ -205,9 +205,9 @@ export function CreateAccountStep({
                             </Button>
                         </div>
 
-                        <p className="bg-gray-200 px-4 py-2 text-xs leading-4 font-medium text-gray-700 sm:text-right">
+                        <p className="bg-gray-200 px-4 py-2 text-xs leading-4 font-medium text-gray-700 sm:text-right dark:bg-dark-950 dark:text-dark-200">
                             By continuing, you agree to the{' '}
-                            <span className="text-blue-600 underline">
+                            <span className="text-blue-600 underline dark:text-dark-blue-400">
                                 Terms
                             </span>
                             . We store your email and the {terms.singular}'s

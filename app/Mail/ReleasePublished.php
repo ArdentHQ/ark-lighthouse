@@ -9,6 +9,7 @@ use App\Enums\ReleaseType;
 use App\Mail\Concerns\RendersMailLayout;
 use App\Models\Delegate;
 use App\Models\Release;
+use App\Networks\Network;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Mail\Mailable;
@@ -47,32 +48,17 @@ class ReleasePublished extends Mailable
      */
     private function viewData(): array
     {
+        $network = app(Network::class);
+
         return [
             'release' => $this->release,
             'delegates' => $this->delegates,
             'activation' => $this->activation,
+            'estimatedActivation' => $this->activation !== null ? $this->estimatedActivation($this->activation) : null,
             'reviewUrl' => $this->reviewUrl,
             'isNetworkUpgrade' => $this->release->type === ReleaseType::NetworkUpgrade,
-            'details' => $this->details(),
+            'delegateTermPlural' => $network->delegateTermPlural(),
             'preheader' => $this->preheader(),
-        ];
-    }
-
-    /**
-     * @return list<array{label: string, value: string, isMobileOnly: bool}>
-     */
-    private function details(): array
-    {
-        $version = ['label' => __('Core version'), 'value' => $this->release->version, 'isMobileOnly' => true];
-
-        if ($this->activation === null) {
-            return [$version];
-        }
-
-        return [
-            $version,
-            ['label' => __('Activates'), 'value' => $this->estimatedActivation($this->activation), 'isMobileOnly' => false],
-            ['label' => __('Activation height'), 'value' => number_format($this->activation->height), 'isMobileOnly' => false],
         ];
     }
 

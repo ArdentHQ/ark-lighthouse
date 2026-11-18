@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Actions\Delegates;
 
+use App\Mail\MissedBlock;
 use App\Models\Delegate;
+use App\Models\User;
 use App\Notifications\CenterNotification;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -30,6 +34,7 @@ class TrackMissedBlocks
 
         if ($delegate->missed_blocks === 0) {
             $this->notifyOwners($delegate, CenterNotification::missedBlock($delegate, $height));
+            $this->emailOwners($delegate, $height);
         }
 
         $delegate->forceFill([
@@ -67,5 +72,19 @@ class TrackMissedBlocks
             $delegate->users()->whereNotNull('email_verified_at')->where('notify_missed_blocks', true)->get(),
             $notification,
         );
+    }
+
+    private function emailOwners(Delegate $delegate, int $height): void
+    {
+        $delegate->users()
+            ->whereNotNull('email_verified_at')
+            ->where('notify_missed_blocks', true)
+            ->get()
+            ->each(fn (User $user) => Mail::to($user)->queue(new MissedBlock(
+                delegate: $delegate,
+                blockHeight: $height,
+                missedAt: CarbonImmutable::now(),
+                reviewUrl: route('dashboard'),
+            )));
     }
 }

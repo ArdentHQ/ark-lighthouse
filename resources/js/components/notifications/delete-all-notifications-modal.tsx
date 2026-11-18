@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import DeleteIcon from '@/../images/icons/delete.svg?react';
+import WarningDiamondDark from '@/../images/warning-diamond-dark.svg?react';
 import WarningDiamond from '@/../images/warning-diamond.svg?react';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
@@ -65,7 +66,11 @@ export function DeleteAllNotificationsModal({
             }
         >
             <div className="flex flex-col items-center gap-4">
-                <WarningDiamond aria-hidden="true" />
+                <WarningDiamond aria-hidden="true" className="dark:hidden" />
+                <WarningDiamondDark
+                    aria-hidden="true"
+                    className="hidden dark:block"
+                />
                 <Notification
                     variant="warning"
                     title={`You're about to delete ${formatNumber(count)} ${count === 1 ? 'notification' : 'notifications'}.`}
