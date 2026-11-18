@@ -253,7 +253,7 @@ export default function Settings({
                 open={isDisablingTwoFactor}
                 onOpenChange={setIsDisablingTwoFactor}
                 title="Disable Two-Factor Authentication"
-                description="Your account will only be protected by your password. Enter the 6-digit code from your authenticator app to confirm."
+                description="Your account will only be protected by your password."
                 submitLabel="Disable 2FA"
                 submitVariant="destructive"
                 route={disableConfirmed()}
@@ -271,7 +271,6 @@ export default function Settings({
                     }
                 }}
                 title="Verify It's You"
-                description="Enter the 6-digit code from your authenticator app to continue."
                 submitLabel="Continue"
                 route={confirmAccess()}
             />

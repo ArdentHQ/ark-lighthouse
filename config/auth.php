@@ -124,6 +124,6 @@ return [
     |
     */
 
-    'two_factor_timeout' => env('AUTH_TWO_FACTOR_TIMEOUT', 900),
+    'two_factor_timeout' => (int) env('AUTH_TWO_FACTOR_TIMEOUT', 900),
 
 ];

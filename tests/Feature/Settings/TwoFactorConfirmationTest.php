@@ -78,6 +78,31 @@ it('rejects a missing or wrong code', function (array $payload) {
     'wrong code' => [['code' => '000000']],
 ]);
 
+it('accepts a recovery code once and uses it up', function () {
+    $user = User::factory()->withTwoFactor()->create();
+
+    $this->actingAs($user)
+        ->post(route('two-factor.confirm-access'), ['recovery_code' => 'recovery-code-1'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->recoveryCodes())
+        ->not->toContain('recovery-code-1')
+        ->toHaveCount(1);
+
+    $this->post(route('two-factor.confirm-access'), ['recovery_code' => 'recovery-code-1'])
+        ->assertSessionHasErrors('recovery_code');
+});
+
+it('disables two-factor authentication with a recovery code', function () {
+    $user = User::factory()->withTwoFactor()->create();
+
+    $this->actingAs($user)
+        ->delete(route('two-factor.disable-confirmed'), ['recovery_code' => 'recovery-code-1'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->hasEnabledTwoFactorAuthentication())->toBeFalse();
+});
+
 it('shows the settings page as confirmed after a valid code', function () {
     [$user, $secret] = userWithTwoFactorSecret();
 
