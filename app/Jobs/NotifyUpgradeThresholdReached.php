@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Data\BlockRate;
 use App\Enums\NotificationKind;
 use App\Enums\ReleaseType;
+use App\Enums\UserRole;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
@@ -24,7 +25,7 @@ class NotifyUpgradeThresholdReached implements ShouldBeUnique, ShouldQueue
     public int $uniqueFor = 900;
 
     /**
-     * Tell every delegate owner, once, when enough active delegates confirmed
+     * Tell every admin, once, when enough active delegates confirmed
      * a network upgrade for it to activate at its upcoming milestone. Enough
      * is more than two thirds of the active set, the share the network needs
      * to reach consensus.
@@ -59,7 +60,7 @@ class NotifyUpgradeThresholdReached implements ShouldBeUnique, ShouldQueue
         Release::withoutTimestamps(fn () => $release->forceFill(['upgrade_threshold_notified_at' => now()])->save());
 
         Notification::send(
-            User::query()->receivingNotificationsOf(NotificationKind::UpgradeThresholdReached)->withUnresignedDelegate()->get(),
+            User::query()->receivingNotificationsOf(NotificationKind::UpgradeThresholdReached)->where('role', UserRole::Admin)->get(),
             CenterNotification::upgradeThresholdReached((int) $release->getAttribute('confirmed_count'), $activeCount, $release->version),
         );
     }

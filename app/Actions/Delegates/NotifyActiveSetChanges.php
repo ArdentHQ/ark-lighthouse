@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Delegates;
 
-use App\Enums\NotificationKind;
-use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
 use App\Models\User;
-use App\Notifications\CenterNotification;
+use App\Notifications\ActiveSetChangedNotification;
+use App\Notifications\DelegateActiveSetChangedNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 
 class NotifyActiveSetChanges
 {
@@ -81,22 +80,19 @@ class NotifyActiveSetChanges
      */
     private function notify(User $user, int $round, Collection $joined, Collection $left, array $rankByAddress): void
     {
-        $joined->each(function (Delegate $delegate) use ($user, $round, $rankByAddress): void {
-            $rank = ($rankByAddress[$delegate->address] ?? 0) + 1;
-            $user->notify(new CenterNotification(
-                NotificationKind::DelegateJoinedActiveSet,
-                __(':username joined the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-            ));
-            Mail::to($user)->queue(new ActiveSetChanged($delegate, true, $rank, route('dashboard')));
-        });
+        Notification::send($user, new ActiveSetChangedNotification($round, $joined, $left));
 
-        $left->each(function (Delegate $delegate) use ($user, $round, $rankByAddress): void {
-            $rank = ($rankByAddress[$delegate->address] ?? 0) + 1;
-            $user->notify(new CenterNotification(
-                NotificationKind::DelegateLeftActiveSet,
-                __(':username left the active set in round :round.', ['username' => $delegate->displayName(), 'round' => number_format($round)]),
-            ));
-            Mail::to($user)->queue(new ActiveSetChanged($delegate, false, $rank, route('dashboard')));
-        });
+        $joined->each(fn (Delegate $delegate) => $this->notifyDelegateChange($user, $delegate, true, $rankByAddress));
+        $left->each(fn (Delegate $delegate) => $this->notifyDelegateChange($user, $delegate, false, $rankByAddress));
+    }
+
+    /**
+     * @param  array<string, int>  $rankByAddress
+     */
+    private function notifyDelegateChange(User $user, Delegate $delegate, bool $hasJoined, array $rankByAddress): void
+    {
+        $rank = ($rankByAddress[$delegate->address] ?? 0) + 1;
+
+        Notification::send($user, new DelegateActiveSetChangedNotification($delegate, $hasJoined, $rank));
     }
 }
