@@ -6,6 +6,7 @@ import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react'
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
+import { ConfirmTwoFactorModal } from '@/components/settings/confirm-two-factor-modal';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
 import { DisableTwoFactorModal } from '@/components/settings/disable-two-factor-modal';
 import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
@@ -15,30 +16,58 @@ import { SettingsRow } from '@/components/settings/settings-row';
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { NotificationPreferences } from '@/types';
 import { enable as enableTwoFactor } from '@/routes/two-factor';
+import type { NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
     twoFactorEnabled: boolean;
+    isTwoFactorConfirmed: boolean;
 };
+
+type ProtectedAction =
+    | 'change-email'
+    | 'change-password'
+    | 'view-recovery-codes'
+    | 'delete-account';
 
 export default function Settings({
     notificationPreferences,
     twoFactorEnabled,
+    isTwoFactorConfirmed,
 }: SettingsProperties) {
     const terms = useNetworkTerms();
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
-    const [isChangingEmail, setIsChangingEmail] = useState(false);
-    const [isChangingPassword, setIsChangingPassword] = useState(false);
-    const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+    const [protectedAction, setProtectedAction] =
+        useState<ProtectedAction | null>(null);
     const [isSettingUpTwoFactor, setIsSettingUpTwoFactor] = useState(false);
     const [isDisablingTwoFactor, setIsDisablingTwoFactor] = useState(false);
-    const [isViewingRecoveryCodes, setIsViewingRecoveryCodes] = useState(false);
     const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
 
     setLayoutProps({ topSpacing: 'medium' });
+
+    const isTwoFactorCodeRequired = twoFactorEnabled && !isTwoFactorConfirmed;
+
+    const isProtectedActionOpen = (action: ProtectedAction) =>
+        protectedAction === action && !isTwoFactorCodeRequired;
+
+    const handleProtectedActionOpenChange =
+        (action: ProtectedAction) => (isOpen: boolean) =>
+            setProtectedAction(isOpen ? action : null);
+
+    const handleOpenProtectedAction = (action: ProtectedAction) => {
+        if (!twoFactorEnabled) {
+            setProtectedAction(action);
+
+            return;
+        }
+
+        router.reload({
+            only: ['isTwoFactorConfirmed'],
+            onSuccess: () => setProtectedAction(action),
+        });
+    };
 
     const handleSetUpTwoFactor = () => {
         router.visit(enableTwoFactor(), {
@@ -94,7 +123,11 @@ export default function Settings({
                             action={
                                 <Button
                                     variant="secondary"
-                                    onClick={() => setIsChangingEmail(true)}
+                                    onClick={() =>
+                                        handleOpenProtectedAction(
+                                            'change-email',
+                                        )
+                                    }
                                 >
                                     Change email
                                 </Button>
@@ -106,7 +139,11 @@ export default function Settings({
                             action={
                                 <Button
                                     variant="secondary"
-                                    onClick={() => setIsChangingPassword(true)}
+                                    onClick={() =>
+                                        handleOpenProtectedAction(
+                                            'change-password',
+                                        )
+                                    }
                                 >
                                     Change password
                                 </Button>
@@ -149,7 +186,9 @@ export default function Settings({
                                     <Button
                                         variant="secondary"
                                         onClick={() =>
-                                            setIsViewingRecoveryCodes(true)
+                                            handleOpenProtectedAction(
+                                                'view-recovery-codes',
+                                            )
                                         }
                                     >
                                         View
@@ -170,7 +209,11 @@ export default function Settings({
                             description={`Unclaims all your ${terms.plural} and stops every email. This can't be undone.`}
                             action={
                                 <Button
-                                    onClick={() => setIsDeletingAccount(true)}
+                                    onClick={() =>
+                                        handleOpenProtectedAction(
+                                            'delete-account',
+                                        )
+                                    }
                                     className="bg-red-100 text-red-400 hover:bg-red-400 hover:text-white focus-visible:ring-red-400/50 dark:bg-red-400 dark:text-white dark:hover:bg-red-500"
                                 >
                                     <DeleteIcon aria-hidden="true" />
@@ -184,28 +227,40 @@ export default function Settings({
 
             <ChangeEmailPanel
                 currentEmail={auth.user.email}
-                open={isChangingEmail}
-                onOpenChange={setIsChangingEmail}
+                open={isProtectedActionOpen('change-email')}
+                onOpenChange={handleProtectedActionOpenChange('change-email')}
             />
             <ChangePasswordPanel
-                open={isChangingPassword}
-                onOpenChange={setIsChangingPassword}
+                open={isProtectedActionOpen('change-password')}
+                onOpenChange={handleProtectedActionOpenChange(
+                    'change-password',
+                )}
             />
             <TwoFactorSetupPanel
                 open={isSettingUpTwoFactor}
                 onOpenChange={setIsSettingUpTwoFactor}
             />
             <RecoveryCodesPanel
-                open={isViewingRecoveryCodes}
-                onOpenChange={setIsViewingRecoveryCodes}
+                open={isProtectedActionOpen('view-recovery-codes')}
+                onOpenChange={handleProtectedActionOpenChange(
+                    'view-recovery-codes',
+                )}
             />
             <DisableTwoFactorModal
                 open={isDisablingTwoFactor}
                 onOpenChange={setIsDisablingTwoFactor}
             />
             <DeleteAccountModal
-                open={isDeletingAccount}
-                onOpenChange={setIsDeletingAccount}
+                open={isProtectedActionOpen('delete-account')}
+                onOpenChange={handleProtectedActionOpenChange('delete-account')}
+            />
+            <ConfirmTwoFactorModal
+                open={protectedAction !== null && isTwoFactorCodeRequired}
+                onOpenChange={(isOpen) => {
+                    if (!isOpen) {
+                        setProtectedAction(null);
+                    }
+                }}
             />
         </>
     );

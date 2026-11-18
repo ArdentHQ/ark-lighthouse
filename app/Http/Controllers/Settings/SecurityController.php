@@ -3,15 +3,13 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireTwoFactorConfirmation;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
+use App\Http\Requests\Settings\TwoFactorCodeRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
-use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
-use Laravel\Fortify\Fortify;
 
 class SecurityController extends Controller
 {
@@ -34,31 +32,22 @@ class SecurityController extends Controller
     }
 
     /**
+     * Unlock sensitive settings for a while once the user enters a valid code.
+     */
+    public function confirmTwoFactor(TwoFactorCodeRequest $request): RedirectResponse
+    {
+        RequireTwoFactorConfirmation::markConfirmed($request);
+
+        return back();
+    }
+
+    /**
      * Disable two-factor authentication once the user proves they still hold the authenticator.
      */
-    public function disableTwoFactor(
-        Request $request,
-        TwoFactorAuthenticationProvider $provider,
-        DisableTwoFactorAuthentication $disable,
-    ): RedirectResponse {
-        $request->validate([
-            'code' => ['required', 'string'],
-        ]);
-
+    public function disableTwoFactor(TwoFactorCodeRequest $request, DisableTwoFactorAuthentication $disable): RedirectResponse
+    {
         /** @var User $user */
         $user = $request->user();
-
-        $isValidCode = $user->two_factor_secret !== null
-            && $provider->verify(
-                Fortify::currentEncrypter()->decrypt($user->two_factor_secret),
-                $request->string('code')->toString(),
-            );
-
-        if (! $isValidCode) {
-            throw ValidationException::withMessages([
-                'code' => __('Invalid or expired code. Try again with a new code.'),
-            ]);
-        }
 
         $disable($user);
 
