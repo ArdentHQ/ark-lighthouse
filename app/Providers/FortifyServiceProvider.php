@@ -112,6 +112,15 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
+        RateLimiter::for('two-factor-code', function (Request $request) {
+            $userId = $request->user()?->getAuthIdentifier();
+
+            return [
+                Limit::perMinute(5)->by('minute:'.$userId),
+                Limit::perHour(30)->by('hour:'.$userId),
+            ];
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 

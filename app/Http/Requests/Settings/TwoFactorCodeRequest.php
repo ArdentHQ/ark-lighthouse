@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Settings;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+use Laravel\Fortify\Fortify;
+
+class TwoFactorCodeRequest extends FormRequest
+{
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'code' => ['nullable', 'required_without:recovery_code', 'string'],
+            'recovery_code' => ['nullable', 'required_without:code', 'string'],
+        ];
+    }
+
+    /**
+     * @return array<int, Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                if ($this->filled('code')) {
+                    if (! $this->isValidCode()) {
+                        $validator->errors()->add('code', __('Invalid or expired code. Try again with a new code.'));
+                    }
+
+                    return;
+                }
+
+                $recoveryCode = $this->matchingRecoveryCode();
+
+                if ($recoveryCode === null) {
+                    $validator->errors()->add('recovery_code', __('The recovery code is invalid or has already been used.'));
+
+                    return;
+                }
+
+                $this->user()->replaceRecoveryCode($recoveryCode);
+            },
+        ];
+    }
+
+    private function isValidCode(): bool
+    {
+        $user = $this->user();
+
+        return $user->two_factor_secret !== null
+            && app(TwoFactorAuthenticationProvider::class)->verify(
+                Fortify::currentEncrypter()->decrypt($user->two_factor_secret),
+                $this->string('code')->toString(),
+            );
+    }
+
+    private function matchingRecoveryCode(): ?string
+    {
+        $user = $this->user();
+
+        if ($user->two_factor_recovery_codes === null) {
+            return null;
+        }
+
+        $recoveryCode = $this->string('recovery_code')->trim()->toString();
+
+        return array_find(
+            $user->recoveryCodes(),
+            fn (string $code): bool => hash_equals($code, $recoveryCode),
+        );
+    }
+}
