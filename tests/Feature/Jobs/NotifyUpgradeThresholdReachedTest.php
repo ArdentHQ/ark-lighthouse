@@ -47,27 +47,28 @@ function confirmUpgrades(Release $release, int $count, int $activeCount = 6): vo
         ->create();
 }
 
-it('should tell every delegate owner once more than two thirds of the active set upgraded', function () {
+it('should tell every admin once more than two thirds of the active set upgraded', function () {
     $release = upcomingNetworkUpgrade();
     confirmUpgrades($release, 5);
+    $admin = User::factory()->admin()->create();
+    $unverifiedAdmin = User::factory()->admin()->unverified()->create();
     $owner = User::factory()->create();
     Delegate::factory()->claimed($owner)->create(['rank' => 50]);
-    $unverified = User::factory()->unverified()->create();
-    Delegate::factory()->claimed($unverified)->create(['rank' => 51]);
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
 
-    Notification::assertSentTo($owner, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->kind === NotificationKind::UpgradeThresholdReached
+    Notification::assertSentTo($admin, CenterNotification::class, fn (CenterNotification $notification): bool => $notification->kind === NotificationKind::UpgradeThresholdReached
         && $notification->message === '5 of 6 active delegates are on Core 3.7.0. The network upgrade has enough support to activate.');
-    Notification::assertNotSentTo($unverified, CenterNotification::class);
+    Notification::assertNotSentTo($unverifiedAdmin, CenterNotification::class);
+    Notification::assertNotSentTo($owner, CenterNotification::class);
     expect($release->fresh()->upgrade_threshold_notified_at)->not->toBeNull();
 });
 
-it('should not tell owners while two thirds of the active set or fewer upgraded', function () {
+it('should not tell admins while two thirds of the active set or fewer upgraded', function () {
     $release = upcomingNetworkUpgrade();
     confirmUpgrades($release, 4);
-    Delegate::factory()->claimed()->create(['rank' => 50]);
+    User::factory()->admin()->create();
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
@@ -76,10 +77,10 @@ it('should not tell owners while two thirds of the active set or fewer upgraded'
     expect($release->fresh()->upgrade_threshold_notified_at)->toBeNull();
 });
 
-it('should not tell owners about the same release twice', function () {
+it('should not tell admins about the same release twice', function () {
     $release = upcomingNetworkUpgrade(['upgrade_threshold_notified_at' => now()]);
     confirmUpgrades($release, 6);
-    Delegate::factory()->claimed()->create(['rank' => 50]);
+    User::factory()->admin()->create();
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
@@ -87,10 +88,10 @@ it('should not tell owners about the same release twice', function () {
     Notification::assertNothingSent();
 });
 
-it('should not tell owners about releases that need no network support', function (array $attributes, int $milestoneHeight) {
+it('should not tell admins about releases that need no network support', function (array $attributes, int $milestoneHeight) {
     $release = upcomingNetworkUpgrade($attributes, $milestoneHeight);
     confirmUpgrades($release, 6);
-    Delegate::factory()->claimed()->create(['rank' => 50]);
+    User::factory()->admin()->create();
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
@@ -102,10 +103,10 @@ it('should not tell owners about releases that need no network support', functio
     'milestone already reached' => [[], 29_999_000],
 ]);
 
-it('should not tell owners before the active set is known', function () {
+it('should not tell admins before the active set is known', function () {
     $release = upcomingNetworkUpgrade();
     confirmUpgrades($release, 6, activeCount: 0);
-    Delegate::factory()->claimed()->create();
+    User::factory()->admin()->create();
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
@@ -117,7 +118,7 @@ it('should wait for the network when the chain height is unknown', function () {
     Http::preventStrayRequests();
     Http::fake(['api.ark.io/api/blocks/last' => Http::response(status: 503)]);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 6);
-    Delegate::factory()->claimed()->create();
+    User::factory()->admin()->create();
     Notification::fake();
 
     NotifyUpgradeThresholdReached::dispatchSync();
