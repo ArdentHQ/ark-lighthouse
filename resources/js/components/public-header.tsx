@@ -374,7 +374,7 @@ export function PublicHeader() {
                 </DropdownMenu>
             </div>
 
-            {isLoggedIn && !isAdmin && (
+            {isLoggedIn && (
                 <div className="flex items-center border-l border-gray-300 px-4 py-2 dark:border-dark-700">
                     <NotificationsDropdown />
                 </div>
