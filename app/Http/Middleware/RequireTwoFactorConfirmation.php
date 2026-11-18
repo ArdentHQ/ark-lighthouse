@@ -14,7 +14,7 @@ class RequireTwoFactorConfirmation
 {
     private const string SESSION_KEY = 'auth.two_factor_confirmed_at';
 
-    private const int TIMEOUT_SECONDS = 1 * 60;
+    private const int TIMEOUT_SECONDS = 15 * 60;
 
     /**
      * Ask users with two-factor authentication enabled for a fresh code
