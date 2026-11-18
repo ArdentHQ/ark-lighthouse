@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Data\ConfirmedUpgrade;
 use App\Data\DashboardEarlierReleases;
 use App\Data\DashboardMilestones;
 use App\Data\DashboardNews;
@@ -41,6 +42,7 @@ class DashboardController extends Controller
 
         return Inertia::render('dashboard', [
             'upgrade' => $upgrade,
+            'confirmedUpgrade' => $upgrade === null ? ConfirmedUpgrade::forUser($user) : null,
             'delegates' => ClaimedDelegateResource::collection($user->delegates()
                 ->select('delegates.*')
                 ->withConfirmedVersion()
@@ -50,7 +52,7 @@ class DashboardController extends Controller
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
             'milestones' => DashboardMilestones::toArray(),
-            'earlierReleases' => DashboardEarlierReleases::toArray(includeLatest: $upgrade === null || $upgrade->isConfirmedBySoleDelegate()),
+            'earlierReleases' => DashboardEarlierReleases::toArray(includeLatest: $upgrade === null),
             'news' => DashboardNews::toArray($request),
         ]);
     }

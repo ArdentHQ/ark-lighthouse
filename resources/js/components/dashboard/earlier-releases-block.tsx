@@ -1,10 +1,12 @@
 import ExternalLinkIcon from '@/../images/icons/external-link.svg?react';
 import HistoryIcon from '@/../images/icons/history.svg?react';
 import OptionsIcon from '@/../images/icons/options.svg?react';
+import PencilIcon from '@/../images/icons/pencil.svg?react';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -12,10 +14,14 @@ import type { DashboardEarlierRelease } from '@/types';
 
 type EarlierReleasesBlockProperties = {
     releases: DashboardEarlierRelease[];
+    /** The release whose update confirmations the user can remove. */
+    editableReleaseId?: number;
+    onEditUpdateStatus?: () => void;
 };
 
 type EarlierReleaseProperties = {
     release: DashboardEarlierRelease;
+    onEditUpdateStatus?: () => void;
 };
 
 type EarlierReleaseVersionBadgeProperties = {
@@ -39,8 +45,11 @@ function EarlierReleaseVersionBadge({
     );
 }
 
-function EarlierReleaseActionsMenu({ release }: EarlierReleaseProperties) {
-    if (release.githubUrl === null) {
+function EarlierReleaseActionsMenu({
+    release,
+    onEditUpdateStatus,
+}: EarlierReleaseProperties) {
+    if (release.githubUrl === null && onEditUpdateStatus === undefined) {
         return null;
     }
 
@@ -54,30 +63,53 @@ function EarlierReleaseActionsMenu({ release }: EarlierReleaseProperties) {
                 align="end"
                 className="min-w-0 rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)] dark:border-dark-700 dark:bg-dark-900"
             >
-                <DropdownMenuItem
-                    asChild
-                    className="mx-1 my-0.5 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50"
-                >
-                    <a
-                        href={release.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                {onEditUpdateStatus !== undefined && (
+                    <DropdownMenuItem
+                        onSelect={onEditUpdateStatus}
+                        className="mx-1 my-0.5 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50"
                     >
                         <span className="flex size-4 items-center justify-center">
-                            <ExternalLinkIcon
+                            <PencilIcon
                                 aria-hidden="true"
                                 className="text-gray-700 dark:text-dark-200"
                             />
                         </span>
-                        View on GitHub
-                    </a>
-                </DropdownMenuItem>
+                        Edit update status
+                    </DropdownMenuItem>
+                )}
+                {onEditUpdateStatus !== undefined &&
+                    release.githubUrl !== null && (
+                        <DropdownMenuSeparator className="mx-0 my-0 bg-gray-300 dark:bg-dark-700" />
+                    )}
+                {release.githubUrl !== null && (
+                    <DropdownMenuItem
+                        asChild
+                        className="mx-1 my-0.5 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50"
+                    >
+                        <a
+                            href={release.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <span className="flex size-4 items-center justify-center">
+                                <ExternalLinkIcon
+                                    aria-hidden="true"
+                                    className="text-gray-700 dark:text-dark-200"
+                                />
+                            </span>
+                            View on GitHub
+                        </a>
+                    </DropdownMenuItem>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );
 }
 
-function EarlierReleaseTimelineItem({ release }: EarlierReleaseProperties) {
+function EarlierReleaseTimelineItem({
+    release,
+    onEditUpdateStatus,
+}: EarlierReleaseProperties) {
     return (
         <li className="group/release relative flex items-center gap-3 pl-5">
             <span
@@ -96,13 +128,19 @@ function EarlierReleaseTimelineItem({ release }: EarlierReleaseProperties) {
                 <h3 className="truncate text-sm leading-5 font-semibold text-gray-900 dark:text-dark-50">
                     {release.title}
                 </h3>
-                <EarlierReleaseActionsMenu release={release} />
+                <EarlierReleaseActionsMenu
+                    release={release}
+                    onEditUpdateStatus={onEditUpdateStatus}
+                />
             </div>
         </li>
     );
 }
 
-function EarlierReleaseCard({ release }: EarlierReleaseProperties) {
+function EarlierReleaseCard({
+    release,
+    onEditUpdateStatus,
+}: EarlierReleaseProperties) {
     return (
         <li className="flex flex-col gap-1 rounded-lg border border-gray-300 px-4 py-3 dark:border-dark-700">
             <div className="flex items-start justify-between gap-2">
@@ -110,7 +148,10 @@ function EarlierReleaseCard({ release }: EarlierReleaseProperties) {
                     version={release.version}
                     className="text-xs leading-4"
                 />
-                <EarlierReleaseActionsMenu release={release} />
+                <EarlierReleaseActionsMenu
+                    release={release}
+                    onEditUpdateStatus={onEditUpdateStatus}
+                />
             </div>
             <h3 className="text-sm leading-5 font-semibold text-gray-900 dark:text-dark-50">
                 {release.title}
@@ -139,8 +180,13 @@ function EarlierReleasesEmptyState() {
 
 export function EarlierReleasesBlock({
     releases,
+    editableReleaseId,
+    onEditUpdateStatus,
 }: EarlierReleasesBlockProperties) {
     const isEmpty = releases.length === 0;
+
+    const editHandlerFor = (release: DashboardEarlierRelease) =>
+        release.id === editableReleaseId ? onEditUpdateStatus : undefined;
 
     return (
         <section
@@ -174,6 +220,7 @@ export function EarlierReleasesBlock({
                             <EarlierReleaseCard
                                 key={release.id}
                                 release={release}
+                                onEditUpdateStatus={editHandlerFor(release)}
                             />
                         ))}
                     </ol>
@@ -183,6 +230,7 @@ export function EarlierReleasesBlock({
                             <EarlierReleaseTimelineItem
                                 key={release.id}
                                 release={release}
+                                onEditUpdateStatus={editHandlerFor(release)}
                             />
                         ))}
                     </ol>

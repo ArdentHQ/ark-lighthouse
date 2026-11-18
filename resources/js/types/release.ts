@@ -78,6 +78,17 @@ export type PendingUpgrade = {
     delegates: UpgradeDelegate[];
 };
 
+export type ConfirmedUpgrade = {
+    release: {
+        id: number;
+        version: string;
+        title: string | null;
+        githubUrl: string | null;
+    };
+    activation: MilestoneActivation | null;
+    delegates: UpgradeDelegate[];
+};
+
 export type ReleasePreview = {
     notes: string;
     changelog: string;

@@ -7,9 +7,11 @@ import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
+import { UpgradeConfirmationRemovalPanel } from '@/components/dashboard/upgrade-confirmation-removal-panel';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
+    ConfirmedUpgrade,
     DashboardEarlierRelease,
     DashboardMilestone,
     DashboardNews,
@@ -18,6 +20,7 @@ import type {
 
 type DashboardProperties = {
     upgrade: PendingUpgrade | null;
+    confirmedUpgrade: ConfirmedUpgrade | null;
     delegates: ClaimedDelegate[];
     latestVersion: string | null;
     milestones: DashboardMilestone[];
@@ -27,6 +30,7 @@ type DashboardProperties = {
 
 export default function Dashboard({
     upgrade,
+    confirmedUpgrade,
     delegates,
     latestVersion,
     milestones,
@@ -34,15 +38,9 @@ export default function Dashboard({
     news,
 }: DashboardProperties) {
     const terms = useNetworkTerms();
-    const [isEditingConfirmations, setIsEditingConfirmations] = useState(false);
+    const [isRemovingConfirmations, setIsRemovingConfirmations] =
+        useState(false);
     setLayoutProps({ topSpacing: 'medium' });
-
-    const isUpgradeHidden =
-        upgrade !== null &&
-        upgrade.delegates.length <= 1 &&
-        upgrade.delegates.every((delegate) => delegate.isUpdated);
-    const isUpgradeVisible =
-        upgrade !== null && (!isUpgradeHidden || isEditingConfirmations);
 
     return (
         <>
@@ -59,17 +57,13 @@ export default function Dashboard({
                     </p>
                 </section>
 
-                {isUpgradeVisible && (
+                {upgrade !== null && (
                     <div className="-mx-6 md:mx-0">
                         <UpgradeBlock
                             release={upgrade.release}
                             activation={upgrade.activation}
                             delegates={upgrade.delegates}
                             releaseId={upgrade.release.id}
-                            isEditingConfirmations={isEditingConfirmations}
-                            onFinishEditing={() =>
-                                setIsEditingConfirmations(false)
-                            }
                         />
                     </div>
                 )}
@@ -80,11 +74,6 @@ export default function Dashboard({
                             <MyDelegatesTable
                                 delegates={delegates}
                                 latestVersion={latestVersion}
-                                onEditConfirmations={
-                                    isUpgradeHidden && !isEditingConfirmations
-                                        ? () => setIsEditingConfirmations(true)
-                                        : undefined
-                                }
                             />
                         )}
                         <ReleaseTimelineTabs
@@ -94,6 +83,12 @@ export default function Dashboard({
                             earlierReleases={
                                 <EarlierReleasesBlock
                                     releases={earlierReleases}
+                                    editableReleaseId={
+                                        confirmedUpgrade?.release.id
+                                    }
+                                    onEditUpdateStatus={() =>
+                                        setIsRemovingConfirmations(true)
+                                    }
                                 />
                             }
                         />
@@ -108,6 +103,12 @@ export default function Dashboard({
                     </aside>
                 </div>
             </div>
+
+            <UpgradeConfirmationRemovalPanel
+                upgrade={confirmedUpgrade}
+                isOpen={isRemovingConfirmations}
+                onClose={() => setIsRemovingConfirmations(false)}
+            />
         </>
     );
 }

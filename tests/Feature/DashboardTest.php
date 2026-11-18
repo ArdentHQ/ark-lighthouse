@@ -119,18 +119,45 @@ it('shows no activation when the network cannot be reached', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
 });
 
-it('shows the upgrade to edit once a single delegate confirmed it', function () {
+it('hides the upgrade once a single delegate confirmed it', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
-    $delegate = Delegate::factory()->claimed($user)->create();
+    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+});
+
+it('offers the confirmations to remove once every delegate confirmed the latest release', function () {
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'title' => 'Block serialisation v3']);
+    $delegate = Delegate::factory()->claimed($user)->create(['rank' => 7]);
     $delegate->upgrades()->create(['release_id' => $release->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('upgrade.release.id', $release->id)
-            ->where('upgrade.delegates.0.address', $delegate->address)
-            ->where('upgrade.delegates.0.isUpdated', true));
+            ->where('confirmedUpgrade.release', [
+                'id' => $release->id,
+                'version' => '3.6.2',
+                'title' => 'Block serialisation v3',
+                'githubUrl' => $release->github_url,
+            ])
+            ->where('confirmedUpgrade.activation', null)
+            ->where('confirmedUpgrade.delegates', [
+                ['username' => $delegate->username, 'address' => $delegate->address, 'rank' => 7, 'isUpdated' => true],
+            ]));
+});
+
+it('offers no confirmations to remove while the latest release is still to confirm', function () {
+    $user = User::factory()->create();
+    Release::factory()->published()->create();
+    Delegate::factory()->claimed($user)->create();
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('confirmedUpgrade', null));
 });
 
 it('shows the upgrade to edit when all multiple delegates confirmed it', function () {
@@ -381,7 +408,7 @@ it('lists the latest release first once every delegate is updated to it', functi
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('upgrade.release.id', $latest->id)
+            ->where('upgrade', null)
             ->has('earlierReleases', 2)
             ->where('earlierReleases.0.id', $latest->id)
             ->where('earlierReleases.1.id', $previous->id));

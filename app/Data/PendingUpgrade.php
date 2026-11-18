@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
 /**
- * The latest published release with the user's delegates and whether each
+ * The latest published release while some of the user's delegates have not
  * confirmed upgrading to it.
  */
 readonly class PendingUpgrade implements JsonSerializable
@@ -23,15 +23,6 @@ readonly class PendingUpgrade implements JsonSerializable
         private Release $release,
         private Collection $delegates,
     ) {}
-
-    /**
-     * Whether the user's only delegate confirmed upgrading to the release.
-     */
-    public function isConfirmedBySoleDelegate(): bool
-    {
-        return $this->delegates->count() <= 1
-            && $this->delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
-    }
 
     public static function forUser(User $user): ?self
     {
@@ -48,6 +39,12 @@ readonly class PendingUpgrade implements JsonSerializable
             ->orderBy('rank')
             ->orderByName()
             ->get();
+
+        $allConfirmed = $delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
+
+        if ($allConfirmed && $delegates->count() <= 1) {
+            return null;
+        }
 
         return new self($release, $delegates);
     }
@@ -71,7 +68,7 @@ readonly class PendingUpgrade implements JsonSerializable
                 'notesHtml' => $this->release->notesHtml(),
                 'changelogHtml' => $this->release->changelogHtml(),
             ],
-            'activation' => $this->activation()?->toArray(),
+            'activation' => MilestoneActivation::forRelease($this->release)?->toArray(),
             'delegates' => array_values($this->delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'address' => $delegate->address,
@@ -79,21 +76,5 @@ readonly class PendingUpgrade implements JsonSerializable
                 'isUpdated' => (bool) $delegate->getAttribute('is_updated'),
             ])->all()),
         ];
-    }
-
-    /**
-     * The release activates at its lowest milestone.
-     */
-    private function activation(): ?MilestoneActivation
-    {
-        /** @var int|null $height */
-        $height = $this->release->milestones()->min('height');
-        $blockRate = BlockRate::current();
-
-        if ($height === null || $blockRate === null) {
-            return null;
-        }
-
-        return MilestoneActivation::estimate((int) $height, $blockRate);
     }
 }
