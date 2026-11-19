@@ -12,11 +12,21 @@ export type DashboardMilestone = {
     isReached: boolean;
 };
 
+export type ReleaseUpdateStatus = {
+    activation: MilestoneActivation | null;
+    delegates: UpgradeDelegate[];
+};
+
 export type DashboardEarlierRelease = {
     id: number;
     version: string;
     title: string | null;
     githubUrl: string | null;
+    updateStatus: ReleaseUpdateStatus | null;
+};
+
+export type EditableRelease = DashboardEarlierRelease & {
+    updateStatus: ReleaseUpdateStatus;
 };
 
 export type ReleaseStats = {
@@ -73,17 +83,6 @@ export type PendingUpgrade = {
         githubUrl: string;
         notesHtml: string;
         changelogHtml: string;
-    };
-    activation: MilestoneActivation | null;
-    delegates: UpgradeDelegate[];
-};
-
-export type ConfirmedUpgrade = {
-    release: {
-        id: number;
-        version: string;
-        title: string | null;
-        githubUrl: string | null;
     };
     activation: MilestoneActivation | null;
     delegates: UpgradeDelegate[];

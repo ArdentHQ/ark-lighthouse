@@ -11,16 +11,15 @@ import { UpgradeConfirmationRemovalPanel } from '@/components/dashboard/upgrade-
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
-    ConfirmedUpgrade,
     DashboardEarlierRelease,
     DashboardMilestone,
     DashboardNews,
+    EditableRelease,
     PendingUpgrade,
 } from '@/types';
 
 type DashboardProperties = {
     upgrade: PendingUpgrade | null;
-    confirmedUpgrade: ConfirmedUpgrade | null;
     delegates: ClaimedDelegate[];
     latestVersion: string | null;
     milestones: DashboardMilestone[];
@@ -30,7 +29,6 @@ type DashboardProperties = {
 
 export default function Dashboard({
     upgrade,
-    confirmedUpgrade,
     delegates,
     latestVersion,
     milestones,
@@ -41,6 +39,12 @@ export default function Dashboard({
     const [isRemovingConfirmations, setIsRemovingConfirmations] =
         useState(false);
     setLayoutProps({ topSpacing: 'medium' });
+
+    const editableRelease =
+        earlierReleases.find(
+            (release): release is EditableRelease =>
+                release.updateStatus !== null,
+        ) ?? null;
 
     return (
         <>
@@ -83,9 +87,6 @@ export default function Dashboard({
                             earlierReleases={
                                 <EarlierReleasesBlock
                                     releases={earlierReleases}
-                                    editableReleaseId={
-                                        confirmedUpgrade?.release.id
-                                    }
                                     onEditUpdateStatus={() =>
                                         setIsRemovingConfirmations(true)
                                     }
@@ -105,7 +106,7 @@ export default function Dashboard({
             </div>
 
             <UpgradeConfirmationRemovalPanel
-                upgrade={confirmedUpgrade}
+                release={editableRelease}
                 isOpen={isRemovingConfirmations}
                 onClose={() => setIsRemovingConfirmations(false)}
             />

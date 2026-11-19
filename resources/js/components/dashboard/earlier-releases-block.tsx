@@ -14,7 +14,6 @@ import type { DashboardEarlierRelease } from '@/types';
 
 type EarlierReleasesBlockProperties = {
     releases: DashboardEarlierRelease[];
-    editableReleaseId?: number;
     onEditUpdateStatus?: () => void;
 };
 
@@ -179,13 +178,12 @@ function EarlierReleasesEmptyState() {
 
 export function EarlierReleasesBlock({
     releases,
-    editableReleaseId,
     onEditUpdateStatus,
 }: EarlierReleasesBlockProperties) {
     const isEmpty = releases.length === 0;
 
     const editHandlerFor = (release: DashboardEarlierRelease) =>
-        release.id === editableReleaseId ? onEditUpdateStatus : undefined;
+        release.updateStatus !== null ? onEditUpdateStatus : undefined;
 
     return (
         <section

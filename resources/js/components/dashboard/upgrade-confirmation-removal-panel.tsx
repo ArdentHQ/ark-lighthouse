@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 import { UpdateStatusBadge } from '@/components/dashboard/update-status-badge';
 import { UpgradeConfirmationRow } from '@/components/dashboard/upgrade-confirmation-row';
 import {
@@ -17,23 +18,22 @@ import { SheetClose } from '@/components/ui/sheet';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatCalendarDate } from '@/lib/dates';
 import { capitalise } from '@/lib/utils';
-import type { ConfirmedUpgrade } from '@/types';
-import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
+import type { EditableRelease } from '@/types';
 
 type UpgradeConfirmationRemovalPanelProperties = {
-    upgrade: ConfirmedUpgrade | null;
+    release: EditableRelease | null;
     isOpen: boolean;
     onClose: () => void;
 };
 
 type RemovalPanelProperties = {
-    upgrade: ConfirmedUpgrade;
+    release: EditableRelease;
     isOpen: boolean;
     onClose: () => void;
 };
 
 type ConfirmedReleaseSummaryProperties = {
-    upgrade: ConfirmedUpgrade;
+    release: EditableRelease;
 };
 
 type ReleaseDetailProperties = {
@@ -42,33 +42,33 @@ type ReleaseDetailProperties = {
 };
 
 export function UpgradeConfirmationRemovalPanel({
-    upgrade,
+    release,
     isOpen,
     onClose,
 }: UpgradeConfirmationRemovalPanelProperties) {
-    // Keeps the upgrade rendered while the panel slides out, since removing a
+    // Keeps the release rendered while the panel slides out, since removing a
     // confirmation clears it from the page props.
-    const [renderedUpgrade, setRenderedUpgrade] =
-        useState<ConfirmedUpgrade | null>(null);
+    const [renderedRelease, setRenderedRelease] =
+        useState<EditableRelease | null>(null);
 
-    if (upgrade !== null && upgrade !== renderedUpgrade) {
-        setRenderedUpgrade(upgrade);
+    if (release !== null && release !== renderedRelease) {
+        setRenderedRelease(release);
     }
 
-    if (renderedUpgrade === null) {
+    if (renderedRelease === null) {
         return null;
     }
 
     return (
         <RemovalPanel
-            upgrade={renderedUpgrade}
-            isOpen={isOpen && upgrade !== null}
+            release={renderedRelease}
+            isOpen={isOpen && release !== null}
             onClose={onClose}
         />
     );
 }
 
-function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
+function RemovalPanel({ release, isOpen, onClose }: RemovalPanelProperties) {
     const terms = useNetworkTerms();
     const [selectedAddresses, setSelectedAddresses] = useState<string[]>([]);
     const [isSaving, setIsSaving] = useState(false);
@@ -106,10 +106,10 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
         }
 
         const addresses = selectedAddresses;
-        const usernames = upgrade.delegates
+        const usernames = release.updateStatus.delegates
             .filter((delegate) => addresses.includes(delegate.address))
             .map(delegateName);
-        const route = ReleaseUpgradeController.destroy(upgrade.release.id);
+        const route = ReleaseUpgradeController.destroy(release.id);
 
         setIsSaving(true);
 
@@ -165,7 +165,7 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
             }
         >
             <div className="flex flex-col gap-3 px-6">
-                <ConfirmedReleaseSummary upgrade={upgrade} />
+                <ConfirmedReleaseSummary release={release} />
                 <section
                     aria-label={`${capitalise(terms.plural)} marked as updated`}
                     className="flex flex-col gap-3 rounded-xl border border-gray-300 p-2 pt-3 dark:border-dark-700"
@@ -176,7 +176,7 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
                         upgrade reminders again.
                     </p>
                     <ul className="flex flex-col gap-1">
-                        {upgrade.delegates.map((delegate) => (
+                        {release.updateStatus.delegates.map((delegate) => (
                             <UpgradeConfirmationRow
                                 key={delegate.address}
                                 delegate={delegate}
@@ -197,10 +197,10 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
 }
 
 function ConfirmedReleaseSummary({
-    upgrade,
+    release,
 }: ConfirmedReleaseSummaryProperties) {
     const [renderedAt] = useState(() => Date.now());
-    const { release, activation } = upgrade;
+    const { activation } = release.updateStatus;
     const isActivated =
         activation !== null && Date.parse(activation.activatesAt) <= renderedAt;
 

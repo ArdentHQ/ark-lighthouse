@@ -129,28 +129,25 @@ it('hides the upgrade once a single delegate confirmed it', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
 });
 
-it('offers the confirmations to remove once every delegate confirmed the latest release', function () {
+it('lets the user edit the update status of the latest release once every delegate confirmed it', function () {
     $user = User::factory()->create();
-    $release = Release::factory()->published()->create(['version' => '3.6.2', 'title' => 'Block serialisation v3']);
+    $release = Release::factory()->published()->create();
     $delegate = Delegate::factory()->claimed($user)->create(['rank' => 7]);
     $delegate->upgrades()->create(['release_id' => $release->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('confirmedUpgrade.release', [
-                'id' => $release->id,
-                'version' => '3.6.2',
-                'title' => 'Block serialisation v3',
-                'githubUrl' => $release->github_url,
-            ])
-            ->where('confirmedUpgrade.activation', null)
-            ->where('confirmedUpgrade.delegates', [
-                ['username' => $delegate->username, 'address' => $delegate->address, 'rank' => 7, 'isUpdated' => true],
+            ->where('earlierReleases.0.id', $release->id)
+            ->where('earlierReleases.0.updateStatus', [
+                'activation' => null,
+                'delegates' => [
+                    ['username' => $delegate->username, 'address' => $delegate->address, 'rank' => 7, 'isUpdated' => true],
+                ],
             ]));
 });
 
-it('offers the confirmations to remove with the activation of the latest release', function () {
+it('shows the activation of a release in its update status', function () {
     fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
@@ -161,23 +158,28 @@ it('offers the confirmations to remove with the activation of the latest release
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('confirmedUpgrade.activation', [
+        ->assertInertia(fn (Assert $page) => $page->where('earlierReleases.0.updateStatus.activation', [
             'height' => 30_000_800,
             'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
         ]));
 });
 
-it('offers no confirmations to remove while the latest release is still to confirm', function () {
+it('has no update status to edit for an earlier release', function () {
     $user = User::factory()->create();
-    Release::factory()->published()->create();
-    Delegate::factory()->claimed($user)->create();
+    $previous = Release::factory()->published()->create(['published_at' => now()->subDay()]);
+    $latest = Release::factory()->published()->create(['published_at' => now()]);
+    $delegate = Delegate::factory()->claimed($user)->create();
+    $delegate->upgrades()->create(['release_id' => $previous->id]);
+    $delegate->upgrades()->create(['release_id' => $latest->id]);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->where('confirmedUpgrade', null));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('earlierReleases.1.id', $previous->id)
+            ->where('earlierReleases.1.updateStatus', null));
 });
 
-it('offers the confirmations of every delegate to remove once all of them confirmed the latest release', function () {
+it('lets the user edit the update status of every delegate once all of them confirmed the latest release', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     $alpha = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
@@ -189,8 +191,8 @@ it('offers the confirmations of every delegate to remove once all of them confir
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('upgrade', null)
-            ->where('confirmedUpgrade.release.id', $release->id)
-            ->where('confirmedUpgrade.delegates', [
+            ->where('earlierReleases.0.id', $release->id)
+            ->where('earlierReleases.0.updateStatus.delegates', [
                 ['username' => $alpha->username, 'address' => $alpha->address, 'rank' => 4, 'isUpdated' => true],
                 ['username' => $bravo->username, 'address' => $bravo->address, 'rank' => 239, 'isUpdated' => true],
             ]),
@@ -407,12 +409,14 @@ it('lists the published releases before the latest one, most recent first', func
                 'version' => '3.6.0',
                 'title' => 'Core preparation',
                 'githubUrl' => $previous->github_url,
+                'updateStatus' => null,
             ],
             [
                 'id' => $older->id,
                 'version' => '3.5.8',
                 'title' => 'Network upgrade groundwork',
                 'githubUrl' => $older->github_url,
+                'updateStatus' => null,
             ],
         ]));
 });
