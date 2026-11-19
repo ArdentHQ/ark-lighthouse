@@ -177,7 +177,7 @@ it('offers no confirmations to remove while the latest release is still to confi
         ->assertInertia(fn (Assert $page) => $page->where('confirmedUpgrade', null));
 });
 
-it('shows the upgrade to edit when all multiple delegates confirmed it', function () {
+it('offers the confirmations of every delegate to remove once all of them confirmed the latest release', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     $alpha = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
@@ -188,8 +188,9 @@ it('shows the upgrade to edit when all multiple delegates confirmed it', functio
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('upgrade.release.id', $release->id)
-            ->where('upgrade.delegates', [
+            ->where('upgrade', null)
+            ->where('confirmedUpgrade.release.id', $release->id)
+            ->where('confirmedUpgrade.delegates', [
                 ['username' => $alpha->username, 'address' => $alpha->address, 'rank' => 4, 'isUpdated' => true],
                 ['username' => $bravo->username, 'address' => $bravo->address, 'rank' => 239, 'isUpdated' => true],
             ]),

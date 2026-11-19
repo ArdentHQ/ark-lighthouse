@@ -42,7 +42,7 @@ readonly class PendingUpgrade implements JsonSerializable
 
         $allConfirmed = $delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
 
-        if ($allConfirmed && $delegates->count() <= 1) {
+        if ($allConfirmed) {
             return null;
         }
 
