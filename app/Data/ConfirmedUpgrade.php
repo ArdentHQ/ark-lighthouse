@@ -7,6 +7,7 @@ namespace App\Data;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
@@ -33,7 +34,7 @@ readonly class ConfirmedUpgrade implements JsonSerializable
         }
 
         $delegates = $user->delegates()
-            ->whereHas('upgrades', fn ($upgrades) => $upgrades->whereBelongsTo($release))
+            ->whereHas('upgrades', fn (Builder $upgrades): Builder => $upgrades->whereBelongsTo($release))
             ->orderByRaw('rank is null')
             ->orderBy('rank')
             ->orderByName()

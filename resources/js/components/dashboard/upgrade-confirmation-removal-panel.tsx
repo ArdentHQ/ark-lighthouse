@@ -121,6 +121,7 @@ function RemovalPanel({ upgrade, isOpen, onClose }: RemovalPanelProperties) {
             method: route.method,
             data: { delegates: addresses },
             preserveScroll: true,
+            preserveState: true,
             onSuccess: () => {
                 handleClose();
                 showNotificationToast({
