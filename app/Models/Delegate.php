@@ -218,6 +218,20 @@ class Delegate extends Model
     }
 
     /**
+     * Match active delegates that have not confirmed the release and have an
+     * owner who can receive its email.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function remindableAbout(Builder $query, Release $release): void
+    {
+        $query->active()
+            ->notUpgradedTo($release)
+            ->whereHas('users', fn (Builder $users) => $users->receivingReleaseEmails($release));
+    }
+
+    /**
      * Match delegates meeting any of the given filters within each group, and
      * every group at once. With no filters given, every delegate matches.
      *

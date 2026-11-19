@@ -6,8 +6,11 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\EmailVerifiedResponse;
 use App\Http\Responses\FailedPasswordResetLinkResponse;
 use App\Http\Responses\PasswordUpdatedResponse;
+use App\Mail\VerifyEmailAddress;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\CanResetPassword;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password as PasswordBroker;
@@ -42,6 +45,14 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        $this->configureVerificationMail();
+    }
+
+    private function configureVerificationMail(): void
+    {
+        VerifyEmail::toMailUsing(
+            fn (MustVerifyEmail $notifiable, string $url): VerifyEmailAddress => new VerifyEmailAddress($url)->to($notifiable->getEmailForVerification()),
+        );
     }
 
     /**

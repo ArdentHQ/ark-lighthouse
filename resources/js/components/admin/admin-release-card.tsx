@@ -1,6 +1,11 @@
+import { useHttp } from '@inertiajs/react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { toast } from 'sonner';
 import WarningIcon from '@/../images/icons/warning.svg?react';
 import { ReleaseActionsMenu } from '@/components/admin/release-actions-menu';
+import { ReleaseRemindersPanel } from '@/components/admin/release-reminders-panel';
+import type { ReleaseReminders } from '@/components/admin/release-reminders-panel';
 import { ReleaseStatusBadge } from '@/components/admin/release-status-badge';
 import { Divider } from '@/components/divider';
 import { ReleaseTypeBadge } from '@/components/release-type-badge';
@@ -13,6 +18,7 @@ import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { AdminRelease } from '@/types';
+import { index as releaseReminders } from '@/routes/admin/releases/reminders';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;
@@ -30,6 +36,11 @@ type ReleaseCardSectionProperties = {
 type ConfirmationBarProperties = {
     release: AdminRelease;
     ratio: number;
+};
+
+type ContactUnconfirmedButtonProperties = {
+    release: AdminRelease;
+    unconfirmedCount: number;
 };
 
 type ReleaseDetailRowProperties = {
@@ -89,8 +100,66 @@ function ConfirmationBar({ release, ratio }: ConfirmationBarProperties) {
     );
 }
 
-function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
+function ContactUnconfirmedButton({
+    release,
+    unconfirmedCount,
+}: ContactUnconfirmedButtonProperties) {
     const terms = useNetworkTerms();
+    const remindersRequest = useHttp<Record<string, never>, ReleaseReminders>();
+    const [reminders, setReminders] = useState<ReleaseReminders>();
+    const [isPanelOpen, setIsPanelOpen] = useState(false);
+    const [panelKey, setPanelKey] = useState(0);
+    const failureMessage = `The unconfirmed ${terms.plural} could not be loaded. Please try again.`;
+
+    function handleClick(): void {
+        if (remindersRequest.processing) {
+            return;
+        }
+
+        remindersRequest
+            .submit(releaseReminders(release.id))
+            .then((result: ReleaseReminders | undefined) => {
+                if (result === undefined) {
+                    toast.error(failureMessage);
+
+                    return;
+                }
+
+                setReminders(result);
+                setPanelKey((key) => key + 1);
+                setIsPanelOpen(true);
+            })
+            .catch(() => toast.error(failureMessage));
+    }
+
+    return (
+        <>
+            <button
+                type="button"
+                onClick={handleClick}
+                disabled={remindersRequest.processing}
+                className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:text-blue-400"
+            >
+                Contact {formatNumber(unconfirmedCount)} unconfirmed
+                <span className="max-md:sr-only">
+                    {' '}
+                    {unconfirmedCount === 1 ? terms.singular : terms.plural}
+                </span>
+            </button>
+            {reminders !== undefined && (
+                <ReleaseRemindersPanel
+                    key={panelKey}
+                    release={release}
+                    reminders={reminders}
+                    open={isPanelOpen}
+                    onOpenChange={setIsPanelOpen}
+                />
+            )}
+        </>
+    );
+}
+
+function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
     const ratio =
         release.active_count === 0
             ? 0
@@ -127,18 +196,10 @@ function ReleaseConfirmations({ release }: ReleaseCardSectionProperties) {
                             : `${formatNumber(remaining)} more confirmations needed before activation.`}
                     </p>
                     <div className="border-t border-yellow-200 bg-yellow-50 px-3 pt-2 pb-3 text-center sm:shrink-0 sm:border-0 sm:bg-transparent sm:p-0">
-                        <a
-                            href="#"
-                            className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
-                        >
-                            Contact {formatNumber(unconfirmed)} unconfirmed
-                            <span className="max-md:sr-only">
-                                {' '}
-                                {unconfirmed === 1
-                                    ? terms.singular
-                                    : terms.plural}
-                            </span>
-                        </a>
+                        <ContactUnconfirmedButton
+                            release={release}
+                            unconfirmedCount={unconfirmed}
+                        />
                     </div>
                 </div>
             )}

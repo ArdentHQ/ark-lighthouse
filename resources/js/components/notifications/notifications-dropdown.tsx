@@ -64,7 +64,7 @@ export function NotificationsDropdown() {
                             aria-hidden="true"
                             className="absolute top-0 right-0.5 flex size-1.5"
                         >
-                            <span className="absolute -inset-0.75 animate-pulse rounded-full bg-red-100 motion-reduce:animate-none" />
+                            <span className="absolute -inset-0.75 animate-pulse rounded-full bg-red-100 motion-reduce:animate-none dark:bg-red-800" />
                             <span className="relative size-1.5 rounded-full bg-red-400" />
                         </span>
                     )}
@@ -74,10 +74,10 @@ export function NotificationsDropdown() {
                     alignOffset={-16}
                     sideOffset={22}
                     collisionPadding={7}
-                    className="flex w-[calc(100vw-0.875rem)] flex-col gap-3 rounded-lg border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)] sm:w-91.5 sm:rounded-xl"
+                    className="flex w-[calc(100vw-0.875rem)] flex-col gap-3 rounded-lg border-gray-300 bg-white px-2 pt-3 pb-2 shadow-[0px_5px_2px_rgba(92,102,114,0.01),0px_3px_2px_rgba(92,102,114,0.05),0px_1px_1px_rgba(92,102,114,0.09),0px_0px_1px_rgba(92,102,114,0.1)] sm:w-91.5 sm:rounded-xl dark:border-dark-600 dark:bg-dark-900"
                 >
                     <div className="flex items-end justify-between px-2 sm:px-4">
-                        <p className="text-base leading-6 font-semibold text-gray-900">
+                        <p className="text-base leading-6 font-semibold text-gray-900 dark:text-dark-50">
                             Notifications
                         </p>
                         <Button
@@ -117,12 +117,12 @@ function NotificationsDropdownBody({
 }: NotificationsDropdownBodyProperties) {
     if (state.status === 'failed') {
         return (
-            <p className="px-4 pb-2 text-sm leading-5 text-gray-700">
+            <p className="px-4 pb-2 text-sm leading-5 text-gray-700 dark:text-dark-200">
                 Couldn't load notifications.{' '}
                 <button
                     type="button"
                     onClick={onRetry}
-                    className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400"
                 >
                     Try again
                 </button>
@@ -135,17 +135,17 @@ function NotificationsDropdownBody({
             <ul
                 aria-busy="true"
                 aria-label="Loading notifications"
-                className="overflow-hidden rounded border border-gray-300 sm:rounded-lg"
+                className="overflow-hidden rounded border border-gray-300 sm:rounded-lg dark:border-dark-700"
             >
                 {Array.from({ length: LATEST_COUNT }, (_, index) => (
                     <li
                         key={index}
-                        className="flex gap-3 p-3 not-last:border-b not-last:border-gray-300 sm:px-4"
+                        className="flex gap-3 p-3 not-last:border-b not-last:border-gray-300 sm:px-4 dark:not-last:border-dark-700"
                     >
-                        <Skeleton className="size-7 rounded-lg bg-gray-200" />
+                        <Skeleton className="size-7 rounded-lg bg-gray-200 dark:bg-dark-700" />
                         <div className="flex flex-1 flex-col gap-1.5 py-0.5">
-                            <Skeleton className="h-3.5 w-26 rounded bg-gray-200" />
-                            <Skeleton className="h-3.5 w-full rounded bg-gray-200" />
+                            <Skeleton className="h-3.5 w-26 rounded bg-gray-200 dark:bg-dark-700" />
+                            <Skeleton className="h-3.5 w-full rounded bg-gray-200 dark:bg-dark-700" />
                         </div>
                     </li>
                 ))}
@@ -162,7 +162,7 @@ function NotificationsDropdownBody({
     }
 
     return (
-        <ul className="overflow-hidden rounded border border-gray-300 sm:rounded-lg">
+        <ul className="overflow-hidden rounded border border-gray-300 sm:rounded-lg dark:border-dark-700">
             {state.notifications.map((notification) => (
                 <NotificationItem
                     key={notification.id}

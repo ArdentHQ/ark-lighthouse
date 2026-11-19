@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Mail\ConfirmNewEmailAddress;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
@@ -30,13 +30,11 @@ class VerifyNewEmail extends Notification
     /**
      * Get the mail representation of the notification.
      */
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(object $notifiable): ConfirmNewEmailAddress
     {
-        return (new MailMessage)
-            ->subject(__('Verify Your New Email Address'))
-            ->line(__('Please click the button below to confirm this as the new email address for your account.'))
-            ->action(__('Verify Email Address'), $this->verificationUrl())
-            ->line(__('Your current email address will stay active until you do. If you did not request this change, no further action is required.'));
+        $email = (string) $this->user->pending_email;
+
+        return new ConfirmNewEmailAddress($email, $this->verificationUrl())->to($email);
     }
 
     private function verificationUrl(): string
