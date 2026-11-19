@@ -14,7 +14,6 @@ import type { DashboardEarlierRelease } from '@/types';
 
 type EarlierReleasesBlockProperties = {
     releases: DashboardEarlierRelease[];
-    /** The release whose update confirmations the user can remove. */
     editableReleaseId?: number;
     onEditUpdateStatus?: () => void;
 };

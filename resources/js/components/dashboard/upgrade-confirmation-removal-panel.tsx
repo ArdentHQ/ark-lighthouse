@@ -41,10 +41,6 @@ type ReleaseDetailProperties = {
     children: ReactNode;
 };
 
-/**
- * Lets the user take back the confirmations their delegates made for the
- * latest release.
- */
 export function UpgradeConfirmationRemovalPanel({
     upgrade,
     isOpen,

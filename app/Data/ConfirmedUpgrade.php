@@ -11,10 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use JsonSerializable;
 
-/**
- * The latest published release with the user's delegates that confirmed
- * upgrading to it, so those confirmations can be removed.
- */
 readonly class ConfirmedUpgrade implements JsonSerializable
 {
     /**
