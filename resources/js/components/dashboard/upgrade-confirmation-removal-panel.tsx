@@ -184,7 +184,7 @@ function RemovalPanel({ release, isOpen, onClose }: RemovalPanelProperties) {
                                 isSelected={selectedAddresses.includes(
                                     delegate.address,
                                 )}
-                                isDisabled={isSaving}
+                                isDisabled={isSaving || !delegate.isUpdated}
                                 onToggle={handleToggle}
                                 className="rounded-lg"
                             />

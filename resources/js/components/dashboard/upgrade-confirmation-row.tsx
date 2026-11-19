@@ -1,3 +1,4 @@
+import type { ComponentPropsWithoutRef } from 'react';
 import { UpdateStatusBadge } from '@/components/dashboard/update-status-badge';
 import { DelegateName } from '@/components/delegates/delegate-name';
 import { Divider } from '@/components/divider';
@@ -7,13 +8,15 @@ import type { UpgradeDelegate } from '@/types';
 
 export type ConfirmationMode = 'confirm' | 'remove';
 
-type UpgradeConfirmationRowProperties = {
+type UpgradeConfirmationRowProperties = Omit<
+    ComponentPropsWithoutRef<'li'>,
+    'onToggle'
+> & {
     delegate: UpgradeDelegate;
     mode: ConfirmationMode;
     isSelected: boolean;
     isDisabled: boolean;
     onToggle: (address: string) => void;
-    className?: string;
 };
 
 export function UpgradeConfirmationRow({
@@ -23,6 +26,7 @@ export function UpgradeConfirmationRow({
     isDisabled,
     onToggle,
     className,
+    ...properties
 }: UpgradeConfirmationRowProperties) {
     const isConfirmedAlready = mode === 'confirm' && delegate.isUpdated;
 
@@ -34,6 +38,7 @@ export function UpgradeConfirmationRow({
                 isDisabled && 'bg-gray-100 dark:bg-dark-950',
                 className,
             )}
+            {...properties}
         >
             <label
                 className={cn(
