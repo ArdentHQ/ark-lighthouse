@@ -85,7 +85,7 @@ class PreviewMails extends Command
         }
 
         $this->send('Email address changed', fn () => Mail::to($to)->send(
-            new EmailAddressChanged($to, 'new@example.com'),
+            new EmailAddressChanged('new@example.com', now()),
         ));
 
         $this->send('Reset password', fn () => Mail::to($to)->send(

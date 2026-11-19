@@ -160,7 +160,7 @@ function NotificationsToolbar({
             <div
                 role="tablist"
                 aria-label="Filter notifications"
-                className="flex gap-1 rounded-xl bg-gray-200 p-1 max-md:hidden"
+                className="flex gap-1 rounded-xl bg-gray-200 p-1 max-md:hidden dark:bg-dark-950"
             >
                 {FILTERS.map((option) => (
                     <button
@@ -173,18 +173,18 @@ function NotificationsToolbar({
                         className={cn(
                             'flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-sm leading-5 font-semibold outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
                             option === filter
-                                ? 'bg-white text-gray-900'
+                                ? 'bg-white text-gray-900 dark:bg-dark-800 dark:text-dark-50'
                                 : counts[option] === 0
-                                  ? 'text-gray-500 enabled:hover:bg-gray-300'
-                                  : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900',
+                                  ? 'text-gray-500 enabled:hover:bg-gray-300 dark:text-dark-500 dark:enabled:hover:bg-dark-800/60'
+                                  : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900 dark:text-dark-50 dark:hover:bg-dark-800/60',
                         )}
                     >
                         {FILTER_LABELS[option]}
                         <span
                             className={
                                 option === filter
-                                    ? 'text-gray-900'
-                                    : 'text-gray-500'
+                                    ? 'text-gray-900 dark:text-dark-50'
+                                    : 'text-gray-500 dark:text-dark-200'
                             }
                         >
                             {formatNumber(counts[option])}
@@ -202,16 +202,16 @@ function NotificationsToolbar({
             >
                 <SelectTrigger
                     aria-label="Filter notifications"
-                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 sm:w-35 md:hidden dark:bg-white dark:hover:bg-white dark:disabled:bg-gray-100 [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100"
+                    className="h-9 w-full cursor-pointer rounded border-gray-400 bg-white py-2 pr-2 pl-4 text-sm leading-5 text-gray-900 shadow-none focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-100 sm:w-35 md:hidden dark:border-dark-700 dark:bg-dark-900 dark:text-dark-50 dark:hover:bg-dark-900 dark:disabled:bg-dark-800 dark:disabled:text-dark-500 [&_svg]:mx-1 [&_svg]:size-3 [&_svg]:text-gray-700 [&_svg]:opacity-100 dark:[&_svg]:text-dark-200"
                 >
                     <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="rounded-lg border-gray-300 bg-white">
+                <SelectContent className="rounded-lg border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900">
                     {FILTERS.map((option) => (
                         <SelectItem
                             key={option}
                             value={option}
-                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 [&>span:first-child]:hidden"
+                            className="cursor-pointer rounded px-3 py-2 text-gray-700 transition-default focus:bg-gray-100 focus:text-gray-700 data-[state=checked]:bg-blue-100 data-[state=checked]:text-blue-600 dark:text-dark-200 dark:focus:bg-dark-800 dark:focus:text-dark-50 dark:data-[state=checked]:bg-dark-blue-800 dark:data-[state=checked]:text-dark-blue-400 [&>span:first-child]:hidden"
                         >
                             {FILTER_LABELS[option]}{' '}
                             {formatNumber(counts[option])}
@@ -231,7 +231,10 @@ function NotificationsToolbar({
                     <DoubleCheckIcon aria-hidden="true" />
                     Mark all as read
                 </Button>
-                <span aria-hidden="true" className="h-4 w-px bg-gray-300" />
+                <span
+                    aria-hidden="true"
+                    className="h-4 w-px bg-gray-300 dark:bg-dark-700"
+                />
                 <Button
                     type="button"
                     variant="link"
@@ -268,17 +271,17 @@ function NotificationsPanelBody({
                 role="alert"
                 className="flex flex-1 flex-col items-center justify-center gap-0.5 text-center"
             >
-                <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-yellow-900">
+                <p className="flex items-center gap-2 text-sm leading-5 font-semibold text-yellow-900 dark:text-yellow-600">
                     <StatusWarningIcon aria-hidden="true" className="size-4" />
                     Couldn't load notifications
                 </p>
-                <p className="text-sm leading-5 text-gray-700">
+                <p className="text-sm leading-5 text-gray-700 dark:text-dark-200">
                     Something went wrong while loading your notifications.
                     Please{' '}
                     <button
                         type="button"
                         onClick={onRetry}
-                        className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        className="cursor-pointer rounded font-semibold text-blue-600 underline outline-none hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500"
                     >
                         try again
                     </button>
@@ -293,19 +296,19 @@ function NotificationsPanelBody({
             <ul
                 aria-busy="true"
                 aria-label="Loading notifications"
-                className="shrink-0 rounded-xl border border-gray-300"
+                className="shrink-0 rounded-xl border border-gray-300 dark:border-dark-700"
             >
                 {Array.from({ length: LOADING_ROWS }, (_, index) => (
                     <li
                         key={index}
-                        className="flex gap-3 px-4 py-3 not-last:border-b not-last:border-gray-300"
+                        className="flex gap-3 px-4 py-3 not-last:border-b not-last:border-gray-300 dark:not-last:border-dark-700"
                     >
-                        <Skeleton className="size-7 rounded-lg bg-gray-200" />
+                        <Skeleton className="size-7 rounded-lg bg-gray-200 dark:bg-dark-700" />
                         <div className="flex flex-1 flex-col gap-1.5 py-0.75">
-                            <Skeleton className="h-3.5 w-26 rounded bg-gray-200" />
-                            <Skeleton className="h-3.5 w-full max-w-73 rounded bg-gray-200" />
+                            <Skeleton className="h-3.5 w-26 rounded bg-gray-200 dark:bg-dark-700" />
+                            <Skeleton className="h-3.5 w-full max-w-73 rounded bg-gray-200 dark:bg-dark-700" />
                         </div>
-                        <Skeleton className="mt-0.5 h-3 w-5 rounded bg-gray-200" />
+                        <Skeleton className="mt-0.5 h-3 w-5 rounded bg-gray-200 dark:bg-dark-700" />
                     </li>
                 ))}
             </ul>
@@ -321,7 +324,7 @@ function NotificationsPanelBody({
     }
 
     return (
-        <ul className="shrink-0 overflow-hidden rounded-xl border border-gray-300">
+        <ul className="shrink-0 overflow-hidden rounded-xl border border-gray-300 dark:border-dark-700">
             {notifications.map((notification) => (
                 <NotificationItem
                     key={notification.id}

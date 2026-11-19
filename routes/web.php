@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ReleaseDeleteController as AdminReleaseDeleteCont
 use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftController;
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
+use App\Http\Controllers\Admin\ReleaseReminderController as AdminReleaseReminderController;
 use App\Http\Controllers\Admin\ReleaseUnpublishController as AdminReleaseUnpublishController;
 use App\Http\Controllers\CenterNotificationController;
 use App\Http\Controllers\DashboardController;
@@ -83,6 +84,8 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::put('releases/{release}/draft', [AdminReleaseDraftController::class, 'update'])->name('releases.drafts.update');
         Route::get('releases/{release}/delegate-view', AdminReleaseDelegateViewController::class)->name('releases.delegate-view');
         Route::post('releases/{release}/publish', AdminReleasePublishController::class)->name('releases.publish');
+        Route::get('releases/{release}/reminders', [AdminReleaseReminderController::class, 'index'])->name('releases.reminders.index');
+        Route::post('releases/{release}/reminders', [AdminReleaseReminderController::class, 'store'])->middleware('throttle:6,1')->name('releases.reminders.store');
         Route::post('releases/{release}/unpublish', AdminReleaseUnpublishController::class)->name('releases.unpublish');
         Route::delete('releases/{release}', AdminReleaseDeleteController::class)->name('releases.destroy');
     });
