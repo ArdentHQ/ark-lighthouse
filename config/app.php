@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Support URL
+    |--------------------------------------------------------------------------
+    |
+    | Where account security mails send users who need help. Falls back to a
+    | mailto link to the mail from address when it is not set.
+    |
+    */
+
+    'support_url' => env('SUPPORT_URL', 'mailto:'.env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
