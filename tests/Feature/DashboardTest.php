@@ -150,6 +150,23 @@ it('offers the confirmations to remove once every delegate confirmed the latest 
             ]));
 });
 
+it('offers the confirmations to remove with the activation of the latest release', function () {
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_002_000]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $release->milestones()->attach([30_002_000, 30_000_800]);
+    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('confirmedUpgrade.activation', [
+            'height' => 30_000_800,
+            'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
+        ]));
+});
+
 it('offers no confirmations to remove while the latest release is still to confirm', function () {
     $user = User::factory()->create();
     Release::factory()->published()->create();
