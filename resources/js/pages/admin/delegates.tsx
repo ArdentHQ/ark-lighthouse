@@ -40,7 +40,7 @@ export default function AdminDelegates({
                     <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                         {capitalise(terms.plural)}
                     </h1>
-                    <p className="text-sm leading-5 font-medium text-gray-700">
+                    <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                         View and manage registered {terms.plural}, claims, and
                         update confirmations.
                     </p>
