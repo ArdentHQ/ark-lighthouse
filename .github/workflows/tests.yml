@@ -67,11 +67,11 @@ jobs:
       - name: Tests
         run: composer test:coverage
 
-  browser:
+  e2e:
     runs-on: ubuntu-latest
 
     concurrency:
-      group: ${{ github.head_ref || github.ref }}-browser
+      group: ${{ github.head_ref || github.ref }}-e2e
       cancel-in-progress: true
 
     steps:
@@ -113,8 +113,8 @@ jobs:
       - name: Build Assets
         run: pnpm build
 
-      - name: Browser Tests
-        run: composer test:browser
+      - name: E2E Tests
+        run: composer test:e2e
 
   frontend-coverage:
     runs-on: ubuntu-latest

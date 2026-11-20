@@ -81,7 +81,7 @@
             "@php artisan config:clear --ansi",
             "@php artisan test --testsuite=Unit,Feature"
         ],
-        "test:browser": [
+        "test:e2e": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test --testsuite=Browser @additional_args"
         ],
