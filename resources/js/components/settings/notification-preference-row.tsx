@@ -9,6 +9,8 @@ type NotificationPreferenceRowProperties = {
     icon?: ComponentType<SVGProps<SVGSVGElement>>;
     isEnabled: boolean;
     isLocked?: boolean;
+    /** Shows a "Coming soon" tag in place of the switch. */
+    isComingSoon?: boolean;
     onToggle?: () => void;
     /** Extra settings shown under the row, e.g. a webhook URL field. */
     children?: ReactNode;
@@ -25,31 +27,42 @@ export function NotificationPreferenceRow({
     icon: Icon,
     isEnabled,
     isLocked = false,
+    isComingSoon = false,
     onToggle,
     children,
 }: NotificationPreferenceRowProperties) {
+    const isActive = isEnabled && !isComingSoon;
+
     return (
         <div
             className={cn(
                 'flex flex-col gap-2 border px-4 py-3 transition-default not-first:-mt-px first:rounded-t-xl first:pt-4 last:rounded-b-xl last:pb-4',
-                isEnabled
-                    ? 'relative border-blue-200 bg-gray-100 dark:border-dark-700 dark:bg-dark-950'
-                    : 'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
+                isActive &&
+                    'relative border-blue-200 bg-gray-100 dark:border-dark-700 dark:bg-dark-950',
+                isComingSoon &&
+                    'border-gray-300 bg-gray-100 dark:border-dark-700 dark:bg-dark-950',
+                !isActive &&
+                    !isComingSoon &&
+                    'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
             )}
         >
             <label
-                htmlFor={id}
+                htmlFor={isComingSoon ? undefined : id}
                 className={cn(
                     'group/preference grid grid-cols-[1fr_auto] gap-x-2 gap-y-0.5',
-                    !isLocked && 'cursor-pointer',
+                    !isLocked && !isComingSoon && 'cursor-pointer',
                 )}
             >
                 <span
                     id={`${id}-title`}
                     className={cn(
                         'flex items-center gap-1.5 text-sm leading-5 font-semibold',
-                        isEnabled ? 'text-blue-600' : 'text-gray-900',
-                        'dark:text-dark-50',
+                        isComingSoon
+                            ? 'text-gray-500 dark:text-dark-500'
+                            : [
+                                  isActive ? 'text-blue-600' : 'text-gray-900',
+                                  'dark:text-dark-50',
+                              ],
                     )}
                 >
                     {Icon && (
@@ -57,33 +70,52 @@ export function NotificationPreferenceRow({
                             aria-hidden="true"
                             className={cn(
                                 'size-4 shrink-0',
-                                isEnabled
-                                    ? 'text-blue-600 dark:text-dark-blue-500'
-                                    : 'text-gray-700 dark:text-dark-200',
+                                isComingSoon &&
+                                    'text-gray-500 dark:text-dark-500',
+                                isActive &&
+                                    'text-blue-600 dark:text-dark-blue-500',
+                                !isActive &&
+                                    !isComingSoon &&
+                                    'text-gray-700 dark:text-dark-200',
                             )}
                         />
                     )}
                     {title}
                 </span>
                 <span className="row-span-2 flex shrink-0 items-center gap-2 self-start pt-0.5">
-                    {isLocked && (
-                        <span className="text-xs leading-4 font-medium text-blue-300 dark:text-dark-500">
-                            Always on
+                    {isComingSoon ? (
+                        <span className="rounded border border-gray-300 bg-gray-200 px-1.5 py-0.5 text-xs leading-4 font-semibold whitespace-nowrap text-gray-500 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-500">
+                            Coming soon
                         </span>
+                    ) : (
+                        <>
+                            {isLocked && (
+                                <span className="text-xs leading-4 font-medium text-blue-300 dark:text-dark-500">
+                                    Always on
+                                </span>
+                            )}
+                            <SettingsSwitch
+                                id={id}
+                                aria-labelledby={`${id}-title`}
+                                isChecked={isEnabled}
+                                isLocked={isLocked}
+                                onClick={onToggle}
+                            />
+                        </>
                     )}
-                    <SettingsSwitch
-                        id={id}
-                        aria-labelledby={`${id}-title`}
-                        isChecked={isEnabled}
-                        isLocked={isLocked}
-                        onClick={onToggle}
-                    />
                 </span>
-                <span className="text-xs leading-4 text-gray-700 sm:max-w-100 dark:text-dark-200">
+                <span
+                    className={cn(
+                        'text-xs leading-4 sm:max-w-100',
+                        isComingSoon
+                            ? 'text-gray-500 dark:text-dark-500'
+                            : 'text-gray-700 dark:text-dark-200',
+                    )}
+                >
                     {description}
                 </span>
             </label>
-            {children}
+            {!isComingSoon && children}
         </div>
     );
 }

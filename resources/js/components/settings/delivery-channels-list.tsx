@@ -35,6 +35,9 @@ export const CHAT_APP_TITLES: Record<ChatApp, string> = {
     telegram: 'Telegram',
 };
 
+/** Chat apps stay off until their setup guides are published. */
+const IS_CHAT_APPS_COMING_SOON = true;
+
 const CHAT_WEBHOOK_APPS: ChatWebhookAppDetails[] = [
     {
         app: 'slack',
@@ -77,17 +80,18 @@ export function DeliveryChannelsList({
                     const settings = chatApps[app];
 
                     return (
-                        settings && (
+                        (settings || IS_CHAT_APPS_COMING_SOON) && (
                             <NotificationPreferenceRow
                                 key={app}
                                 id={`delivery_${app}`}
                                 title={CHAT_APP_TITLES[app]}
                                 description={description}
                                 icon={icon}
-                                isEnabled={settings.enabled}
+                                isEnabled={settings?.enabled ?? false}
+                                isComingSoon={IS_CHAT_APPS_COMING_SOON}
                                 onToggle={() => onToggle(app)}
                             >
-                                {settings.enabled && (
+                                {settings?.enabled && (
                                     <div className="flex flex-col gap-1">
                                         <Label htmlFor={`delivery_${app}_url`}>
                                             {CHAT_APP_TITLES[app]} webhook URL
@@ -115,16 +119,17 @@ export function DeliveryChannelsList({
                     );
                 },
             )}
-            {chatApps.telegram && telegram && (
+            {((chatApps.telegram && telegram) || IS_CHAT_APPS_COMING_SOON) && (
                 <NotificationPreferenceRow
                     id="delivery_telegram"
                     title={CHAT_APP_TITLES.telegram}
                     description="Connect your Telegram account."
                     icon={TelegramIcon}
-                    isEnabled={chatApps.telegram.enabled}
+                    isEnabled={chatApps.telegram?.enabled ?? false}
+                    isComingSoon={IS_CHAT_APPS_COMING_SOON}
                     onToggle={() => onToggle('telegram')}
                 >
-                    {chatApps.telegram.enabled && (
+                    {chatApps.telegram?.enabled && telegram && (
                         <TelegramConnection settings={telegram} />
                     )}
                 </NotificationPreferenceRow>
