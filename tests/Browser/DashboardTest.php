@@ -63,7 +63,8 @@ it('shows the seeded user the delegates still to confirm the latest release', fu
 
 /**
  * State: the pending confirmations DelegateUpgradeSeeder leaves for
- * ReleaseSeeder's release on the delegates DelegateSeeder claims.
+ * ReleaseSeeder's release on the delegates DelegateSeeder claims. Once every
+ * one is confirmed the release is no longer pending, so the block goes away.
  */
 it('lets the seeded user confirm every pending upgrade', function (int $width): void {
     $user = seededUser();
@@ -78,8 +79,8 @@ it('lets the seeded user confirm every pending upgrade', function (int $width): 
 
     $page->click('Save changes')
         ->assertSee('All '.delegateTermPlural().' updated')
-        ->assertSee('All your '.delegateTermPlural().' have been marked as updated')
-        ->assertSee("{$claimedCount} of {$claimedCount} updated")
+        ->assertSee("All {$claimedCount} ".delegateTermPlural().' have been marked as updated.')
+        ->assertDontSee("haven't been marked as updated")
         ->assertNoJavaScriptErrors();
 
     expect($user->delegates()->whereDoesntHave('upgrades')->exists())->toBeFalse();

@@ -17,19 +17,30 @@ function settingsUser(): User
 }
 
 /**
+ * Open the notification preferences panel the settings page keeps behind its
+ * Manage button.
+ */
+function openNotificationPreferences(): string
+{
+    return 'button:has-text("Manage")';
+}
+
+/**
  * State: the seeded user keeps the default notification choices, with regular
  * releases on and missed blocks off.
  */
 it('keeps a notification choice after the page reloads', function (int $width): void {
     signInAs($width, SETTINGS_USER_EMAIL)
         ->navigate(route('settings.edit'))
+        ->click(openNotificationPreferences())
         ->assertAriaAttribute('#notify_releases', 'checked', 'true')
         ->assertAriaAttribute('#notify_missed_blocks', 'checked', 'false')
         ->click('#notify_releases')
-        ->waitForText('Notification settings updated')
         ->click('#notify_missed_blocks')
+        ->click('Save Change')
         ->waitForText('Notification settings updated')
         ->refresh()
+        ->click(openNotificationPreferences())
         ->assertAriaAttribute('#notify_releases', 'checked', 'false')
         ->assertAriaAttribute('#notify_missed_blocks', 'checked', 'true')
         ->assertNoJavaScriptErrors();
@@ -42,6 +53,7 @@ it('keeps a notification choice after the page reloads', function (int $width): 
 it('keeps network upgrade notices always on', function (int $width): void {
     signInAs($width, SETTINGS_USER_EMAIL)
         ->navigate(route('settings.edit'))
+        ->click(openNotificationPreferences())
         ->assertSee('Always on')
         ->assertAriaAttribute('#notify_mandatory_releases', 'checked', 'true')
         ->assertDisabled('#notify_mandatory_releases')
@@ -81,6 +93,7 @@ it('lets an unverified user open the settings', function (int $width): void {
         ->assertPathIs('/settings')
         ->assertSee(SETTINGS_UNVERIFIED_USER_EMAIL)
         ->assertSee('Unverified')
+        ->click(openNotificationPreferences())
         ->assertSee('Network Upgrade')
         ->assertNoJavaScriptErrors();
 })->with('widths');
