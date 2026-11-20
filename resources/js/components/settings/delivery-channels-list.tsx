@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from 'react';
 import BellIcon from '@/../images/icons/bell.svg?react';
 import DiscordIcon from '@/../images/icons/discord.svg?react';
+import EmailOpenIcon from '@/../images/icons/email-open.svg?react';
 import SlackIcon from '@/../images/icons/slack.svg?react';
 import TelegramIcon from '@/../images/icons/telegram.svg?react';
 import { Input } from '@/components/form/input';
@@ -15,9 +16,11 @@ export type ChatAppFormData = {
 };
 
 type DeliveryChannelsListProperties = {
+    isEmailEnabled: boolean;
     chatApps: Partial<Record<ChatApp, ChatAppFormData>>;
     telegram?: TelegramSettings;
     urlErrors: Partial<Record<ChatWebhookApp, string>>;
+    onToggleEmail: () => void;
     onToggle: (app: ChatApp) => void;
     onUrlChange: (app: ChatWebhookApp, url: string) => void;
 };
@@ -56,9 +59,11 @@ const CHAT_WEBHOOK_APPS: ChatWebhookAppDetails[] = [
  * Telegram bot to.
  */
 export function DeliveryChannelsList({
+    isEmailEnabled,
     chatApps,
     telegram,
     urlErrors,
+    onToggleEmail,
     onToggle,
     onUrlChange,
 }: DeliveryChannelsListProperties) {
@@ -71,6 +76,14 @@ export function DeliveryChannelsList({
                 icon={BellIcon}
                 isEnabled
                 isLocked
+            />
+            <NotificationPreferenceRow
+                id="delivery_email"
+                title="Email"
+                description="Send notifications to your account email."
+                icon={EmailOpenIcon}
+                isEnabled={isEmailEnabled}
+                onToggle={onToggleEmail}
             />
             {CHAT_WEBHOOK_APPS.map(
                 ({ app, description, icon, placeholder }) => {

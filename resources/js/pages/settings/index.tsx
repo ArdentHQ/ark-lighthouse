@@ -26,6 +26,7 @@ import {
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
+    notifyByEmail: boolean;
     twoFactorEnabled: boolean;
     chatWebhooks: ChatWebhooks;
     isTwoFactorConfirmed: boolean;
@@ -39,6 +40,7 @@ type ProtectedAction =
 
 export default function Settings({
     notificationPreferences,
+    notifyByEmail,
     twoFactorEnabled,
     chatWebhooks,
     isTwoFactorConfirmed,
@@ -111,6 +113,7 @@ export default function Settings({
                     >
                         <NotificationSettingsSummary
                             preferences={notificationPreferences}
+                            notifyByEmail={notifyByEmail}
                             chatWebhooks={chatWebhooks}
                             onManage={() => setIsManagingNotifications(true)}
                         />
@@ -239,6 +242,7 @@ export default function Settings({
 
             <NotificationPreferencesPanel
                 preferences={notificationPreferences}
+                notifyByEmail={notifyByEmail}
                 chatWebhooks={chatWebhooks}
                 open={isManagingNotifications}
                 onOpenChange={setIsManagingNotifications}

@@ -22,12 +22,14 @@ import NotificationController from '@/actions/App/Http/Controllers/Settings/Noti
 
 type NotificationPreferencesPanelProperties = {
     preferences: NotificationPreferences;
+    notifyByEmail: boolean;
     chatWebhooks: ChatWebhooks;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 };
 
 type NotificationSettingsFormData = NotificationPreferences & {
+    notify_by_email: boolean;
     chat_webhooks: Partial<Record<ChatApp, ChatAppFormData>>;
 };
 
@@ -37,10 +39,12 @@ const WEBHOOK_APPS: ChatWebhookApp[] = ['slack', 'discord'];
 
 function formData(
     preferences: NotificationPreferences,
+    notifyByEmail: boolean,
     chatWebhooks: ChatWebhooks,
 ): NotificationSettingsFormData {
     return {
         ...preferences,
+        notify_by_email: notifyByEmail,
         chat_webhooks: Object.fromEntries(
             CHAT_APPS.flatMap((app) => {
                 const settings = chatWebhooks[app];
@@ -76,11 +80,12 @@ function showSaveFailedToast(): void {
  */
 export function NotificationPreferencesPanel({
     preferences,
+    notifyByEmail,
     chatWebhooks,
     open,
     onOpenChange,
 }: NotificationPreferencesPanelProperties) {
-    const form = useForm(formData(preferences, chatWebhooks));
+    const form = useForm(formData(preferences, notifyByEmail, chatWebhooks));
     const errors: Partial<Record<string, string>> = form.errors;
     const chatApps = form.data.chat_webhooks;
 
@@ -109,7 +114,11 @@ export function NotificationPreferencesPanel({
 
     const handleOpenChange = (isOpen: boolean) => {
         if (!isOpen) {
-            const savedData = formData(preferences, chatWebhooks);
+            const savedData = formData(
+                preferences,
+                notifyByEmail,
+                chatWebhooks,
+            );
 
             form.setDefaults(savedData);
             form.setData(savedData);
@@ -121,6 +130,10 @@ export function NotificationPreferencesPanel({
 
     const handleTogglePreference = (preference: NotificationPreference) => {
         form.setData(preference, !form.data[preference]);
+    };
+
+    const handleToggleEmail = () => {
+        form.setData('notify_by_email', !form.data.notify_by_email);
     };
 
     const updateChatApp = (app: ChatApp, changes: Partial<ChatAppFormData>) => {
@@ -235,9 +248,11 @@ export function NotificationPreferencesPanel({
             </NotificationPreferencesSection>
             <NotificationPreferencesSection title="Delivery channels">
                 <DeliveryChannelsList
+                    isEmailEnabled={form.data.notify_by_email}
                     chatApps={chatApps}
                     telegram={chatWebhooks.telegram}
                     urlErrors={urlErrors}
+                    onToggleEmail={handleToggleEmail}
                     onToggle={handleToggleChatApp}
                     onUrlChange={handleUrlChange}
                 />

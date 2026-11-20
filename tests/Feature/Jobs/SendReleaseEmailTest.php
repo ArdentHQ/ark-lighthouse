@@ -11,6 +11,7 @@ use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use App\Notifications\ReleasePublishedNotification;
 use Illuminate\Http\Client\Request;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
@@ -266,4 +267,17 @@ it('should not list the release in the notification center when the email is not
     expect(fn () => runQueuedEmail($email))->toThrow(RuntimeException::class);
 
     expect($user->notifications()->exists())->toBeFalse();
+});
+
+it('should only list the release in the notification center when the user turned emails off', function () {
+    Notification::fake();
+    $user = User::factory()->create(['notify_by_email' => false]);
+    Delegate::factory()->claimed($user)->create();
+    $release = Release::factory()->published()->create();
+
+    runQueuedEmail(queueReleaseEmail($release, $user));
+
+    expect(sentNotificationMails())->toBeEmpty();
+    Notification::assertSentTo($user, ReleasePublishedNotification::class, fn (ReleasePublishedNotification $notification, array $channels): bool => $channels === ['database']);
+    $this->assertDatabaseHas('release_notifications', ['release_id' => $release->id, 'user_id' => $user->id]);
 });
