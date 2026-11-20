@@ -14,7 +14,7 @@ export function DelegateViewButton({
             aria-label={`View ${name}`}
             onClick={onClick}
             disabled={onClick === undefined}
-            className="-mx-2 -my-0.5"
+            className="-mx-2 -my-0.5 dark:not-disabled:hover:bg-transparent dark:not-disabled:hover:text-dark-blue-500 dark:not-disabled:hover:underline"
         >
             View
         </DelegateActionButton>
