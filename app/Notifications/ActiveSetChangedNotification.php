@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notifications;
+
+use App\Enums\NotificationKind;
+use App\Models\Delegate;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Lists every delegate of the owner that joined or left the active set in a
+ * round as one entry. Each delegate's change is emailed on its own through
+ * DelegateActiveSetChangedNotification.
+ */
+class ActiveSetChangedNotification extends CenterNotification
+{
+    /**
+     * A change that includes a delegate leaving is listed as one that left,
+     * since it needs attention.
+     *
+     * @param  Collection<int, Delegate>  $joined
+     * @param  Collection<int, Delegate>  $left
+     */
+    public function __construct(
+        public readonly int $round,
+        public readonly Collection $joined,
+        public readonly Collection $left,
+    ) {
+        $replacements = [
+            'joined' => self::names($joined),
+            'left' => self::names($left),
+            'round' => number_format($round),
+        ];
+
+        [$kind, $message] = match (true) {
+            $left->isEmpty() => [NotificationKind::DelegateJoinedActiveSet, __(':joined joined the active set in round :round.', $replacements)],
+            $joined->isEmpty() => [NotificationKind::DelegateLeftActiveSet, __(':left left the active set in round :round.', $replacements)],
+            default => [NotificationKind::DelegateLeftActiveSet, __(':joined joined and :left left the active set in round :round.', $replacements)],
+        };
+
+        parent::__construct($kind, $message);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function via(object $notifiable): array
+    {
+        return ['database'];
+    }
+
+    /**
+     * @param  Collection<int, Delegate>  $delegates
+     */
+    private static function names(Collection $delegates): string
+    {
+        return $delegates->map(fn (Delegate $delegate): string => $delegate->displayName())->join(', ', ' and ');
+    }
+}

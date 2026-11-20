@@ -26,7 +26,7 @@ export function AdminDelegateTableRow({
             <td className="py-3 pl-6 text-gray-700 dark:text-dark-300">
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-800"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-950"
                 />
                 <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
                 {formatRank(delegate.rank)}
@@ -52,10 +52,15 @@ export function AdminDelegateTableRow({
             </td>
             <td className="py-3">
                 <span className="flex md-lg:hidden">
-                    <DelegateIconBadge isPositive={false} label="Pending" />
+                    <DelegateIconBadge
+                        isPositive={delegate.is_confirmed}
+                        label={delegate.is_confirmed ? 'Confirmed' : 'Pending'}
+                    />
                 </span>
                 <span className="flex max-md-lg:hidden">
-                    <DelegateConfirmationBadge />
+                    <DelegateConfirmationBadge
+                        isConfirmed={delegate.is_confirmed}
+                    />
                 </span>
             </td>
             <td className="py-3">

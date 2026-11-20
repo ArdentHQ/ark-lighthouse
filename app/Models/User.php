@@ -129,18 +129,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Match users owning an unresigned delegate that has confirmed neither
-     * the release nor a later one.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withDelegateNotUpgradedTo(Builder $query, Release $release): void
-    {
-        $query->whereHas('delegates', fn (Builder $query) => $query->where('is_resigned', false)->notUpgradedToOrPast($release));
-    }
-
-    /**
      * The notifications listed in the user's notification center, newest first.
      *
      * @return MorphMany<DatabaseNotification, $this>

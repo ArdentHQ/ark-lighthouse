@@ -4,44 +4,60 @@ declare(strict_types=1);
 
 use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
-use Illuminate\Database\Eloquent\Collection;
 
-/**
- * @param  list<string>  $joined
- * @param  list<string>  $left
- */
-function activeSetChangedMail(array $joined = [], array $left = []): ActiveSetChanged
+function activeSetChangedMail(bool $hasJoined = true, int $rank = 3): ActiveSetChanged
 {
     return new ActiveSetChanged(
-        508116,
-        new Collection(array_map(fn (string $username) => new Delegate(['username' => $username]), $joined)),
-        new Collection(array_map(fn (string $username) => new Delegate(['username' => $username]), $left)),
+        new Delegate(['username' => 'nova_node']),
+        $hasJoined,
+        $rank,
         'https://lighthouse.test/dashboard',
     );
 }
 
-it('should name the delegate when only one joined or left', function (ActiveSetChanged $mail, string $title) {
-    $mail->assertHasSubject($title)
-        ->assertSeeInHtml($title.' in round 508,116.');
-})->with([
-    'joined' => [fn () => activeSetChangedMail(joined: ['nova_node']), 'nova_node joined the active set'],
-    'left' => [fn () => activeSetChangedMail(left: ['nova_node']), 'nova_node left the active set'],
-]);
-
-it('should list every delegate that changed when more than one did', function () {
-    activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
-        ->assertHasSubject('Your '.delegateTermPlural().' moved in the active set')
-        ->assertSeeInOrderInHtml(['nova_node', 'Joined', 'konjice_forge', 'Left']);
+it('should use the delegate name in the subject when joining', function () {
+    activeSetChangedMail(hasJoined: true)
+        ->assertHasSubject('nova_node joined the active set');
 });
 
-it('should send a plain text version alongside the html', function () {
-    activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
+it('should use the delegate name in the subject when leaving', function () {
+    activeSetChangedMail(hasJoined: false)
+        ->assertHasSubject('nova_node left the active set');
+});
+
+it('shows rank and active status when delegate joined', function () {
+    activeSetChangedMail(hasJoined: true, rank: 5)
+        ->assertSeeInHtml('status-active')
+        ->assertSeeInHtml('#5')
+        ->assertSeeInHtml('Active');
+});
+
+it('shows rank and standby status when delegate left', function () {
+    activeSetChangedMail(hasJoined: false, rank: 54)
+        ->assertSeeInHtml('status-standby')
+        ->assertSeeInHtml('#54')
+        ->assertSeeInHtml('Standby');
+});
+
+it('should send a plain text version alongside the html when joining', function () {
+    activeSetChangedMail(hasJoined: true, rank: 3)
         ->assertSeeInOrderInText([
-            'Active set: Your '.delegateTermPlural().' moved in the active set',
-            'Round: 508,116',
-            'nova_node (Joined)',
-            'konjice_forge (Left)',
-            'View dashboard: https://lighthouse.test/dashboard',
+            'nova_node entered the active set',
+            'Validator: nova_node',
+            'Current rank: #3',
+            'Status: Active',
+            'View validator: https://lighthouse.test/dashboard',
+        ]);
+});
+
+it('should send a plain text version alongside the html when leaving', function () {
+    activeSetChangedMail(hasJoined: false, rank: 54)
+        ->assertSeeInOrderInText([
+            'nova_node left the active set',
+            'Validator: nova_node',
+            'Current rank: #54',
+            'Status: Standby',
+            'View validator: https://lighthouse.test/dashboard',
         ]);
 });
 
@@ -51,21 +67,6 @@ it('should name delegates with the network term', function () {
         'networks.overrides.delegate_term_plural' => 'validators',
     ]);
 
-    activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge'])
-        ->assertHasSubject('Your validators moved in the active set')
-        ->assertSeeInHtml('Only validators in the active set forge blocks.')
-        ->assertSeeInHtml('Your validators</p>', escape: false)
-        ->assertSeeInHtml('manage a claimed validator in')
-        ->assertSeeInOrderInText([
-            'Only validators in the active set forge blocks.',
-            'Your validators:',
-            'manage a claimed validator in',
-        ]);
+    activeSetChangedMail()
+        ->assertSeeInHtml('forging position alerts are turned on');
 });
-
-it('should warn when a delegate left the active set', function (ActiveSetChanged $mail, string $badge, string $icon) {
-    $mail->assertSeeInHtml($badge)->assertSeeInHtml($icon);
-})->with([
-    'joined' => [fn () => activeSetChangedMail(joined: ['nova_node']), 'badge-label-info', 'images/mail/user-login.png'],
-    'left' => [fn () => activeSetChangedMail(joined: ['nova_node'], left: ['konjice_forge']), 'badge-label-warning', 'images/mail/user-logout.png'],
-]);

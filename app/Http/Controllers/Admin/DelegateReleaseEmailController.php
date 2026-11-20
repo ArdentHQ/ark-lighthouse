@@ -18,6 +18,7 @@ class DelegateReleaseEmailController extends Controller
         $release = Release::latestPublished();
 
         abort_if($release === null || $delegate->is_resigned, 409);
+        abort_if($delegate->upgrades()->whereBelongsTo($release)->exists(), 409);
 
         $recipients = $delegate->users()->receivingReleaseEmails($release)->get();
 

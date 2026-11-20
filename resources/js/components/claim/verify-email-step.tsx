@@ -1,6 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import checkInboxDarkIllustration from '@/../images/claim-check-inbox-dark.svg';
 import checkInboxIllustration from '@/../images/claim-check-inbox.svg';
+import delegateClaimedDarkIllustration from '@/../images/claim-delegate-claimed-dark.svg';
 import delegateClaimedIllustration from '@/../images/claim-delegate-claimed.svg';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ChangeEmailDialog } from '@/components/claim/change-email-dialog';
@@ -33,7 +35,7 @@ type CheckInboxCardProperties = {
 };
 
 const linkClassName =
-    'cursor-pointer rounded text-sm leading-5 font-medium text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'cursor-pointer rounded text-sm leading-5 font-medium text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-400';
 
 export function VerifyEmailStep({
     delegate,
@@ -55,6 +57,7 @@ export function VerifyEmailStep({
                     title={`${capitalise(terms.singular)} claimed successfully`}
                     description={`${delegateName(delegate)} is now linked to your account and ready to receive updates.`}
                     illustration={delegateClaimedIllustration}
+                    darkIllustration={delegateClaimedDarkIllustration}
                     actions={
                         <div className="flex sm:justify-end">
                             <Button
@@ -126,6 +129,7 @@ function CheckInboxCard({
                         title="Check your inbox"
                         description={`We sent a link to ${email}. Open it to finish the claim and start receiving alerts for missed blocks, required node upgrades, and security advisories.`}
                         illustration={checkInboxIllustration}
+                        darkIllustration={checkInboxDarkIllustration}
                         actions={
                             <>
                                 {hasResendFailed && (

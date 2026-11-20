@@ -119,7 +119,7 @@ it('shows no activation when the network cannot be reached', function () {
         ->assertInertia(fn (Assert $page) => $page->where('upgrade.activation', null));
 });
 
-it('hides the upgrade once every delegate confirmed it', function () {
+it('hides the upgrade once a single delegate confirmed it', function () {
     $user = User::factory()->create();
     $release = Release::factory()->published()->create();
     Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
@@ -127,6 +127,76 @@ it('hides the upgrade once every delegate confirmed it', function () {
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('upgrade', null));
+});
+
+it('lets the user edit the update status of the latest release once every delegate confirmed it', function () {
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    $delegate = Delegate::factory()->claimed($user)->create(['rank' => 7]);
+    $delegate->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('earlierReleases.0.id', $release->id)
+            ->where('earlierReleases.0.updateStatus', [
+                'activation' => null,
+                'delegates' => [
+                    ['username' => $delegate->username, 'address' => $delegate->address, 'rank' => 7, 'isUpdated' => true],
+                ],
+            ]));
+});
+
+it('shows the activation of a release in its update status', function () {
+    fakeBlockRate(height: 30_000_000, forgedAt: 1_800_000_000, secondsPerBlock: 8.0);
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    Milestone::factory()->create(['height' => 30_002_000]);
+    Milestone::factory()->create(['height' => 30_000_800]);
+    $release->milestones()->attach([30_002_000, 30_000_800]);
+    Delegate::factory()->claimed($user)->create()->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('earlierReleases.0.updateStatus.activation', [
+            'height' => 30_000_800,
+            'activatesAt' => CarbonImmutable::createFromTimestampUTC(1_800_006_400)->toIso8601String(),
+        ]));
+});
+
+it('has no update status to edit for an earlier release', function () {
+    $user = User::factory()->create();
+    $previous = Release::factory()->published()->create(['published_at' => now()->subDay()]);
+    $latest = Release::factory()->published()->create(['published_at' => now()]);
+    $delegate = Delegate::factory()->claimed($user)->create();
+    $delegate->upgrades()->create(['release_id' => $previous->id]);
+    $delegate->upgrades()->create(['release_id' => $latest->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('earlierReleases.1.id', $previous->id)
+            ->where('earlierReleases.1.updateStatus', null));
+});
+
+it('lets the user edit the update status of every delegate once all of them confirmed the latest release', function () {
+    $user = User::factory()->create();
+    $release = Release::factory()->published()->create();
+    $alpha = Delegate::factory()->claimed($user)->create([...TestDelegate::Alpha->attributes(), 'rank' => 4]);
+    $bravo = Delegate::factory()->claimed($user)->create([...TestDelegate::Bravo->attributes(), 'rank' => 239]);
+    $alpha->upgrades()->create(['release_id' => $release->id]);
+    $bravo->upgrades()->create(['release_id' => $release->id]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('upgrade', null)
+            ->where('earlierReleases.0.id', $release->id)
+            ->where('earlierReleases.0.updateStatus.delegates', [
+                ['username' => $alpha->username, 'address' => $alpha->address, 'rank' => 4, 'isUpdated' => true],
+                ['username' => $bravo->username, 'address' => $bravo->address, 'rank' => 239, 'isUpdated' => true],
+            ]),
+        );
 });
 
 it('lists the user\'s delegates by rank with the newest release each confirmed', function () {
@@ -339,12 +409,14 @@ it('lists the published releases before the latest one, most recent first', func
                 'version' => '3.6.0',
                 'title' => 'Core preparation',
                 'githubUrl' => $previous->github_url,
+                'updateStatus' => null,
             ],
             [
                 'id' => $older->id,
                 'version' => '3.5.8',
                 'title' => 'Network upgrade groundwork',
                 'githubUrl' => $older->github_url,
+                'updateStatus' => null,
             ],
         ]));
 });

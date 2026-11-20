@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Two-Factor Confirmation Timeout
+    |--------------------------------------------------------------------------
+    |
+    | The number of seconds a two-factor code entered on the settings page
+    | keeps sensitive settings unlocked before a new code is asked for.
+    |
+    */
+
+    'two_factor_timeout' => (int) env('AUTH_TWO_FACTOR_TIMEOUT', 900),
+
 ];

@@ -6,6 +6,7 @@ type StatProperties = {
     value: ReactNode;
     footer: ReactNode;
     expandsFrom?: 'sm' | 'md';
+    footerClassName?: string;
 };
 
 const expandedLabelClasses = {
@@ -23,6 +24,7 @@ export function Stat({
     value,
     footer,
     expandsFrom = 'sm',
+    footerClassName,
 }: StatProperties) {
     return (
         <div className="flex flex-col bg-white dark:bg-dark-900">
@@ -46,6 +48,7 @@ export function Stat({
                 className={cn(
                     'bg-gray-100 px-4 py-1.5 text-xs leading-4 font-medium text-gray-700 dark:bg-dark-950 dark:text-dark-200',
                     expandedLabelClasses[expandsFrom],
+                    footerClassName,
                 )}
             >
                 {footer}

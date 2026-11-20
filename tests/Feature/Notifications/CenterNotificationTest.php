@@ -3,10 +3,17 @@
 declare(strict_types=1);
 
 use App\Enums\NotificationKind;
+use App\Mail\ActiveSetChanged;
 use App\Models\Delegate;
+use App\Models\Release;
 use App\Models\User;
+use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
+use App\Notifications\DelegateActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
+use App\Notifications\ReleasePublishedNotification;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('lists the newest center notifications first with the unread count', function () {
@@ -58,6 +65,12 @@ it('only lists the notifications of the logged in user', function () {
         ->assertJsonCount(0, 'notifications');
 });
 
+it('redirects browser visits to the dashboard', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('notifications.index'))
+        ->assertRedirect(route('dashboard'));
+});
+
 it('requires a logged in user', function () {
     $this->getJson(route('notifications.index'))->assertUnauthorized();
 });
@@ -72,13 +85,13 @@ it('shares the unread count of center notifications', function () {
         ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 1));
 });
 
-it('shares no unread notifications with admins', function () {
+it('shares the unread count with admins', function () {
     $admin = User::factory()->admin()->create();
-    $admin->notify(new CenterNotification(NotificationKind::NetworkUpgrade, 'Core 3.6.3 is available.'));
+    $admin->notify(CenterNotification::upgradeThresholdReached(36, 53, '3.6.3'));
 
     $this->actingAs($admin)
         ->get(route('admin.overview'))
-        ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('unreadNotificationsCount', 1));
 });
 
 it('titles each kind of notification', function (NotificationKind $kind, string $title) {
@@ -180,3 +193,35 @@ it('does not let guests change notifications', function (string $method, string 
     'mark all as read' => ['POST', 'notifications.read-all'],
     'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
+
+it('lists a change to the active set in the notification center only', function () {
+    $user = User::factory()->create();
+    $notification = new ActiveSetChangedNotification(508116, new Collection([Delegate::factory()->make()]), new Collection);
+
+    expect($notification->via($user))->toBe(['database']);
+});
+
+it('emails each delegate\'s change to the active set to each recipient', function () {
+    [$first, $second] = User::factory()->count(2)->create();
+    $delegate = Delegate::factory()->make(['username' => 'alpha']);
+    $notification = new DelegateActiveSetChangedNotification($delegate, true, 5);
+
+    expect($notification->via($first))->toBe(['mail'])
+        ->and($notification->toMail($first))->toBeInstanceOf(ActiveSetChanged::class)
+        ->and($notification->toMail($first)->to)->toBe([['name' => $first->name, 'address' => $first->email]])
+        ->and($notification->toMail($second)->to)->toBe([['name' => $second->name, 'address' => $second->email]]);
+});
+
+it('drops the active set email when its delegate was deleted before it ran', function () {
+    $user = User::factory()->create();
+    $queued = new SendQueuedNotifications($user, new DelegateActiveSetChangedNotification(Delegate::factory()->create(), true, 5), ['mail']);
+
+    expect($queued->deleteWhenMissingModels)->toBeTrue();
+});
+
+it('sends a release to the notification center and by email', function () {
+    $user = User::factory()->create();
+    $notification = new ReleasePublishedNotification(Release::factory()->published()->create(), new Collection, null);
+
+    expect($notification->via($user))->toBe(['database', 'mail']);
+});
