@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->boolean('notify_by_email')->default(true)->after('notify_active_set_changes');
+            $table->boolean('notify_by_email')->default(true);
         });
     }
 
