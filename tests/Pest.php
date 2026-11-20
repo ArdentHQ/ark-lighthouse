@@ -28,13 +28,18 @@ pest()->extend(BrowserTestCase::class)
 pest()->extend(TestCase::class)->in('Unit');
 
 /**
- * The widths the responsive layouts support. Each key names its width, so a
- * failing run says which width it failed at.
+ * The widths the responsive layouts support. The theme defines five
+ * breakpoints, and these three stand in for them so one run stays quick: a
+ * desktop at xl, a tablet at md, and a phone below sm. Each key names its
+ * width, so a failing run says which width it failed at.
  */
 dataset('widths', [
-    '1264px wide' => [1264],
+    '1280px wide' => [1280],
     '768px wide' => [768],
     '320px wide' => [320],
+    // '1024px wide' => [1024], // lg
+    // '960px wide' => [960], // md-lg
+    // '640px wide' => [640], // sm
 ]);
 
 /**
