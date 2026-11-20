@@ -14,12 +14,12 @@ const labels: Record<ReleaseStatus, string> = {
 
 const styles: Record<ReleaseStatus, { icon: string; label: string }> = {
     published: {
-        icon: 'border-green-200 bg-green-100 text-green-700',
-        label: 'border-green-200 text-green-700',
+        icon: 'border-green-200 bg-green-100 text-green-700 dark:border-green-500 dark:bg-green-900 dark:text-green-500',
+        label: 'border-green-200 text-green-700 dark:border-green-500 dark:text-green-500',
     },
     draft: {
-        icon: 'border-gray-300 bg-gray-100 text-gray-700',
-        label: 'border-gray-300 text-gray-700',
+        icon: 'border-gray-300 bg-gray-100 text-gray-700 dark:border-dark-700 dark:bg-dark-800 dark:text-dark-200',
+        label: 'border-gray-300 text-gray-700 dark:border-dark-700 dark:text-dark-200',
     },
 };
 

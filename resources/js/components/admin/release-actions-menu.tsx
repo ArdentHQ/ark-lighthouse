@@ -44,10 +44,13 @@ function ReleaseActionsMenuItem({
         <DropdownMenuItem
             disabled={disabled}
             onSelect={onSelect}
-            className="mx-1 my-0.5 w-41 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700"
+            className="mx-1 my-0.5 w-41 cursor-pointer gap-2 rounded-lg px-3 py-2 text-sm leading-5 font-medium text-gray-700 focus:bg-gray-100 focus:text-gray-700 dark:text-dark-200 dark:focus:bg-dark-700 dark:focus:text-dark-50"
         >
             <span className="flex size-4 items-center justify-center">
-                <Icon aria-hidden="true" className="text-gray-700" />
+                <Icon
+                    aria-hidden="true"
+                    className="text-gray-700 dark:text-current"
+                />
             </span>
             {label}
         </DropdownMenuItem>
@@ -97,7 +100,7 @@ export function ReleaseActionsMenu({
             <DropdownMenu modal={false}>
                 <DropdownMenuTrigger
                     ref={triggerRef}
-                    className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                    className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
                 >
                     <OptionsIcon aria-hidden="true" />
                     <span className="sr-only">
@@ -106,7 +109,7 @@ export function ReleaseActionsMenu({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                     align="end"
-                    className="min-w-0 rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)]"
+                    className="min-w-0 rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)] dark:border-dark-600 dark:bg-dark-900 dark:shadow-[0px_5px_1px_rgba(25,29,34,0.01),0px_3px_1px_rgba(25,29,34,0.05),0px_1px_0.5px_rgba(25,29,34,0.09),0px_0px_0.5px_rgba(25,29,34,0.1)]"
                 >
                     {!isDraft && (
                         <ReleaseActionsMenuItem
@@ -128,7 +131,7 @@ export function ReleaseActionsMenu({
                             onSelect={() => setIsUnpublishOpen(true)}
                         />
                     )}
-                    <DropdownMenuSeparator className="mx-0 my-0 bg-gray-300" />
+                    <DropdownMenuSeparator className="mx-0 my-0 bg-gray-300 dark:bg-dark-700" />
                     <ReleaseActionsMenuItem
                         icon={DeleteIcon}
                         label="Delete"
