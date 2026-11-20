@@ -1,26 +1,12 @@
-import { router } from '@inertiajs/react';
-import { useState } from 'react';
-import { showNotificationToast } from '@/components/notification-toast';
-import { SettingsSwitch } from '@/components/settings/settings-switch';
+import { NotificationPreferenceRow } from '@/components/settings/notification-preference-row';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { cn } from '@/lib/utils';
 import type { NetworkTerms, NotificationPreferences } from '@/types';
 
-import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
+export type NotificationPreference = keyof NotificationPreferences;
 
-type NotificationPreference = keyof NotificationPreferences;
-
-type NotificationPreferencesProperties = {
+type NotificationPreferencesListProperties = {
     preferences: NotificationPreferences;
-};
-
-type NotificationPreferenceRowProperties = {
-    id: string;
-    title: string;
-    description: string;
-    isEnabled: boolean;
-    isLocked?: boolean;
-    onToggle?: () => void;
+    onToggle: (preference: NotificationPreference) => void;
 };
 
 function optionalNotifications(terms: NetworkTerms): {
@@ -53,56 +39,14 @@ function optionalNotifications(terms: NetworkTerms): {
     ];
 }
 
-/**
- * Notification switches that save as soon as they are flipped, reverting
- * when the change can't be saved.
- */
 export function NotificationPreferencesList({
-    preferences: savedPreferences,
-}: NotificationPreferencesProperties) {
+    preferences,
+    onToggle,
+}: NotificationPreferencesListProperties) {
     const terms = useNetworkTerms();
-    const [preferences, setPreferences] = useState(savedPreferences);
-    const optionalNotificationsList = optionalNotifications(terms);
-
-    const handleToggle = (preference: NotificationPreference) => {
-        const previousPreferences = preferences;
-        const nextPreferences = {
-            ...preferences,
-            [preference]: !preferences[preference],
-        };
-
-        const handleFailure = () => {
-            setPreferences(previousPreferences);
-            showNotificationToast({
-                title: "Couldn't save changes",
-                message:
-                    "Your notification settings weren't updated. Please try again.",
-                variant: 'error',
-            });
-
-            return false;
-        };
-
-        setPreferences(nextPreferences);
-
-        router.put(NotificationController.update(), nextPreferences, {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                showNotificationToast({
-                    title: 'Notification settings updated',
-                    message: 'Your notification preferences have been saved.',
-                    variant: 'success',
-                });
-            },
-            onError: handleFailure,
-            onHttpException: handleFailure,
-            onNetworkError: handleFailure,
-        });
-    };
 
     return (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col">
             <NotificationPreferenceRow
                 id="notify_mandatory_releases"
                 title="Network Upgrade"
@@ -110,7 +54,7 @@ export function NotificationPreferencesList({
                 isEnabled
                 isLocked
             />
-            {optionalNotificationsList.map(
+            {optionalNotifications(terms).map(
                 ({ preference, title, description }) => (
                     <NotificationPreferenceRow
                         key={preference}
@@ -118,63 +62,10 @@ export function NotificationPreferencesList({
                         title={title}
                         description={description}
                         isEnabled={preferences[preference]}
-                        onToggle={() => handleToggle(preference)}
+                        onToggle={() => onToggle(preference)}
                     />
                 ),
             )}
         </div>
-    );
-}
-
-function NotificationPreferenceRow({
-    id,
-    title,
-    description,
-    isEnabled,
-    isLocked = false,
-    onToggle,
-}: NotificationPreferenceRowProperties) {
-    return (
-        <label
-            htmlFor={id}
-            className={cn(
-                'group/preference grid grid-cols-[1fr_auto] gap-x-1 gap-y-2 rounded-lg border px-4 py-2 transition-default sm:gap-x-2 sm:gap-y-0.5 dark:border-dark-700',
-                isEnabled
-                    ? 'border-blue-200 bg-gray-100 dark:bg-dark-950'
-                    : 'border-gray-300 bg-white dark:bg-dark-900',
-                !isLocked && 'cursor-pointer',
-                !isLocked &&
-                    isEnabled &&
-                    'hover:bg-blue-100 dark:hover:bg-dark-950',
-            )}
-        >
-            <span
-                id={`${id}-title`}
-                className={cn(
-                    'text-sm leading-5 font-medium sm:max-w-105 sm:text-base sm:leading-6 sm:font-semibold',
-                    isEnabled ? 'text-blue-600' : 'text-gray-900',
-                    'dark:text-dark-50',
-                )}
-            >
-                {title}
-            </span>
-            <span className="flex shrink-0 items-center gap-2 self-center sm:row-span-2 sm:self-start sm:pt-0.5">
-                {isLocked && (
-                    <span className="text-xs leading-4 font-medium text-blue-300 dark:text-dark-500">
-                        Always on
-                    </span>
-                )}
-                <SettingsSwitch
-                    id={id}
-                    aria-labelledby={`${id}-title`}
-                    isChecked={isEnabled}
-                    isLocked={isLocked}
-                    onClick={onToggle}
-                />
-            </span>
-            <span className="col-span-2 text-xs leading-4 text-gray-700 sm:col-span-1 sm:max-w-105 sm:text-sm sm:leading-5 dark:text-dark-200">
-                {description}
-            </span>
-        </label>
     );
 }

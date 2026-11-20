@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Settings;
 
 use App\Enums\ChatApp;
 use App\Http\Controllers\Controller;
-use App\Models\ChatWebhook;
 use App\Http\Middleware\RequireTwoFactorConfirmation;
+use App\Models\ChatWebhook;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

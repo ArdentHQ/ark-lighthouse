@@ -59,14 +59,19 @@ it('updates the optional notifications', function () {
 
     $this->actingAs($user)
         ->from(route('settings.edit'))
-        ->put(route('notifications.update'), [
+        ->put(route('notifications.update'), notificationSettings([
             'notify_releases' => false,
             'notify_milestone_reminders' => true,
             'notify_missed_blocks' => true,
             'notify_active_set_changes' => false,
-        ])
+        ]))
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('settings.edit'));
+        ->assertRedirect(route('settings.edit'))
+        ->assertInertiaFlash('toast', [
+            'type' => 'success',
+            'title' => 'Notification settings updated',
+            'message' => 'Your notification preferences have been saved.',
+        ]);
 
     expect($user->refresh())
         ->notify_releases->toBeFalse()
@@ -93,12 +98,12 @@ it('updates the optional notifications for admins', function () {
 
     $this->actingAs($admin)
         ->from(route('settings.edit'))
-        ->put(route('notifications.update'), [
+        ->put(route('notifications.update'), notificationSettings([
             'notify_releases' => false,
             'notify_milestone_reminders' => false,
             'notify_missed_blocks' => true,
             'notify_active_set_changes' => false,
-        ])
+        ]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('settings.edit'));
 
