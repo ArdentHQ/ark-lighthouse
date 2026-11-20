@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use App\Enums\NotificationKind;
 use App\Mail\ActiveSetChanged;
+use App\Models\ChatWebhook;
 use App\Models\Delegate;
 use App\Models\Release;
 use App\Models\User;
 use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
+use App\Notifications\Channels\TelegramBotChannel;
 use App\Notifications\DelegateActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use App\Notifications\ReleasePublishedNotification;
@@ -194,11 +196,13 @@ it('does not let guests change notifications', function (string $method, string 
     'delete all' => ['DELETE', 'notifications.destroy-all'],
 ]);
 
-it('lists a change to the active set in the notification center only', function () {
+it('lists a change to the active set in the notification center and posts it to the enabled chat apps', function () {
     $user = User::factory()->create();
+    ChatWebhook::factory()->telegram()->for($user)->create();
+    ChatWebhook::factory()->discord()->disabled()->for($user)->create();
     $notification = new ActiveSetChangedNotification(508116, new Collection([Delegate::factory()->make()]), new Collection);
 
-    expect($notification->via($user))->toBe(['database']);
+    expect($notification->via($user))->toBe(['database', TelegramBotChannel::class]);
 });
 
 it('emails each delegate\'s change to the active set to each recipient', function () {

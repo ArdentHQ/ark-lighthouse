@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use App\Enums\ReleaseType;
 use App\Mail\ReleasePublished;
+use App\Models\ChatWebhook;
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
 use App\Models\Milestone;
 use App\Models\Release;
 use App\Models\ReleaseNotification;
 use App\Models\User;
+use Illuminate\Http\Client\Request;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Mail\Mailable;
@@ -209,6 +211,30 @@ it('should list the release in the user\'s notification center', function (Relea
         'Core 3.7.0 is available. Upgrade as soon as possible. Details are in the release notes.',
     ],
 ]);
+
+it('should post the release to the user\'s enabled chat apps', function () {
+    config(['services.telegram.bot_token' => '123456789:test-token']);
+    Http::preventStrayRequests();
+    Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    ChatWebhook::factory()->telegram()->for($user)->create();
+    ChatWebhook::factory()->disabled()->for($user)->create();
+    $email = queueReleaseEmail(Release::factory()->published()->create(['version' => '3.7.0']), $user);
+    $sentCount = 0;
+    Event::listen(MessageSent::class, function () use (&$sentCount): void {
+        $sentCount++;
+    });
+
+    runQueuedEmail($email);
+
+    expect($sentCount)->toBe(1)
+        ->and($user->notifications()->count())->toBe(1);
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://api.telegram.org/bot123456789:test-token/sendMessage'
+        && $request['chat_id'] === '-1001234567890'
+        && $request['text'] === "<b>Regular release</b>\nCore 3.7.0 is available!");
+});
 
 it('should not list the release in the notification center when the email is not recorded', function () {
     $user = User::factory()->create();
