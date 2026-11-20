@@ -10,7 +10,8 @@ use App\Models\Release;
 use App\Models\User;
 use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\CenterNotification;
-use App\Notifications\Channels\TelegramBotChannel;
+use App\Notifications\Channels\DiscordWebhookChannel;
+use App\Notifications\Channels\SlackWebhookChannel;
 use App\Notifications\DelegateActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use App\Notifications\ReleasePublishedNotification;
@@ -198,11 +199,12 @@ it('does not let guests change notifications', function (string $method, string 
 
 it('lists a change to the active set in the notification center and posts it to the enabled chat apps', function () {
     $user = User::factory()->create();
-    ChatWebhook::factory()->telegram()->for($user)->create();
-    ChatWebhook::factory()->discord()->disabled()->for($user)->create();
+    ChatWebhook::factory()->for($user)->create();
+    ChatWebhook::factory()->discord()->for($user)->create();
+    ChatWebhook::factory()->telegram()->disabled()->for($user)->create();
     $notification = new ActiveSetChangedNotification(508116, new Collection([Delegate::factory()->make()]), new Collection);
 
-    expect($notification->via($user))->toBe(['database', TelegramBotChannel::class]);
+    expect($notification->via($user))->toEqualCanonicalizing(['database', SlackWebhookChannel::class, DiscordWebhookChannel::class]);
 });
 
 it('emails each delegate\'s change to the active set to each recipient', function () {

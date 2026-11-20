@@ -212,14 +212,19 @@ it('should list the release in the user\'s notification center', function (Relea
     ],
 ]);
 
-it('should post the release to the user\'s enabled chat apps', function () {
+it('should post the release to each of the user\'s chat apps', function () {
     config(['services.telegram.bot_token' => '123456789:test-token']);
     Http::preventStrayRequests();
-    Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
+    Http::fake([
+        'hooks.slack.com/*' => Http::response(),
+        'discord.com/*' => Http::response(),
+        'api.telegram.org/*' => Http::response(['ok' => true]),
+    ]);
     $user = User::factory()->create();
     Delegate::factory()->claimed($user)->create();
+    ChatWebhook::factory()->for($user)->create();
+    ChatWebhook::factory()->discord()->for($user)->create();
     ChatWebhook::factory()->telegram()->for($user)->create();
-    ChatWebhook::factory()->disabled()->for($user)->create();
     $email = queueReleaseEmail(Release::factory()->published()->create(['version' => '3.7.0']), $user);
     $sentCount = 0;
     Event::listen(MessageSent::class, function () use (&$sentCount): void {
@@ -230,10 +235,26 @@ it('should post the release to the user\'s enabled chat apps', function () {
 
     expect($sentCount)->toBe(1)
         ->and($user->notifications()->count())->toBe(1);
-    Http::assertSentCount(1);
+    Http::assertSentCount(3);
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://hooks.slack.com/services/T000/B000/XXXX'
+        && $request['text'] === 'Regular release: Core 3.7.0 is available!');
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://discord.com/api/webhooks/123456/abc-DEF_789'
+        && $request['embeds'][0]['title'] === 'Regular release'
+        && $request['embeds'][0]['description'] === 'Core 3.7.0 is available!');
     Http::assertSent(fn (Request $request) => $request->url() === 'https://api.telegram.org/bot123456789:test-token/sendMessage'
         && $request['chat_id'] === '-1001234567890'
         && $request['text'] === "<b>Regular release</b>\nCore 3.7.0 is available!");
+});
+
+it('should not post the release to a chat app the user turned off', function () {
+    Http::preventStrayRequests();
+    $user = User::factory()->create();
+    Delegate::factory()->claimed($user)->create();
+    ChatWebhook::factory()->disabled()->for($user)->create();
+
+    runQueuedEmail(queueReleaseEmail(Release::factory()->published()->create(), $user));
+
+    Http::assertNothingSent();
 });
 
 it('should not list the release in the notification center when the email is not recorded', function () {
