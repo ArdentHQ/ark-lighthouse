@@ -120,7 +120,7 @@ export function AdminDelegatesTable({
 
             <section
                 aria-labelledby="admin-delegates-heading"
-                className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white"
+                className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
                 <h2 id="admin-delegates-heading" className="sr-only">
                     {search === '' && !hasFilters
@@ -131,7 +131,7 @@ export function AdminDelegatesTable({
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:px-6 md:py-3">
                     <label
                         htmlFor="admin-delegates-to-notify"
-                        className="flex cursor-pointer items-center gap-2 text-sm leading-5 font-semibold text-gray-700 max-md:self-start"
+                        className="flex cursor-pointer items-center gap-2 text-sm leading-5 font-semibold text-gray-700 max-md:self-start dark:text-dark-200"
                     >
                         <Checkbox
                             id="admin-delegates-to-notify"
@@ -179,7 +179,7 @@ export function AdminDelegatesTable({
                 </DelegateTable>
 
                 {isEmpty && (
-                    <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:hidden">
+                    <div className="rounded-lg border border-gray-300 bg-white px-4 py-6 md:hidden dark:border-dark-700 dark:bg-dark-900">
                         {emptyState}
                     </div>
                 )}
@@ -194,7 +194,7 @@ export function AdminDelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4">
+                <div className="border-t border-gray-300 pt-3 md:px-6 md:pb-4 dark:border-dark-700">
                     <Pagination
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}

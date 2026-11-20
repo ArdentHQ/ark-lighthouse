@@ -25,28 +25,28 @@ type KindAppearance = {
 
 const releaseAppearance: KindAppearance = {
     icon: WrenchIcon,
-    background: 'bg-blue-100',
-    color: 'text-blue-600',
+    background: 'bg-blue-100 dark:bg-dark-blue-800',
+    color: 'text-blue-600 dark:text-dark-blue-400',
 };
 
 const milestoneAppearance: KindAppearance = {
     icon: MilestoneFlagIcon,
-    background: 'bg-gray-200',
-    color: 'text-gray-700',
+    background: 'bg-gray-200 dark:bg-dark-700',
+    color: 'text-gray-700 dark:text-dark-200',
 };
 
 const missedBlockAppearance: KindAppearance = {
     icon: WarningIcon,
-    background: 'bg-red-100',
-    color: 'text-red-500',
+    background: 'bg-red-100 dark:bg-red-800',
+    color: 'text-red-500 dark:text-red-400',
 };
 
 const KIND_APPEARANCES: Record<NotificationKind, KindAppearance> = {
     network_upgrade: releaseAppearance,
     regular_release: {
         icon: BoxIcon,
-        background: 'bg-blue-300',
-        color: 'text-blue-800',
+        background: 'bg-blue-300 dark:bg-dark-blue-600',
+        color: 'text-blue-800 dark:text-dark-blue-200',
     },
     milestone_scheduled: milestoneAppearance,
     milestone_time_updated: milestoneAppearance,
@@ -54,25 +54,25 @@ const KIND_APPEARANCES: Record<NotificationKind, KindAppearance> = {
     milestone_activated: milestoneAppearance,
     upgrade_threshold_reached: {
         icon: FlagCheckIcon,
-        background: 'bg-green-100',
-        color: 'text-green-700',
+        background: 'bg-green-100 dark:bg-green-900',
+        color: 'text-green-700 dark:text-green-500',
     },
     missed_block: missedBlockAppearance,
     missed_blocks: missedBlockAppearance,
     forging_resumed: {
         icon: CheckIcon,
-        background: 'bg-green-100',
-        color: 'text-green-700',
+        background: 'bg-green-100 dark:bg-green-900',
+        color: 'text-green-700 dark:text-green-500',
     },
     delegate_joined_active_set: {
         icon: UserLoginIcon,
-        background: 'bg-green-100',
-        color: 'text-green-700',
+        background: 'bg-green-100 dark:bg-green-900',
+        color: 'text-green-700 dark:text-green-500',
     },
     delegate_left_active_set: {
         icon: UserLogoutIcon,
-        background: 'bg-gray-200',
-        color: 'text-gray-700',
+        background: 'bg-gray-200 dark:bg-dark-700',
+        color: 'text-gray-700 dark:text-dark-200',
     },
 };
 

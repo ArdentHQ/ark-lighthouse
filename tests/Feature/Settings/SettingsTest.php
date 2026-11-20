@@ -80,3 +80,29 @@ it('requires a choice for every optional notification', function () {
         ->put(route('notifications.update'), ['notify_releases' => 'maybe'])
         ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks', 'notify_active_set_changes']);
 });
+
+it('shows the settings page to admins', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('settings.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/index'));
+});
+
+it('updates the optional notifications for admins', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->from(route('settings.edit'))
+        ->put(route('notifications.update'), [
+            'notify_releases' => false,
+            'notify_milestone_reminders' => false,
+            'notify_missed_blocks' => true,
+            'notify_active_set_changes' => false,
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('settings.edit'));
+
+    expect($admin->refresh())
+        ->notify_releases->toBeFalse()
+        ->notify_missed_blocks->toBeTrue();
+});

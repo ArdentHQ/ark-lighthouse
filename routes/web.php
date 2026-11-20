@@ -4,12 +4,15 @@ use App\Enums\UserPermission;
 use App\Http\Controllers\Admin\DelegateController as AdminDelegateController;
 use App\Http\Controllers\Admin\DelegateReleaseEmailController as AdminDelegateReleaseEmailController;
 use App\Http\Controllers\Admin\GitHubReleaseController as AdminGitHubReleaseController;
+use App\Http\Controllers\Admin\MilestoneSyncController as AdminMilestoneSyncController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\ReleaseController as AdminReleaseController;
 use App\Http\Controllers\Admin\ReleaseDelegateViewController as AdminReleaseDelegateViewController;
+use App\Http\Controllers\Admin\ReleaseDeleteController as AdminReleaseDeleteController;
 use App\Http\Controllers\Admin\ReleaseDraftController as AdminReleaseDraftController;
 use App\Http\Controllers\Admin\ReleasePreviewController as AdminReleasePreviewController;
 use App\Http\Controllers\Admin\ReleasePublishController as AdminReleasePublishController;
+use App\Http\Controllers\Admin\ReleaseReminderController as AdminReleaseReminderController;
 use App\Http\Controllers\Admin\ReleaseUnpublishController as AdminReleaseUnpublishController;
 use App\Http\Controllers\CenterNotificationController;
 use App\Http\Controllers\DashboardController;
@@ -22,6 +25,8 @@ use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+Route::redirect('register', '/');
 
 Route::controller(DelegateClaimController::class)
     ->prefix('delegates/{delegate:address}/claim')
@@ -69,6 +74,7 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::get('/', AdminOverviewController::class)->name('overview');
         Route::get('delegates', AdminDelegateController::class)->name('delegates');
         Route::post('delegates/{delegate:address}/release-email', AdminDelegateReleaseEmailController::class)->middleware('throttle:6,1')->name('delegates.release-email');
+        Route::post('milestones/sync', AdminMilestoneSyncController::class)->middleware('throttle:6,1')->name('milestones.sync');
         Route::get('releases', [AdminReleaseController::class, 'index'])->name('releases');
         Route::post('releases', [AdminReleaseController::class, 'store'])->name('releases.store');
         Route::put('releases/{release}', [AdminReleaseController::class, 'update'])->name('releases.update');
@@ -78,7 +84,10 @@ Route::middleware(['auth', 'verified', 'can:'.UserPermission::AccessAdmin->value
         Route::put('releases/{release}/draft', [AdminReleaseDraftController::class, 'update'])->name('releases.drafts.update');
         Route::get('releases/{release}/delegate-view', AdminReleaseDelegateViewController::class)->name('releases.delegate-view');
         Route::post('releases/{release}/publish', AdminReleasePublishController::class)->name('releases.publish');
+        Route::get('releases/{release}/reminders', [AdminReleaseReminderController::class, 'index'])->name('releases.reminders.index');
+        Route::post('releases/{release}/reminders', [AdminReleaseReminderController::class, 'store'])->middleware('throttle:6,1')->name('releases.reminders.store');
         Route::post('releases/{release}/unpublish', AdminReleaseUnpublishController::class)->name('releases.unpublish');
+        Route::delete('releases/{release}', AdminReleaseDeleteController::class)->name('releases.destroy');
     });
 
 require __DIR__.'/settings.php';

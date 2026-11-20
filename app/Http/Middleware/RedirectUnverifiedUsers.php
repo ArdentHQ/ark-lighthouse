@@ -13,9 +13,9 @@ class RedirectUnverifiedUsers
 {
     /**
      * Keep signed in users without a verified email on the verify step of
-     * their latest claim, or on the verification prompt when they have no
-     * delegate, until they open a link that confirms their email. Settings
-     * stays open so they can fix a mistyped email.
+     * their latest claim, or on settings when they have no delegate, until
+     * they open a link that confirms their email. Settings stays open so
+     * they can fix a mistyped email.
      *
      * @param  Closure(Request): (Response)  $next
      */
@@ -34,7 +34,7 @@ class RedirectUnverifiedUsers
         $delegate = $user->latestClaimedDelegate();
 
         if ($delegate === null) {
-            return $request->routeIs('verification.notice') ? $next($request) : to_route('verification.notice');
+            return to_route('settings.edit');
         }
 
         if ($request->routeIs('delegates.claim.show') && $delegate->is($request->route('delegate'))) {

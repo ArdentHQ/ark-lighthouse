@@ -47,6 +47,13 @@
                         </table>
                     </td>
                 </tr>
+                @hasSection('illustration')
+                <tr>
+                    <td style="padding: 0; line-height: 0; font-size: 0;">
+                        @yield('illustration')
+                    </td>
+                </tr>
+                @endif
                 @yield('content')
                 <tr>
                     <td class="fallback-section section-divided">
@@ -58,10 +65,18 @@
                 </tr>
                 <tr>
                     <td class="footer">
-                        <p>
-                            {{ __('You\'re receiving this because you manage a claimed :delegate in :app.', ['delegate' => $delegateTermSingular, 'app' => config('app.name')]) }}<br>
-                            <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
-                        </p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td class="footer-text">
+                                    {{ __('© :year :app. This is an automated message.', ['year' => date('Y'), 'app' => config('app.name')]) }}
+                                </td>
+                                @hasSection('footer-preferences')
+                                <td align="right" class="footer-link">
+                                    <a href="{{ route('settings.edit') }}" target="_blank">{{ __('Manage notification preferences') }}</a>
+                                </td>
+                                @endif
+                            </tr>
+                        </table>
                     </td>
                 </tr>
             </table>

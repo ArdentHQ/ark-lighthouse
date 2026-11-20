@@ -24,16 +24,16 @@ export function ClaimExpiryBadge({
     return (
         <span
             className={cn(
-                'flex text-center text-xs leading-4 font-semibold text-gray-700',
+                'flex text-center text-xs leading-4 font-semibold text-gray-700 dark:text-dark-200',
                 className,
             )}
         >
-            <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75">
+            <span className="rounded-l border border-gray-300 bg-gray-200 px-2 py-0.75 dark:border-dark-700 dark:bg-dark-800">
                 Expires in
             </span>
             <span
                 suppressHydrationWarning
-                className="rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 tabular-nums"
+                className="rounded-r border-y border-r border-gray-300 bg-gray-50 px-2 py-0.75 tabular-nums dark:border-dark-700 dark:bg-dark-900"
             >
                 {formatCountdown(secondsRemaining)}
             </span>

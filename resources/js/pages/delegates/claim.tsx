@@ -40,7 +40,7 @@ export default function DelegateClaim({
                 <div className="flex flex-col gap-2 md:gap-8">
                     <Link
                         href={home()}
-                        className="inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50"
+                        className="inline-flex w-fit items-center gap-1.5 rounded px-1.5 py-0.5 text-xs leading-4 font-medium text-gray-700 outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:text-dark-50"
                     >
                         <ChevronDownIcon
                             aria-hidden="true"
@@ -54,7 +54,7 @@ export default function DelegateClaim({
                             <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                                 Claim {capitalise(terms.singular)}
                             </h1>
-                            <p className="text-sm leading-5 font-medium text-gray-700">
+                            <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                                 Verify that you operate this {terms.singular} to
                                 get alerts for missed blocks, required node
                                 upgrades, and security advisories.
@@ -67,7 +67,7 @@ export default function DelegateClaim({
 
                 <span
                     aria-hidden="true"
-                    className="mx-auto h-4 w-px bg-gray-300 max-md:hidden"
+                    className="mx-auto h-4 w-px bg-gray-300 max-md:hidden dark:bg-dark-700"
                 />
 
                 {isClaimedByUser && auth.user ? (

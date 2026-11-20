@@ -1,4 +1,4 @@
-import { useForm, useHttp } from '@inertiajs/react';
+import { router, useForm, useHttp } from '@inertiajs/react';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,6 +31,7 @@ import type {
     ReleasePreview,
     ReleaseType,
 } from '@/types';
+import { sync as syncMilestones } from '@/routes/admin/milestones';
 import { preview, publish, store, update } from '@/routes/admin/releases';
 import {
     store as storeDraft,
@@ -96,6 +97,9 @@ const genericSaveError =
 
 const previewFailureMessage =
     'The preview could not be loaded. Please try again.';
+
+const milestoneRefreshError =
+    'The milestones could not be refreshed. Please try again.';
 
 function ReleaseField({ label, htmlFor, children }: ReleaseFieldProperties) {
     return (
@@ -270,6 +274,7 @@ export function ReleasePanel({
         useState(availableMilestones);
     const [publishError, setPublishError] = useState<string>();
     const [isNotifyingChanges, setIsNotifyingChanges] = useState(false);
+    const [isRefreshingMilestones, setIsRefreshingMilestones] = useState(false);
     const previewRequest = useHttp<Record<string, never>, ReleasePreview>();
     const [previewedRelease, setPreviewedRelease] =
         useState<PreviewedRelease>();
@@ -362,6 +367,48 @@ export function ReleasePanel({
                 setIsPreviewOpen(true);
             })
             .catch(() => toast.error(failureMessage));
+    }
+
+    function handleRefreshMilestones(): void {
+        const isFirstMilestoneChoice =
+            release === undefined && milestones.length === 0;
+
+        router.post(syncMilestones(), undefined, {
+            only: ['availableMilestones'],
+            preserveScroll: true,
+            onStart: () => setIsRefreshingMilestones(true),
+            onFinish: () => setIsRefreshingMilestones(false),
+            onSuccess: (page) => {
+                const refreshedMilestones = page.props
+                    .availableMilestones as MilestoneActivation[];
+                const selectableHeights = new Set([
+                    ...(release?.milestone_heights ?? []),
+                    ...refreshedMilestones.map((milestone) => milestone.height),
+                ]);
+
+                setLoadedMilestones(refreshedMilestones);
+                form.setData((data) => ({
+                    ...data,
+                    milestone_heights: isFirstMilestoneChoice
+                        ? refreshedMilestones
+                              .slice(0, 1)
+                              .map((milestone) => milestone.height)
+                        : data.milestone_heights.filter((height) =>
+                              selectableHeights.has(height),
+                          ),
+                }));
+            },
+            onHttpException: () => {
+                toast.error(milestoneRefreshError);
+
+                return false;
+            },
+            onNetworkError: () => {
+                toast.error(milestoneRefreshError);
+
+                return false;
+            },
+        });
     }
 
     function submitRelease(
@@ -611,16 +658,16 @@ export function ReleasePanel({
                     </div>
                     <hr className="border-gray-300" />
                     <div className="flex flex-col gap-3 px-6">
-                        {milestones.length > 0 && (
-                            <ReleaseMilestoneField
-                                milestones={milestones}
-                                value={form.data.milestone_heights}
-                                onChange={(heights) =>
-                                    form.setData('milestone_heights', heights)
-                                }
-                                error={milestoneError}
-                            />
-                        )}
+                        <ReleaseMilestoneField
+                            milestones={milestones}
+                            value={form.data.milestone_heights}
+                            onChange={(heights) =>
+                                form.setData('milestone_heights', heights)
+                            }
+                            onRefresh={handleRefreshMilestones}
+                            isRefreshing={isRefreshingMilestones}
+                            error={milestoneError}
+                        />
                         {isPublished ? (
                             <ReleaseNotifyOption
                                 id={`${fieldId}-notify`}

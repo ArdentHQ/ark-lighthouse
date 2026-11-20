@@ -1,7 +1,10 @@
 import { Link } from '@inertiajs/react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
+import NoDelegatesFoundDarkIllustration from '@/../images/no-delegates-found-dark.svg?react';
 import NoDelegatesFoundIllustration from '@/../images/no-delegates-found.svg?react';
+import NoMatchingFiltersDarkIllustration from '@/../images/no-published-release-dark.svg?react';
 import NoMatchingFiltersIllustration from '@/../images/no-published-release.svg?react';
+import { cn } from '@/lib/utils';
 
 type Illustration = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -24,12 +27,13 @@ type AdminListBlankSlate = {
 
 type AdminListEmptyStateLayoutProperties = {
     illustration: Illustration;
+    darkIllustration?: Illustration;
     title: string;
     children?: ReactNode;
 };
 
 const actionClassName =
-    'cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50';
+    'cursor-pointer rounded font-semibold text-blue-600 underline outline-none transition-default hover:text-blue-700 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-500';
 
 export function AdminListEmptyState({
     noun,
@@ -45,6 +49,7 @@ export function AdminListEmptyState({
         return (
             <AdminListEmptyStateLayout
                 illustration={NoMatchingFiltersIllustration}
+                darkIllustration={NoMatchingFiltersDarkIllustration}
                 title={filteredTitle}
             >
                 <p className="text-gray-700 dark:text-dark-200">
@@ -83,6 +88,11 @@ export function AdminListEmptyState({
     return (
         <AdminListEmptyStateLayout
             illustration={searchIllustration}
+            darkIllustration={
+                searchIllustration === NoDelegatesFoundIllustration
+                    ? NoDelegatesFoundDarkIllustration
+                    : undefined
+            }
             title={`No ${noun} found`}
         >
             {search !== '' && (
@@ -103,12 +113,20 @@ export function AdminListEmptyState({
 
 function AdminListEmptyStateLayout({
     illustration: IllustrationComponent,
+    darkIllustration: DarkIllustrationComponent,
     title,
     children,
 }: AdminListEmptyStateLayoutProperties) {
     return (
         <div className="flex flex-col items-center gap-2 text-center text-sm leading-5">
-            <IllustrationComponent aria-hidden="true" />
+            <div className={cn(DarkIllustrationComponent && 'dark:hidden')}>
+                <IllustrationComponent aria-hidden="true" />
+            </div>
+            {DarkIllustrationComponent && (
+                <div className="hidden dark:block">
+                    <DarkIllustrationComponent aria-hidden="true" />
+                </div>
+            )}
             <div className="flex flex-col gap-0.5">
                 <p className="font-semibold text-gray-900 dark:text-dark-50">
                     {title}

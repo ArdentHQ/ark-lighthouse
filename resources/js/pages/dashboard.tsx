@@ -1,4 +1,5 @@
 import { Head, setLayoutProps } from '@inertiajs/react';
+import { useState } from 'react';
 import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
 import { LatestFromBlog } from '@/components/dashboard/latest-from-blog';
 import { MilestonesBlock } from '@/components/dashboard/milestones-block';
@@ -6,12 +7,14 @@ import { MyDelegatesTable } from '@/components/dashboard/my-delegates-table';
 import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
+import { UpgradeConfirmationRemovalPanel } from '@/components/dashboard/upgrade-confirmation-removal-panel';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
     DashboardEarlierRelease,
     DashboardMilestone,
     DashboardNews,
+    EditableRelease,
     PendingUpgrade,
 } from '@/types';
 
@@ -33,7 +36,15 @@ export default function Dashboard({
     news,
 }: DashboardProperties) {
     const terms = useNetworkTerms();
+    const [isRemovingConfirmations, setIsRemovingConfirmations] =
+        useState(false);
     setLayoutProps({ topSpacing: 'medium' });
+
+    const editableRelease =
+        earlierReleases.find(
+            (release): release is EditableRelease =>
+                release.updateStatus !== null,
+        ) ?? null;
 
     return (
         <>
@@ -76,6 +87,9 @@ export default function Dashboard({
                             earlierReleases={
                                 <EarlierReleasesBlock
                                     releases={earlierReleases}
+                                    onEditUpdateStatus={() =>
+                                        setIsRemovingConfirmations(true)
+                                    }
                                 />
                             }
                         />
@@ -90,6 +104,12 @@ export default function Dashboard({
                     </aside>
                 </div>
             </div>
+
+            <UpgradeConfirmationRemovalPanel
+                release={editableRelease}
+                isOpen={isRemovingConfirmations}
+                onClose={() => setIsRemovingConfirmations(false)}
+            />
         </>
     );
 }

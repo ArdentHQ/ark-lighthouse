@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Data;
 
+use App\Models\Release;
 use Carbon\CarbonImmutable;
 
 readonly class MilestoneActivation
@@ -16,6 +17,22 @@ readonly class MilestoneActivation
     public static function estimate(int $height, BlockRate $blockRate): self
     {
         return new self($height, $blockRate->timeOfHeight($height));
+    }
+
+    /**
+     * The release activates at its lowest milestone.
+     */
+    public static function forRelease(Release $release): ?self
+    {
+        /** @var int|null $height */
+        $height = $release->milestones()->min('height');
+        $blockRate = BlockRate::current();
+
+        if ($height === null || $blockRate === null) {
+            return null;
+        }
+
+        return self::estimate((int) $height, $blockRate);
     }
 
     /**

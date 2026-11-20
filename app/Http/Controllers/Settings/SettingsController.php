@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Settings;
 use App\Enums\ChatApp;
 use App\Http\Controllers\Controller;
 use App\Models\ChatWebhook;
+use App\Http\Middleware\RequireTwoFactorConfirmation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,6 +27,7 @@ class SettingsController extends Controller
             'notificationPreferences' => $user->only(User::NOTIFICATION_PREFERENCES),
             'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),
             'chatWebhooks' => $this->chatWebhooks($user),
+            'isTwoFactorConfirmed' => RequireTwoFactorConfirmation::isConfirmed($request),
         ]);
     }
 
