@@ -1,5 +1,6 @@
 import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
@@ -7,7 +8,8 @@ import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
-import { NotificationPreferencesList } from '@/components/settings/notification-preferences';
+import { NotificationPreferencesPanel } from '@/components/settings/notification-preferences-panel';
+import { NotificationSettingsSummary } from '@/components/settings/notification-settings-summary';
 import { RecoveryCodesPanel } from '@/components/settings/recovery-codes-panel';
 import { SettingsCard } from '@/components/settings/settings-card';
 import { SettingsRow } from '@/components/settings/settings-row';
@@ -15,7 +17,7 @@ import { TwoFactorCodeModal } from '@/components/settings/two-factor-code-modal'
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { NotificationPreferences } from '@/types';
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import {
     confirmAccess,
     disableConfirmed,
@@ -25,6 +27,7 @@ import {
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
     twoFactorEnabled: boolean;
+    chatWebhooks: ChatWebhooks;
     isTwoFactorConfirmed: boolean;
 };
 
@@ -37,11 +40,14 @@ type ProtectedAction =
 export default function Settings({
     notificationPreferences,
     twoFactorEnabled,
+    chatWebhooks,
     isTwoFactorConfirmed,
 }: SettingsProperties) {
     const terms = useNetworkTerms();
     const { auth } = usePage().props;
     const isEmailVerified = auth.user.email_verified_at !== null;
+    const [isManagingNotifications, setIsManagingNotifications] =
+        useState(false);
     const [protectedAction, setProtectedAction] =
         useState<ProtectedAction | null>(null);
     const [isSettingUpTwoFactor, setIsSettingUpTwoFactor] = useState(false);
@@ -92,7 +98,7 @@ export default function Settings({
                         Settings
                     </h1>
                     <p className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
-                        Email preferences, account security and the{' '}
+                        Notification preferences, account security and the{' '}
                         {terms.plural} linked to your account.
                     </p>
                 </section>
@@ -101,9 +107,12 @@ export default function Settings({
                     <SettingsCard
                         title="Notifications"
                         icon={EmailActionEditIcon}
+                        className="sm:px-2 sm:pt-3 sm:pb-2"
                     >
-                        <NotificationPreferencesList
+                        <NotificationSettingsSummary
                             preferences={notificationPreferences}
+                            chatWebhooks={chatWebhooks}
+                            onManage={() => setIsManagingNotifications(true)}
                         />
                     </SettingsCard>
 
@@ -209,7 +218,7 @@ export default function Settings({
                     >
                         <SettingsRow
                             title="Delete Account"
-                            description={`Unclaims all your ${terms.plural} and stops every email. This can't be undone.`}
+                            description={`Unclaims all your ${terms.plural} and stops every notification. This can't be undone.`}
                             action={
                                 <Button
                                     onClick={() =>
@@ -228,6 +237,12 @@ export default function Settings({
                 </div>
             </div>
 
+            <NotificationPreferencesPanel
+                preferences={notificationPreferences}
+                chatWebhooks={chatWebhooks}
+                open={isManagingNotifications}
+                onOpenChange={setIsManagingNotifications}
+            />
             <ChangeEmailPanel
                 currentEmail={auth.user.email}
                 open={isProtectedActionOpen('change-email')}

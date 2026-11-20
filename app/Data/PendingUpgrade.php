@@ -42,7 +42,7 @@ readonly class PendingUpgrade implements JsonSerializable
 
         $allConfirmed = $delegates->every(fn (Delegate $delegate): bool => (bool) $delegate->getAttribute('is_updated'));
 
-        if ($allConfirmed && $delegates->count() <= 1) {
+        if ($allConfirmed) {
             return null;
         }
 
@@ -68,7 +68,7 @@ readonly class PendingUpgrade implements JsonSerializable
                 'notesHtml' => $this->release->notesHtml(),
                 'changelogHtml' => $this->release->changelogHtml(),
             ],
-            'activation' => $this->activation()?->toArray(),
+            'activation' => MilestoneActivation::forRelease($this->release)?->toArray(),
             'delegates' => array_values($this->delegates->map(fn (Delegate $delegate): array => [
                 'username' => $delegate->username,
                 'address' => $delegate->address,
@@ -76,21 +76,5 @@ readonly class PendingUpgrade implements JsonSerializable
                 'isUpdated' => (bool) $delegate->getAttribute('is_updated'),
             ])->all()),
         ];
-    }
-
-    /**
-     * The release activates at its lowest milestone.
-     */
-    private function activation(): ?MilestoneActivation
-    {
-        /** @var int|null $height */
-        $height = $this->release->milestones()->min('height');
-        $blockRate = BlockRate::current();
-
-        if ($height === null || $blockRate === null) {
-            return null;
-        }
-
-        return MilestoneActivation::estimate((int) $height, $blockRate);
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Settings\ChatWebhookController;
 use App\Http\Controllers\Settings\EmailController;
 use App\Http\Controllers\Settings\NotificationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\TelegramConnectController;
 use App\Http\Middleware\RequireTwoFactorConfirmation;
 use Illuminate\Support\Facades\Route;
 
@@ -37,5 +39,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:two-factor-code')
         ->name('two-factor.disable-confirmed');
 
-    Route::put('settings/notifications', [NotificationController::class, 'update'])->name('notifications.update');
+    Route::put('settings/notifications', [NotificationController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('notifications.update');
+
+    Route::put('settings/webhooks/{chatApp}', [ChatWebhookController::class, 'update'])->name('chat-webhooks.update');
+
+    Route::put('settings/webhooks/{chatApp}/enabled', [ChatWebhookController::class, 'toggle'])->name('chat-webhooks.toggle');
+
+    Route::post('settings/webhooks/{chatApp}/check', [ChatWebhookController::class, 'check'])
+        ->middleware('throttle:6,1')
+        ->name('chat-webhooks.check');
+
+    Route::get('settings/webhooks/telegram/connect/{chatType}', TelegramConnectController::class)
+        ->whereIn('chatType', ['chat', 'group'])
+        ->middleware('throttle:10,1')
+        ->name('chat-webhooks.telegram.connect');
 });

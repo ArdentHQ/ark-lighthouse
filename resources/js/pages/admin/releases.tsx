@@ -56,7 +56,7 @@ export default function AdminReleases({
                         <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">
                             Releases
                         </h1>
-                        <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none">
+                        <p className="text-sm leading-5 font-medium text-gray-700 sm:max-w-97 md:max-w-120 md-lg:max-w-none dark:text-dark-200">
                             Publish upgrade notices for {terms.software}{' '}
                             releases and track which {terms.plural} have
                             confirmed.

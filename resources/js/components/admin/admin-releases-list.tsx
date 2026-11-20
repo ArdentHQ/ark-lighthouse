@@ -93,7 +93,7 @@ export function AdminReleasesList({
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl">
+            <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl dark:border-dark-700 dark:bg-dark-900">
                 <StatusTabs
                     label="Release status"
                     tabs={tabs}
@@ -127,7 +127,7 @@ export function AdminReleasesList({
                             label="Search releases by version or title"
                             searchState={searchState}
                             placeholder="Search releases"
-                            className="h-9 border-gray-400"
+                            className="h-9 border-gray-400 dark:border-dark-500"
                             inputClassName="text-base leading-5"
                         />
                     </form>
@@ -135,7 +135,7 @@ export function AdminReleasesList({
             </div>
 
             {releases.data.length === 0 ? (
-                <div className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 md:min-h-79 md:rounded-xl">
+                <div className="flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-6 md:min-h-79 md:rounded-xl dark:border-dark-700 dark:bg-dark-900">
                     <AdminListEmptyState
                         noun="releases"
                         search={search}

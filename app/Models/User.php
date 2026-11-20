@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
@@ -134,6 +136,42 @@ class User extends Authenticatable implements MustVerifyEmail
     public function centerNotifications(): MorphMany
     {
         return $this->notifications()->whereIn('type', NotificationKind::values());
+    }
+
+    /**
+     * @return HasMany<ChatWebhook, $this>
+     */
+    public function chatWebhooks(): HasMany
+    {
+        return $this->hasMany(ChatWebhook::class);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function chatWebhookChannels(): array
+    {
+        return array_values($this->enabledChatWebhooks()
+            ->map(fn (ChatWebhook $webhook): string => $webhook->app->channel())
+            ->all());
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    public function routeNotificationForChatWebhook(): array
+    {
+        return $this->enabledChatWebhooks()
+            ->mapWithKeys(fn (ChatWebhook $webhook): array => [$webhook->app->value => $webhook->destination])
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, ChatWebhook>
+     */
+    private function enabledChatWebhooks(): Collection
+    {
+        return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled);
     }
 
     /**
