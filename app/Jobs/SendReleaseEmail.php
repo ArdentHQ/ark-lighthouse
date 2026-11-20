@@ -14,6 +14,7 @@ use App\Notifications\ReleasePublishedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
 use Illuminate\Queue\Attributes\Tries;
@@ -95,6 +96,11 @@ class SendReleaseEmail implements ShouldQueue
                 $delegates->map(fn (Delegate $delegate): array => ['user_id' => $this->user->id, 'delegate_id' => $delegate->id])->all(),
             );
         });
+
+        // One job per app, so a failing webhook is retried without posting to the others again.
+        foreach ($this->user->chatWebhookChannels() as $channel) {
+            dispatch(new SendQueuedNotifications(collect([$this->user]), $notification, [$channel]));
+        }
     }
 
     /**
