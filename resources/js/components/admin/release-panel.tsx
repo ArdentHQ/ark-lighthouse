@@ -121,8 +121,8 @@ function ReleaseTypeOption({
             className={cn(
                 'flex h-9 flex-1 cursor-pointer items-center gap-2 rounded border py-2 pr-3 pl-2 text-sm leading-5 font-semibold transition-default has-focus-visible:ring-3 has-focus-visible:ring-blue-600/50',
                 checked
-                    ? 'border-blue-200 bg-gray-200 text-gray-900'
-                    : 'border-blue-gray-300 bg-white text-blue-gray-700 hover:bg-gray-100',
+                    ? 'border-blue-200 bg-gray-200 text-gray-900 dark:border-dark-700 dark:bg-dark-950 dark:text-dark-50'
+                    : 'border-blue-gray-300 bg-white text-blue-gray-700 hover:bg-gray-100 dark:border-dark-700 dark:bg-dark-900 dark:text-dark-200 dark:hover:bg-dark-800',
             )}
         >
             <input
@@ -131,7 +131,7 @@ function ReleaseTypeOption({
                 value={value}
                 checked={checked}
                 onChange={() => onSelect(value)}
-                className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-gray-300 bg-white outline-none checked:border-6 checked:border-blue-600"
+                className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-gray-300 bg-white outline-none checked:border-6 checked:border-blue-600 dark:border-dark-500 dark:bg-dark-900 dark:checked:border-dark-blue-500 dark:checked:bg-dark-blue-100"
             />
             {label}
         </label>
@@ -164,7 +164,7 @@ function ReleaseUrlStatus({ check }: ReleaseUrlStatusProperties) {
 
 function ReleaseFieldHint({ children }: ReleaseFieldHintProperties) {
     return (
-        <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-gray-500">
+        <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-gray-500 dark:text-dark-400">
             <StatusWarningIcon
                 aria-hidden="true"
                 className="shrink-0 rotate-180"
@@ -184,20 +184,20 @@ function ReleaseStatusCard({
     return (
         <div
             className={cn(
-                'flex items-start justify-between gap-4 rounded-lg border bg-linear-to-l from-white from-35% to-97% px-4 py-3 sm:rounded-xl',
+                'flex items-start justify-between gap-4 rounded-lg border bg-linear-to-l from-white from-35% to-97% px-4 py-3 sm:rounded-xl dark:from-dark-900 dark:from-0% dark:to-100%',
                 isPublished
-                    ? 'border-green-200 to-green-100'
-                    : 'border-gray-300 to-gray-200',
+                    ? 'border-green-200 to-green-100 dark:border-green-900 dark:to-dark-800'
+                    : 'border-gray-300 to-gray-200 dark:border-dark-800 dark:to-dark-800',
             )}
         >
             <div className="flex flex-col gap-0.5">
-                <p className="text-sm leading-5 font-medium text-gray-900">
+                <p className="text-sm leading-5 font-medium text-gray-900 dark:text-dark-50">
                     Status:{' '}
                     {release.published_at === null
                         ? 'Draft'
                         : `Published ${formatCalendarDate(release.published_at)}`}
                 </p>
-                <p className="text-xs leading-4 text-gray-700">
+                <p className="text-xs leading-4 text-gray-700 dark:text-dark-200">
                     {!isPublished
                         ? `Not visible to ${terms.plural}. No notifications have been sent.`
                         : release.notify_delegates
@@ -220,13 +220,13 @@ function ReleaseNotifyOption({
     return (
         <label
             htmlFor={id}
-            className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl"
+            className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-gray-300 bg-linear-to-l from-white from-35% to-gray-200 to-97% px-4 py-3 sm:rounded-xl dark:border-dark-800 dark:from-dark-900 dark:from-0% dark:to-dark-800 dark:to-100%"
         >
             <span className="flex flex-col gap-0.5">
-                <span className="text-sm leading-5 font-medium text-gray-900">
+                <span className="text-sm leading-5 font-medium text-gray-900 dark:text-dark-50">
                     {title}
                 </span>
-                <span className="text-xs leading-4 text-gray-700">
+                <span className="text-xs leading-4 text-gray-700 dark:text-dark-200">
                     {description}
                 </span>
             </span>
@@ -601,7 +601,7 @@ export function ReleasePanel({
                         </ReleaseField>
                         <fieldset className="flex flex-col gap-1.5">
                             <div className="flex flex-col gap-1">
-                                <legend className="text-sm leading-5 font-medium text-gray-700">
+                                <legend className="text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
                                     Release type
                                 </legend>
                                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -656,7 +656,7 @@ export function ReleasePanel({
                             <InputError message={form.errors.notes} />
                         </div>
                     </div>
-                    <hr className="border-gray-300" />
+                    <hr className="border-gray-300 dark:border-dark-700" />
                     <div className="flex flex-col gap-3 px-6">
                         <ReleaseMilestoneField
                             milestones={milestones}
