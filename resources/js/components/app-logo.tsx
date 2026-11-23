@@ -1,4 +1,4 @@
-import arkLogoMark from '@/../images/ark-logo-mark.svg';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { cn } from '@/lib/utils';
 
 type AppLogoProperties = {
@@ -8,9 +8,7 @@ type AppLogoProperties = {
 export default function AppLogo({ nameClassName }: AppLogoProperties) {
     return (
         <>
-            <div className="flex aspect-square size-8 shrink-0 items-center rounded-[7px] bg-red-400 pl-[7.36px]">
-                <img src={arkLogoMark} alt="" width={18.6363} height={16} />
-            </div>
+            <AppLogoIcon className="size-8 shrink-0" width={32} height={32} />
             <div
                 className={cn(
                     'grid flex-1 text-left text-base leading-6',
