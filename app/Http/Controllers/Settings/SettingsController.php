@@ -25,6 +25,7 @@ class SettingsController extends Controller
 
         return Inertia::render('settings/index', [
             'notificationPreferences' => $user->only(User::NOTIFICATION_PREFERENCES),
+            'notifyByEmail' => $user->notify_by_email,
             'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),
             'chatWebhooks' => $this->chatWebhooks($user),
             'isTwoFactorConfirmed' => RequireTwoFactorConfirmation::isConfirmed($request),

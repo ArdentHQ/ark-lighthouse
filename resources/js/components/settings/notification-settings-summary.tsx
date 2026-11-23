@@ -8,6 +8,7 @@ import type { ChatApp, ChatWebhooks, NotificationPreferences } from '@/types';
 
 type NotificationSettingsSummaryProperties = {
     preferences: NotificationPreferences;
+    notifyByEmail: boolean;
     chatWebhooks: ChatWebhooks;
     onManage: () => void;
 };
@@ -24,6 +25,7 @@ type NotificationSettingsSummaryRowProperties = {
  */
 export function NotificationSettingsSummary({
     preferences,
+    notifyByEmail,
     chatWebhooks,
     onManage,
 }: NotificationSettingsSummaryProperties) {
@@ -33,6 +35,7 @@ export function NotificationSettingsSummary({
     const totalCount = 1 + optionalStates.length;
     const channels = [
         'In-app',
+        ...(notifyByEmail ? ['Email'] : []),
         ...(Object.keys(CHAT_APP_TITLES) as ChatApp[])
             .filter((app) => chatWebhooks[app]?.enabled)
             .map((app) => CHAT_APP_TITLES[app]),
