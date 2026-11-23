@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\ChatWebhook;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -32,19 +33,45 @@ it('shows whether two-factor authentication is enabled', function () {
         ->assertInertia(fn (Assert $page) => $page->where('twoFactorEnabled', true));
 });
 
+it('shares the chat webhooks', function () {
+    config(['services.telegram.bot_token' => '123456789:test-token', 'services.telegram.bot_username' => 'LighthouseBot']);
+    $webhook = ChatWebhook::factory()->create(['destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']]);
+
+    $this->actingAs($webhook->user)
+        ->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('chatWebhooks', [
+            'slack' => ['enabled' => true, 'destination' => ['url' => 'https://hooks.slack.com/services/T000/B000/XXXX']],
+            'discord' => ['enabled' => false, 'destination' => null],
+            'telegram' => ['enabled' => false, 'destination' => null],
+        ]));
+});
+
+it('leaves telegram out without a bot', function () {
+    config(['services.telegram.bot_token' => null]);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->missing('chatWebhooks.telegram'));
+});
+
 it('updates the optional notifications', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->from(route('settings.edit'))
-        ->put(route('notifications.update'), [
+        ->put(route('notifications.update'), notificationSettings([
             'notify_releases' => false,
             'notify_milestone_reminders' => true,
             'notify_missed_blocks' => true,
             'notify_active_set_changes' => false,
-        ])
+        ]))
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('settings.edit'));
+        ->assertRedirect(route('settings.edit'))
+        ->assertInertiaFlash('toast', [
+            'type' => 'success',
+            'title' => 'Notification settings updated',
+            'message' => 'Your notification preferences have been saved.',
+        ]);
 
     expect($user->refresh())
         ->notify_releases->toBeFalse()
@@ -71,12 +98,12 @@ it('updates the optional notifications for admins', function () {
 
     $this->actingAs($admin)
         ->from(route('settings.edit'))
-        ->put(route('notifications.update'), [
+        ->put(route('notifications.update'), notificationSettings([
             'notify_releases' => false,
             'notify_milestone_reminders' => false,
             'notify_missed_blocks' => true,
             'notify_active_set_changes' => false,
-        ])
+        ]))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('settings.edit'));
 

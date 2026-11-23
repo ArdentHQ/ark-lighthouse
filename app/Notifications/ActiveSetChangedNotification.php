@@ -43,14 +43,6 @@ class ActiveSetChangedNotification extends CenterNotification
     }
 
     /**
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['database'];
-    }
-
-    /**
      * @param  Collection<int, Delegate>  $delegates
      */
     private static function names(Collection $delegates): string

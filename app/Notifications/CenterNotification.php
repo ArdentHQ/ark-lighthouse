@@ -6,16 +6,33 @@ namespace App\Notifications;
 
 use App\Enums\NotificationKind;
 use App\Models\Delegate;
+use App\Models\User;
+use App\Notifications\Contracts\SendsChatMessage;
+use App\Notifications\Messages\ChatMessage;
 use Carbon\CarbonInterface;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
 use Illuminate\Notifications\Notification;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\DeleteWhenMissingModels;
+use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Collection;
 
 /**
  * A short heads up listed in the user's notification center. The details
  * live in the matching email, so only the message is stored.
+ *
+ * Webhooks are queued so a slow or broken one never holds up the others,
+ * while the center entry is stored right away. Both wait for an open
+ * transaction to commit, so a send that is rolled back posts nothing.
  */
-class CenterNotification extends Notification
+#[Tries(3)]
+#[DeleteWhenMissingModels]
+#[Backoff(60, 300)]
+class CenterNotification extends Notification implements SendsChatMessage, ShouldQueueAfterCommit
 {
+    use Queueable;
+
     public function __construct(
         public readonly NotificationKind $kind,
         public readonly string $message,
@@ -160,7 +177,19 @@ class CenterNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        if (! $notifiable instanceof User) {
+            return ['database'];
+        }
+
+        return ['database', ...$notifiable->chatWebhookChannels()];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
     }
 
     /**
@@ -181,6 +210,11 @@ class CenterNotification extends Notification
         return [
             'message' => $this->message,
         ];
+    }
+
+    public function toChatMessage(object $notifiable): ChatMessage
+    {
+        return new ChatMessage($this->kind->title(), $this->message);
     }
 
     /**

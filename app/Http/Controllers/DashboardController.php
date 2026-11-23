@@ -50,7 +50,7 @@ class DashboardController extends Controller
                 ->get())->resolve($request),
             'latestVersion' => Release::latestPublishedVersion(),
             'milestones' => DashboardMilestones::toArray(),
-            'earlierReleases' => DashboardEarlierReleases::toArray(includeLatest: $upgrade === null),
+            'earlierReleases' => DashboardEarlierReleases::toArray(includeLatest: $upgrade === null, user: $user),
             'news' => DashboardNews::toArray($request),
         ]);
     }
