@@ -79,6 +79,7 @@ class TrackMissedBlocks
         $delegate->users()
             ->whereNotNull('email_verified_at')
             ->where('notify_missed_blocks', true)
+            ->where('notify_by_email', true)
             ->get()
             ->each(fn (User $user) => Mail::to($user)->queue(new MissedBlock(
                 delegate: $delegate,

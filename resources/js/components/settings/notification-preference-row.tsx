@@ -35,6 +35,7 @@ export function NotificationPreferenceRow({
                 isEnabled
                     ? 'relative border-blue-200 bg-gray-100 dark:border-dark-700 dark:bg-dark-950'
                     : 'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
+                !isLocked && 'dark:has-[>label:hover]:bg-dark-700',
             )}
         >
             <label
@@ -58,7 +59,7 @@ export function NotificationPreferenceRow({
                             className={cn(
                                 'size-4 shrink-0',
                                 isEnabled
-                                    ? 'text-blue-600 dark:text-dark-blue-500'
+                                    ? 'text-blue-600 dark:text-dark-50'
                                     : 'text-gray-700 dark:text-dark-200',
                             )}
                         />
