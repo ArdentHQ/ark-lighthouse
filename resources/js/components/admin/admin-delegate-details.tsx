@@ -15,8 +15,8 @@ import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatCalendarDate } from '@/lib/dates';
 import { capitalise, cn, formatRank, truncateMiddle } from '@/lib/utils';
-import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';
+import type { AdminDelegate } from '@/types';
 
 type AdminDelegateDetailsProperties = {
     delegate: AdminDelegate | null;
@@ -52,7 +52,8 @@ type AdminDelegateDetailsLastConfirmedProperties = {
     confirmedAt: string | null;
 };
 
-const copyButtonClassName = 'text-gray-700 hover:text-blue-600';
+const copyButtonClassName =
+    'text-gray-700 hover:text-blue-600 dark:text-dark-200 dark:hover:text-dark-blue-400';
 
 export function AdminDelegateDetails({
     delegate,
@@ -227,8 +228,8 @@ function AdminDelegateDetailsIdentity({
     delegate: AdminDelegate;
 }) {
     return (
-        <div className="flex flex-col gap-2 rounded-lg border border-blue-200 bg-linear-to-r from-blue-100 to-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:rounded-xl">
-            <p className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-blue-900 sm:gap-3 sm:text-base sm:leading-6">
+        <div className="flex flex-col gap-2 rounded-lg border border-blue-200 bg-linear-to-r from-blue-100 to-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:rounded-xl dark:border-dark-blue-700 dark:from-dark-blue-700 dark:to-dark-900">
+            <p className="flex min-w-0 items-center gap-2 text-sm leading-5 font-semibold text-blue-900 sm:gap-3 sm:text-base sm:leading-6 dark:text-dark-blue-50">
                 <span className="shrink-0">
                     {delegate.rank === null
                         ? 'Unranked'
@@ -236,13 +237,13 @@ function AdminDelegateDetailsIdentity({
                 </span>
                 <span
                     aria-hidden="true"
-                    className="h-3 w-px shrink-0 bg-blue-200 sm:h-4"
+                    className="h-3 w-px shrink-0 bg-blue-200 sm:h-4 dark:bg-dark-blue-600"
                 />
                 <DelegateName delegate={delegate} className="truncate" />
             </p>
             <span
                 aria-hidden="true"
-                className="border-t border-dashed border-blue-300 sm:hidden"
+                className="border-t border-dashed border-blue-300 sm:hidden dark:border-dark-blue-600"
             />
             <span className="flex shrink-0 flex-wrap gap-2">
                 <DelegateStatusBadge status={delegate.status} />
@@ -263,11 +264,13 @@ function AdminDelegateDetailsRelease({
         <div>
             <div
                 className={cn(
-                    'flex flex-col gap-2 rounded-t-lg border-x border-t bg-white px-2 pt-2 pb-4 sm:rounded-t-xl',
-                    isConfirmed ? 'border-green-200' : 'border-yellow-200',
+                    'flex flex-col gap-2 rounded-t-lg border-x border-t bg-white px-2 pt-2 pb-4 sm:rounded-t-xl dark:bg-transparent',
+                    isConfirmed
+                        ? 'border-green-200 dark:border-green-500'
+                        : 'border-yellow-200 dark:border-yellow-300',
                 )}
             >
-                <p className="rounded border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 px-3 py-1 text-xs leading-4 font-semibold text-gray-900 sm:rounded-lg sm:text-sm sm:leading-5">
+                <p className="rounded border border-gray-200 bg-linear-to-l from-white from-35% to-gray-200 px-3 py-1 text-xs leading-4 font-semibold text-gray-900 sm:rounded-lg sm:text-sm sm:leading-5 dark:border-dark-800 dark:from-dark-900 dark:to-dark-800 dark:text-dark-50">
                     {targetVersion}
                 </p>
                 <dl className="flex flex-col gap-2 px-2 sm:px-4">
@@ -276,7 +279,8 @@ function AdminDelegateDetailsRelease({
                             isConfirmed={isConfirmed}
                             className={cn(
                                 'w-auto',
-                                !isConfirmed && 'text-gray-700',
+                                !isConfirmed &&
+                                    'text-gray-700 dark:text-dark-200',
                             )}
                         />
                     </AdminDelegateDetailsField>
@@ -292,19 +296,21 @@ function AdminDelegateDetailsRelease({
                 className={cn(
                     'flex flex-col gap-0.5 rounded-b-lg border-x border-b px-4 pt-2 pb-3 sm:rounded-b-xl sm:px-6',
                     isConfirmed
-                        ? 'border-green-200 bg-green-100'
-                        : 'border-yellow-200 bg-yellow-50',
+                        ? 'border-green-200 bg-green-100 dark:border-green-500 dark:bg-green-900'
+                        : 'border-yellow-200 bg-yellow-50 dark:border-yellow-300 dark:bg-dark-800',
                 )}
             >
                 <p
                     className={cn(
                         'text-sm leading-5 font-semibold',
-                        isConfirmed ? 'text-green-700' : 'text-yellow-900',
+                        isConfirmed
+                            ? 'text-green-700 dark:text-green-500'
+                            : 'text-yellow-900 dark:text-yellow-800',
                     )}
                 >
                     {isConfirmed ? 'Confirmed' : 'Needs attention'}
                 </p>
-                <p className="text-xs leading-4 font-medium text-gray-700">
+                <p className="text-xs leading-4 font-medium text-gray-700 dark:text-dark-200">
                     {isConfirmed
                         ? `This ${terms.singular} is confirmed and running the required version.`
                         : `This ${terms.singular} hasn't confirmed ${terms.software} ${targetVersion}.`}
@@ -320,7 +326,7 @@ function AdminDelegateDetailsSection({
 }: AdminDelegateDetailsSectionProperties) {
     return (
         <section className="flex flex-col gap-1">
-            <h3 className="text-sm leading-5 font-semibold text-gray-700 sm:text-base sm:leading-6">
+            <h3 className="text-sm leading-5 font-semibold text-gray-700 sm:text-base sm:leading-6 dark:text-dark-200">
                 {title}
             </h3>
             {children}
@@ -330,7 +336,7 @@ function AdminDelegateDetailsSection({
 
 function AdminDelegateDetailsCard({ children }: { children: React.ReactNode }) {
     return (
-        <dl className="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 sm:rounded-xl sm:px-6 sm:py-4">
+        <dl className="flex flex-col gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 sm:rounded-xl sm:px-6 sm:py-4 dark:border-dark-700 dark:bg-transparent">
             {children}
         </dl>
     );
@@ -345,7 +351,7 @@ function AdminDelegateDetailsField({
             label={label}
             className="gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
             labelClassName="font-medium whitespace-nowrap sm:text-sm sm:leading-5 sm:font-normal"
-            valueClassName="min-w-0 items-center text-sm leading-5 font-semibold whitespace-nowrap text-gray-900"
+            valueClassName="min-w-0 items-center text-sm leading-5 font-semibold whitespace-nowrap text-gray-900 dark:text-dark-50"
         >
             {children}
         </DelegateCardField>
@@ -369,7 +375,7 @@ function AdminDelegateDetailsLastConfirmed({
                 <>
                     <span
                         aria-hidden="true"
-                        className="h-3 w-px shrink-0 bg-gray-300"
+                        className="h-3 w-px shrink-0 bg-gray-300 dark:bg-dark-700"
                     />
                     <time dateTime={confirmedAt}>
                         {formatCalendarDate(confirmedAt)}
@@ -381,5 +387,5 @@ function AdminDelegateDetailsLastConfirmed({
 }
 
 function NotAvailable() {
-    return <span className="text-gray-500">N/A</span>;
+    return <span className="text-gray-500 dark:text-dark-500">N/A</span>;
 }
