@@ -6,7 +6,9 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Responses\EmailVerifiedResponse;
 use App\Http\Responses\FailedPasswordResetLinkResponse;
 use App\Http\Responses\PasswordUpdatedResponse;
+use App\Mail\ResetPassword as ResetPasswordMail;
 use App\Mail\VerifyEmailAddress;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\CanResetPassword;
@@ -46,6 +48,7 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureViews();
         $this->configureRateLimiting();
         $this->configureVerificationMail();
+        $this->configurePasswordResetMail();
     }
 
     private function configureVerificationMail(): void
@@ -53,6 +56,15 @@ class FortifyServiceProvider extends ServiceProvider
         VerifyEmail::toMailUsing(
             fn (MustVerifyEmail $notifiable, string $url): VerifyEmailAddress => new VerifyEmailAddress($url)->to($notifiable->getEmailForVerification()),
         );
+    }
+
+    private function configurePasswordResetMail(): void
+    {
+        ResetPassword::toMailUsing(function (CanResetPassword $notifiable, string $token): ResetPasswordMail {
+            $email = $notifiable->getEmailForPasswordReset();
+
+            return new ResetPasswordMail(route('password.reset', ['token' => $token, 'email' => $email]))->to($email);
+        });
     }
 
     /**

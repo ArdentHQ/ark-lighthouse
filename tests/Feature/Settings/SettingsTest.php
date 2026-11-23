@@ -23,6 +23,7 @@ it('enables milestone reminders, releases and active set changes for new account
                 'notify_missed_blocks' => false,
                 'notify_active_set_changes' => true,
             ])
+            ->where('notifyByEmail', true)
             ->where('twoFactorEnabled', false),
         );
 });
@@ -83,7 +84,7 @@ it('updates the optional notifications', function () {
 it('requires a choice for every optional notification', function () {
     $this->actingAs(User::factory()->create())
         ->put(route('notifications.update'), ['notify_releases' => 'maybe'])
-        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks', 'notify_active_set_changes']);
+        ->assertSessionHasErrors(['notify_releases', 'notify_milestone_reminders', 'notify_missed_blocks', 'notify_active_set_changes', 'notify_by_email']);
 });
 
 it('shows the settings page to admins', function () {
@@ -110,4 +111,17 @@ it('updates the optional notifications for admins', function () {
     expect($admin->refresh())
         ->notify_releases->toBeFalse()
         ->notify_missed_blocks->toBeTrue();
+});
+
+it('turns email notifications off', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put(route('notifications.update'), notificationSettings(['notify_by_email' => false]))
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh()->notify_by_email)->toBeFalse();
+
+    $this->get(route('settings.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('notifyByEmail', false));
 });

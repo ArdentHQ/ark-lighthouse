@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode, SVGProps } from 'react';
+
 import { SettingsSwitch } from '@/components/settings/settings-switch';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +45,7 @@ export function NotificationPreferenceRow({
                 !isActive &&
                     !isComingSoon &&
                     'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
+                !isLocked && 'dark:has-[>label:hover]:bg-dark-700',
             )}
         >
             <label

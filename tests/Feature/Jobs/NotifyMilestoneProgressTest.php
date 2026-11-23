@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\NotificationKind;
 use App\Enums\ReleaseType;
 use App\Jobs\NotifyMilestoneProgress;
+use App\Mail\MilestoneReminder;
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
 use App\Models\Milestone;
@@ -14,6 +15,7 @@ use App\Notifications\CenterNotification;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -273,3 +275,23 @@ it('should be scheduled to run every fifteen minutes', function () {
 
     expect($event?->expression)->toBe('*/15 * * * *');
 });
+
+it('should only remind owners in the notification center when they turned emails off', function (bool $notifyByEmail, int $expected) {
+    fakeChainAtLastBlock();
+    Notification::fake();
+    Mail::fake();
+    releaseWithMilestone(30_005_400, ['announced_activates_at' => '2027-01-15 20:00:00']);
+    $user = User::factory()->create(['notify_by_email' => $notifyByEmail]);
+    Delegate::factory()->claimed($user)->create();
+
+    NotifyMilestoneProgress::dispatchSync();
+
+    Notification::assertSentToTimes($user, CenterNotification::class, 1);
+    Mail::assertQueuedCount($expected);
+    if ($expected > 0) {
+        Mail::assertQueued(MilestoneReminder::class, fn (MilestoneReminder $mail): bool => $mail->hasTo($user->email));
+    }
+})->with([
+    'emails on' => [true, 1],
+    'emails off' => [false, 0],
+]);

@@ -6,6 +6,7 @@ use App\Actions\Delegates\NotifyActiveSetChanges;
 use App\Enums\DelegateStatus;
 use App\Enums\NotificationKind;
 use App\Mail\ActiveSetChanged;
+use App\Mail\MissedBlock;
 use App\Models\Delegate;
 use App\Models\User;
 use App\Networks\Network;
@@ -13,6 +14,7 @@ use App\Notifications\ActiveSetChangedNotification;
 use App\Notifications\DelegateUnclaimedAfterResigning;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\Fixtures\TestDelegate;
@@ -526,4 +528,30 @@ it('should require the delegate and height of a missed block', function () {
             'data.delegate.publicKey' => 'The data.delegate.public key field is required.',
             'data.height' => 'The data.height field is required.',
         ]);
+});
+
+it('should only list an active set change in the notification center for owners who turned emails off', function () {
+    Notification::fake();
+    $owner = User::factory()->create(['notify_by_email' => false]);
+    $joining = Delegate::factory()->claimed($owner)->create();
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => []]);
+
+    sendWebhook(roundPayload([$joining->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    Notification::assertSentToTimes($owner, ActiveSetChangedNotification::class, 1);
+    expect(sentNotificationMails())->toBeEmpty();
+});
+
+it('should only email a missed block to owners who keep emails on', function () {
+    Mail::fake();
+    $emailed = User::factory()->create(['notify_missed_blocks' => true]);
+    $notEmailed = User::factory()->create(['notify_missed_blocks' => true, 'notify_by_email' => false]);
+    $delegate = Delegate::factory()->claimed($emailed)->create(['username' => 'nova_node']);
+    $delegate->users()->attach($notEmailed);
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    Mail::assertQueuedCount(1);
+    Mail::assertQueued(MissedBlock::class, fn (MissedBlock $mail): bool => $mail->hasTo($emailed->email));
+    expect(centerMessages($notEmailed))->toHaveCount(1);
 });
