@@ -11,6 +11,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Pest\Browser\Api\AwaitableWebpage;
+use Pest\Browser\Api\PendingAwaitablePage;
+use Tests\BrowserTestCase;
 use Tests\Fixtures\TestDelegate;
 use Tests\TestCase;
 
@@ -18,7 +21,57 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+pest()->extend(BrowserTestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
+
 pest()->extend(TestCase::class)->in('Unit');
+
+/**
+ * The widths the responsive layouts support. The theme defines five
+ * breakpoints, and these three stand in for them so one run stays quick: a
+ * desktop at xl, a tablet at md, and a phone below sm. Each key names its
+ * width, so a failing run says which width it failed at.
+ */
+dataset('widths', [
+    '1280px wide' => [1280],
+    '768px wide' => [768],
+    '320px wide' => [320],
+    // '1024px wide' => [1024], // lg
+    // '960px wide' => [960], // md-lg
+    // '640px wide' => [640], // sm
+]);
+
+/**
+ * Open a page in the browser with the viewport at the given width.
+ */
+function visitAt(int $width, string $url): PendingAwaitablePage
+{
+    return visit($url, ['viewport' => ['width' => $width, 'height' => 900]]);
+}
+
+/**
+ * Sign a browser in through the login form as a seeded user, using the factory
+ * password every seeded user shares, and wait until the app has redirected
+ * away from the login page.
+ */
+function signInAs(int $width, string $email): AwaitableWebpage
+{
+    $page = visitAt($width, route('login'))
+        ->type('email', $email)
+        ->type('password', 'password')
+        ->press('@login-button');
+
+    $page->script(<<<'JS'
+        () => new Promise((resolve) => {
+            const startedAt = Date.now();
+            const check = () => (location.pathname !== '/login' || Date.now() - startedAt > 10000 ? resolve() : setTimeout(check, 50));
+            check();
+        })
+        JS);
+
+    return $page->assertPathIsNot('/login');
+}
 
 /**
  * Sign a message with the delegate's passphrase the way its wallet does.
