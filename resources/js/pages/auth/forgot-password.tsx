@@ -1,9 +1,10 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { Input } from '@/components/form/input';
 import { Label } from '@/components/form/label';
 import { Notification } from '@/components/notification';
+import { PageHead } from '@/components/page-head';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
@@ -18,7 +19,11 @@ export default function ForgotPassword({ status }: ForgotPasswordProperties) {
 
     return (
         <>
-            <Head title="Reset your password" />
+            <PageHead
+                title="Reset your password"
+                description="Request a link to reset the password of your account."
+                noIndex
+            />
 
             <AuthCard
                 title="Reset your password"
