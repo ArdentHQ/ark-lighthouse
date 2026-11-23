@@ -26,6 +26,7 @@ class NotificationUpdateRequest extends FormRequest
 
         $rules = [
             ...array_fill_keys(User::NOTIFICATION_PREFERENCES, ['required', 'boolean']),
+            'notify_by_email' => ['required', 'boolean'],
             'chat_webhooks' => ['required', 'array:'.implode(',', $apps)],
         ];
 
@@ -103,7 +104,7 @@ class NotificationUpdateRequest extends FormRequest
     public function preferences(): array
     {
         /** @var array<string, bool> */
-        return $this->safe()->only(User::NOTIFICATION_PREFERENCES);
+        return $this->safe()->only([...User::NOTIFICATION_PREFERENCES, 'notify_by_email']);
     }
 
     /**

@@ -189,6 +189,7 @@ function notificationSettings(array $overrides = []): array
         'notify_milestone_reminders' => true,
         'notify_missed_blocks' => false,
         'notify_active_set_changes' => true,
+        'notify_by_email' => true,
         'chat_webhooks' => [
             'slack' => ['enabled' => false, 'destination' => null],
             'discord' => ['enabled' => false, 'destination' => null],

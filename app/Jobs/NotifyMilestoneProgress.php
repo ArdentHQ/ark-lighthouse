@@ -137,7 +137,7 @@ class NotifyMilestoneProgress implements ShouldBeUnique, ShouldQueue
 
                 $user->notify($pendingDelegates->isEmpty() ? $confirmed() : $unconfirmed($pendingDelegates));
 
-                if ($mail !== null) {
+                if ($mail !== null && $user->notify_by_email) {
                     Mail::to($user)->queue($mail($pendingDelegates));
                 }
             });

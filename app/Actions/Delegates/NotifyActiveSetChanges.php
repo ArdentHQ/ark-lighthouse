@@ -82,6 +82,10 @@ class NotifyActiveSetChanges
     {
         Notification::send($user, new ActiveSetChangedNotification($round, $joined, $left));
 
+        if (! $user->notify_by_email) {
+            return;
+        }
+
         $joined->each(fn (Delegate $delegate) => $this->notifyDelegateChange($user, $delegate, true, $rankByAddress));
         $left->each(fn (Delegate $delegate) => $this->notifyDelegateChange($user, $delegate, false, $rankByAddress));
     }
