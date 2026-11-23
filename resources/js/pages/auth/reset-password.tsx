@@ -1,4 +1,4 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import StatusWarningIcon from '@/../images/icons/status-warning.svg?react';
 import { AuthCard } from '@/components/auth/auth-card';
@@ -7,6 +7,7 @@ import { PasswordInput } from '@/components/form/password-input';
 import { meetsPasswordRequirements } from '@/components/form/password-requirements';
 import { PasswordWithRequirements } from '@/components/form/password-with-requirements';
 import { Notification } from '@/components/notification';
+import { PageHead } from '@/components/page-head';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
@@ -36,7 +37,11 @@ export default function ResetPassword({
 
     return (
         <>
-            <Head title="Create a new password" />
+            <PageHead
+                title="Create a new password"
+                description="Choose a new password for your account."
+                noIndex
+            />
 
             <AuthCard
                 title={

@@ -1,8 +1,9 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { AuthCard } from '@/components/auth/auth-card';
 import { Input } from '@/components/form/input';
 import { Label } from '@/components/form/label';
 import { PasswordInput } from '@/components/form/password-input';
+import { PageHead } from '@/components/page-head';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
@@ -22,7 +23,10 @@ export default function Login({ canResetPassword }: LoginProperties) {
 
     return (
         <>
-            <Head title="Log in" />
+            <PageHead
+                title="Log in"
+                description={`Log in to manage your claimed ${terms.plural}, confirm ${terms.software} updates and configure release, milestone and missed block notifications.`}
+            />
 
             <AuthCard
                 title="Welcome back"

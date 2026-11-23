@@ -1,4 +1,4 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
+import { setLayoutProps } from '@inertiajs/react';
 import { useState } from 'react';
 import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
 import { LatestFromBlog } from '@/components/dashboard/latest-from-blog';
@@ -8,6 +8,7 @@ import { NodeGuides } from '@/components/dashboard/node-guides';
 import { ReleaseTimelineTabs } from '@/components/dashboard/release-timeline-tabs';
 import { UpgradeBlock } from '@/components/dashboard/upgrade-block';
 import { UpgradeConfirmationRemovalPanel } from '@/components/dashboard/upgrade-confirmation-removal-panel';
+import { PageHead } from '@/components/page-head';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ClaimedDelegate,
@@ -48,7 +49,11 @@ export default function Dashboard({
 
     return (
         <>
-            <Head title="Dashboard" />
+            <PageHead
+                title="Dashboard"
+                description={`Track ${terms.software} releases, ${terms.singular} update status and upcoming milestones.`}
+                noIndex
+            />
 
             <div className="flex flex-col gap-6 md:gap-3">
                 <section className="flex flex-col gap-0.5">

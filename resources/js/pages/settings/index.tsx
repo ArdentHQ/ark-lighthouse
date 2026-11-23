@@ -1,10 +1,11 @@
-import { Head, router, setLayoutProps, usePage } from '@inertiajs/react';
+import { router, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import DeleteIcon from '@/../images/icons/delete.svg?react';
 import EmailActionEditIcon from '@/../images/icons/email-action-edit.svg?react';
 import ProtectionShieldIcon from '@/../images/icons/protection-shield.svg?react';
 import ShieldWarningIcon from '@/../images/icons/shield-warning.svg?react';
+import { PageHead } from '@/components/page-head';
 import { ChangeEmailPanel } from '@/components/settings/change-email-panel';
 import { ChangePasswordPanel } from '@/components/settings/change-password-panel';
 import { DeleteAccountModal } from '@/components/settings/delete-account-modal';
@@ -17,12 +18,12 @@ import { TwoFactorCodeModal } from '@/components/settings/two-factor-code-modal'
 import { TwoFactorSetupPanel } from '@/components/settings/two-factor-setup-panel';
 import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { ChatWebhooks, NotificationPreferences } from '@/types';
 import {
     confirmAccess,
     disableConfirmed,
     enable as enableTwoFactor,
 } from '@/routes/two-factor';
+import type { ChatWebhooks, NotificationPreferences } from '@/types';
 
 type SettingsProperties = {
     notificationPreferences: NotificationPreferences;
@@ -92,7 +93,11 @@ export default function Settings({
 
     return (
         <>
-            <Head title="Settings" />
+            <PageHead
+                title="Settings"
+                description="Manage your notification preferences, email address, password and two-factor authentication."
+                noIndex
+            />
 
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
