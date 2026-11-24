@@ -1,5 +1,7 @@
 import { router } from '@inertiajs/react';
+import NoReleasesFoundDarkIllustration from '@/../images/no-releases-found-dark.svg?react';
 import NoReleasesFoundIllustration from '@/../images/no-releases-found.svg?react';
+import NoReleasesYetDarkIllustration from '@/../images/no-releases-yet-dark.svg?react';
 import NoReleasesYetIllustration from '@/../images/no-releases-yet.svg?react';
 import { AdminListEmptyState } from '@/components/admin/admin-list-empty-state';
 import { AdminReleaseCard } from '@/components/admin/admin-release-card';
@@ -10,6 +12,7 @@ import { StatusTabs } from '@/components/status-tabs';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { releaseTypeLabels } from '@/lib/releases';
+import { releases as adminReleases } from '@/routes/admin';
 import type {
     AdminRelease,
     ListQuery,
@@ -18,7 +21,6 @@ import type {
     ReleaseStatus,
     ReleaseStatusCounts,
 } from '@/types';
-import { releases as adminReleases } from '@/routes/admin';
 
 type StatusTab = ReleaseStatus | 'all';
 
@@ -142,12 +144,15 @@ export function AdminReleasesList({
                         hasFilters={hasFilters}
                         filteredTitle="No matching releases"
                         searchIllustration={NoReleasesFoundIllustration}
+                        searchDarkIllustration={NoReleasesFoundDarkIllustration}
                         blankSlate={
                             hasNoReleases
                                 ? {
                                       title: 'No releases yet',
                                       description: `Create your first release to notify ${terms.plural} about a ${terms.software} update.`,
                                       illustration: NoReleasesYetIllustration,
+                                      darkIllustration:
+                                          NoReleasesYetDarkIllustration,
                                   }
                                 : undefined
                         }
