@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import DeleteReleaseIllustration from '@/../images/delete-release.svg?react';
+import UnpublishReleaseDarkIllustration from '@/../images/unpublish-release-dark.svg?react';
 import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
@@ -81,7 +82,14 @@ export function DeleteReleaseDialog({
             }
         >
             <div className="flex w-full flex-col items-center gap-4">
-                <DeleteReleaseIllustration aria-hidden="true" />
+                <DeleteReleaseIllustration
+                    aria-hidden="true"
+                    className="dark:hidden"
+                />
+                <UnpublishReleaseDarkIllustration
+                    aria-hidden="true"
+                    className="hidden dark:block"
+                />
                 <Notification
                     title="This action cannot be undone"
                     variant="warning"
