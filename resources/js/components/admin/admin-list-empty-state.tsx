@@ -16,6 +16,7 @@ type AdminListEmptyStateProperties = {
     onClearSearch: () => void;
     filteredTitle?: string;
     searchIllustration?: Illustration;
+    searchDarkIllustration?: Illustration;
     blankSlate?: AdminListBlankSlate;
 };
 
@@ -23,6 +24,7 @@ type AdminListBlankSlate = {
     title: string;
     description: string;
     illustration: Illustration;
+    darkIllustration?: Illustration;
 };
 
 type AdminListEmptyStateLayoutProperties = {
@@ -43,6 +45,9 @@ export function AdminListEmptyState({
     onClearSearch,
     filteredTitle = `No ${noun} match these filters`,
     searchIllustration = NoDelegatesFoundIllustration,
+    searchDarkIllustration = searchIllustration === NoDelegatesFoundIllustration
+        ? NoDelegatesFoundDarkIllustration
+        : undefined,
     blankSlate,
 }: AdminListEmptyStateProperties) {
     if (hasFilters) {
@@ -76,6 +81,7 @@ export function AdminListEmptyState({
         return (
             <AdminListEmptyStateLayout
                 illustration={blankSlate.illustration}
+                darkIllustration={blankSlate.darkIllustration}
                 title={blankSlate.title}
             >
                 <p className="text-gray-700 dark:text-dark-200">
@@ -88,11 +94,7 @@ export function AdminListEmptyState({
     return (
         <AdminListEmptyStateLayout
             illustration={searchIllustration}
-            darkIllustration={
-                searchIllustration === NoDelegatesFoundIllustration
-                    ? NoDelegatesFoundDarkIllustration
-                    : undefined
-            }
+            darkIllustration={searchDarkIllustration}
             title={`No ${noun} found`}
         >
             {search !== '' && (
