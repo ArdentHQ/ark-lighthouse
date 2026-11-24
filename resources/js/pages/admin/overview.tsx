@@ -1,10 +1,11 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
+import { setLayoutProps } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
 import { ConfirmationsSincePublication } from '@/components/admin/confirmations-since-publication';
 import { DelegatesAwaitingConfirmation } from '@/components/admin/delegates-awaiting-confirmation';
 import { NetworkStats } from '@/components/admin/network-stats';
 import { ObservedOnChain } from '@/components/admin/observed-on-chain';
+import { PageHead } from '@/components/page-head';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type {
     ActiveSetConfirmations,
@@ -45,7 +46,11 @@ export default function AdminOverview(properties: AdminOverviewProperties) {
 
     return (
         <>
-            <Head title="Overview" />
+            <PageHead
+                title="Overview - Admin"
+                description={`Follow ${terms.software} release adoption and ${terms.singular} update confirmations across the network.`}
+                noIndex
+            />
             <div className="flex flex-col gap-6">
                 <section className="flex flex-col gap-0.5">
                     <h1 className="text-2xl leading-9 font-semibold text-gray-900 md:text-4xl md:leading-13 dark:text-dark-50">

@@ -1,4 +1,4 @@
-import { Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
+import { Link, setLayoutProps, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import { ClaimStepBar } from '@/components/claim/claim-step-bar';
@@ -7,6 +7,7 @@ import { DelegateSummary } from '@/components/claim/delegate-summary';
 import { VerifyEmailStep } from '@/components/claim/verify-email-step';
 import { VerifyOwnershipStep } from '@/components/claim/verify-ownership-step';
 import { delegateName } from '@/components/delegates/delegate-name';
+import { PageHead } from '@/components/page-head';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise } from '@/lib/utils';
 import type { Delegate, ClaimChallenge } from '@/types';
@@ -34,7 +35,10 @@ export default function DelegateClaim({
 
     return (
         <>
-            <Head title={`Claim ${delegateName(delegate)}`} />
+            <PageHead
+                title={`Claim ${delegateName(delegate)}`}
+                description={`Verify ownership of ${delegateName(delegate)} to receive ${terms.software} release notices, milestone activation reminders and missed block alerts for this ${terms.singular}.`}
+            />
 
             <div className="mx-auto flex w-full max-w-300 flex-col md:gap-2">
                 <div className="flex flex-col gap-2 md:gap-8">
