@@ -1,22 +1,14 @@
 import { router } from '@inertiajs/react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import DeleteReleaseIllustration from '@/../images/delete-release.svg?react';
-import CloseIcon from '@/../images/icons/close.svg?react';
+import { Modal } from '@/components/modal';
 import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogDescription,
-    DialogOverlay,
-    DialogPortal,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import type { AdminRelease } from '@/types';
+import { DialogClose } from '@/components/ui/dialog';
 import { destroy } from '@/routes/admin/releases';
+import type { AdminRelease } from '@/types';
 
 type DeleteReleaseDialogProperties = {
     release: AdminRelease;
@@ -60,60 +52,45 @@ export function DeleteReleaseDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogPortal>
-                <DialogOverlay className="bg-gray-900/10 backdrop-blur-md" />
-                <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 md:inset-auto md:top-1/2 md:left-1/2 md:w-[calc(100%-2rem)] md:max-w-150 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:border md:border-gray-300">
-                    <header className="flex h-12 shrink-0 items-center justify-between border-b border-gray-300 px-6 py-3">
-                        <DialogTitle className="text-base leading-6 font-semibold text-gray-900">
-                            Delete release?
-                        </DialogTitle>
-                        <DialogClose className="flex cursor-pointer items-center rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50">
-                            <span className="flex size-4 items-center justify-center">
-                                <CloseIcon />
-                            </span>
-                            <span className="sr-only">Close</span>
-                        </DialogClose>
-                    </header>
-                    <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-6 pb-6 md:flex-none md:pt-3">
-                        <DialogDescription className="w-full text-sm leading-5 text-gray-700">
-                            Release {release.version} will be permanently
-                            deleted and cannot be recovered.
-                        </DialogDescription>
-                        <div className="flex w-full flex-col items-center gap-4">
-                            <DeleteReleaseIllustration aria-hidden="true" />
-                            <Notification
-                                title="This action cannot be undone"
-                                variant="warning"
-                                className="w-full rounded-xl"
-                            >
-                                All upgrade confirmations from delegates will
-                                also be removed.
-                            </Notification>
-                        </div>
-                    </div>
-                    <footer className="flex h-17 shrink-0 items-center justify-end gap-2 border-t border-gray-300 px-6 py-4">
-                        <DialogClose asChild>
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                className="flex-1 md:flex-none"
-                            >
-                                Cancel
-                            </Button>
-                        </DialogClose>
+        <Modal
+            open={open}
+            onOpenChange={onOpenChange}
+            title="Delete release?"
+            description={`Release ${release.version} will be permanently deleted and cannot be recovered.`}
+            footer={
+                <>
+                    <DialogClose asChild>
                         <Button
                             type="button"
-                            variant="destructive"
-                            disabled={isDeleting}
+                            variant="secondary"
                             className="flex-1 md:flex-none"
-                            onClick={handleDelete}
                         >
-                            Delete release
+                            Cancel
                         </Button>
-                    </footer>
-                </DialogPrimitive.Content>
-            </DialogPortal>
-        </Dialog>
+                    </DialogClose>
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        disabled={isDeleting}
+                        className="flex-1 md:flex-none"
+                        onClick={handleDelete}
+                    >
+                        Delete release
+                    </Button>
+                </>
+            }
+        >
+            <div className="flex w-full flex-col items-center gap-4">
+                <DeleteReleaseIllustration aria-hidden="true" />
+                <Notification
+                    title="This action cannot be undone"
+                    variant="warning"
+                    className="w-full rounded-xl"
+                >
+                    All upgrade confirmations from delegates will also be
+                    removed.
+                </Notification>
+            </div>
+        </Modal>
     );
 }
