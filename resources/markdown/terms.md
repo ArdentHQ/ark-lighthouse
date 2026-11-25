@@ -1,4 +1,4 @@
-*Effective as of 1 December 2026.*
+_Effective as of 1 December 2026._
 
 ## 1. About these terms
 
