@@ -1,10 +1,10 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
+import TelegramConnectController from '@/actions/App/Http/Controllers/Settings/TelegramConnectController';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import type { TelegramSettings } from '@/types';
-import ChatWebhookController from '@/actions/App/Http/Controllers/Settings/ChatWebhookController';
-import TelegramConnectController from '@/actions/App/Http/Controllers/Settings/TelegramConnectController';
 
 type TelegramConnectionProperties = {
     settings: TelegramSettings;

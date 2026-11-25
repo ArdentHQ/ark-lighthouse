@@ -14,6 +14,7 @@ import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, formatNumber } from '@/lib/utils';
+import { delegates as adminDelegates } from '@/routes/admin';
 import type {
     AdminDelegate,
     DelegateFilter,
@@ -23,7 +24,6 @@ import type {
     PaginatedResource,
     SortDirection,
 } from '@/types';
-import { delegates as adminDelegates } from '@/routes/admin';
 
 type AdminDelegatesTableProperties = {
     delegates: PaginatedResource<AdminDelegate>;

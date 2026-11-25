@@ -15,8 +15,8 @@ import { Button } from '@/components/ui/button';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatCalendarDate } from '@/lib/dates';
 import { capitalise, cn, formatRank, truncateMiddle } from '@/lib/utils';
-import type { AdminDelegate } from '@/types';
 import { releaseEmail } from '@/routes/admin/delegates';
+import type { AdminDelegate } from '@/types';
 
 type AdminDelegateDetailsProperties = {
     delegate: AdminDelegate | null;

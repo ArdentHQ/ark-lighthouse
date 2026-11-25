@@ -17,8 +17,8 @@ import {
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate, formatCalendarDate } from '@/lib/dates';
 import { cn, formatNumber, formatPercentage } from '@/lib/utils';
-import type { AdminRelease } from '@/types';
 import { index as releaseReminders } from '@/routes/admin/releases/reminders';
+import type { AdminRelease } from '@/types';
 
 type AdminReleaseCardProperties = {
     release: AdminRelease;

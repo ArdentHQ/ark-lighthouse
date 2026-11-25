@@ -1,8 +1,8 @@
 import { SearchInput } from '@/components/search-input';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { SortDirection } from '@/types';
 import { home } from '@/routes';
+import type { SortDirection } from '@/types';
 
 type DelegatesSearchProperties = {
     search: string;

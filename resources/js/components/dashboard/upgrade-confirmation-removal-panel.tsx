@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 import { UpdateStatusBadge } from '@/components/dashboard/update-status-badge';
 import { UpgradeConfirmationRow } from '@/components/dashboard/upgrade-confirmation-row';
 import {
@@ -18,7 +19,6 @@ import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatCalendarDate } from '@/lib/dates';
 import { capitalise } from '@/lib/utils';
 import type { EditableRelease } from '@/types';
-import ReleaseUpgradeController from '@/actions/App/Http/Controllers/ReleaseUpgradeController';
 
 type UpgradeConfirmationRemovalPanelProperties = {
     release: EditableRelease | null;

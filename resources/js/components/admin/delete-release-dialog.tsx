@@ -8,8 +8,8 @@ import { Notification } from '@/components/notification';
 import { showNotificationToast } from '@/components/notification-toast';
 import { Button } from '@/components/ui/button';
 import { DialogClose } from '@/components/ui/dialog';
-import type { AdminRelease } from '@/types';
 import { destroy } from '@/routes/admin/releases';
+import type { AdminRelease } from '@/types';
 
 type DeleteReleaseDialogProperties = {
     release: AdminRelease;

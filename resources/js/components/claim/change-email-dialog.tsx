@@ -12,8 +12,8 @@ import {
     DialogPortal,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Delegate } from '@/types';
 import { email as updateEmail } from '@/routes/delegates/claim';
+import type { Delegate } from '@/types';
 
 type ChangeEmailDialogProperties = {
     delegate: Delegate;

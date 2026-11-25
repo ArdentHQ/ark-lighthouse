@@ -12,6 +12,7 @@ import { StatusTabs } from '@/components/status-tabs';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { releaseTypeLabels } from '@/lib/releases';
+import { releases as adminReleases } from '@/routes/admin';
 import type {
     AdminRelease,
     ListQuery,
@@ -20,7 +21,6 @@ import type {
     ReleaseStatus,
     ReleaseStatusCounts,
 } from '@/types';
-import { releases as adminReleases } from '@/routes/admin';
 
 type StatusTab = ReleaseStatus | 'all';
 

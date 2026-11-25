@@ -8,8 +8,8 @@ import { DelegatesSearch } from '@/components/home/delegates-search';
 import { Pagination } from '@/components/pagination';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise, formatNumber } from '@/lib/utils';
-import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
+import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;

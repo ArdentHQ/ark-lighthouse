@@ -15,9 +15,9 @@ import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn, formatNumber, formatRank } from '@/lib/utils';
-import type { AdminRelease } from '@/types';
 import { delegateView } from '@/routes/admin/releases';
 import { store as sendReminders } from '@/routes/admin/releases/reminders';
+import type { AdminRelease } from '@/types';
 
 export type ReminderRecipient = {
     address: string;

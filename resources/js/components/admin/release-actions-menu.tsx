@@ -19,8 +19,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { AdminRelease } from '@/types';
 import { delegateView } from '@/routes/admin/releases';
+import type { AdminRelease } from '@/types';
 
 type ReleaseActionsMenuProperties = {
     release: AdminRelease;
