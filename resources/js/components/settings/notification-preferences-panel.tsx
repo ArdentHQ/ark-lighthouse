@@ -1,6 +1,5 @@
 import { useForm } from '@inertiajs/react';
 import type { ReactNode, SubmitEvent } from 'react';
-import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 import { showNotificationToast } from '@/components/notification-toast';
 import type { ChatAppFormData } from '@/components/settings/delivery-channels-list';
 import {
@@ -19,6 +18,7 @@ import type {
     ChatWebhooks,
     NotificationPreferences,
 } from '@/types';
+import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 
 type NotificationPreferencesPanelProperties = {
     preferences: NotificationPreferences;

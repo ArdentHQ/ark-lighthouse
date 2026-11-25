@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { SheetClose } from '@/components/ui/sheet';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise } from '@/lib/utils';
-import { destroy } from '@/routes/delegates/claim';
 import type { Delegate } from '@/types';
+import { destroy } from '@/routes/delegates/claim';
 
 type UnclaimableDelegate = Pick<
     Delegate,

@@ -17,9 +17,9 @@ import {
 import { useCountdown } from '@/hooks/use-countdown';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
+import type { Delegate, ClaimChallenge } from '@/types';
 import { home } from '@/routes';
 import { verify } from '@/routes/delegates/claim';
-import type { Delegate, ClaimChallenge } from '@/types';
 
 type VerifyOwnershipStepProperties = {
     delegate: Delegate;

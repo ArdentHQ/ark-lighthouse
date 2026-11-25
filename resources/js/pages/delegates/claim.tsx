@@ -10,8 +10,8 @@ import { delegateName } from '@/components/delegates/delegate-name';
 import { PageHead } from '@/components/page-head';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { capitalise } from '@/lib/utils';
-import { home } from '@/routes';
 import type { Delegate, ClaimChallenge } from '@/types';
+import { home } from '@/routes';
 
 type DelegateClaimProperties = {
     delegate: Delegate;

@@ -1,6 +1,7 @@
 import { router, useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
+import type { CenterNotification } from '@/types';
 import {
     destroy as destroyNotification,
     destroyAll as destroyAllNotifications,
@@ -8,7 +9,6 @@ import {
     read as readNotification,
     readAll as readAllNotifications,
 } from '@/routes/notifications';
-import type { CenterNotification } from '@/types';
 import type { RouteDefinition } from '@/wayfinder';
 
 type CenterNotificationsResponse = {

@@ -10,8 +10,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { show as showDelegateClaim } from '@/routes/delegates/claim';
 import type { Delegate } from '@/types';
+import { show as showDelegateClaim } from '@/routes/delegates/claim';
 
 type DelegateClaimActionProperties = {
     delegate: Delegate;
