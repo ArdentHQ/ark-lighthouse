@@ -33,10 +33,12 @@ export function PublicFooter() {
 
                 <nav aria-label="Legal" className="flex items-center gap-2">
                     <PublicFooterLink href={privacy()}>
-                        Privacy
+                        Privacy Policy
                     </PublicFooterLink>
                     <PublicFooterDivider />
-                    <PublicFooterLink href={terms()}>Terms</PublicFooterLink>
+                    <PublicFooterLink href={terms()}>
+                        Terms of Service
+                    </PublicFooterLink>
                 </nav>
             </div>
         </footer>
