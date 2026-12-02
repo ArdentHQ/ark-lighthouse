@@ -23,7 +23,7 @@ beforeEach(function () {
 });
 
 it('opens the bot with a code that connects the user', function (string $chatType, string $parameter) {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $location = $this->actingAs($user)
         ->get(route('chat-webhooks.telegram.connect', $chatType))
@@ -41,7 +41,7 @@ it('opens the bot with a code that connects the user', function (string $chatTyp
 ]);
 
 it('connects with a user id the cache returns as a string', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     $code = app(ConnectTelegramChat::class)->code($user);
     Cache::put("telegram-connect:{$code}", (string) $user->id);
 
@@ -51,13 +51,13 @@ it('connects with a user id the cache returns as a string', function () {
 it('does not offer telegram without a bot', function () {
     config(['services.telegram.bot_token' => null]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get(route('chat-webhooks.telegram.connect', 'chat'))
         ->assertNotFound();
 });
 
 it('only accepts chats and groups', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->get('/settings/webhooks/telegram/connect/channel')
         ->assertNotFound();
 });
@@ -67,7 +67,7 @@ it('does not let guests connect telegram', function () {
 });
 
 it('does not take a telegram chat from the settings form', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('chat-webhooks.update', ChatApp::Telegram), ['destination' => ['chat_id' => '42']])
         ->assertForbidden();
 
@@ -76,7 +76,7 @@ it('does not take a telegram chat from the settings form', function () {
 
 it('sends a test message to the connected chat', function () {
     Http::fake([TELEGRAM_SETTINGS_SEND_URL => Http::response(['ok' => true])]);
-    $webhook = ChatWebhook::factory()->telegram()->create();
+    $webhook = ChatWebhook::factory()->telegram()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->post(route('chat-webhooks.check', ChatApp::Telegram))
@@ -88,7 +88,7 @@ it('sends a test message to the connected chat', function () {
 
 it('reports a chat that rejects the test message', function () {
     Http::fake([TELEGRAM_SETTINGS_SEND_URL => Http::response(['ok' => false], 403)]);
-    $webhook = ChatWebhook::factory()->telegram()->create();
+    $webhook = ChatWebhook::factory()->telegram()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->post(route('chat-webhooks.check', ChatApp::Telegram))
@@ -97,7 +97,7 @@ it('reports a chat that rejects the test message', function () {
 
 it('does not report a test message as sent without a bot', function () {
     config(['services.telegram.bot_token' => null]);
-    $webhook = ChatWebhook::factory()->telegram()->create();
+    $webhook = ChatWebhook::factory()->telegram()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->post(route('chat-webhooks.check', ChatApp::Telegram))
@@ -107,7 +107,7 @@ it('does not report a test message as sent without a bot', function () {
 });
 
 it('needs a connected chat to send a test message', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->post(route('chat-webhooks.check', ChatApp::Telegram))
         ->assertNotFound();
 

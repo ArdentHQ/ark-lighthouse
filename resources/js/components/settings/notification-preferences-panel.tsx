@@ -21,6 +21,7 @@ import type {
 import NotificationController from '@/actions/App/Http/Controllers/Settings/NotificationController';
 
 type NotificationPreferencesPanelProperties = {
+    isAvailable: boolean;
     preferences: NotificationPreferences;
     notifyByEmail: boolean;
     chatWebhooks: ChatWebhooks;
@@ -79,6 +80,7 @@ function showSaveFailedToast(): void {
  * in one go. The server sends a test message to any new webhook URL first.
  */
 export function NotificationPreferencesPanel({
+    isAvailable,
     preferences,
     notifyByEmail,
     chatWebhooks,
@@ -243,6 +245,7 @@ export function NotificationPreferencesPanel({
             <NotificationPreferencesSection title="Notification types">
                 <NotificationPreferencesList
                     preferences={form.data}
+                    isAvailable={isAvailable}
                     onToggle={handleTogglePreference}
                 />
             </NotificationPreferencesSection>

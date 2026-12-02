@@ -4,8 +4,13 @@ import type { NetworkTerms, NotificationPreferences } from '@/types';
 
 export type NotificationPreference = keyof NotificationPreferences;
 
+export const PREFERENCES_WITHOUT_DELEGATES: NotificationPreference[] = [
+    'notify_active_set_changes',
+];
+
 type NotificationPreferencesListProperties = {
     preferences: NotificationPreferences;
+    isAvailable: boolean;
     onToggle: (preference: NotificationPreference) => void;
 };
 
@@ -41,6 +46,7 @@ function optionalNotifications(terms: NetworkTerms): {
 
 export function NotificationPreferencesList({
     preferences,
+    isAvailable,
     onToggle,
 }: NotificationPreferencesListProperties) {
     const terms = useNetworkTerms();
@@ -62,6 +68,10 @@ export function NotificationPreferencesList({
                         title={title}
                         description={description}
                         isEnabled={preferences[preference]}
+                        isDisabled={
+                            !isAvailable &&
+                            !PREFERENCES_WITHOUT_DELEGATES.includes(preference)
+                        }
                         onToggle={() => onToggle(preference)}
                     />
                 ),

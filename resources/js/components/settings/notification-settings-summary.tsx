@@ -2,11 +2,14 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import AlarmBellRingIcon from '@/../images/icons/alarm-bell-ring.svg?react';
 import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
 import { CHAT_APP_TITLES } from '@/components/settings/delivery-channels-list';
+import type { NotificationPreference } from '@/components/settings/notification-preferences';
+import { PREFERENCES_WITHOUT_DELEGATES } from '@/components/settings/notification-preferences';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { Button } from '@/components/ui/button';
 import type { ChatApp, ChatWebhooks, NotificationPreferences } from '@/types';
 
 type NotificationSettingsSummaryProperties = {
+    isAvailable: boolean;
     preferences: NotificationPreferences;
     notifyByEmail: boolean;
     chatWebhooks: ChatWebhooks;
@@ -24,20 +27,30 @@ type NotificationSettingsSummaryRowProperties = {
  * the mandatory network upgrades and in-app channel always counted.
  */
 export function NotificationSettingsSummary({
+    isAvailable,
     preferences,
     notifyByEmail,
     chatWebhooks,
     onManage,
 }: NotificationSettingsSummaryProperties) {
-    const optionalStates = Object.values(preferences);
+    const optionalStates = Object.entries(preferences) as [
+        NotificationPreference,
+        boolean,
+    ][];
     const enabledCount =
-        1 + optionalStates.filter((isEnabled) => isEnabled).length;
+        1 +
+        optionalStates.filter(
+            ([preference, isEnabled]) =>
+                isEnabled &&
+                (isAvailable ||
+                    PREFERENCES_WITHOUT_DELEGATES.includes(preference)),
+        ).length;
     const totalCount = 1 + optionalStates.length;
     const channels = [
         'In-app',
         ...(notifyByEmail ? ['Email'] : []),
         ...(Object.keys(CHAT_APP_TITLES) as ChatApp[])
-            .filter((app) => chatWebhooks[app]?.enabled)
+            .filter((app) => isAvailable && chatWebhooks[app]?.enabled)
             .map((app) => CHAT_APP_TITLES[app]),
     ];
 

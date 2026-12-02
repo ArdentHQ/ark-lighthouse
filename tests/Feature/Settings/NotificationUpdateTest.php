@@ -29,7 +29,7 @@ it('saves a new webhook url encrypted and turns the app on after a test message'
     config()->set('networks.overrides.delegate_term_singular', 'validator');
     Http::fake([$url => Http::response()]);
 
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $this->actingAs($user)
         ->from(route('settings.edit'))
@@ -58,7 +58,7 @@ it('replaces the webhook url and turns the app back on', function () {
     $newUrl = 'https://hooks.slack.com/services/T111/B111/YYYY';
     Http::fake([$newUrl => Http::response()]);
 
-    $webhook = ChatWebhook::factory()->disabled()->create();
+    $webhook = ChatWebhook::factory()->disabled()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->put(route('notifications.update'), notificationSettings([
@@ -72,7 +72,7 @@ it('replaces the webhook url and turns the app back on', function () {
 });
 
 it('turns an app back on without a test message when its url is unchanged', function () {
-    $webhook = ChatWebhook::factory()->disabled()->create();
+    $webhook = ChatWebhook::factory()->disabled()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->put(route('notifications.update'), notificationSettings([
@@ -86,7 +86,7 @@ it('turns an app back on without a test message when its url is unchanged', func
 });
 
 it('pauses an app without touching its url', function () {
-    $webhook = ChatWebhook::factory()->create();
+    $webhook = ChatWebhook::factory()->for(User::factory()->withDelegate())->create();
 
     $this->actingAs($webhook->user)
         ->put(route('notifications.update'), notificationSettings())
@@ -98,7 +98,7 @@ it('pauses an app without touching its url', function () {
 });
 
 it('does not save a webhook for an app that stays off', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $this->actingAs($user)
         ->put(route('notifications.update'), notificationSettings([
@@ -110,7 +110,7 @@ it('does not save a webhook for an app that stays off', function () {
 });
 
 it('requires a url to turn an app on', function (?array $destination, string $errorKey) {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('notifications.update'), notificationSettings([
             'chat_webhooks' => ['discord' => ['enabled' => true, 'destination' => $destination]],
         ]))
@@ -121,7 +121,7 @@ it('requires a url to turn an app on', function (?array $destination, string $er
 ]);
 
 it('rejects destination fields the app does not use', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('notifications.update'), notificationSettings([
             'chat_webhooks' => ['slack' => ['enabled' => true, 'destination' => ['url' => SLACK_HOOK_URL, 'token' => 'secret']]],
         ]))
@@ -131,7 +131,7 @@ it('rejects destination fields the app does not use', function () {
 });
 
 it('only accepts webhook urls of the chat app', function (ChatApp $app, string $url) {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('notifications.update'), notificationSettings([
             'chat_webhooks' => [$app->value => ['enabled' => true, 'destination' => ['url' => $url]]],
         ]))
@@ -149,7 +149,7 @@ it('only accepts webhook urls of the chat app', function (ChatApp $app, string $
 it('saves nothing when a webhook rejects the test message', function (Closure $response) {
     Http::fake([SLACK_HOOK_URL => $response]);
 
-    $user = User::factory()->create(['notify_missed_blocks' => false]);
+    $user = User::factory()->withDelegate()->create(['notify_missed_blocks' => false]);
 
     $this->actingAs($user)
         ->put(route('notifications.update'), notificationSettings([
@@ -168,7 +168,7 @@ it('saves nothing when a webhook rejects the test message', function (Closure $r
 it('turns telegram on and off without touching the connected chat', function (bool $enabled) {
     enableTelegramBot();
 
-    $webhook = ChatWebhook::factory()->telegram()->create(['enabled' => ! $enabled]);
+    $webhook = ChatWebhook::factory()->telegram()->for(User::factory()->withDelegate())->create(['enabled' => ! $enabled]);
     $destination = $webhook->destination;
 
     $this->actingAs($webhook->user)
@@ -187,7 +187,7 @@ it('turns telegram on and off without touching the connected chat', function (bo
 it('needs a connected chat to turn telegram on', function () {
     enableTelegramBot();
 
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $this->actingAs($user)
         ->put(route('notifications.update'), notificationSettings([
@@ -199,11 +199,46 @@ it('needs a connected chat to turn telegram on', function () {
 });
 
 it('does not take telegram settings without a bot', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('notifications.update'), notificationSettings([
             'chat_webhooks' => ['telegram' => ['enabled' => false, 'destination' => null]],
         ]))
         ->assertSessionHasErrors('chat_webhooks');
+});
+
+it('only saves active set changes and email without a claimed delegate', function () {
+    $user = User::factory()->create([
+        'notify_releases' => true,
+        'notify_milestone_reminders' => true,
+        'notify_missed_blocks' => true,
+    ]);
+    $webhook = ChatWebhook::factory()->for($user)->create();
+
+    $this->actingAs($user)
+        ->put(route('notifications.update'), [
+            'notify_releases' => false,
+            'notify_milestone_reminders' => false,
+            'notify_missed_blocks' => false,
+            'notify_active_set_changes' => false,
+            'notify_by_email' => false,
+            'chat_webhooks' => ['slack' => ['enabled' => false, 'destination' => null]],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($user->refresh())
+        ->notify_releases->toBeTrue()
+        ->notify_milestone_reminders->toBeTrue()
+        ->notify_missed_blocks->toBeTrue()
+        ->notify_active_set_changes->toBeFalse()
+        ->notify_by_email->toBeFalse()
+        ->and($webhook->refresh()->enabled)->toBeTrue();
+});
+
+it('requires active set changes and email without a claimed delegate', function () {
+    $this->actingAs(User::factory()->create())
+        ->put(route('notifications.update'))
+        ->assertSessionHasErrors(['notify_active_set_changes', 'notify_by_email'])
+        ->assertSessionDoesntHaveErrors(['notify_releases', 'chat_webhooks']);
 });
 
 it('does not let guests change notification settings', function () {

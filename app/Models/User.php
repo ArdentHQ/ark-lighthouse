@@ -64,6 +64,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_active_set_changes',
     ];
 
+    /** @var list<string> */
+    public const array NOTIFICATION_SETTINGS_WITHOUT_DELEGATES = [
+        'notify_active_set_changes',
+        'notify_by_email',
+    ];
+
     /**
      * The model's default values for attributes.
      *
@@ -174,6 +180,11 @@ class User extends Authenticatable implements MustVerifyEmail
     private function enabledChatWebhooks(): Collection
     {
         return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled);
+    }
+
+    public function canManageNotifications(): bool
+    {
+        return $this->hasPermission(UserPermission::AccessAdmin) || $this->delegates()->exists();
     }
 
     /**
