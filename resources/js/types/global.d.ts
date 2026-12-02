@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             network: NetworkTerms;
+            signMessageGuideUrl: string;
             auth: Auth;
             unclaimedDelegates: string[];
             unreadNotificationsCount: number;

@@ -54,6 +54,9 @@ return [
 
         /** Prefix of the message a delegate owner signs to claim a delegate. */
         'claim_message_prefix' => (string) env('ARK_CLAIM_MESSAGE_PREFIX', 'ark-claim'),
+
+        /** Wallet guide on signing the claim message. */
+        'sign_message_guide_url' => (string) env('ARK_VAULT_SIGN_MESSAGE_GUIDE_URL', 'https://arkvault.io/docs/transactions/features/messages#content-sign-a-message'),
     ],
 
     'telegram' => [
