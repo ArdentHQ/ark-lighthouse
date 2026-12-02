@@ -19,7 +19,7 @@ export function SignMessageGuideLink({
                 className,
             )}
         >
-            Step-by-step guide
+            Guide
         </ExternalLink>
     );
 }
