@@ -20,6 +20,7 @@ use App\Http\Controllers\DelegateClaimController;
 use App\Http\Controllers\DelegateController;
 use App\Http\Controllers\DismissUnclaimedDelegatesNoticeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ReleaseUpgradeController;
 use App\Http\Middleware\EnsureDelegateIsClaimable;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::redirect('register', '/');
+
+Route::controller(LegalPageController::class)->group(function () {
+    Route::get('terms', 'terms')->name('terms');
+    Route::get('privacy', 'privacy')->name('privacy');
+});
 
 Route::controller(DelegateClaimController::class)
     ->prefix('delegates/{delegate:address}/claim')
