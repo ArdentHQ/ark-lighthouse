@@ -27,7 +27,9 @@ function NodeGuidesItem({
                     'sm:border-t-0 sm:pt-0 md-lg:border-t md-lg:pt-1.5',
             )}
         >
-            <ExternalLink href={guide.url}>{guide.title}</ExternalLink>
+            <ExternalLink href={guide.url} className="hover:underline">
+                {guide.title}
+            </ExternalLink>
         </li>
     );
 }

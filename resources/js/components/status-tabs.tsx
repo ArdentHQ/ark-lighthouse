@@ -96,7 +96,7 @@ function StatusTabLink({
                 'flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-base leading-6 font-semibold whitespace-nowrap outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50',
                 isActive
                     ? 'bg-white text-gray-900 dark:bg-dark-700 dark:text-dark-50'
-                    : 'text-gray-700 hover:bg-white/60 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-700/60 dark:hover:text-dark-50',
+                    : 'text-gray-700 hover:bg-gray-300 hover:text-gray-900 dark:text-dark-200 dark:hover:bg-dark-700/60 dark:hover:text-dark-50',
             )}
         >
             {label}
