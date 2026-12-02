@@ -24,6 +24,7 @@ class DeveloperSeeder extends Seeder
         ['name' => 'Alfonso', 'email' => 'alfonso@ardenthq.com', 'role' => UserRole::Admin],
         ['name' => 'Michel', 'email' => 'michel@ardenthq.com', 'role' => UserRole::Admin],
         ['name' => 'Test User', 'email' => 'user@example.com', 'role' => UserRole::User],
+        ['name' => 'Unclaimed User', 'email' => 'unclaimed@example.com', 'role' => UserRole::User],
     ];
 
     /**

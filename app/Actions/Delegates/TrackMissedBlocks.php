@@ -68,6 +68,10 @@ class TrackMissedBlocks
 
     private function notifyOwners(Delegate $delegate, CenterNotification $notification): void
     {
+        if ($delegate->is_resigned) {
+            return;
+        }
+
         Notification::send(
             $delegate->users()->whereNotNull('email_verified_at')->where('notify_missed_blocks', true)->get(),
             $notification,
@@ -76,6 +80,10 @@ class TrackMissedBlocks
 
     private function emailOwners(Delegate $delegate, int $height): void
     {
+        if ($delegate->is_resigned) {
+            return;
+        }
+
         $delegate->users()
             ->whereNotNull('email_verified_at')
             ->where('notify_missed_blocks', true)

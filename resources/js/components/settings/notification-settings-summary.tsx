@@ -22,7 +22,8 @@ type NotificationSettingsSummaryRowProperties = {
 
 /**
  * How many notification types are on and which channels deliver them, with
- * the mandatory network upgrades and in-app channel always counted.
+ * the mandatory network upgrades and in-app channel counted while
+ * notifications are available.
  */
 export function NotificationSettingsSummary({
     isAvailable,

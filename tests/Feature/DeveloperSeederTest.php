@@ -37,6 +37,6 @@ it('does not duplicate or overwrite existing users when run again', function () 
     $this->seed(DeveloperSeeder::class);
     $this->seed(DeveloperSeeder::class);
 
-    expect(User::query()->count())->toBe(8)
+    expect(User::query()->count())->toBe(9)
         ->and($user->fresh()->name)->toBe('Existing User');
 });
