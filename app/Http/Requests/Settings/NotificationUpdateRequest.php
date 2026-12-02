@@ -22,10 +22,6 @@ class NotificationUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        if (! $this->hasNotificationsAvailable()) {
-            return array_fill_keys(User::NOTIFICATION_SETTINGS_WITHOUT_DELEGATES, ['required', 'boolean']);
-        }
-
         $apps = array_map(fn (ChatApp $app): string => $app->value, $this->chatApps());
 
         $rules = [
@@ -94,10 +90,6 @@ class NotificationUpdateRequest extends FormRequest
      */
     public function chatApps(): array
     {
-        if (! $this->hasNotificationsAvailable()) {
-            return [];
-        }
-
         return array_values(array_filter(ChatApp::cases(), fn (ChatApp $app): bool => $app->isAvailable()));
     }
 
@@ -112,17 +104,7 @@ class NotificationUpdateRequest extends FormRequest
     public function preferences(): array
     {
         /** @var array<string, bool> */
-        return $this->safe()->only($this->hasNotificationsAvailable()
-            ? [...User::NOTIFICATION_PREFERENCES, 'notify_by_email']
-            : User::NOTIFICATION_SETTINGS_WITHOUT_DELEGATES);
-    }
-
-    private function hasNotificationsAvailable(): bool
-    {
-        /** @var User $user */
-        $user = $this->user();
-
-        return once($user->canManageNotifications(...));
+        return $this->safe()->only([...User::NOTIFICATION_PREFERENCES, 'notify_by_email']);
     }
 
     /**

@@ -40,11 +40,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:two-factor-code')
         ->name('two-factor.disable-confirmed');
 
-    Route::put('settings/notifications', [NotificationController::class, 'update'])
-        ->middleware('throttle:6,1')
-        ->name('notifications.update');
-
     Route::middleware(EnsureNotificationsAreAvailable::class)->group(function () {
+        Route::put('settings/notifications', [NotificationController::class, 'update'])
+            ->middleware('throttle:6,1')
+            ->name('notifications.update');
+
         Route::put('settings/webhooks/{chatApp}', [ChatWebhookController::class, 'update'])->name('chat-webhooks.update');
 
         Route::put('settings/webhooks/{chatApp}/enabled', [ChatWebhookController::class, 'toggle'])->name('chat-webhooks.toggle');

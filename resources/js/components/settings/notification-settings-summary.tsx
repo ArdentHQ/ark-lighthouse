@@ -2,8 +2,6 @@ import type { ComponentType, ReactNode, SVGProps } from 'react';
 import AlarmBellRingIcon from '@/../images/icons/alarm-bell-ring.svg?react';
 import DoubleCheckIcon from '@/../images/icons/double-check.svg?react';
 import { CHAT_APP_TITLES } from '@/components/settings/delivery-channels-list';
-import type { NotificationPreference } from '@/components/settings/notification-preferences';
-import { PREFERENCES_WITHOUT_DELEGATES } from '@/components/settings/notification-preferences';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { Button } from '@/components/ui/button';
 import type { ChatApp, ChatWebhooks, NotificationPreferences } from '@/types';
@@ -33,22 +31,14 @@ export function NotificationSettingsSummary({
     chatWebhooks,
     onManage,
 }: NotificationSettingsSummaryProperties) {
-    const optionalStates = Object.entries(preferences) as [
-        NotificationPreference,
-        boolean,
-    ][];
+    const optionalStates = Object.values(preferences);
     const enabledCount =
         1 +
-        optionalStates.filter(
-            ([preference, isEnabled]) =>
-                isEnabled &&
-                (isAvailable ||
-                    PREFERENCES_WITHOUT_DELEGATES.includes(preference)),
-        ).length;
+        optionalStates.filter((isEnabled) => isAvailable && isEnabled).length;
     const totalCount = 1 + optionalStates.length;
     const channels = [
         'In-app',
-        ...(notifyByEmail ? ['Email'] : []),
+        ...(isAvailable && notifyByEmail ? ['Email'] : []),
         ...(Object.keys(CHAT_APP_TITLES) as ChatApp[])
             .filter((app) => isAvailable && chatWebhooks[app]?.enabled)
             .map((app) => CHAT_APP_TITLES[app]),

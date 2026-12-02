@@ -206,39 +206,14 @@ it('does not take telegram settings without a bot', function () {
         ->assertSessionHasErrors('chat_webhooks');
 });
 
-it('only saves active set changes and email without a claimed delegate', function () {
-    $user = User::factory()->create([
-        'notify_releases' => true,
-        'notify_milestone_reminders' => true,
-        'notify_missed_blocks' => true,
-    ]);
-    $webhook = ChatWebhook::factory()->for($user)->create();
+it('does not let users without a claimed delegate change notification settings', function () {
+    $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->put(route('notifications.update'), [
-            'notify_releases' => false,
-            'notify_milestone_reminders' => false,
-            'notify_missed_blocks' => false,
-            'notify_active_set_changes' => false,
-            'notify_by_email' => false,
-            'chat_webhooks' => ['slack' => ['enabled' => false, 'destination' => null]],
-        ])
-        ->assertSessionHasNoErrors();
+        ->put(route('notifications.update'), notificationSettings(['notify_releases' => false]))
+        ->assertForbidden();
 
-    expect($user->refresh())
-        ->notify_releases->toBeTrue()
-        ->notify_milestone_reminders->toBeTrue()
-        ->notify_missed_blocks->toBeTrue()
-        ->notify_active_set_changes->toBeFalse()
-        ->notify_by_email->toBeFalse()
-        ->and($webhook->refresh()->enabled)->toBeTrue();
-});
-
-it('requires active set changes and email without a claimed delegate', function () {
-    $this->actingAs(User::factory()->create())
-        ->put(route('notifications.update'))
-        ->assertSessionHasErrors(['notify_active_set_changes', 'notify_by_email'])
-        ->assertSessionDoesntHaveErrors(['notify_releases', 'chat_webhooks']);
+    expect($user->refresh()->notify_releases)->toBeTrue();
 });
 
 it('does not let guests change notification settings', function () {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\ChatWebhook;
+use App\Models\Delegate;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -35,6 +36,7 @@ it('shows whether the notifications are available', function (Closure $user, boo
 })->with([
     'with a claimed delegate' => [fn () => User::factory()->withDelegate()->create(), true],
     'without a claimed delegate' => [fn () => User::factory()->create(), false],
+    'with only a resigned delegate' => [fn () => Delegate::factory()->claimed()->resigned()->create()->users()->sole(), false],
     'admin without a claimed delegate' => [fn () => User::factory()->admin()->create(), true],
 ]);
 

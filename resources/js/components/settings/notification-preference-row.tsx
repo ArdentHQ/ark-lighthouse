@@ -122,7 +122,7 @@ export function NotificationPreferenceRow({
                     {description}
                 </span>
             </label>
-            {!isComingSoon && children}
+            {!isMuted && children}
         </div>
     );
 }

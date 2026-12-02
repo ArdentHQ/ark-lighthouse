@@ -152,6 +152,7 @@ it('deletes the chat webhooks with the user', function () {
 
 it('does not let users without a claimed delegate change chat apps', function (string $method, string $url) {
     config(['services.telegram.bot_token' => '123456789:test-token', 'services.telegram.bot_username' => 'LighthouseBot']);
+    Http::fake();
     $webhook = ChatWebhook::factory()->create();
 
     $this->actingAs($webhook->user)

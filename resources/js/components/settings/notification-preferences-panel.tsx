@@ -108,6 +108,7 @@ export function NotificationPreferencesPanel({
         (error) => error !== undefined,
     );
     const canSubmit =
+        isAvailable &&
         form.isDirty &&
         !isMissingUrl &&
         !isMissingTelegramChat &&
@@ -251,6 +252,7 @@ export function NotificationPreferencesPanel({
             </NotificationPreferencesSection>
             <NotificationPreferencesSection title="Delivery channels">
                 <DeliveryChannelsList
+                    isAvailable={isAvailable}
                     isEmailEnabled={form.data.notify_by_email}
                     chatApps={chatApps}
                     telegram={chatWebhooks.telegram}
