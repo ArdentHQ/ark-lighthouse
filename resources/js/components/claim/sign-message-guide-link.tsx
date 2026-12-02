@@ -9,14 +9,14 @@ type SignMessageGuideLinkProperties = {
 export function SignMessageGuideLink({
     className,
 }: SignMessageGuideLinkProperties) {
-    const { signMessageGuideUrl } = usePage().props;
+    const { arkVault } = usePage().props;
 
     return (
         <ExternalLink
-            href={signMessageGuideUrl}
-            className={cn('text-xs leading-4', className)}
+            href={arkVault.signMessageGuideUrl}
+            className={cn('text-xs leading-4 font-medium', className)}
         >
-            Step by step guide
+            Step-by-step guide
         </ExternalLink>
     );
 }

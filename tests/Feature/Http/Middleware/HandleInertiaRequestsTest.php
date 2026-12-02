@@ -35,12 +35,18 @@ it('shares the terms of the bound network', function () {
         );
 });
 
-it('shares the configured wallet guide for signing the claim message', function () {
-    config(['services.ark.sign_message_guide_url' => 'https://wallet.test/guides/sign-message']);
+it('shares the configured wallet links for signing the claim message', function () {
+    config([
+        'services.ark.vault.url' => 'https://wallet.test',
+        'services.ark.vault.sign_message_guide_url' => 'https://wallet.test/guides/sign-message',
+    ]);
 
     $this->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('signMessageGuideUrl', 'https://wallet.test/guides/sign-message'),
+            ->where('arkVault', [
+                'url' => 'https://wallet.test',
+                'signMessageGuideUrl' => 'https://wallet.test/guides/sign-message',
+            ]),
         );
 });
 

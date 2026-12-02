@@ -1,4 +1,5 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
@@ -36,6 +37,11 @@ type ClaimMessageProperties = {
 type SignatureFormProperties = {
     delegate: Delegate;
     isExpired: boolean;
+};
+
+type SigningStepProperties = {
+    number: number;
+    children: ReactNode;
 };
 
 const SERVER_ERROR_MESSAGE =
@@ -205,15 +211,16 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
 function SigningInstructions() {
     const terms = useNetworkTerms();
+    const { name, arkVault } = usePage().props;
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <Collapsible
             open={isOpen}
             onOpenChange={setIsOpen}
-            className="overflow-hidden rounded border border-gray-300 dark:border-dark-700"
+            className="overflow-hidden rounded border border-blue-200 bg-gray-50 dark:border-dark-700 dark:bg-dark-900"
         >
-            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 bg-gray-100 px-4 py-2 text-left text-xs leading-4 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset sm:hidden dark:bg-dark-900 dark:text-dark-50">
+            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2 text-left text-xs leading-4 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset sm:hidden dark:text-dark-50">
                 <span className="flex items-center gap-2">
                     <InfoOutlineIcon
                         aria-hidden="true"
@@ -231,28 +238,64 @@ function SigningInstructions() {
                     />
                 </span>
             </CollapsibleTrigger>
-            <p className="flex items-center gap-2 bg-gray-100 px-4 py-2 text-sm leading-5 font-semibold text-gray-900 max-sm:hidden dark:bg-dark-900 dark:text-dark-50">
-                <InfoOutlineIcon
-                    aria-hidden="true"
-                    className="size-4 shrink-0"
-                />
+            <p className="px-4 pt-2 text-sm leading-5 font-semibold text-gray-900 max-sm:hidden dark:text-dark-50">
                 How to sign this message
             </p>
             <CollapsibleContent
                 forceMount
-                className="border-t border-gray-300 bg-gray-50 px-4 py-2 data-[state=closed]:hidden sm:data-[state=closed]:block dark:border-dark-700 dark:bg-dark-900"
+                className="data-[state=closed]:hidden sm:data-[state=closed]:block"
             >
-                <div className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
-                    <p>
-                        <span className="font-semibold text-gray-900 dark:text-dark-50">
+                <ol className="flex flex-col gap-1 px-4 pt-1.5 pb-2 text-sm leading-5 text-gray-700 max-sm:border-t max-sm:border-blue-200 max-sm:pt-2 dark:text-dark-200 max-sm:dark:border-dark-700">
+                    <SigningStep number={1}>
+                        In{' '}
+                        <a
+                            href={arkVault.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded font-medium text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300"
+                        >
                             ARK Vault
-                        </span>{' '}
-                        - Open the address that registered this {terms.singular}{' '}
-                        and sign the message.
+                            <span className="sr-only">
+                                {' '}
+                                (opens in a new tab)
+                            </span>
+                        </a>
+                        , open the address that registered this {terms.singular}
+                        .
+                    </SigningStep>
+                    <SigningStep number={2}>
+                        Click <span className="font-bold">⋮</span> (top right)
+                        {' → '}
+                        <span className="font-medium">Sign Message</span>, paste
+                        the message above and click{' '}
+                        <span className="font-medium">Sign</span>.
+                    </SigningStep>
+                    <SigningStep number={3}>
+                        Click{' '}
+                        <span className="font-medium">Copy Signature</span> and
+                        paste it below.
+                    </SigningStep>
+                </ol>
+                <div className="flex flex-col gap-2 border-t border-blue-200 bg-blue-100 px-4 py-2 sm:flex-row sm:items-center sm:justify-between dark:border-dark-700 dark:bg-dark-800">
+                    <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-blue-900 dark:text-dark-blue-200">
+                        <InfoOutlineIcon
+                            aria-hidden="true"
+                            className="size-3 shrink-0"
+                        />
+                        Off-chain, no fee. {name} never asks for your mnemonic.
                     </p>
                     <SignMessageGuideLink />
                 </div>
             </CollapsibleContent>
         </Collapsible>
+    );
+}
+
+function SigningStep({ number, children }: SigningStepProperties) {
+    return (
+        <li className="flex gap-1.5">
+            <span className="w-3.5 shrink-0">{number}.</span>
+            <span>{children}</span>
+        </li>
     );
 }
