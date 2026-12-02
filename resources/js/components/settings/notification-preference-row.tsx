@@ -45,7 +45,9 @@ export function NotificationPreferenceRow({
                 !isActive &&
                     !isComingSoon &&
                     'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
-                !isLocked && 'dark:has-[>label:hover]:bg-dark-700',
+                !isLocked &&
+                    !isComingSoon &&
+                    'has-[>label:hover]:bg-blue-100 dark:has-[>label:hover]:bg-dark-700',
             )}
         >
             <label

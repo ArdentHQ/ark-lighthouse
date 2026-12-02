@@ -32,7 +32,7 @@ export function SettingsSwitch({
                       ? 'bg-blue-600 dark:bg-dark-blue-500'
                       : 'bg-gray-300 dark:bg-dark-950 dark:inset-ring dark:inset-ring-dark-800',
                 !isLocked &&
-                    'dark:group-hover/preference:bg-dark-blue-600 dark:group-hover/preference:inset-ring-0',
+                    'group-hover/preference:bg-blue-700 dark:group-hover/preference:bg-dark-blue-600 dark:group-hover/preference:inset-ring-0',
                 className,
             )}
             {...props}
