@@ -15,7 +15,7 @@ type ClaimMessageActionProperties = {
 };
 
 const buttonClassName =
-    'flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-100 px-3 py-2 text-sm leading-5 font-semibold text-blue-600 outline-none hover:bg-blue-100 focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:w-full dark:bg-dark-800 dark:text-dark-50 dark:ring-1 dark:ring-dark-600 dark:ring-inset dark:hover:bg-dark-blue-600 dark:hover:text-white dark:hover:ring-dark-blue-600 dark:focus-visible:ring-3 dark:focus-visible:ring-blue-600/50';
+    'flex cursor-pointer items-center justify-center gap-2 rounded bg-blue-100 px-3 py-2 text-sm leading-5 font-semibold text-blue-600 outline-none transition-default hover:bg-blue-700 hover:text-white focus-visible:ring-3 focus-visible:ring-blue-600/50 max-sm:w-full dark:bg-dark-800 dark:text-dark-50 dark:ring-1 dark:ring-dark-600 dark:ring-inset dark:hover:bg-dark-blue-600 dark:hover:text-white dark:hover:ring-dark-blue-600 dark:focus-visible:ring-3 dark:focus-visible:ring-blue-600/50';
 
 /**
  * Copies the claim message, or asks for a new one once it expired.
