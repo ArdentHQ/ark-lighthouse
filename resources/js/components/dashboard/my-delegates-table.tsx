@@ -52,7 +52,7 @@ function MyDelegatesTableRow({
             <td className="py-3 pl-6 text-gray-700 dark:text-dark-200">
                 <span
                     aria-hidden="true"
-                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-100 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-800"
+                    className="absolute inset-x-1.5 inset-y-1 -z-10 rounded bg-gray-200 opacity-0 transition-default group-hover:opacity-100 dark:bg-dark-800"
                 />
                 <DelegateRowSeparator className="absolute inset-x-6 bottom-0 group-last:hidden" />
                 {formatRank(delegate.rank)}
@@ -149,7 +149,7 @@ export function MyDelegatesTable({
     return (
         <section
             aria-labelledby="my-delegates-heading"
-            className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
+            className="flex flex-col gap-3 border-t border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:border-b sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
         >
             <h2
                 id="my-delegates-heading"
