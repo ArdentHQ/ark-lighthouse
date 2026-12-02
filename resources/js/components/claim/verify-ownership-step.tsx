@@ -6,6 +6,7 @@ import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
+import { SignMessageGuideLink } from '@/components/claim/sign-message-guide-link';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { Label } from '@/components/form/label';
 import { Button } from '@/components/ui/button';
@@ -241,27 +242,16 @@ function SigningInstructions() {
                 forceMount
                 className="border-t border-gray-300 bg-gray-50 px-4 py-2 data-[state=closed]:hidden sm:data-[state=closed]:block dark:border-dark-700 dark:bg-dark-900"
             >
-                <ul className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
-                    <li>
+                <div className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
+                    <p>
                         <span className="font-semibold text-gray-900 dark:text-dark-50">
                             ARK Vault
                         </span>{' '}
                         - Open the address that registered this {terms.singular}{' '}
                         and sign the message.
-                    </li>
-                    <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                        <span className="font-semibold text-gray-900 dark:text-dark-50">
-                            CLI
-                        </span>
-                        <span className="text-sm leading-5 text-gray-900 dark:text-dark-50">
-                            -
-                        </span>
-                        <code className="rounded-xs border border-gray-300 bg-gray-200 px-1 font-sans dark:border-dark-700 dark:bg-dark-800">
-                            ark message:sign
-                        </code>
-                        Sign the message using the corresponding address.
-                    </li>
-                </ul>
+                    </p>
+                    <SignMessageGuideLink />
+                </div>
             </CollapsibleContent>
         </Collapsible>
     );
