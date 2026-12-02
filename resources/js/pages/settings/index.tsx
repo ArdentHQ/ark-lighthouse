@@ -26,6 +26,7 @@ import {
 } from '@/routes/two-factor';
 
 type SettingsProperties = {
+    notificationsAvailable: boolean;
     notificationPreferences: NotificationPreferences;
     notifyByEmail: boolean;
     twoFactorEnabled: boolean;
@@ -40,6 +41,7 @@ type ProtectedAction =
     | 'delete-account';
 
 export default function Settings({
+    notificationsAvailable,
     notificationPreferences,
     notifyByEmail,
     twoFactorEnabled,
@@ -117,6 +119,7 @@ export default function Settings({
                         className="sm:px-2 sm:pt-3 sm:pb-2"
                     >
                         <NotificationSettingsSummary
+                            isAvailable={notificationsAvailable}
                             preferences={notificationPreferences}
                             notifyByEmail={notifyByEmail}
                             chatWebhooks={chatWebhooks}
@@ -246,6 +249,7 @@ export default function Settings({
             </div>
 
             <NotificationPreferencesPanel
+                isAvailable={notificationsAvailable}
                 preferences={notificationPreferences}
                 notifyByEmail={notifyByEmail}
                 chatWebhooks={chatWebhooks}

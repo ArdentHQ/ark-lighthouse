@@ -38,7 +38,7 @@ function sendTelegramMessage(string $text, array $chat = ['id' => 42, 'type' => 
 }
 
 it('connects the private chat a user opened the start link in', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     $code = app(ConnectTelegramChat::class)->code($user);
 
     sendTelegramMessage("/start {$code}")->assertNoContent();
@@ -53,7 +53,7 @@ it('connects the private chat a user opened the start link in', function () {
 });
 
 it('connects the group a user added the bot to', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     ChatWebhook::factory()->telegram()->disabled()->for($user)->create();
     $code = app(ConnectTelegramChat::class)->code($user);
 
@@ -66,7 +66,7 @@ it('connects the group a user added the bot to', function () {
 });
 
 it('only lets a code connect a chat once', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
     $code = app(ConnectTelegramChat::class)->code($user);
 
     sendTelegramMessage("/start {$code}");
@@ -74,6 +74,18 @@ it('only lets a code connect a chat once', function () {
 
     expect($user->chatWebhooks()->sole()->destination['chat_id'])->toBe('42');
     Http::assertSent(fn (Request $request) => $request['chat_id'] === '99'
+        && str_contains($request['text'], 'This link has expired or was already used.'));
+});
+
+it('does not connect a chat for a user who unclaimed their delegates since getting the code', function () {
+    $user = User::factory()->withDelegate()->create();
+    $code = app(ConnectTelegramChat::class)->code($user);
+    $user->delegates()->detach();
+
+    sendTelegramMessage("/start {$code}")->assertNoContent();
+
+    expect($user->chatWebhooks()->exists())->toBeFalse();
+    Http::assertSent(fn (Request $request) => $request['chat_id'] === '42'
         && str_contains($request['text'], 'This link has expired or was already used.'));
 });
 
@@ -106,7 +118,7 @@ it('does not reply without a bot token', function () {
 
 it('keeps the chat connected when the reply fails', function () {
     Http::fake([TELEGRAM_UPDATE_SEND_URL => Http::response(['ok' => false], 500)]);
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     sendTelegramMessage('/start '.app(ConnectTelegramChat::class)->code($user))->assertNoContent();
 
@@ -124,7 +136,7 @@ it('keeps the bot token out of a failed reply it reports', function () {
 
 it('rejects updates without the webhook secret', function (?string $configured, string $sent) {
     config(['services.telegram.webhook_secret' => $configured]);
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     sendTelegramMessage('/start '.app(ConnectTelegramChat::class)->code($user), secret: $sent)->assertForbidden();
 
