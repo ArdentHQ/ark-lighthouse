@@ -1,7 +1,1 @@
-<svg width="14.1249" height="11.9999" viewBox="0 0 14.1249 11.9999" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.80781 3.1999H13.3249" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path d="M6.80781 9.60029H13.3249" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path d="M0.8 8.31101C0.8 7.69736 1.33726 7.1999 2 7.1999C2.66274 7.1999 3.2 7.69736 3.2 8.31101C3.20012 8.67067 3.06809 9.01967 2.8256 9.30064L0.8 10.1999V11.1999H3.2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path d="M0.8 0.8H1.6C2.04183 0.8 2.4 1.02386 2.4 1.3V4.8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-<path d="M1.02656 4.87764H3.33759" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="14.125" height="12" fill="none" viewBox="0 0 14.125 12"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6.808 3.2h6.517M6.808 9.6h6.517M.8 8.311C.8 7.697 1.337 7.2 2 7.2s1.2.497 1.2 1.111c0 .36-.132.709-.374.99L.8 10.2v1h2.4M.8.8h.8c.442 0 .8.224.8.5v3.5m-1.373.078h2.31"/></svg>
