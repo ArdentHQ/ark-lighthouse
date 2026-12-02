@@ -149,7 +149,7 @@ export function MyDelegatesTable({
     return (
         <section
             aria-labelledby="my-delegates-heading"
-            className="flex flex-col gap-3 border-y border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
+            className="flex flex-col gap-3 border-t border-gray-300 bg-white px-6 py-4 sm:rounded-xl sm:border-x sm:border-b sm:px-4 sm:pt-3 md:gap-0 md:overflow-hidden md:p-0 dark:border-dark-700 dark:bg-dark-900"
         >
             <h2
                 id="my-delegates-heading"
