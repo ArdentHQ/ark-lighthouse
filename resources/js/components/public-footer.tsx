@@ -1,5 +1,13 @@
+import { Link } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { privacy, terms } from '@/routes';
+import type { RouteDefinition } from '@/wayfinder';
+
+type PublicFooterLinkProperties = {
+    href: RouteDefinition<'get'>;
+    children: React.ReactNode;
+};
 
 type PublicFooterDividerProperties = {
     className?: string;
@@ -23,13 +31,28 @@ export function PublicFooter() {
                     <span>All rights reserved</span>
                 </p>
 
-                <p className="flex items-center gap-2">
-                    <span>Privacy</span>
+                <nav aria-label="Legal" className="flex items-center gap-2">
+                    <PublicFooterLink href={privacy()}>
+                        Privacy Policy
+                    </PublicFooterLink>
                     <PublicFooterDivider />
-                    <span>Terms</span>
-                </p>
+                    <PublicFooterLink href={terms()}>
+                        Terms of Service
+                    </PublicFooterLink>
+                </nav>
             </div>
         </footer>
+    );
+}
+
+function PublicFooterLink({ href, children }: PublicFooterLinkProperties) {
+    return (
+        <Link
+            href={href}
+            className="cursor-pointer rounded-sm outline-none hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:hover:text-dark-50"
+        >
+            {children}
+        </Link>
     );
 }
 
