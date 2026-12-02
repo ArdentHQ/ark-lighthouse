@@ -14,7 +14,10 @@ export function SignMessageGuideLink({
     return (
         <ExternalLink
             href={arkVault.signMessageGuideUrl}
-            className={cn('text-xs leading-4 font-medium', className)}
+            className={cn(
+                'shrink-0 text-xs leading-4 font-medium whitespace-nowrap',
+                className,
+            )}
         >
             Step-by-step guide
         </ExternalLink>

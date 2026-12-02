@@ -7,7 +7,7 @@ import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
-import { SignMessageGuideLink } from '@/components/claim/sign-message-guide-link';
+import { SignMessageNotice } from '@/components/claim/sign-message-notice';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { Label } from '@/components/form/label';
 import { Button } from '@/components/ui/button';
@@ -211,7 +211,7 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 
 function SigningInstructions() {
     const terms = useNetworkTerms();
-    const { name, arkVault } = usePage().props;
+    const { arkVault } = usePage().props;
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -276,16 +276,7 @@ function SigningInstructions() {
                         paste it below.
                     </SigningStep>
                 </ol>
-                <div className="flex flex-col gap-2 border-t border-blue-200 bg-blue-100 px-4 py-2 sm:flex-row sm:items-center sm:justify-between dark:border-dark-700 dark:bg-dark-800">
-                    <p className="flex items-center gap-1.5 text-xs leading-4 font-medium text-blue-900 dark:text-dark-blue-200">
-                        <InfoOutlineIcon
-                            aria-hidden="true"
-                            className="size-3 shrink-0"
-                        />
-                        Off-chain, no fee. {name} never asks for your mnemonic.
-                    </p>
-                    <SignMessageGuideLink />
-                </div>
+                <SignMessageNotice />
             </CollapsibleContent>
         </Collapsible>
     );

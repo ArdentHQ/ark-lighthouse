@@ -4,7 +4,7 @@ import { useState } from 'react';
 import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
-import { SignMessageGuideLink } from '@/components/claim/sign-message-guide-link';
+import { SignMessageNotice } from '@/components/claim/sign-message-notice';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
@@ -225,8 +225,8 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                                 </li>
                             ))}
                         </ol>
-                        <SignMessageGuideLink />
                     </div>
+                    <SignMessageNotice />
                 </div>
             </div>
         </SidePanel>
