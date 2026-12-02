@@ -29,7 +29,7 @@ export function SearchInput({
     return (
         <div
             className={cn(
-                'flex items-center gap-2 rounded border bg-white px-4 transition-default focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-200 dark:border-dark-500 dark:bg-dark-900 dark:focus-within:border-dark-blue-500 dark:focus-within:ring-dark-blue-700',
+                'flex items-center gap-2 rounded border bg-white px-4 transition-default focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-200 not-focus-within:hover:border-blue-400 not-focus-within:hover:ring-3 not-focus-within:hover:ring-gray-200 dark:border-dark-500 dark:bg-dark-900 dark:focus-within:border-dark-blue-500 dark:focus-within:ring-dark-blue-700 dark:not-focus-within:hover:border-dark-blue-600 dark:not-focus-within:hover:ring-dark-blue-800',
                 className,
             )}
         >

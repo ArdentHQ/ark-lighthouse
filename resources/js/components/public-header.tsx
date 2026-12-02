@@ -180,7 +180,14 @@ function MobileNavigationItem({ item, isActive }: NavigationItemProperties) {
  * The icon swaps through the `dark` class, which is applied before hydration,
  * so the server-rendered markup matches the client.
  */
-function ThemeToggleButton() {
+const ICON_BUTTON_CLASS_NAME =
+    'flex size-8 cursor-pointer items-center justify-center rounded border border-gray-300 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:border-dark-700 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50';
+
+type ThemeToggleButtonProperties = {
+    className?: string;
+};
+
+function ThemeToggleButton({ className }: ThemeToggleButtonProperties) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
 
     const handleToggle = () => {
@@ -192,7 +199,7 @@ function ThemeToggleButton() {
             type="button"
             aria-label="Toggle theme"
             onClick={handleToggle}
-            className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
+            className={cn(ICON_BUTTON_CLASS_NAME, className)}
         >
             <span className="flex size-4 items-center justify-center">
                 <SunIcon aria-hidden="true" className="dark:hidden" />
@@ -352,7 +359,7 @@ export function PublicHeader() {
                 <DropdownMenu modal={false}>
                     <DropdownMenuTrigger
                         aria-label="Open menu"
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 md:hidden dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
+                        className={cn(ICON_BUTTON_CLASS_NAME, 'md:hidden')}
                     >
                         <span className="flex size-4 items-center justify-center">
                             <MenuIcon aria-hidden="true" />
@@ -360,7 +367,7 @@ export function PublicHeader() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         align="end"
-                        sideOffset={9}
+                        sideOffset={5}
                         className="flex min-w-25 flex-col rounded-lg border-gray-300 bg-white p-0 py-0.5 shadow-[0px_5px_1px_rgba(92,102,114,0.01),0px_3px_1px_rgba(92,102,114,0.05),0px_1px_0.5px_rgba(92,102,114,0.09),0px_0px_0.5px_rgba(92,102,114,0.1)] dark:border-dark-700 dark:bg-dark-900 dark:shadow-[0px_5px_1px_rgba(25,29,34,0.01),0px_3px_1px_rgba(25,29,34,0.05),0px_1px_0.5px_rgba(25,29,34,0.09),0px_0px_0.5px_rgba(25,29,34,0.1)]"
                     >
                         {navigationItems.map((item) => (
@@ -375,48 +382,48 @@ export function PublicHeader() {
                 </DropdownMenu>
             </div>
 
-            {isLoggedIn && (
-                <div className="flex items-center border-l border-gray-300 px-4 py-2 dark:border-dark-700">
+            {isLoggedIn ? (
+                <div className="flex items-center gap-2 border-l border-gray-300 py-2.5 pr-6 pl-4 dark:border-dark-700">
                     <NotificationsDropdown />
-                </div>
-            )}
-
-            <div className="hidden items-center border-l border-gray-300 px-4 py-2 md:flex dark:border-dark-700">
-                <ThemeToggleButton />
-            </div>
-
-            <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4 dark:border-dark-700">
-                {isLoggedIn ? (
+                    <ThemeToggleButton className="max-md:hidden" />
                     <Link
                         href={logout()}
                         as="button"
                         aria-label="Log out"
                         onClick={handleLogout}
-                        className="flex cursor-pointer rounded p-1 text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50"
+                        className={ICON_BUTTON_CLASS_NAME}
                     >
                         <span className="flex size-4 items-center justify-center">
                             <LogoutIcon aria-hidden="true" />
                         </span>
                     </Link>
-                ) : (
-                    <Button
-                        asChild
-                        variant="primary"
-                        className={cn(
-                            'px-3 dark:bg-dark-blue-500 dark:hover:bg-blue-700',
-                            isOnAuthPage &&
-                                'bg-gray-200 text-gray-500 hover:bg-gray-200 dark:bg-dark-700 dark:text-dark-200 dark:hover:bg-dark-700',
-                        )}
-                    >
-                        <Link
-                            href={login()}
-                            aria-current={isOnLogin ? 'page' : undefined}
+                </div>
+            ) : (
+                <>
+                    <div className="hidden items-center border-l border-gray-300 px-4 py-2.5 md:flex dark:border-dark-700">
+                        <ThemeToggleButton />
+                    </div>
+
+                    <div className="flex items-center border-l border-gray-300 py-2 pr-6 pl-4 dark:border-dark-700">
+                        <Button
+                            asChild
+                            variant="primary"
+                            className={cn(
+                                'px-3 dark:bg-dark-blue-500 dark:hover:bg-blue-700',
+                                isOnAuthPage &&
+                                    'bg-gray-200 text-gray-500 hover:bg-gray-200 dark:bg-dark-700 dark:text-dark-200 dark:hover:bg-dark-700',
+                            )}
                         >
-                            Log In
-                        </Link>
-                    </Button>
-                )}
-            </div>
+                            <Link
+                                href={login()}
+                                aria-current={isOnLogin ? 'page' : undefined}
+                            >
+                                Log In
+                            </Link>
+                        </Button>
+                    </div>
+                </>
+            )}
         </header>
     );
 }

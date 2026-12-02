@@ -279,4 +279,33 @@
             @apply rounded bg-gray-200 px-1 dark:bg-dark-800;
         }
     }
+
+    .legal-content {
+        @apply gap-3 leading-6;
+
+        & h2 {
+            @apply mt-5 text-xl leading-8;
+        }
+
+        & em {
+            @apply text-sm text-gray-500 dark:text-dark-300;
+        }
+
+        & table {
+            @apply block w-full overflow-x-auto rounded-lg border border-gray-300 text-sm dark:border-dark-700;
+        }
+
+        & th,
+        & td {
+            @apply min-w-40 border-b border-gray-300 px-3 py-2 text-left align-top dark:border-dark-700;
+        }
+
+        & th {
+            @apply bg-gray-100 font-semibold text-gray-900 dark:bg-dark-800 dark:text-dark-50;
+        }
+
+        & tr:last-child td {
+            @apply border-b-0;
+        }
+    }
 }

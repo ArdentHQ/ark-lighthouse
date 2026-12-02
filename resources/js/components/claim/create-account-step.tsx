@@ -13,12 +13,18 @@ import { Button } from '@/components/ui/button';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import type { Delegate } from '@/types';
+import { privacy, terms as termsRoute } from '@/routes';
 import { account } from '@/routes/delegates/claim';
 
 type CreateAccountStepProperties = {
     delegate: Delegate;
     expiresAt: string;
     isRevealed: boolean;
+};
+
+type CreateAccountLegalLinkProperties = {
+    href: string;
+    children: React.ReactNode;
 };
 
 type CreateAccountFieldProperties = {
@@ -207,9 +213,13 @@ export function CreateAccountStep({
 
                         <p className="bg-gray-200 px-4 py-2 text-xs leading-4 font-medium text-gray-700 sm:text-right dark:bg-dark-950 dark:text-dark-200">
                             By continuing, you agree to the{' '}
-                            <span className="text-blue-600 underline dark:text-dark-blue-400">
+                            <CreateAccountLegalLink href={termsRoute.url()}>
                                 Terms
-                            </span>
+                            </CreateAccountLegalLink>{' '}
+                            and{' '}
+                            <CreateAccountLegalLink href={privacy.url()}>
+                                Privacy Policy
+                            </CreateAccountLegalLink>
                             . We store your email and the {terms.singular}'s
                             public address.
                         </p>
@@ -217,6 +227,22 @@ export function CreateAccountStep({
                 )}
             </Form>
         </ClaimStep>
+    );
+}
+
+function CreateAccountLegalLink({
+    href,
+    children,
+}: CreateAccountLegalLinkProperties) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cursor-pointer rounded-sm text-blue-600 underline outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400"
+        >
+            {children}
+        </a>
     );
 }
 
