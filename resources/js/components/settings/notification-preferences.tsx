@@ -54,7 +54,8 @@ export function NotificationPreferencesList({
                 title="Network Upgrade"
                 description="A new release that changes consensus or milestone behaviour."
                 isEnabled
-                isLocked
+                isLocked={isAvailable}
+                isDisabled={!isAvailable}
             />
             {optionalNotifications(terms).map(
                 ({ preference, title, description }) => (

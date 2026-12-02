@@ -35,7 +35,11 @@ class ConnectTelegramChat
         $userId = Cache::pull(self::cacheKey($code));
         $user = is_numeric($userId) ? User::query()->find((int) $userId) : null;
 
-        $user?->chatWebhooks()->updateOrCreate(['app' => ChatApp::Telegram], [
+        if ($user === null || ! $user->canManageNotifications()) {
+            return null;
+        }
+
+        $user->chatWebhooks()->updateOrCreate(['app' => ChatApp::Telegram], [
             'enabled' => true,
             'destination' => $destination,
         ]);

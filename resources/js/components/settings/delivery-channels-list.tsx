@@ -80,7 +80,8 @@ export function DeliveryChannelsList({
                 description="Notifications inside ARK Lighthouse."
                 icon={BellIcon}
                 isEnabled
-                isLocked
+                isLocked={isAvailable}
+                isDisabled={!isAvailable}
             />
             <NotificationPreferenceRow
                 id="delivery_email"

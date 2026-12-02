@@ -178,7 +178,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function canManageNotifications(): bool
     {
-        return $this->hasPermission(UserPermission::AccessAdmin) || $this->delegates()->where('is_resigned', false)->exists();
+        return $this->hasPermission(UserPermission::AccessAdmin) || self::query()->whereKey($this->id)->withUnresignedDelegate()->exists();
     }
 
     /**
