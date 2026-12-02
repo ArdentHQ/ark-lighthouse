@@ -3,3 +3,8 @@ export type NetworkTerms = {
     plural: string;
     software: string;
 };
+
+export type ArkVaultLinks = {
+    url: string;
+    signMessageGuideUrl: string;
+};
