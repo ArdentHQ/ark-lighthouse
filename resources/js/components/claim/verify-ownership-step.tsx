@@ -1,5 +1,4 @@
-import { Form, Link, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import ChevronDownIcon from '@/../images/icons/chevron-down.svg?react';
 import InfoOutlineIcon from '@/../images/icons/info-outline.svg?react';
@@ -8,6 +7,7 @@ import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
 import { SignMessageNotice } from '@/components/claim/sign-message-notice';
+import { SignMessageSteps } from '@/components/claim/sign-message-steps';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { Label } from '@/components/form/label';
 import { Button } from '@/components/ui/button';
@@ -37,11 +37,6 @@ type ClaimMessageProperties = {
 type SignatureFormProperties = {
     delegate: Delegate;
     isExpired: boolean;
-};
-
-type SigningStepProperties = {
-    number: number;
-    children: ReactNode;
 };
 
 const SERVER_ERROR_MESSAGE =
@@ -210,8 +205,6 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 }
 
 function SigningInstructions() {
-    const terms = useNetworkTerms();
-    const { arkVault } = usePage().props;
     const [isOpen, setIsOpen] = useState(false);
 
     return (
@@ -245,48 +238,9 @@ function SigningInstructions() {
                 forceMount
                 className="data-[state=closed]:hidden sm:data-[state=closed]:block"
             >
-                <ol className="flex flex-col gap-1 px-4 pt-1.5 pb-2 text-sm leading-5 text-gray-700 max-sm:border-t max-sm:border-blue-200 max-sm:pt-2 dark:text-dark-200 max-sm:dark:border-dark-700">
-                    <SigningStep number={1}>
-                        In{' '}
-                        <a
-                            href={arkVault.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded font-medium text-blue-600 outline-none hover:text-blue-700 hover:underline focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-blue-400 dark:hover:text-dark-blue-300"
-                        >
-                            ARK Vault
-                            <span className="sr-only">
-                                {' '}
-                                (opens in a new tab)
-                            </span>
-                        </a>
-                        , open the address that registered this {terms.singular}
-                        .
-                    </SigningStep>
-                    <SigningStep number={2}>
-                        Click <span className="font-bold">⋮</span> (top right)
-                        {' → '}
-                        <span className="font-medium">Sign Message</span>, paste
-                        the message above and click{' '}
-                        <span className="font-medium">Sign</span>.
-                    </SigningStep>
-                    <SigningStep number={3}>
-                        Click{' '}
-                        <span className="font-medium">Copy Signature</span> and
-                        paste it below.
-                    </SigningStep>
-                </ol>
+                <SignMessageSteps className="px-4 pt-1.5 pb-2 text-sm leading-5 max-sm:border-t max-sm:border-blue-200 max-sm:pt-2 max-sm:dark:border-dark-700" />
                 <SignMessageNotice />
             </CollapsibleContent>
         </Collapsible>
-    );
-}
-
-function SigningStep({ number, children }: SigningStepProperties) {
-    return (
-        <li className="flex gap-1.5">
-            <span className="w-3.5 shrink-0">{number}.</span>
-            <span>{children}</span>
-        </li>
     );
 }

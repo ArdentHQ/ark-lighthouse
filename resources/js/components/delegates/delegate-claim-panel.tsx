@@ -5,6 +5,7 @@ import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { SignMessageNotice } from '@/components/claim/sign-message-notice';
+import { SignMessageSteps } from '@/components/claim/sign-message-steps';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { DelegateClaimBadge } from '@/components/delegates/delegate-claim-badge';
 import { DelegateDetailList } from '@/components/delegates/delegate-detail-list';
@@ -72,11 +73,6 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
     const isExpired = secondsRemaining === 0;
     const form = useForm({ signature: '' });
     const [hasServerError, setHasServerError] = useState(false);
-    const signingSteps = [
-        `Open the address that registered this ${terms.singular}.`,
-        'Click the three-dot menu (⋮) and select Sign Message.',
-        'Sign the message shown above and paste the signature back.',
-    ];
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {
@@ -189,44 +185,43 @@ function ClaimPanel({ claim, isOpen, onClose }: ClaimPanelProperties) {
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 border-t border-gray-300 bg-white p-4 dark:border-dark-700 dark:bg-dark-950">
-                        <Label htmlFor="signature" className="font-semibold">
-                            2. Signature
-                        </Label>
-                        <SignatureInput
-                            value={form.data.signature}
-                            onChange={(event) =>
-                                form.setData('signature', event.target.value)
-                            }
-                            onInput={() => {
-                                setHasServerError(false);
-                                form.clearErrors('signature');
-                            }}
-                            errorMessage={
-                                hasServerError
-                                    ? SERVER_ERROR_MESSAGE
-                                    : form.errors.signature
-                            }
-                            disabled={form.processing || isExpired}
-                        />
-                    </div>
+                    <div className="flex flex-col gap-3 border-t border-gray-300 bg-white p-4 dark:border-dark-700 dark:bg-dark-950">
+                        <div className="overflow-hidden rounded border border-blue-200 bg-gray-50 dark:border-dark-700 dark:bg-dark-900">
+                            <h3 className="px-4 pt-2 text-sm leading-5 font-semibold text-gray-900 dark:text-dark-50">
+                                How to sign this message
+                            </h3>
+                            <SignMessageSteps className="px-4 pt-1.5 pb-2 text-sm leading-5" />
+                            <SignMessageNotice />
+                        </div>
 
-                    <div className="flex flex-col gap-1 bg-gray-100 px-4 py-3 dark:bg-dark-800">
-                        <h3 className="text-sm leading-5 font-semibold text-gray-900 dark:text-dark-50">
-                            How to sign this message
-                        </h3>
-                        <ol className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
-                            {signingSteps.map((step, index) => (
-                                <li key={step} className="flex gap-1.5">
-                                    <span className="w-3 shrink-0">
-                                        {index + 1}.
-                                    </span>
-                                    {step}
-                                </li>
-                            ))}
-                        </ol>
+                        <div className="flex flex-col gap-1">
+                            <Label
+                                htmlFor="signature"
+                                className="font-semibold"
+                            >
+                                2. Signature
+                            </Label>
+                            <SignatureInput
+                                value={form.data.signature}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'signature',
+                                        event.target.value,
+                                    )
+                                }
+                                onInput={() => {
+                                    setHasServerError(false);
+                                    form.clearErrors('signature');
+                                }}
+                                errorMessage={
+                                    hasServerError
+                                        ? SERVER_ERROR_MESSAGE
+                                        : form.errors.signature
+                                }
+                                disabled={form.processing || isExpired}
+                            />
+                        </div>
                     </div>
-                    <SignMessageNotice />
                 </div>
             </div>
         </SidePanel>
