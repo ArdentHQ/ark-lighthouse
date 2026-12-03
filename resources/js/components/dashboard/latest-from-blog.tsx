@@ -77,7 +77,10 @@ export function LatestFromBlog({ blog }: LatestFromBlogProperties) {
                                             </>
                                         )}
                                     </p>
-                                    <ExternalLink href={blog.post.url}>
+                                    <ExternalLink
+                                        href={blog.post.url}
+                                        className="hover:underline"
+                                    >
                                         Read article
                                     </ExternalLink>
                                 </div>
@@ -96,7 +99,9 @@ export function LatestFromBlog({ blog }: LatestFromBlogProperties) {
                         </span>
                         <span className="truncate">ARK Blog</span>
                     </p>
-                    <ExternalLink href={blog.url}>All posts</ExternalLink>
+                    <ExternalLink href={blog.url} className="hover:underline">
+                        All posts
+                    </ExternalLink>
                 </div>
             </div>
         </section>

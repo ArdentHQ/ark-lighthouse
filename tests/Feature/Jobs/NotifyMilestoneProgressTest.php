@@ -77,6 +77,18 @@ it('should not send milestone notifications to owners who turned milestone remin
     Notification::assertNothingSent();
 });
 
+it('should not send milestone notifications to owners who unclaimed their delegates', function () {
+    fakeChainAtLastBlock();
+    Notification::fake();
+    releaseWithMilestone(30_021_600);
+    $user = User::factory()->create();
+    $user->delegates()->detach(Delegate::factory()->claimed($user)->create());
+
+    NotifyMilestoneProgress::dispatchSync();
+
+    Notification::assertNothingSent();
+});
+
 it('should not send milestone notifications to unverified owners', function () {
     fakeChainAtLastBlock();
     Notification::fake();

@@ -16,6 +16,7 @@ export type ChatAppFormData = {
 };
 
 type DeliveryChannelsListProperties = {
+    isAvailable: boolean;
     isEmailEnabled: boolean;
     chatApps: Partial<Record<ChatApp, ChatAppFormData>>;
     telegram?: TelegramSettings;
@@ -62,6 +63,7 @@ const CHAT_WEBHOOK_APPS: ChatWebhookAppDetails[] = [
  * Telegram bot to.
  */
 export function DeliveryChannelsList({
+    isAvailable,
     isEmailEnabled,
     chatApps,
     telegram,
@@ -78,7 +80,8 @@ export function DeliveryChannelsList({
                 description="Notifications inside ARK Lighthouse."
                 icon={BellIcon}
                 isEnabled
-                isLocked
+                isLocked={isAvailable}
+                isDisabled={!isAvailable}
             />
             <NotificationPreferenceRow
                 id="delivery_email"
@@ -86,6 +89,7 @@ export function DeliveryChannelsList({
                 description="Send notifications to your account email."
                 icon={EmailOpenIcon}
                 isEnabled={isEmailEnabled}
+                isDisabled={!isAvailable}
                 onToggle={onToggleEmail}
             />
             {CHAT_WEBHOOK_APPS.map(
@@ -101,6 +105,7 @@ export function DeliveryChannelsList({
                                 description={description}
                                 icon={icon}
                                 isEnabled={settings?.enabled ?? false}
+                                isDisabled={!isAvailable}
                                 isComingSoon={IS_CHAT_APPS_COMING_SOON}
                                 onToggle={() => onToggle(app)}
                             >
@@ -139,6 +144,7 @@ export function DeliveryChannelsList({
                     description="Connect your Telegram account."
                     icon={TelegramIcon}
                     isEnabled={chatApps.telegram?.enabled ?? false}
+                    isDisabled={!isAvailable}
                     isComingSoon={IS_CHAT_APPS_COMING_SOON}
                     onToggle={() => onToggle('telegram')}
                 >

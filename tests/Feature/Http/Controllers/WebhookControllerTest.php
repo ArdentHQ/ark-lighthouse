@@ -331,6 +331,18 @@ it('should not notify owners that turned active set changes off or never verifie
     'unverified' => fn () => User::factory()->unverified()->create(),
 ]);
 
+it('should not notify the owners of a resigned delegate that left the active set', function () {
+    Notification::fake();
+    $owner = User::factory()->create();
+    $resigned = Delegate::factory()->claimed($owner)->resigned()->create();
+    $other = Delegate::factory()->create();
+    Cache::forever(NotifyActiveSetChanges::ACTIVE_SET_CACHE_KEY, ['round' => 508115, 'addresses' => [$resigned->address]]);
+
+    sendWebhook(roundPayload([$other->address => 100]), substr(ROUND_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    Notification::assertNothingSent();
+});
+
 it('should only count the delegates with the most votes up to the active delegate count', function () {
     Notification::fake();
     $owner = User::factory()->create();
@@ -461,6 +473,17 @@ it('should not notify owners that turned missed blocks off or never verified the
     'turned off' => fn () => User::factory()->create(['notify_missed_blocks' => false]),
     'unverified' => fn () => User::factory()->unverified()->create(['notify_missed_blocks' => true]),
 ]);
+
+it('should not notify the owners of a resigned delegate that missed a block', function () {
+    Mail::fake();
+    $owner = User::factory()->create(['notify_missed_blocks' => true]);
+    $delegate = Delegate::factory()->claimed($owner)->resigned()->create();
+
+    sendWebhook(missedBlockPayload($delegate, 63247), substr(MISSED_WEBHOOK_TOKEN, 0, 32))->assertNoContent();
+
+    expect($owner->notifications)->toBeEmpty();
+    Mail::assertNothingQueued();
+});
 
 it('should notify the owners once a delegate forges again after missing blocks', function () {
     $owner = User::factory()->create(['notify_missed_blocks' => true]);

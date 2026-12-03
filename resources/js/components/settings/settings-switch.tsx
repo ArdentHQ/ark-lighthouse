@@ -7,6 +7,7 @@ type SettingsSwitchProperties = Omit<
 > & {
     isChecked: boolean;
     isLocked?: boolean;
+    isDisabled?: boolean;
 };
 
 /**
@@ -15,6 +16,7 @@ type SettingsSwitchProperties = Omit<
 export function SettingsSwitch({
     isChecked,
     isLocked = false,
+    isDisabled = false,
     className,
     ...props
 }: SettingsSwitchProperties) {
@@ -23,7 +25,7 @@ export function SettingsSwitch({
             type="button"
             role="switch"
             aria-checked={isChecked}
-            disabled={isLocked}
+            disabled={isLocked || isDisabled}
             className={cn(
                 'relative inline-flex h-5 w-8.5 shrink-0 cursor-pointer rounded-full outline-none transition-default focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed',
                 isLocked
@@ -32,7 +34,9 @@ export function SettingsSwitch({
                       ? 'bg-blue-600 dark:bg-dark-blue-500'
                       : 'bg-gray-300 dark:bg-dark-950 dark:inset-ring dark:inset-ring-dark-800',
                 !isLocked &&
+                    !isDisabled &&
                     'dark:group-hover/preference:bg-dark-blue-600 dark:group-hover/preference:inset-ring-0',
+                isDisabled && 'opacity-50',
                 className,
             )}
             {...props}
@@ -46,7 +50,9 @@ export function SettingsSwitch({
                         : isChecked
                           ? 'bg-white dark:bg-dark-blue-100'
                           : 'bg-white dark:bg-dark-300',
-                    !isLocked && 'dark:group-hover/preference:bg-dark-blue-50',
+                    !isLocked &&
+                        !isDisabled &&
+                        'dark:group-hover/preference:bg-dark-blue-50',
                     isChecked && 'translate-x-3.5',
                 )}
             />
