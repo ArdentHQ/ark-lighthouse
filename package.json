@@ -13,7 +13,8 @@
         "types:check": "tsc --noEmit",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "postinstall": "npx @ardenthq/airc update"
+        "postinstall": "npx @ardenthq/airc update",
+        "svgo": "svgo --recursive --folder resources/images --quiet && svgo --folder public --quiet"
     },
     "dependencies": {
         "@arkecosystem/crypto": "^3.13.0",
@@ -71,6 +72,7 @@
         "playwright": "^1.65.1",
         "prettier": "^3.10.1",
         "prettier-plugin-tailwindcss": "^0.8.1",
+        "svgo": "^4.1.0",
         "typescript-eslint": "^8.74.0",
         "vite-plugin-svgr": "^5.2.0",
         "vitest": "^5.1.1"

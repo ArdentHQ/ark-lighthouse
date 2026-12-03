@@ -3,7 +3,6 @@ import slideIllustrationCompactDark from '@/../images/login/slide-illustration-c
 import slideIllustrationCompact from '@/../images/login/slide-illustration-compact.svg';
 import slideIllustrationDark from '@/../images/login/slide-illustration-dark.svg';
 import slideIllustration from '@/../images/login/slide-illustration.svg';
-import { HighlightedText } from '@/components/highlighted-text';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { cn } from '@/lib/utils';
 import type { NetworkTerms } from '@/types';
@@ -194,13 +193,12 @@ function LoginSlide({
                 <h2 className="flex flex-col items-start font-bold">
                     {slide.lines.map((line) =>
                         line.isHighlighted ? (
-                            <HighlightedText
+                            <span
                                 key={line.text}
-                                markerClassName="bg-blue-300"
-                                className="pr-3 pl-2 text-4xl leading-13 [--highlight-height:0.6875em] xl:pl-2.5 xl:text-5xl xl:leading-17 dark:px-0 dark:text-dark-blue-50 dark:xl:pl-0 dark:[&>[aria-hidden]]:hidden"
+                                className="text-4xl leading-13 text-blue-800 xl:text-5xl xl:leading-17 dark:text-dark-blue-50"
                             >
                                 {line.text}
-                            </HighlightedText>
+                            </span>
                         ) : (
                             <span
                                 key={line.text}
