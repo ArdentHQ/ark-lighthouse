@@ -303,6 +303,18 @@ describe('storeAccount', function () {
                 ->where('delegate.is_claimed', true));
     });
 
+    it('does not reveal whether an email has an account before the ownership is verified', function () {
+        User::factory()->create(['email' => 'ops@arkvalidator.io']);
+        $delegate = claimableDelegate();
+        $this->get(route('delegates.claim.show', $delegate));
+
+        $this->post(route('delegates.claim.account', $delegate), claimAccountInput())
+            ->assertSessionHasErrors([
+                'challenge' => 'Your ownership verification expired. Sign a new message to continue.',
+            ])
+            ->assertSessionDoesntHaveErrors('email');
+    });
+
     it('requires the ownership to be verified first', function () {
         $delegate = claimableDelegate();
         $this->get(route('delegates.claim.show', $delegate));
@@ -498,16 +510,19 @@ describe('updateEmail', function () {
             ->assertInertia(fn (Assert $page) => $page->where('resendAvailableAt', now()->addMinute()->toIso8601String()));
     });
 
-    it('marks the email as unverified again', function () {
+    it('forbids accounts whose email is already verified', function () {
         Notification::fake();
         $delegate = claimableDelegate();
-        $user = User::factory()->create();
+        $user = User::factory()->withTwoFactor()->create(['email' => 'ops@arkvalidator.io']);
         $user->delegates()->attach($delegate);
 
         $this->actingAs($user)
-            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io']);
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'new@arkvalidator.io'])
+            ->assertForbidden();
 
-        expect($user->fresh()->email_verified_at)->toBeNull();
+        expect($user->fresh()->email)->toBe('ops@arkvalidator.io')
+            ->and($user->fresh()->hasVerifiedEmail())->toBeTrue();
+        Notification::assertNothingSent();
     });
 
     it('rejects the email the account already uses', function () {

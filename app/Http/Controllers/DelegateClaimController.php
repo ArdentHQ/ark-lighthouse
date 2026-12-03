@@ -106,23 +106,10 @@ class DelegateClaimController extends Controller
     }
 
     /**
-     * Create the account that claims the delegate, verifying the signature from the previous step again.
+     * Create the account that claims the delegate. The request verifies the signature from the previous step again.
      */
     public function storeAccount(StoreDelegateClaimAccountRequest $request, Delegate $delegate): RedirectResponse
     {
-        $challenge = ClaimChallenge::find($request->session(), $delegate);
-
-        if (
-            $challenge === null
-            || $challenge->signature === null
-            || $challenge->isExpired()
-            || ! SignedMessage::fromInput($challenge->signature)->verify($challenge->message, $delegate->public_key)
-        ) {
-            throw ValidationException::withMessages([
-                'challenge' => __('Your ownership verification expired. Sign a new message to continue.'),
-            ]);
-        }
-
         $user = DB::transaction(function () use ($request, $delegate): User {
             $user = User::create([
                 'name' => $delegate->displayName(),
@@ -174,6 +161,7 @@ class DelegateClaimController extends Controller
     /**
      * Move the claiming account to a new email address and send the verification link there.
      * The link already sent stops working because it is signed for the previous address.
+     * A verified account changes its email from settings, which asks for 2FA and notifies the old address.
      */
     public function updateEmail(UpdateDelegateClaimEmailRequest $request, Delegate $delegate): RedirectResponse
     {
@@ -181,6 +169,7 @@ class DelegateClaimController extends Controller
         $user = $request->user();
 
         abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+        abort_if($user->hasVerifiedEmail(), 403);
 
         $user->forceFill([
             'email' => $request->string('email')->toString(),
