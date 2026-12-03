@@ -161,6 +161,7 @@ class DelegateClaimController extends Controller
     /**
      * Move the claiming account to a new email address and send the verification link there.
      * The link already sent stops working because it is signed for the previous address.
+     * A verified account changes its email from settings, which asks for 2FA and notifies the old address.
      */
     public function updateEmail(UpdateDelegateClaimEmailRequest $request, Delegate $delegate): RedirectResponse
     {
@@ -168,6 +169,7 @@ class DelegateClaimController extends Controller
         $user = $request->user();
 
         abort_unless($user->delegates()->whereKey($delegate)->exists(), 403);
+        abort_if($user->hasVerifiedEmail(), 403);
 
         $user->forceFill([
             'email' => $request->string('email')->toString(),
