@@ -36,7 +36,7 @@ export function DelegatesTable({
     return (
         <section
             aria-labelledby="delegates-heading"
-            className="flex flex-col gap-3 md:rounded-xl md:border md:border-gray-300 md:bg-white md:p-2 dark:md:border-dark-700 dark:md:bg-dark-900"
+            className="flex flex-col gap-3 border-gray-300 max-md:-mx-6 max-md:border-t max-md:px-6 max-md:pt-4 md:rounded-xl md:border md:bg-white md:p-2 dark:border-dark-700 dark:md:bg-dark-900"
         >
             <DelegatesSearch
                 search={search}
@@ -104,7 +104,7 @@ export function DelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-300 pt-3 max-md:mt-1 md:px-6 md:pb-4 dark:border-dark-700">
+                <div className="border-t border-gray-300 max-md:-mx-6 max-md:mt-2 max-md:px-6 max-md:pt-4 md:px-6 md:pt-3 md:pb-4 dark:border-dark-700">
                     <Pagination
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
