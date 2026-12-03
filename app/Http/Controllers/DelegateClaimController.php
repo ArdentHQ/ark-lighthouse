@@ -106,23 +106,10 @@ class DelegateClaimController extends Controller
     }
 
     /**
-     * Create the account that claims the delegate, verifying the signature from the previous step again.
+     * Create the account that claims the delegate. The request verifies the signature from the previous step again.
      */
     public function storeAccount(StoreDelegateClaimAccountRequest $request, Delegate $delegate): RedirectResponse
     {
-        $challenge = ClaimChallenge::find($request->session(), $delegate);
-
-        if (
-            $challenge === null
-            || $challenge->signature === null
-            || $challenge->isExpired()
-            || ! SignedMessage::fromInput($challenge->signature)->verify($challenge->message, $delegate->public_key)
-        ) {
-            throw ValidationException::withMessages([
-                'challenge' => __('Your ownership verification expired. Sign a new message to continue.'),
-            ]);
-        }
-
         $user = DB::transaction(function () use ($request, $delegate): User {
             $user = User::create([
                 'name' => $delegate->displayName(),
