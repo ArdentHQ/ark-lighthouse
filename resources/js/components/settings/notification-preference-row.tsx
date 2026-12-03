@@ -10,6 +10,7 @@ type NotificationPreferenceRowProperties = {
     icon?: ComponentType<SVGProps<SVGSVGElement>>;
     isEnabled: boolean;
     isLocked?: boolean;
+    isDisabled?: boolean;
     /** Shows a "Coming soon" tag in place of the switch. */
     isComingSoon?: boolean;
     onToggle?: () => void;
@@ -28,11 +29,13 @@ export function NotificationPreferenceRow({
     icon: Icon,
     isEnabled,
     isLocked = false,
+    isDisabled = false,
     isComingSoon = false,
     onToggle,
     children,
 }: NotificationPreferenceRowProperties) {
-    const isActive = isEnabled && !isComingSoon;
+    const isMuted = isComingSoon || isDisabled;
+    const isActive = isEnabled && !isMuted;
 
     return (
         <div
@@ -40,13 +43,13 @@ export function NotificationPreferenceRow({
                 'flex flex-col gap-2 border px-4 py-3 transition-default not-first:-mt-px first:rounded-t-xl first:pt-4 last:rounded-b-xl last:pb-4',
                 isActive &&
                     'relative border-blue-200 bg-gray-100 dark:border-dark-700 dark:bg-dark-950',
-                isComingSoon &&
+                isMuted &&
                     'border-gray-300 bg-gray-100 dark:border-dark-700 dark:bg-dark-950',
                 !isActive &&
-                    !isComingSoon &&
+                    !isMuted &&
                     'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
                 !isLocked &&
-                    !isComingSoon &&
+                    !isMuted &&
                     'has-[>label:hover]:bg-blue-100 dark:has-[>label:hover]:bg-dark-700',
             )}
         >
@@ -54,14 +57,14 @@ export function NotificationPreferenceRow({
                 htmlFor={isComingSoon ? undefined : id}
                 className={cn(
                     'group/preference grid grid-cols-[1fr_auto] gap-x-2 gap-y-0.5',
-                    !isLocked && !isComingSoon && 'cursor-pointer',
+                    !isLocked && !isMuted && 'cursor-pointer',
                 )}
             >
                 <span
                     id={`${id}-title`}
                     className={cn(
                         'flex items-center gap-1.5 text-sm leading-5 font-semibold',
-                        isComingSoon
+                        isMuted
                             ? 'text-gray-500 dark:text-dark-500'
                             : [
                                   isActive ? 'text-blue-600' : 'text-gray-900',
@@ -74,12 +77,11 @@ export function NotificationPreferenceRow({
                             aria-hidden="true"
                             className={cn(
                                 'size-4 shrink-0',
-                                isComingSoon &&
-                                    'text-gray-500 dark:text-dark-500',
+                                isMuted && 'text-gray-500 dark:text-dark-500',
                                 isActive &&
                                     'text-blue-600 dark:text-dark-blue-500',
                                 !isActive &&
-                                    !isComingSoon &&
+                                    !isMuted &&
                                     'text-gray-700 dark:text-dark-200',
                             )}
                         />
@@ -101,8 +103,9 @@ export function NotificationPreferenceRow({
                             <SettingsSwitch
                                 id={id}
                                 aria-labelledby={`${id}-title`}
-                                isChecked={isEnabled}
+                                isChecked={isEnabled && !isDisabled}
                                 isLocked={isLocked}
+                                isDisabled={isDisabled}
                                 onClick={onToggle}
                             />
                         </>
@@ -111,7 +114,7 @@ export function NotificationPreferenceRow({
                 <span
                     className={cn(
                         'text-xs leading-4 sm:max-w-100',
-                        isComingSoon
+                        isMuted
                             ? 'text-gray-500 dark:text-dark-500'
                             : 'text-gray-700 dark:text-dark-200',
                     )}
@@ -119,7 +122,7 @@ export function NotificationPreferenceRow({
                     {description}
                 </span>
             </label>
-            {!isComingSoon && children}
+            {!isMuted && children}
         </div>
     );
 }
