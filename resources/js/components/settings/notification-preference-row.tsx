@@ -49,8 +49,8 @@ export function NotificationPreferenceRow({
                     !isMuted &&
                     'border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900',
                 !isLocked &&
-                    !isDisabled &&
-                    'dark:has-[>label:hover]:bg-dark-700',
+                    !isMuted &&
+                    'has-[>label:hover]:bg-blue-100 dark:has-[>label:hover]:bg-dark-700',
             )}
         >
             <label
