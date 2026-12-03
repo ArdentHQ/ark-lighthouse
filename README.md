@@ -1,4 +1,12 @@
+![ARK Lighthouse - Stay Ahead of Updates](./banner.png)
+
 # ARK Lighthouse
+
+ARK Lighthouse keeps delegates on the ARK network (validators on Mainsail) up to date on every release. Delegate owners claim their delegates by signing a message, then get a dashboard with upcoming releases and milestones, where they confirm which version their nodes are running once they've updated. From those confirmations, ARK Lighthouse shows how far the network has come in adopting each network upgrade. Notifications in the app and by email cover new releases, upcoming milestones, missed blocks, and changes to the active set.
+
+It works with both ARK Core and Mainsail networks.
+
+Found a bug or have an idea? [Open an issue](https://github.com/ArdentHQ/ark-lighthouse/issues).
 
 ## Requirements
 
