@@ -176,6 +176,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->chatWebhooks->filter(fn (ChatWebhook $webhook): bool => $webhook->enabled);
     }
 
+    public function canManageNotifications(): bool
+    {
+        return $this->hasPermission(UserPermission::AccessAdmin) || self::query()->whereKey($this->id)->withUnresignedDelegate()->exists();
+    }
+
     /**
      * Determine if the user is an admin.
      */
