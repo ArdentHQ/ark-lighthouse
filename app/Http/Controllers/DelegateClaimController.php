@@ -175,6 +175,7 @@ class DelegateClaimController extends Controller
             'email' => $request->string('email')->toString(),
             'email_verified_at' => null,
         ])->save();
+        $user->recordEmailChange();
 
         $this->sendVerificationEmail($request, $user);
 

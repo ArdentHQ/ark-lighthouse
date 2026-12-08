@@ -496,6 +496,25 @@ describe('updateEmail', function () {
         Notification::assertSentTo($user, VerifyEmail::class);
     });
 
+    it('limits email changes to three a week', function () {
+        Notification::fake();
+        $delegate = claimableDelegate();
+        $user = User::factory()->unverified()->create(['email' => 'ops@arkvalidator.io']);
+        $user->delegates()->attach($delegate);
+
+        foreach (['one', 'two', 'three'] as $name) {
+            $this->actingAs($user)
+                ->put(route('delegates.claim.email', $delegate), ['email' => "{$name}@arkvalidator.io"])
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($user)
+            ->put(route('delegates.claim.email', $delegate), ['email' => 'four@arkvalidator.io'])
+            ->assertSessionHasErrors('email');
+
+        expect($user->fresh()->email)->toBe('three@arkvalidator.io');
+    });
+
     it('waits a minute before the link can be resent', function () {
         Notification::fake();
         $this->freezeTime();
