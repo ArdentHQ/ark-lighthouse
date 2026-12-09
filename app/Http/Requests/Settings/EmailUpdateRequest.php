@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Settings;
 
+use App\Concerns\EmailChangeLimitRules;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EmailUpdateRequest extends FormRequest
 {
-    use ProfileValidationRules;
+    use EmailChangeLimitRules, ProfileValidationRules;
 
     /**
      * Get the validation rules that apply to the request.
