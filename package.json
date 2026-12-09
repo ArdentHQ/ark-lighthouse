@@ -17,8 +17,6 @@
         "svgo": "svgo --recursive --folder resources/images --quiet && svgo --folder public --quiet"
     },
     "dependencies": {
-        "@arkecosystem/crypto": "^3.13.0",
-        "@arkecosystem/typescript-crypto": "^0.0.34",
         "@inertiajs/react": "^3.11.0",
         "@inertiajs/vite": "^3.11.0",
         "@laravel/passkeys": "^0.4.1",
