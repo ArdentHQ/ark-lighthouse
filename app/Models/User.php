@@ -6,6 +6,7 @@ use App\Enums\NotificationKind;
 use App\Enums\ReleaseType;
 use App\Enums\UserPermission;
 use App\Enums\UserRole;
+use Carbon\CarbonInterval;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -21,6 +22,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -63,6 +65,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'notify_missed_blocks',
         'notify_active_set_changes',
     ];
+
+    /**
+     * Each change mails the new address, so the limit applies whether or not it gets verified.
+     */
+    public const int EMAIL_CHANGES_PER_WEEK = 3;
 
     /**
      * The model's default values for attributes.
@@ -195,6 +202,29 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasPermission(UserPermission $permission): bool
     {
         return $this->role->hasPermission($permission);
+    }
+
+    public function hasReachedEmailChangeLimit(): bool
+    {
+        return RateLimiter::tooManyAttempts($this->emailChangeLimiterKey(), self::EMAIL_CHANGES_PER_WEEK);
+    }
+
+    /**
+     * Seconds until the user can change their email again.
+     */
+    public function emailChangeAvailableIn(): int
+    {
+        return RateLimiter::availableIn($this->emailChangeLimiterKey());
+    }
+
+    public function recordEmailChange(): void
+    {
+        RateLimiter::hit($this->emailChangeLimiterKey(), (int) CarbonInterval::week()->totalSeconds);
+    }
+
+    private function emailChangeLimiterKey(): string
+    {
+        return 'email-changes:'.$this->id;
     }
 
     /**
