@@ -9,3 +9,7 @@ allowBuilds:
 
 publicHoistPattern:
     - '@inertiajs/core'
+
+overrides:
+    '@arkecosystem/crypto>ajv': ^6.14.0
+    ethers>ws: ^8.23.0
