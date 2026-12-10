@@ -101,8 +101,8 @@ it('should accept releases from the configured repository', function () {
         ->assertJsonValidationErrors(['github_url' => 'Enter a release from the ArkEcosystem/mainsail repository']);
 });
 
-it('should accept releases from the qa repository only when allowed', function () {
-    config(['services.ark.allow_qa_releases' => true]);
+it('should accept releases from the configured qa repository', function () {
+    config(['services.ark.qa_release_repository' => 'ArdentHQ/lighthouse-qa-releases']);
     fakeGitHubRelease('3.6.2');
 
     $admin = User::factory()->admin()->create();

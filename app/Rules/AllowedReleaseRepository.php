@@ -11,8 +11,6 @@ use Illuminate\Translation\PotentiallyTranslatedString;
 
 class AllowedReleaseRepository implements ValidationRule
 {
-    private const string QA_REPOSITORY = 'ArdentHQ/lighthouse-qa-releases';
-
     /**
      * Only checks the repository of a well-formed release URL; the format is
      * left to the URL pattern rule.
@@ -42,12 +40,9 @@ class AllowedReleaseRepository implements ValidationRule
      */
     private function allowedRepositories(): array
     {
-        $repositories = [config()->string('services.ark.release_repository')];
-
-        if (config()->boolean('services.ark.allow_qa_releases')) {
-            $repositories[] = self::QA_REPOSITORY;
-        }
-
-        return $repositories;
+        return array_values(array_filter([
+            config()->string('services.ark.release_repository'),
+            config('services.ark.qa_release_repository'),
+        ], fn (mixed $repository): bool => is_string($repository) && $repository !== ''));
     }
 }
