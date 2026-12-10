@@ -59,6 +59,6 @@ class StoreReleaseDraftRequest extends PreviewReleaseRequest
      */
     private function optional(ValidationRule|array|string $rules): array
     {
-        return ['nullable', ...array_values(array_diff((array) $rules, ['required']))];
+        return ['nullable', ...array_values(array_filter((array) $rules, fn (mixed $rule): bool => $rule !== 'required'))];
     }
 }

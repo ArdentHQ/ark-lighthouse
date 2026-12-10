@@ -64,3 +64,54 @@ it('should look a release up on GitHub once while it is cached', function () {
 
     Http::assertSentCount(1);
 });
+
+it('should reject releases from other repositories without calling GitHub', function (string $url) {
+    Http::preventStrayRequests();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->getJson(route('admin.releases.github-release', ['github_url' => $url]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['github_url' => 'Enter a release from the ArkEcosystem/core repository']);
+})->with([
+    'other owner' => ['https://github.com/someone/core/releases/tag/3.6.2'],
+    'other repository' => ['https://github.com/ArkEcosystem/mainsail/releases/tag/3.6.2'],
+    'qa repository' => ['https://github.com/ArdentHQ/lighthouse-qa-releases/releases/tag/3.6.2'],
+]);
+
+it('should accept the repository case insensitively', function () {
+    fakeGitHubRelease('3.6.2');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->getJson(route('admin.releases.github-release', ['github_url' => 'https://github.com/arkecosystem/Core/releases/tag/3.6.2']))
+        ->assertOk();
+});
+
+it('should accept releases from the configured repository', function () {
+    config(['services.ark.release_repository' => 'ArkEcosystem/mainsail']);
+    fakeGitHubRelease('3.6.2');
+
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.releases.github-release', ['github_url' => 'https://github.com/ArkEcosystem/mainsail/releases/tag/3.6.2']))
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.releases.github-release', ['github_url' => RELEASE_URL]))
+        ->assertJsonValidationErrors(['github_url' => 'Enter a release from the ArkEcosystem/mainsail repository']);
+});
+
+it('should accept releases from the qa repository only when allowed', function () {
+    config(['services.ark.allow_qa_releases' => true]);
+    fakeGitHubRelease('3.6.2');
+
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.releases.github-release', ['github_url' => 'https://github.com/ArdentHQ/lighthouse-qa-releases/releases/tag/3.6.2']))
+        ->assertOk();
+
+    $this->actingAs($admin)
+        ->getJson(route('admin.releases.github-release', ['github_url' => 'https://github.com/someone/core/releases/tag/3.6.2']))
+        ->assertJsonValidationErrors(['github_url' => 'Enter a release from the ArkEcosystem/core or ArdentHQ/lighthouse-qa-releases repository']);
+});

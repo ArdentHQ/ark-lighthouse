@@ -35,6 +35,12 @@ return [
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
         'blog_url' => 'https://arkscic.com/blog',
+
+        /** GitHub repository, as owner/name, that release links must point to. */
+        'release_repository' => (string) env('ARK_RELEASE_REPOSITORY', 'ArkEcosystem/core'),
+
+        /** Also accept release links to the QA releases repository, for test deployments only. */
+        'allow_qa_releases' => (bool) env('ARK_ALLOW_QA_RELEASES', false),
         'webhook_tokens' => [
             'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
             'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),
