@@ -15,6 +15,7 @@ type DelegatesProperties = {
     statusCounts: DelegateStatusCounts;
     delegates: PaginatedResource<UserDelegate>;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;

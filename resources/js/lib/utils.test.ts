@@ -7,6 +7,7 @@ import {
     formatRank,
     toUrl,
     truncateMiddle,
+    withoutDefaults,
 } from '@/lib/utils';
 
 describe('cn', () => {
@@ -65,5 +66,29 @@ describe('capitalise', () => {
     it('uppercases the first letter and leaves the rest', () => {
         expect(capitalise('delegate')).toBe('Delegate');
         expect(capitalise('Delegate')).toBe('Delegate');
+    });
+});
+
+describe('withoutDefaults', () => {
+    it('leaves out values that match their default', () => {
+        expect(
+            withoutDefaults(
+                { per_page: 51, direction: 'asc', search: 'nova' },
+                { per_page: 51, direction: 'asc' },
+            ),
+        ).toEqual({
+            per_page: undefined,
+            direction: undefined,
+            search: 'nova',
+        });
+    });
+
+    it('keeps values that differ from their default', () => {
+        expect(
+            withoutDefaults(
+                { per_page: 10, direction: 'desc' },
+                { per_page: 51, direction: 'asc' },
+            ),
+        ).toEqual({ per_page: 10, direction: 'desc' });
     });
 });

@@ -18,6 +18,7 @@ it('should list 51 delegates per page by default', function () {
             ->where('delegates.meta.total', 60)
             ->where('delegates.meta.per_page', 51)
             ->where('perPageOptions', [10, 25, 51])
+            ->where('defaultPerPage', 51)
             ->where('direction', 'asc'),
         );
 });

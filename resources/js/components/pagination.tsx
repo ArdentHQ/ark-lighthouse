@@ -9,13 +9,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
+import { cn, withoutDefaults } from '@/lib/utils';
 import type { ListQuery, ListRoute, PaginatedResource } from '@/types';
 
 type PaginationProperties = {
     label: string;
     resource: PaginatedResource<unknown>;
     perPageOptions: number[];
+    defaultPerPage?: number;
     route: ListRoute;
     query: ListQuery;
 };
@@ -31,6 +32,7 @@ export function Pagination({
     label,
     resource,
     perPageOptions,
+    defaultPerPage,
     route,
     query,
 }: PaginationProperties) {
@@ -44,7 +46,12 @@ export function Pagination({
 
     const handlePerPageChange = (value: string) => {
         router.get(
-            route.url({ query: { ...query, per_page: value } }),
+            route.url({
+                query: withoutDefaults(
+                    { ...query, per_page: Number(value) },
+                    { per_page: defaultPerPage },
+                ),
+            }),
             {},
             { preserveScroll: true },
         );

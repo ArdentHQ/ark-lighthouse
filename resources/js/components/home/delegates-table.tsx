@@ -7,13 +7,19 @@ import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegatesSearch } from '@/components/home/delegates-search';
 import { Pagination } from '@/components/pagination';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { capitalise, formatNumber } from '@/lib/utils';
+import {
+    capitalise,
+    DEFAULT_SORT_DIRECTION,
+    formatNumber,
+    withoutDefaults,
+} from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
 };
@@ -25,10 +31,19 @@ type DelegatesEmptyStateProperties = {
 export function DelegatesTable({
     delegates,
     perPageOptions,
+    defaultPerPage,
     direction,
     search,
 }: DelegatesTableProperties) {
     const terms = useNetworkTerms();
+    const query = withoutDefaults(
+        {
+            per_page: delegates.meta.per_page,
+            direction,
+            search: search || undefined,
+        },
+        { per_page: defaultPerPage, direction: DEFAULT_SORT_DIRECTION },
+    );
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
     const delegatesLabel = total === 1 ? terms.singular : terms.plural;
@@ -38,11 +53,7 @@ export function DelegatesTable({
             aria-labelledby="delegates-heading"
             className="flex flex-col gap-3 border-gray-300 max-md:-mx-6 max-md:border-t max-md:px-6 max-md:pt-4 md:rounded-xl md:border md:bg-white md:p-2 dark:border-dark-700 dark:md:bg-dark-900"
         >
-            <DelegatesSearch
-                search={search}
-                perPage={delegates.meta.per_page}
-                direction={direction}
-            />
+            <DelegatesSearch search={search} query={query} />
 
             <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-300 dark:md:border-dark-700">
                 <h2
@@ -60,10 +71,7 @@ export function DelegatesTable({
                             <DelegateRankHeader
                                 direction={direction}
                                 route={home}
-                                query={{
-                                    per_page: delegates.meta.per_page,
-                                    search: search || undefined,
-                                }}
+                                query={query}
                                 className="w-25.5"
                             />
                         }
@@ -109,8 +117,9 @@ export function DelegatesTable({
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
+                        defaultPerPage={defaultPerPage}
                         route={home}
-                        query={{ direction, search: search || undefined }}
+                        query={query}
                     />
                 </div>
             </div>

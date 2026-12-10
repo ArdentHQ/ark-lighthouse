@@ -24,6 +24,7 @@ class HomeController extends Controller
         return Inertia::render('welcome', [
             'delegates' => DelegateResource::collection($table->paginate(Delegate::query()->withExists('users'))),
             'perPageOptions' => DelegateTableQuery::PER_PAGE_OPTIONS,
+            'defaultPerPage' => DelegateTableQuery::DEFAULT_PER_PAGE,
             'direction' => $table->direction,
             'search' => $table->search,
         ]);

@@ -87,6 +87,7 @@ it('should list every delegate ranked with unranked delegates last by default', 
             ->where('delegates.data.4.username', 'standby_unranked')
             ->where('delegates.meta.total', 5)
             ->where('perPageOptions', [10, 25, 51])
+            ->where('defaultPerPage', 51)
             ->where('direction', 'asc')
             ->where('search', '')
             ->where('status', null)
