@@ -14,9 +14,9 @@ readonly class DelegateTableQuery
     /**
      * @var list<int>
      */
-    public const array PER_PAGE_OPTIONS = [10, 25, 50];
+    public const array PER_PAGE_OPTIONS = [10, 25, 51];
 
-    private const int DEFAULT_PER_PAGE = 25;
+    private const int DEFAULT_PER_PAGE = 51;
 
     private const int MAX_SEARCH_LENGTH = 100;
 
