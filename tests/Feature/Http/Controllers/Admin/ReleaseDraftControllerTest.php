@@ -72,6 +72,7 @@ it('should reject invalid draft details', function (array $overrides, string $fi
     'missing version' => [['version' => ''], 'version'],
     'malformed version' => [['version' => 'v3'], 'version'],
     'non-release github url' => [['github_url' => 'https://github.com/ArkEcosystem/core'], 'github_url'],
+    'release from another repository' => [['github_url' => 'https://github.com/someone/core/releases/tag/3.7.0'], 'github_url'],
     'unknown milestone' => [['milestone_heights' => [30_000_800]], 'milestone_heights.0'],
 ]);
 
