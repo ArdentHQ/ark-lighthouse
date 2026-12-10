@@ -133,6 +133,15 @@ it('should reject a release that cannot be found on GitHub', function () {
         ->assertJsonValidationErrors(['github_url' => 'This release could not be found on GitHub']);
 });
 
+it('should reject a release from another repository without calling GitHub', function () {
+    Http::preventStrayRequests();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->postJson(route('admin.releases.preview'), previewPayload(['github_url' => 'https://github.com/someone/core/releases/tag/3.6.2']))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['github_url' => 'Enter a release from the ArkEcosystem/core repository']);
+});
+
 it('should not look up the release on GitHub when the details are invalid', function () {
     fakeGitHubRelease('3.6.2');
 
