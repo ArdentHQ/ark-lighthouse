@@ -35,6 +35,7 @@ export function DelegatesTable({
 
     return (
         <section
+            id="delegates-list"
             aria-labelledby="delegates-heading"
             className="flex flex-col gap-3 border-gray-300 max-md:-mx-6 max-md:border-t max-md:px-6 max-md:pt-4 md:rounded-xl md:border md:bg-white md:p-2 dark:border-dark-700 dark:md:bg-dark-900"
         >
@@ -111,6 +112,7 @@ export function DelegatesTable({
                         perPageOptions={perPageOptions}
                         route={home}
                         query={{ direction, search: search || undefined }}
+                        scrollTargetId="delegates-list"
                     />
                 </div>
             </div>

@@ -9,6 +9,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { scrollToTopOf } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import type { ListQuery, ListRoute, PaginatedResource } from '@/types';
 
@@ -18,12 +19,14 @@ type PaginationProperties = {
     perPageOptions: number[];
     route: ListRoute;
     query: ListQuery;
+    scrollTargetId: string;
 };
 
 type PaginationLinkProperties = {
     href: string | null;
     label: string;
     className?: string;
+    onNavigate: () => void;
     children: React.ReactNode;
 };
 
@@ -33,6 +36,7 @@ export function Pagination({
     perPageOptions,
     route,
     query,
+    scrollTargetId,
 }: PaginationProperties) {
     const perPageId = useId();
     const { current_page: currentPage, last_page: lastPage } = resource.meta;
@@ -42,11 +46,17 @@ export function Pagination({
     const fitsOnSmallestPage =
         resource.meta.total <= Math.min(...perPageOptions);
 
+    // Looked up by id, not a ref: visits without preserveState remount the
+    // page, so a ref held by this instance is already cleared on success.
+    const handleNavigate = () => {
+        scrollToTopOf(document.getElementById(scrollTargetId));
+    };
+
     const handlePerPageChange = (value: string) => {
         router.get(
             route.url({ query: { ...query, per_page: value } }),
             {},
-            { preserveScroll: true },
+            { preserveScroll: true, onSuccess: handleNavigate },
         );
     };
 
@@ -91,6 +101,7 @@ export function Pagination({
                     href={isFirstPage ? null : resource.links.first}
                     label="First page"
                     className="max-sm:order-2"
+                    onNavigate={handleNavigate}
                 >
                     <span className="md:hidden">
                         <ChevronsLeft
@@ -107,6 +118,7 @@ export function Pagination({
                     href={resource.links.prev}
                     label="Previous page"
                     className="max-sm:order-3"
+                    onNavigate={handleNavigate}
                 >
                     <ChevronDownIcon aria-hidden="true" className="rotate-90" />
                 </PaginationLink>
@@ -117,6 +129,7 @@ export function Pagination({
                     href={resource.links.next}
                     label="Next page"
                     className="max-sm:order-4"
+                    onNavigate={handleNavigate}
                 >
                     <ChevronDownIcon
                         aria-hidden="true"
@@ -127,6 +140,7 @@ export function Pagination({
                     href={isLastPage ? null : resource.links.last}
                     label="Last page"
                     className="max-sm:order-5"
+                    onNavigate={handleNavigate}
                 >
                     <span className="md:hidden">
                         <ChevronsRight
@@ -148,6 +162,7 @@ function PaginationLink({
     href,
     label,
     className,
+    onNavigate,
     children,
 }: PaginationLinkProperties) {
     const baseClassName =
@@ -173,6 +188,7 @@ function PaginationLink({
         <Link
             href={href}
             preserveScroll
+            onSuccess={onNavigate}
             aria-label={label}
             className={cn(
                 baseClassName,
