@@ -48,7 +48,7 @@ export function DelegateClaimTableRow({
             <td className="py-3 align-top">
                 <DelegateClaimBadge isClaimed={delegate.is_claimed} />
             </td>
-            <td className="py-3 pr-6 text-right align-top">{action}</td>
+            <td className="py-3 pr-6 text-right align-top lg:align-middle">{action}</td>
         </tr>
     );
 }
