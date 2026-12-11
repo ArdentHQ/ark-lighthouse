@@ -1,4 +1,4 @@
-import { router, setLayoutProps, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import DeleteIcon from '@/../images/icons/delete.svg?react';
@@ -58,8 +58,6 @@ export default function Settings({
     const [isSettingUpTwoFactor, setIsSettingUpTwoFactor] = useState(false);
     const [isDisablingTwoFactor, setIsDisablingTwoFactor] = useState(false);
     const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
-
-    setLayoutProps({ topSpacing: 'medium' });
 
     const isTwoFactorCodeRequired = twoFactorEnabled && !isTwoFactorConfirmed;
 

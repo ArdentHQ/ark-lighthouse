@@ -1,4 +1,3 @@
-import { setLayoutProps } from '@inertiajs/react';
 import { ActiveSetConfirmed } from '@/components/admin/active-set-confirmed';
 import { AdoptionEmptyState } from '@/components/admin/adoption-empty-state';
 import { ConfirmationsSincePublication } from '@/components/admin/confirmations-since-publication';
@@ -41,7 +40,6 @@ type AdminOverviewProperties =
     UnpublishedOverviewProperties | PublishedOverviewProperties;
 
 export default function AdminOverview(properties: AdminOverviewProperties) {
-    setLayoutProps({ topSpacing: 'medium' });
     const terms = useNetworkTerms();
 
     return (
