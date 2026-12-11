@@ -113,6 +113,7 @@ export function UserDelegatesTable({
             />
 
             <section
+                id="user-delegates-list"
                 aria-labelledby="user-delegates-heading"
                 className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
@@ -199,6 +200,7 @@ export function UserDelegatesTable({
                         perPageOptions={perPageOptions}
                         route={delegatesIndex}
                         query={query}
+                        scrollTargetId="user-delegates-list"
                     />
                 </div>
             </section>
