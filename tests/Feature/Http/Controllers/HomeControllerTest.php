@@ -7,17 +7,18 @@ use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Fixtures\TestDelegate;
 
-it('should list 25 delegates per page by default', function () {
-    Delegate::factory()->count(30)->create();
+it('should list 51 delegates per page by default', function () {
+    Delegate::factory()->count(60)->create();
 
     $this->get(route('home'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('welcome')
-            ->has('delegates.data', 25)
-            ->where('delegates.meta.total', 30)
-            ->where('delegates.meta.per_page', 25)
-            ->where('perPageOptions', [10, 25, 50])
+            ->has('delegates.data', 51)
+            ->where('delegates.meta.total', 60)
+            ->where('delegates.meta.per_page', 51)
+            ->where('perPageOptions', [10, 25, 51])
+            ->where('defaultPerPage', 51)
             ->where('direction', 'asc'),
         );
 });
@@ -32,16 +33,16 @@ it('should list the requested number of delegates per page', function (int $perP
         );
 })->with([
     'ten' => 10,
-    'fifty' => 50,
+    'twenty-five' => 25,
 ]);
 
-it('should fall back to 25 delegates per page for an unsupported page size', function () {
-    Delegate::factory()->count(30)->create();
+it('should fall back to 51 delegates per page for an unsupported page size', function () {
+    Delegate::factory()->count(60)->create();
 
-    $this->get(route('home', ['per_page' => 1000]))
+    $this->get(route('home', ['per_page' => 50]))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('delegates.data', 25)
-            ->where('delegates.meta.per_page', 25),
+            ->has('delegates.data', 51)
+            ->where('delegates.meta.per_page', 51),
         );
 });
 

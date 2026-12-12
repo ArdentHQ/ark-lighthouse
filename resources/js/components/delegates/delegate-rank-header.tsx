@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import ArrowDownIcon from '@/../images/icons/arrow-down.svg?react';
-import { cn } from '@/lib/utils';
+import { cn, DEFAULT_SORT_DIRECTION, withoutDefaults } from '@/lib/utils';
 import type { ListQuery, ListRoute, SortDirection } from '@/types';
 
 type DelegateRankHeaderProperties = React.ComponentPropsWithoutRef<'th'> & {
@@ -27,7 +27,10 @@ export function DelegateRankHeader({
         >
             <Link
                 href={route.url({
-                    query: { ...query, direction: nextDirection },
+                    query: withoutDefaults(
+                        { ...query, direction: nextDirection },
+                        { direction: DEFAULT_SORT_DIRECTION },
+                    ),
                 })}
                 preserveScroll
                 aria-label={`Sort by rank, ${nextDirection === 'asc' ? 'ascending' : 'descending'}`}
