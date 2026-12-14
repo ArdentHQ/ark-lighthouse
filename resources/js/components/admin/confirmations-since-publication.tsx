@@ -4,6 +4,7 @@ import {
     Area,
     CartesianGrid,
     ComposedChart,
+    Line,
     usePlotArea,
     useXAxisScale,
     useYAxisScale,
@@ -18,7 +19,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { useElementWidth } from '@/hooks/use-element-width';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { formatActivationDate } from '@/lib/dates';
-import { cn, formatNumber } from '@/lib/utils';
+import { cn, formatNumber, formatPercentage } from '@/lib/utils';
 import type { ConfirmationHistory } from '@/types';
 
 type ConfirmationsSincePublicationProperties = {
@@ -41,6 +42,7 @@ type ConfirmationsChartProperties = ConfirmationsOverviewProperties & {
 type ChartPoint = {
     day: number;
     confirmed: number;
+    peersUpgraded: number | null;
 };
 
 type DayMarkerProperties = {
@@ -70,10 +72,18 @@ type ConfirmationsRangeProperties = {
     history: ConfirmationHistory;
 };
 
+type PeersUpgradedLegendProperties = {
+    peersUpgraded: number | null;
+};
+
 const CHART_HEIGHT = 210;
 const MIN_LAYOUT_WIDTH = 480;
 const CHART_TOP = 26;
 const Y_AXIS_WIDTH = 40;
+const PEERS_AXIS_ID = 'peers';
+const PEERS_AXIS_WIDTH = 44;
+const PEERS_TICKS = [0, 25, 50, 75, 100];
+const PEERS_LINE_DASH = '4 3';
 const X_AXIS_HEIGHT = 24;
 const PLOT_PADDING = { left: 20, right: 25 };
 const MARKER_TOP_OFFSET = 6;
@@ -125,6 +135,10 @@ function formatDay(date: string): string {
 
 function formatDayAfter(date: string, days: number): string {
     return formatDayMonth(parseDay(date) + days * DAY_IN_MILLISECONDS);
+}
+
+function formatPeersUpgraded(percentage: number): string {
+    return formatPercentage(percentage / 100);
 }
 
 function quarterTicks(maximum: number): number[] {
@@ -313,7 +327,7 @@ function ConfirmationsChart({
                   historyLastDay,
               );
     const lastDay = Math.max(activationDay ?? historyLastDay, 1);
-    const plotWidth = width - Y_AXIS_WIDTH;
+    const plotWidth = width - Y_AXIS_WIDTH - PEERS_AXIS_WIDTH;
     const markedDays = [todayDay, activationDay].filter(
         (day): day is number => day !== null,
     );
@@ -324,12 +338,16 @@ function ConfirmationsChart({
     const points: ChartPoint[] = days.map((day, index) => ({
         day: index,
         confirmed: day.confirmed,
+        peersUpgraded: day.peersUpgraded,
     }));
 
     const gridColor = isDark
         ? 'var(--color-dark-700)'
         : 'var(--color-gray-300)';
     const tickFill = isDark ? 'var(--color-dark-200)' : 'var(--color-gray-700)';
+    const peersColor = isDark
+        ? 'var(--color-dark-300)'
+        : 'var(--color-gray-500)';
     const gradientEndColor = isDark ? 'var(--color-dark-900)' : 'white';
     const dotFill = isDark ? 'var(--color-dark-900)' : 'white';
 
@@ -388,6 +406,33 @@ function ConfirmationsChart({
                 tickMargin={8}
                 tick={tickStyle}
                 tickFormatter={(value: number) => formatNumber(value)}
+            />
+            <YAxis
+                yAxisId={PEERS_AXIS_ID}
+                orientation="right"
+                type="number"
+                domain={[0, 100]}
+                ticks={PEERS_TICKS}
+                interval={0}
+                width={PEERS_AXIS_WIDTH}
+                axisLine={false}
+                tickLine={false}
+                tickSize={0}
+                tickMargin={8}
+                tick={tickStyle}
+                tickFormatter={(value: number) => `${value}%`}
+            />
+            <Line
+                yAxisId={PEERS_AXIS_ID}
+                dataKey="peersUpgraded"
+                type="linear"
+                stroke={peersColor}
+                strokeWidth={2}
+                strokeDasharray={PEERS_LINE_DASH}
+                zIndex={50}
+                dot={false}
+                activeDot={false}
+                isAnimationActive={false}
             />
             <Area
                 dataKey="confirmed"
@@ -461,6 +506,42 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
     );
 }
 
+function PeersUpgradedSwatch() {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            className="size-5 text-gray-500 dark:text-dark-300"
+        >
+            <line
+                x1="2"
+                x2="18"
+                y1="10"
+                y2="10"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeDasharray={PEERS_LINE_DASH}
+            />
+        </svg>
+    );
+}
+
+function PeersUpgradedLegend({ peersUpgraded }: PeersUpgradedLegendProperties) {
+    return (
+        <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+            <PeersUpgradedSwatch />
+            <span className="text-gray-900 dark:text-dark-50">
+                Peers upgraded
+            </span>
+            <span className="text-gray-700 dark:text-dark-200">
+                {peersUpgraded === null
+                    ? '-'
+                    : formatPeersUpgraded(peersUpgraded)}
+            </span>
+        </p>
+    );
+}
+
 function ConfirmationsOverview({
     history,
     activeTotal,
@@ -469,7 +550,11 @@ function ConfirmationsOverview({
     const terms = useNetworkTerms();
     const [chartReference, chartWidth] = useElementWidth<HTMLDivElement>();
     const { version, days } = history;
-    const confirmed = days[days.length - 1].confirmed;
+    const { confirmed, peersUpgraded } = days[days.length - 1];
+    const peersLabel =
+        peersUpgraded === null
+            ? ''
+            : ` ${formatPeersUpgraded(peersUpgraded)} of peers run it.`;
     const layoutWidth = Math.max(chartWidth, MIN_LAYOUT_WIDTH);
     const scale = chartWidth > 0 ? chartWidth / layoutWidth : 1;
 
@@ -478,7 +563,7 @@ function ConfirmationsOverview({
             <div
                 ref={chartReference}
                 role="img"
-                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active ${terms.plural} confirmed ${terms.software} ${version} since ${formatDay(days[0].date)}.`}
+                aria-label={`${formatNumber(confirmed)} of ${formatNumber(activeTotal)} active ${terms.plural} confirmed ${terms.software} ${version} since ${formatDay(days[0].date)}.${peersLabel}`}
                 className="text-gray-700 dark:text-dark-200"
                 style={{ height: CHART_HEIGHT * scale }}
             >
@@ -500,18 +585,22 @@ function ConfirmationsOverview({
                 )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
-                    <LineMarkerIcon
-                        aria-hidden="true"
-                        className="size-5 text-blue-600"
-                    />
-                    <span className="text-gray-900 dark:text-dark-50">
-                        Active set confirmed
-                    </span>
-                    <span className="text-gray-700 dark:text-dark-200">
-                        {formatNumber(confirmed)} of {formatNumber(activeTotal)}
-                    </span>
-                </p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+                        <LineMarkerIcon
+                            aria-hidden="true"
+                            className="size-5 text-blue-600"
+                        />
+                        <span className="text-gray-900 dark:text-dark-50">
+                            Active set confirmed
+                        </span>
+                        <span className="text-gray-700 dark:text-dark-200">
+                            {formatNumber(confirmed)} of{' '}
+                            {formatNumber(activeTotal)}
+                        </span>
+                    </p>
+                    <PeersUpgradedLegend peersUpgraded={peersUpgraded} />
+                </div>
                 <ConfirmationsRange history={history} />
             </div>
         </div>
@@ -544,6 +633,12 @@ function ConfirmationsLoading() {
                                 <ValueSkeleton className="h-3 w-4" />
                             </span>
                             <span className="h-px flex-1 bg-gray-300 dark:bg-dark-700" />
+                            <span
+                                className="flex shrink-0 pl-2"
+                                style={{ width: PEERS_AXIS_WIDTH }}
+                            >
+                                <ValueSkeleton className="h-3 w-6" />
+                            </span>
                         </div>
                     ))}
                 </div>
@@ -552,7 +647,8 @@ function ConfirmationsLoading() {
                     style={{
                         height: X_AXIS_HEIGHT * scale,
                         paddingLeft: (Y_AXIS_WIDTH + PLOT_PADDING.left) * scale,
-                        paddingRight: PLOT_PADDING.right * scale,
+                        paddingRight:
+                            (PLOT_PADDING.right + PEERS_AXIS_WIDTH) * scale,
                     }}
                 >
                     {LOADING_X_TICKS.map((tick) => (
@@ -561,16 +657,25 @@ function ConfirmationsLoading() {
                 </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
-                    <LineMarkerIcon
-                        aria-hidden="true"
-                        className="size-5 text-blue-600"
-                    />
-                    <span className="text-gray-900 dark:text-dark-50">
-                        Active set confirmed
-                    </span>
-                    <ValueSkeleton className="h-3.5 w-8" />
-                </p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+                        <LineMarkerIcon
+                            aria-hidden="true"
+                            className="size-5 text-blue-600"
+                        />
+                        <span className="text-gray-900 dark:text-dark-50">
+                            Active set confirmed
+                        </span>
+                        <ValueSkeleton className="h-3.5 w-8" />
+                    </p>
+                    <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
+                        <PeersUpgradedSwatch />
+                        <span className="text-gray-900 dark:text-dark-50">
+                            Peers upgraded
+                        </span>
+                        <ValueSkeleton className="h-3.5 w-8" />
+                    </p>
+                </div>
                 <ValueSkeleton className="h-6 w-28" />
             </div>
         </div>

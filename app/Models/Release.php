@@ -91,6 +91,14 @@ class Release extends Model
     }
 
     /**
+     * @return HasMany<PeerUpgradeDay, $this>
+     */
+    public function peerUpgradeDays(): HasMany
+    {
+        return $this->hasMany(PeerUpgradeDay::class);
+    }
+
+    /**
      * Emails queued by an earlier send no longer match the saved id, so they
      * skip themselves. A send is not an edit, so updated_at stays.
      */
