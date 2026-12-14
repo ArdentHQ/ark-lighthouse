@@ -72,6 +72,7 @@ class DelegateObservationSeeder extends Seeder
         $delegate->forceFill([
             'observed_ip' => fake()->unique()->ipv4(),
             'observed_version' => $version,
+            'observed_at' => now()->subHour(),
         ])->save();
     }
 }

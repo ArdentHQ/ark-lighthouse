@@ -17,7 +17,7 @@ beforeEach(function () {
 });
 
 it('saves a webhook url encrypted and turns the app on', function (ChatApp $app, string $url) {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $this->actingAs($user)
         ->from(route('settings.edit'))
@@ -37,7 +37,7 @@ it('saves a webhook url encrypted and turns the app on', function (ChatApp $app,
 ]);
 
 it('replaces the webhook url and turns the app back on', function () {
-    $webhook = ChatWebhook::factory()->disabled()->create();
+    $webhook = ChatWebhook::factory()->disabled()->for(User::factory()->withDelegate())->create();
     $newUrl = 'https://hooks.slack.com/services/T111/B111/YYYY';
 
     $this->actingAs($webhook->user)
@@ -50,7 +50,7 @@ it('replaces the webhook url and turns the app back on', function () {
 });
 
 it('requires a url to save a webhook', function (array $payload, string $errorKey) {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('chat-webhooks.update', ChatApp::Discord), $payload)
         ->assertSessionHasErrors([$errorKey => 'Enter a webhook URL to turn on Discord notifications.']);
 })->with([
@@ -59,13 +59,13 @@ it('requires a url to save a webhook', function (array $payload, string $errorKe
 ]);
 
 it('rejects destination fields the app does not use', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->put(route('chat-webhooks.update', ChatApp::Slack), ['destination' => ['url' => SLACK_WEBHOOK_URL, 'token' => 'secret']])
         ->assertSessionHasErrors('destination');
 });
 
 it('only accepts webhook urls of the chat app', function (ChatApp $app, string $url) {
-    $user = User::factory()->create();
+    $user = User::factory()->withDelegate()->create();
 
     $this->actingAs($user)
         ->put(route('chat-webhooks.update', $app), ['destination' => ['url' => $url]])
@@ -85,7 +85,7 @@ it('only accepts webhook urls of the chat app', function (ChatApp $app, string $
 ]);
 
 it('pauses and resumes an app without touching its url', function (bool $enabled) {
-    $webhook = ChatWebhook::factory()->create(['enabled' => ! $enabled]);
+    $webhook = ChatWebhook::factory()->for(User::factory()->withDelegate())->create(['enabled' => ! $enabled]);
 
     $this->actingAs($webhook->user)
         ->put(route('chat-webhooks.toggle', ChatApp::Slack), ['enabled' => $enabled])
@@ -98,9 +98,9 @@ it('pauses and resumes an app without touching its url', function (bool $enabled
 })->with([true, false]);
 
 it('only pauses apps the user saved a webhook for', function () {
-    ChatWebhook::factory()->create();
+    ChatWebhook::factory()->for(User::factory()->withDelegate())->create();
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->putJson(route('chat-webhooks.toggle', ChatApp::Slack), ['enabled' => false])
         ->assertNotFound();
 
@@ -111,7 +111,7 @@ it('posts a test message to the webhook', function (ChatApp $app, string $url, s
     config()->set('networks.overrides.delegate_term_singular', 'validator');
     Http::fake([$url => Http::response()]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->from(route('settings.edit'))
         ->post(route('chat-webhooks.check', $app), ['destination' => ['url' => $url]])
         ->assertSessionHasNoErrors()
@@ -129,7 +129,7 @@ it('posts a test message to the webhook', function (ChatApp $app, string $url, s
 it('reports a webhook that rejects the test message', function () {
     Http::fake([SLACK_WEBHOOK_URL => Http::response('invalid_token', 403)]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->post(route('chat-webhooks.check', ChatApp::Slack), ['destination' => ['url' => SLACK_WEBHOOK_URL]])
         ->assertSessionHasErrors(['destination.url' => 'Slack did not accept the test message. Check the webhook URL and try again.']);
 });
@@ -137,18 +137,37 @@ it('reports a webhook that rejects the test message', function () {
 it('reports an app that could not be reached', function () {
     Http::fake([SLACK_WEBHOOK_URL => Http::failedConnection()]);
 
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->withDelegate()->create())
         ->post(route('chat-webhooks.check', ChatApp::Slack), ['destination' => ['url' => SLACK_WEBHOOK_URL]])
         ->assertSessionHasErrors(['destination.url' => 'Slack could not be reached. Try again in a moment.']);
 });
 
 it('deletes the chat webhooks with the user', function () {
-    $webhook = ChatWebhook::factory()->create();
+    $webhook = ChatWebhook::factory()->for(User::factory()->withDelegate())->create();
 
     $webhook->user->delete();
 
     expect(ChatWebhook::query()->count())->toBe(0);
 });
+
+it('does not let users without a claimed delegate change chat apps', function (string $method, string $url) {
+    config(['services.telegram.bot_token' => '123456789:test-token', 'services.telegram.bot_username' => 'LighthouseBot']);
+    Http::fake();
+    $webhook = ChatWebhook::factory()->create();
+
+    $this->actingAs($webhook->user)
+        ->call($method, $url, ['enabled' => false, 'destination' => ['url' => SLACK_WEBHOOK_URL]])
+        ->assertForbidden();
+
+    expect($webhook->refresh()->enabled)->toBeTrue();
+
+    Http::assertNothingSent();
+})->with([
+    'save' => fn () => ['PUT', route('chat-webhooks.update', ChatApp::Slack)],
+    'toggle' => fn () => ['PUT', route('chat-webhooks.toggle', ChatApp::Slack)],
+    'check' => fn () => ['POST', route('chat-webhooks.check', ChatApp::Slack)],
+    'connect telegram' => fn () => ['GET', route('chat-webhooks.telegram.connect', 'chat')],
+]);
 
 it('does not let guests change chat webhooks', function (string $method, string $route) {
     $this->call($method, route($route, ChatApp::Slack), ['enabled' => true, 'destination' => ['url' => SLACK_WEBHOOK_URL]])

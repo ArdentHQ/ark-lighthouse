@@ -1,5 +1,5 @@
 import type { Auth } from '@/types/auth';
-import type { NetworkTerms } from '@/types/network';
+import type { ArkVaultLinks, NetworkTerms } from '@/types/network';
 
 declare module 'react' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -13,6 +13,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             network: NetworkTerms;
+            arkVault: ArkVaultLinks;
             auth: Auth;
             unclaimedDelegates: string[];
             unreadNotificationsCount: number;

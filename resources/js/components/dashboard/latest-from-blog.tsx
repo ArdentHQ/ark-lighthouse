@@ -33,11 +33,21 @@ export function LatestFromBlog({ blog }: LatestFromBlogProperties) {
                 ) : (
                     <article className="flex flex-col overflow-hidden rounded-lg border border-gray-300 dark:border-dark-700">
                         {blog.post.image_url !== null && (
-                            <img
-                                src={blog.post.image_url}
-                                alt=""
-                                className="h-35 w-full border-b border-gray-300 object-cover dark:border-dark-700"
-                            />
+                            <div className="relative h-35 w-full">
+                                <img
+                                    src={blog.post.image_url}
+                                    alt=""
+                                    className="size-full object-cover"
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 mask-t-from-10% mask-t-to-54% backdrop-blur-[2px]"
+                                />
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-linear-to-b from-white/0 from-54% to-white dark:from-dark-900/0 dark:to-dark-900"
+                                />
+                            </div>
                         )}
                         <div className="flex flex-col gap-1 bg-white px-4 pt-3 pb-4 dark:bg-dark-900">
                             <h3 className="line-clamp-2 text-base leading-6 font-semibold text-gray-900 dark:text-dark-50">

@@ -35,6 +35,12 @@ return [
             explode(',', (string) env('ARK_PEER_SOURCES', env('ARK_API_URL', 'https://api.ark.io/api'))),
         ))),
         'blog_url' => 'https://arkscic.com/blog',
+
+        /** GitHub repository, as owner/name, that release links must point to. */
+        'release_repository' => (string) env('ARK_RELEASE_REPOSITORY', 'ArkEcosystem/core'),
+
+        /** A second repository, as owner/name, that release links may point to, for test deployments only. */
+        'qa_release_repository' => env('ARK_QA_RELEASE_REPOSITORY'),
         'webhook_tokens' => [
             'delegate_registered' => env('ARK_WEBHOOK_DELEGATE_REGISTERED_TOKEN'),
             'delegate_resigned' => env('ARK_WEBHOOK_DELEGATE_RESIGNED_TOKEN'),
@@ -54,6 +60,12 @@ return [
 
         /** Prefix of the message a delegate owner signs to claim a delegate. */
         'claim_message_prefix' => (string) env('ARK_CLAIM_MESSAGE_PREFIX', 'ark-claim'),
+
+        /** Wallet the claim message is signed in, and its guide on signing it. */
+        'vault' => [
+            'url' => (string) env('ARK_VAULT_URL', 'https://arkvault.io'),
+            'sign_message_guide_url' => (string) env('ARK_VAULT_SIGN_MESSAGE_GUIDE_URL', 'https://arkvault.io/docs/transactions/features/messages#content-sign-a-message'),
+        ],
     ],
 
     'telegram' => [

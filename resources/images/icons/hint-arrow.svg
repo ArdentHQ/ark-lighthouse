@@ -1,3 +1,1 @@
-<svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.00002 5.67865C6.3829 5.254 10 0 10 0H0C0 0 3.6286 5.24652 3.99988 5.67865C4.3714 6.11078 5.61714 6.10343 6.00002 5.67865Z" fill="currentColor"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" fill="none" viewBox="0 0 10 6"><path fill="currentColor" d="M6 5.679C6.383 5.254 10 0 10 0H0s3.629 5.247 4 5.679 1.617.424 2 0"/></svg>

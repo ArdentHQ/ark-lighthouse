@@ -13,12 +13,16 @@ import { DelegatesFilterPanel } from '@/components/delegates/delegates-filter-pa
 import { Pagination } from '@/components/pagination';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { capitalise, formatNumber } from '@/lib/utils';
+import {
+    capitalise,
+    DEFAULT_SORT_DIRECTION,
+    formatNumber,
+    withoutDefaults,
+} from '@/lib/utils';
 import type {
     DelegateClaim,
     DelegateStatus,
     DelegateStatusCounts,
-    ListQuery,
     PaginatedResource,
     SortDirection,
     UserDelegate,
@@ -29,6 +33,7 @@ type UserDelegatesTableProperties = {
     delegates: PaginatedResource<UserDelegate>;
     statusCounts: DelegateStatusCounts;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;
@@ -39,18 +44,22 @@ export function UserDelegatesTable({
     delegates,
     statusCounts,
     perPageOptions,
+    defaultPerPage,
     direction,
     search,
     status,
     claim,
 }: UserDelegatesTableProperties) {
     const terms = useNetworkTerms();
-    const query: ListQuery = {
-        per_page: delegates.meta.per_page,
-        direction,
-        search: search || undefined,
-        status: status ?? undefined,
-    };
+    const query = withoutDefaults(
+        {
+            per_page: delegates.meta.per_page,
+            direction,
+            search: search || undefined,
+            status: status ?? undefined,
+        },
+        { per_page: defaultPerPage, direction: DEFAULT_SORT_DIRECTION },
+    );
 
     const [unclaimingDelegate, setUnclaimingDelegate] =
         useState<UserDelegate | null>(null);
@@ -113,6 +122,7 @@ export function UserDelegatesTable({
             />
 
             <section
+                id="user-delegates-list"
                 aria-labelledby="user-delegates-heading"
                 className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
@@ -197,8 +207,10 @@ export function UserDelegatesTable({
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
+                        defaultPerPage={defaultPerPage}
                         route={delegatesIndex}
                         query={query}
+                        scrollTargetId="user-delegates-list"
                     />
                 </div>
             </section>

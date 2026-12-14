@@ -6,6 +6,8 @@ import spinnerIcon from '@/../images/icons/spinner.svg';
 import { ClaimExpiryBadge } from '@/components/claim/claim-expiry-badge';
 import { ClaimMessageAction } from '@/components/claim/claim-message-action';
 import { ClaimStep } from '@/components/claim/claim-step';
+import { SignMessageNotice } from '@/components/claim/sign-message-notice';
+import { SignMessageSteps } from '@/components/claim/sign-message-steps';
 import { SignatureInput } from '@/components/claim/signature-input';
 import { Label } from '@/components/form/label';
 import { Button } from '@/components/ui/button';
@@ -203,16 +205,15 @@ function SignatureForm({ delegate, isExpired }: SignatureFormProperties) {
 }
 
 function SigningInstructions() {
-    const terms = useNetworkTerms();
     const [isOpen, setIsOpen] = useState(false);
 
     return (
         <Collapsible
             open={isOpen}
             onOpenChange={setIsOpen}
-            className="overflow-hidden rounded border border-gray-300 dark:border-dark-700"
+            className="overflow-hidden rounded border border-blue-200 bg-gray-50 dark:border-dark-700 dark:bg-dark-900"
         >
-            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 bg-gray-100 px-4 py-2 text-left text-xs leading-4 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset sm:hidden dark:bg-dark-900 dark:text-dark-50">
+            <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2 text-left text-xs leading-4 font-semibold text-gray-900 outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50 focus-visible:ring-inset sm:hidden dark:text-dark-50">
                 <span className="flex items-center gap-2">
                     <InfoOutlineIcon
                         aria-hidden="true"
@@ -230,38 +231,15 @@ function SigningInstructions() {
                     />
                 </span>
             </CollapsibleTrigger>
-            <p className="flex items-center gap-2 bg-gray-100 px-4 py-2 text-sm leading-5 font-semibold text-gray-900 max-sm:hidden dark:bg-dark-900 dark:text-dark-50">
-                <InfoOutlineIcon
-                    aria-hidden="true"
-                    className="size-4 shrink-0"
-                />
+            <p className="px-4 pt-2 text-sm leading-5 font-semibold text-gray-900 max-sm:hidden dark:text-dark-50">
                 How to sign this message
             </p>
             <CollapsibleContent
                 forceMount
-                className="border-t border-gray-300 bg-gray-50 px-4 py-2 data-[state=closed]:hidden sm:data-[state=closed]:block dark:border-dark-700 dark:bg-dark-900"
+                className="data-[state=closed]:hidden sm:data-[state=closed]:block"
             >
-                <ul className="flex flex-col gap-1 text-xs leading-4 text-gray-700 dark:text-dark-200">
-                    <li>
-                        <span className="font-semibold text-gray-900 dark:text-dark-50">
-                            ARK Vault
-                        </span>{' '}
-                        - Open the address that registered this {terms.singular}{' '}
-                        and sign the message.
-                    </li>
-                    <li className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                        <span className="font-semibold text-gray-900 dark:text-dark-50">
-                            CLI
-                        </span>
-                        <span className="text-sm leading-5 text-gray-900 dark:text-dark-50">
-                            -
-                        </span>
-                        <code className="rounded-xs border border-gray-300 bg-gray-200 px-1 font-sans dark:border-dark-700 dark:bg-dark-800">
-                            ark message:sign
-                        </code>
-                        Sign the message using the corresponding address.
-                    </li>
-                </ul>
+                <SignMessageSteps className="px-4 pt-1.5 pb-2 text-sm leading-5 max-sm:border-t max-sm:border-blue-200 max-sm:pt-2 max-sm:dark:border-dark-700" />
+                <SignMessageNotice />
             </CollapsibleContent>
         </Collapsible>
     );

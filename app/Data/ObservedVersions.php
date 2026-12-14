@@ -16,6 +16,7 @@ readonly class ObservedVersions implements JsonSerializable
         private int $confirmedNotObserved,
         private int $observedNotConfirmed,
         private int $versionUnavailable,
+        private ?string $observedAt,
     ) {}
 
     /**
@@ -30,6 +31,7 @@ readonly class ObservedVersions implements JsonSerializable
             confirmedNotObserved: Delegate::query()->active()->upgradedTo($release)->observedNotOn($release->version)->count(),
             observedNotConfirmed: Delegate::query()->active()->observedOn($release->version)->notUpgradedTo($release)->count(),
             versionUnavailable: Delegate::query()->active()->versionUnobserved()->count(),
+            observedAt: Delegate::versionsObservedAt()?->toIso8601String(),
         );
     }
 
@@ -40,6 +42,7 @@ readonly class ObservedVersions implements JsonSerializable
      *     confirmedNotObserved: int,
      *     observedNotConfirmed: int,
      *     versionUnavailable: int,
+     *     observedAt: string|null,
      * }
      */
     public function jsonSerialize(): array
@@ -50,6 +53,7 @@ readonly class ObservedVersions implements JsonSerializable
             'confirmedNotObserved' => $this->confirmedNotObserved,
             'observedNotConfirmed' => $this->observedNotConfirmed,
             'versionUnavailable' => $this->versionUnavailable,
+            'observedAt' => $this->observedAt,
         ];
     }
 }

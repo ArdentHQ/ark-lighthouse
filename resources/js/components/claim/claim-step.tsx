@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { useEffect, useId, useRef } from 'react';
-import { HighlightedText } from '@/components/highlighted-text';
 import { cn } from '@/lib/utils';
 
 type ClaimStepProperties = {
@@ -59,13 +58,10 @@ export function ClaimStep({
                     tabIndex={-1}
                     className="flex flex-wrap items-center gap-x-2 text-base leading-6 font-semibold text-gray-900 outline-none md:text-xl md:leading-8 dark:gap-x-1.5 dark:text-dark-50"
                 >
-                    <HighlightedText
-                        compact
-                        className="px-2 dark:px-0 dark:text-dark-200 dark:[&>[aria-hidden]]:hidden"
-                    >
+                    <span className="text-blue-800 dark:text-dark-200">
                         Step {number}
                         <span className="hidden dark:inline">.</span>
-                    </HighlightedText>
+                    </span>
                     {title}
                 </h2>
                 {description && (

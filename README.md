@@ -1,4 +1,12 @@
+![ARK Lighthouse - Stay Ahead of Updates](./banner.png)
+
 # ARK Lighthouse
+
+ARK Lighthouse keeps delegates on the ARK network (validators on Mainsail) up to date on every release. Delegate owners claim their delegates by signing a message, then get a dashboard with upcoming releases and milestones, where they confirm which version their nodes are running once they've updated. From those confirmations, ARK Lighthouse shows how far the network has come in adopting each network upgrade. Notifications in the app and by email cover new releases, upcoming milestones, missed blocks, and changes to the active set.
+
+It works with both ARK Core and Mainsail networks.
+
+Found a bug or have an idea? [Open an issue](https://github.com/ArdentHQ/ark-lighthouse/issues).
 
 ## Requirements
 
@@ -127,3 +135,7 @@ block.missed
 The `block.missed` event requires the `@arkecosystem/missed-blocks-plugin` to be installed before it's available. Refer to https://github.com/ArkEcosystem/core-missed-blocks for details on how to install it.
 
 Once a webhook is created, it will provide you with a token. You need to set this token in your `.env`. For the list of `webhook_tokens`, please see the `config/services.php` configuration file.
+
+## License
+
+[MIT](LICENSE) © [ARK Ecosystem](https://arkscic.com)

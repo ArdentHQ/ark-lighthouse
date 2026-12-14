@@ -1,4 +1,3 @@
-import { setLayoutProps } from '@inertiajs/react';
 import { useState } from 'react';
 import { EarlierReleasesBlock } from '@/components/dashboard/earlier-releases-block';
 import { LatestFromBlog } from '@/components/dashboard/latest-from-blog';
@@ -39,7 +38,6 @@ export default function Dashboard({
     const terms = useNetworkTerms();
     const [isRemovingConfirmations, setIsRemovingConfirmations] =
         useState(false);
-    setLayoutProps({ topSpacing: 'medium' });
 
     const editableRelease =
         earlierReleases.find(

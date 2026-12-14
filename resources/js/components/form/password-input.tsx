@@ -61,7 +61,10 @@ export function PasswordInput({
                     onClick={() => setIsVisible((visible) => !visible)}
                     aria-label="Show password"
                     aria-pressed={isVisible}
-                    className="flex cursor-pointer rounded p-1 text-blue-gray-300 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-blue-gray-300 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50 dark:disabled:hover:text-dark-200"
+                    className={cn(
+                        'flex cursor-pointer rounded p-1 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-blue-gray-300 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50 dark:disabled:hover:text-dark-200',
+                        isFocused ? 'text-gray-700' : 'text-blue-gray-300',
+                    )}
                 >
                     <span className="flex size-4 items-center justify-center">
                         {isVisible ? (

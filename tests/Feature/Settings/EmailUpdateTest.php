@@ -49,6 +49,46 @@ it('rejects an email that is invalid or already taken', function (string $email)
         ->assertSessionHasErrors('email');
 })->with(['not-an-email', 'taken@example.com', 'mine@example.com']);
 
+it('limits email changes to three a week, verified or not', function () {
+    Notification::fake();
+    $this->freezeTime();
+
+    $user = User::factory()->create(['email' => 'old@example.com']);
+
+    foreach (['one', 'two', 'three'] as $name) {
+        $this->actingAs($user)
+            ->put(route('pending-email.update'), ['email' => "{$name}@example.com"])
+            ->assertSessionHasNoErrors();
+    }
+
+    $this->actingAs($user)
+        ->put(route('pending-email.update'), ['email' => 'four@example.com'])
+        ->assertSessionHasErrors(['email' => 'You can change your email address 3 times a week. Try again 1 week from now.']);
+
+    expect($user->refresh()->pending_email)->toBe('three@example.com');
+    Notification::assertSentTimes(VerifyNewEmail::class, 3);
+
+    $this->travel(1)->week();
+
+    $this->actingAs($user)
+        ->put(route('pending-email.update'), ['email' => 'four@example.com'])
+        ->assertSessionHasNoErrors();
+});
+
+it('does not count rejected email changes towards the weekly limit', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+
+    foreach (range(1, 3) as $attempt) {
+        $this->actingAs($user)->put(route('pending-email.update'), ['email' => 'not-an-email']);
+    }
+
+    $this->actingAs($user)
+        ->put(route('pending-email.update'), ['email' => 'new@example.com'])
+        ->assertSessionHasNoErrors();
+});
+
 it('replaces the email once the link is opened', function () {
     Mail::fake();
 

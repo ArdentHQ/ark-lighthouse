@@ -1,4 +1,4 @@
-import { router, setLayoutProps, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 import DeleteIcon from '@/../images/icons/delete.svg?react';
@@ -26,6 +26,7 @@ import {
 } from '@/routes/two-factor';
 
 type SettingsProperties = {
+    notificationsAvailable: boolean;
     notificationPreferences: NotificationPreferences;
     notifyByEmail: boolean;
     twoFactorEnabled: boolean;
@@ -40,6 +41,7 @@ type ProtectedAction =
     | 'delete-account';
 
 export default function Settings({
+    notificationsAvailable,
     notificationPreferences,
     notifyByEmail,
     twoFactorEnabled,
@@ -56,8 +58,6 @@ export default function Settings({
     const [isSettingUpTwoFactor, setIsSettingUpTwoFactor] = useState(false);
     const [isDisablingTwoFactor, setIsDisablingTwoFactor] = useState(false);
     const [isEnablingTwoFactor, setIsEnablingTwoFactor] = useState(false);
-
-    setLayoutProps({ topSpacing: 'medium' });
 
     const isTwoFactorCodeRequired = twoFactorEnabled && !isTwoFactorConfirmed;
 
@@ -117,6 +117,7 @@ export default function Settings({
                         className="sm:px-2 sm:pt-3 sm:pb-2"
                     >
                         <NotificationSettingsSummary
+                            isAvailable={notificationsAvailable}
                             preferences={notificationPreferences}
                             notifyByEmail={notifyByEmail}
                             chatWebhooks={chatWebhooks}
@@ -246,6 +247,7 @@ export default function Settings({
             </div>
 
             <NotificationPreferencesPanel
+                isAvailable={notificationsAvailable}
                 preferences={notificationPreferences}
                 notifyByEmail={notifyByEmail}
                 chatWebhooks={chatWebhooks}

@@ -6,6 +6,7 @@ export type NotificationPreference = keyof NotificationPreferences;
 
 type NotificationPreferencesListProperties = {
     preferences: NotificationPreferences;
+    isAvailable: boolean;
     onToggle: (preference: NotificationPreference) => void;
 };
 
@@ -41,6 +42,7 @@ function optionalNotifications(terms: NetworkTerms): {
 
 export function NotificationPreferencesList({
     preferences,
+    isAvailable,
     onToggle,
 }: NotificationPreferencesListProperties) {
     const terms = useNetworkTerms();
@@ -52,7 +54,8 @@ export function NotificationPreferencesList({
                 title="Network Upgrade"
                 description="A new release that changes consensus or milestone behaviour."
                 isEnabled
-                isLocked
+                isLocked={isAvailable}
+                isDisabled={!isAvailable}
             />
             {optionalNotifications(terms).map(
                 ({ preference, title, description }) => (
@@ -62,6 +65,7 @@ export function NotificationPreferencesList({
                         title={title}
                         description={description}
                         isEnabled={preferences[preference]}
+                        isDisabled={!isAvailable}
                         onToggle={() => onToggle(preference)}
                     />
                 ),

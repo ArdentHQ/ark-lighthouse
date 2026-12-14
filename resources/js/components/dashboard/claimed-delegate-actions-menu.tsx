@@ -22,7 +22,7 @@ export function ClaimedDelegateActionsMenu({
 }: ClaimedDelegateActionsMenuProperties) {
     return (
         <DropdownMenu modal={false}>
-            <DropdownMenuTrigger className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-800 dark:hover:text-dark-50">
+            <DropdownMenuTrigger className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded text-gray-700 outline-none transition-default hover:bg-gray-300 hover:text-gray-900 focus-visible:ring-3 focus-visible:ring-blue-600/50 dark:text-dark-200 dark:hover:bg-dark-700 dark:hover:text-dark-50">
                 <OptionsIcon aria-hidden="true" />
                 <span className="sr-only">
                     Actions for {delegateName(delegate)}

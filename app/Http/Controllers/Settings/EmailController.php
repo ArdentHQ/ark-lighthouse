@@ -29,6 +29,7 @@ class EmailController extends Controller
         $email = $request->string('email')->toString();
 
         $user->forceFill(['pending_email' => $email])->save();
+        $user->recordEmailChange();
 
         Notification::route('mail', $email)->notify(new VerifyNewEmail($user));
 

@@ -24,6 +24,7 @@ class SettingsController extends Controller
         $user = $request->user();
 
         return Inertia::render('settings/index', [
+            'notificationsAvailable' => $user->canManageNotifications(),
             'notificationPreferences' => $user->only(User::NOTIFICATION_PREFERENCES),
             'notifyByEmail' => $user->notify_by_email,
             'twoFactorEnabled' => $user->hasEnabledTwoFactorAuthentication(),

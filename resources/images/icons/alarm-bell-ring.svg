@@ -1,10 +1,1 @@
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M4.04068 3.28906C3.40788 3.64046 2.88629 4.16225 2.53516 4.7952" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M3.5284 1.60156C2.20793 1.97699 1.17592 3.00924 0.800781 4.32979" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M3.42969 11.6562H12.5725" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12.5725 11.6528C12.5725 11.6528 11.6583 10.8567 11.6583 7.99561C11.6583 5.7099 10.0967 3.6875 8.00112 3.6875C5.90557 3.6875 4.34397 5.7099 4.34397 7.99561C4.34397 10.872 3.42969 11.6528 3.42969 11.6528" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8.91451 13.4844C8.91451 13.9893 8.50517 14.3987 8.00022 14.3987C7.49528 14.3987 7.08594 13.9893 7.08594 13.4844" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8 3.69323V2.51562" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M11.9609 3.28906C12.2753 3.46456 12.564 3.68236 12.8191 3.93638C13.0736 4.19135 13.2914 4.48037 13.4665 4.7952" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12.4727 1.60156C13.7931 1.97699 14.8251 3.00924 15.2003 4.32979" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4.04 3.29a3.87 3.87 0 0 0-1.505 1.505m.993-3.193A3.96 3.96 0 0 0 .801 4.33m2.629 7.326h9.143m0-.003s-.915-.796-.915-3.657c0-2.286-1.561-4.308-3.657-4.308S4.344 5.71 4.344 7.996c0 2.876-.914 3.657-.914 3.657m5.485 1.831a.914.914 0 0 1-1.83 0M8 3.693V2.516m3.96.774q.474.264.86.646.382.384.646.86m-.993-3.194A3.96 3.96 0 0 1 15.2 4.33"/></svg>

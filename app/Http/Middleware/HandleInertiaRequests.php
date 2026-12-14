@@ -51,6 +51,10 @@ class HandleInertiaRequests extends Middleware
                 'plural' => $this->network->delegateTermPlural(),
                 'software' => $this->network->nodeSoftwareName(),
             ],
+            'arkVault' => [
+                'url' => config()->string('services.ark.vault.url'),
+                'signMessageGuideUrl' => config()->string('services.ark.vault.sign_message_guide_url'),
+            ],
             'auth' => [
                 'user' => $user,
                 'permissions' => UserPermissions::forRole($user?->role),

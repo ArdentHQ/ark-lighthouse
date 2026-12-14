@@ -55,6 +55,9 @@ jobs:
       - name: Lint Frontend
         run: pnpm lint
 
+      - name: Optimize SVGs
+        run: pnpm svgo
+
       - uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: 'style: resolve style guide violations'

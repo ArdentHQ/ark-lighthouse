@@ -7,13 +7,19 @@ import { DelegateTable } from '@/components/delegates/delegate-table';
 import { DelegatesSearch } from '@/components/home/delegates-search';
 import { Pagination } from '@/components/pagination';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { capitalise, formatNumber } from '@/lib/utils';
+import {
+    capitalise,
+    DEFAULT_SORT_DIRECTION,
+    formatNumber,
+    withoutDefaults,
+} from '@/lib/utils';
 import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 import { home } from '@/routes';
 
 type DelegatesTableProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
 };
@@ -25,29 +31,35 @@ type DelegatesEmptyStateProperties = {
 export function DelegatesTable({
     delegates,
     perPageOptions,
+    defaultPerPage,
     direction,
     search,
 }: DelegatesTableProperties) {
     const terms = useNetworkTerms();
+    const query = withoutDefaults(
+        {
+            per_page: delegates.meta.per_page,
+            direction,
+            search: search || undefined,
+        },
+        { per_page: defaultPerPage, direction: DEFAULT_SORT_DIRECTION },
+    );
     const total = delegates.meta.total;
     const isEmpty = delegates.data.length === 0;
     const delegatesLabel = total === 1 ? terms.singular : terms.plural;
 
     return (
         <section
+            id="delegates-list"
             aria-labelledby="delegates-heading"
-            className="flex flex-col gap-3 rounded-lg border border-gray-300 bg-white p-2 md:rounded-xl dark:border-dark-700 dark:bg-dark-900"
+            className="flex flex-col gap-3 border-gray-300 max-md:-mx-6 max-md:border-t max-md:px-6 max-md:pt-4 md:rounded-xl md:border md:bg-white md:p-2 dark:border-dark-700 dark:md:bg-dark-900"
         >
-            <DelegatesSearch
-                search={search}
-                perPage={delegates.meta.per_page}
-                direction={direction}
-            />
+            <DelegatesSearch search={search} query={query} />
 
             <div className="flex flex-col gap-2 md:gap-0 md:rounded-lg md:border md:border-gray-300 dark:md:border-dark-700">
                 <h2
                     id="delegates-heading"
-                    className="px-2 text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2 dark:text-dark-200"
+                    className="text-sm leading-5 font-medium text-gray-700 md:px-6 md:py-2 dark:text-dark-200"
                 >
                     {search === ''
                         ? `All ${formatNumber(total)} ${delegatesLabel}`
@@ -60,10 +72,7 @@ export function DelegatesTable({
                             <DelegateRankHeader
                                 direction={direction}
                                 route={home}
-                                query={{
-                                    per_page: delegates.meta.per_page,
-                                    search: search || undefined,
-                                }}
+                                query={query}
                                 className="w-25.5"
                             />
                         }
@@ -104,13 +113,15 @@ export function DelegatesTable({
                     ))}
                 </ul>
 
-                <div className="border-t border-gray-300 px-2 pt-3 pb-2 max-md:-mx-2 max-md:mt-1 md:px-6 md:pb-4 dark:border-dark-700">
+                <div className="border-t border-gray-300 max-md:-mx-6 max-md:mt-2 max-md:px-6 max-md:pt-4 md:px-6 md:pt-3 md:pb-4 dark:border-dark-700">
                     <Pagination
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
+                        defaultPerPage={defaultPerPage}
                         route={home}
-                        query={{ direction, search: search || undefined }}
+                        query={query}
+                        scrollTargetId="delegates-list"
                     />
                 </div>
             </div>

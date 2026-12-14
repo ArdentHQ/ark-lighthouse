@@ -54,6 +54,7 @@ class NotifyActiveSetChanges
 
         $delegates = Delegate::query()
             ->whereIn('address', [...$joined, ...$left])
+            ->where('is_resigned', false)
             ->with(['users' => fn (BelongsToMany $query) => $query
                 ->whereNotNull('email_verified_at')
                 ->where('notify_active_set_changes', true)])

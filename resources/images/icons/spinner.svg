@@ -1,6 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Frame 10069">
-<circle id="Ellipse 101" cx="10" cy="10" r="7" stroke="#DBDEE5" stroke-width="2"/>
-<path id="Ellipse 102" d="M3 10C3 10.9193 3.18106 11.8295 3.53284 12.6788C3.88463 13.5281 4.40024 14.2997 5.05025 14.9497C5.70026 15.5998 6.47194 16.1154 7.32122 16.4672C8.17049 16.8189 9.08075 17 10 17" stroke-width="2" stroke-linecap="round" stroke="#637282"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 20 20"><g stroke-width="2"><circle cx="10" cy="10" r="7" stroke="#dbdee5"/><path stroke="#637282" stroke-linecap="round" d="M3 10a7 7 0 0 0 7 7"/></g></svg>

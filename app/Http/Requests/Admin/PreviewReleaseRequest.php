@@ -7,6 +7,7 @@ namespace App\Http\Requests\Admin;
 use App\Data\GitHubRelease;
 use App\Enums\ReleaseType;
 use App\Models\Release;
+use App\Rules\AllowedReleaseRepository;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,7 @@ class PreviewReleaseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'github_url' => ['required', 'url', 'max:255', 'regex:'.GitHubRelease::URL_PATTERN],
+            'github_url' => ['required', 'url', 'max:255', 'regex:'.GitHubRelease::URL_PATTERN, new AllowedReleaseRepository],
             'version' => ['required', 'string', 'max:50', 'regex:/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/'],
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(ReleaseType::class)],

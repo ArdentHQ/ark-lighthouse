@@ -50,7 +50,7 @@ Using the Service in breach of these rules may lead to suspension or termination
 
 ## 5. Ownership, third parties and availability
 
-5.1 The source code of ARK Lighthouse is open source and available under the MIT license at [https://github.com/ArdentHQ/ark-lighthouse/](https://github.com/ArdentHQ/ark-lighthouse/). That license, not these Terms, governs how you may use, copy, modify and distribute the code. These Terms govern your use of the hosted Service. The ARK and ARK Lighthouse names and logos belong to Ardent or its licensors and are not licensed under the open-source license.
+5.1 The source code of ARK Lighthouse is open source and available under the MIT license at [https://github.com/ArdentHQ/ark-lighthouse/](https://github.com/ArdentHQ/ark-lighthouse/). That license, not these Terms, governs how you may use, copy, modify and distribute the code. These Terms govern your use of the hosted Service. The ARK and ARK Lighthouse names and logos belong to ARK Ecosystem or its licensors and are not licensed under the open-source license.
 
 5.2 The Service relies on third parties, such as the ARK network, hosting and email providers. We are not responsible for their availability or content. When you use a third-party service through ARK Lighthouse, such as a wallet to sign a message, its own terms apply.
 

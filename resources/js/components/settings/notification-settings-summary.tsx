@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { ChatApp, ChatWebhooks, NotificationPreferences } from '@/types';
 
 type NotificationSettingsSummaryProperties = {
+    isAvailable: boolean;
     preferences: NotificationPreferences;
     notifyByEmail: boolean;
     chatWebhooks: ChatWebhooks;
@@ -21,25 +22,30 @@ type NotificationSettingsSummaryRowProperties = {
 
 /**
  * How many notification types are on and which channels deliver them, with
- * the mandatory network upgrades and in-app channel always counted.
+ * the mandatory network upgrades and in-app channel counted while
+ * notifications are available.
  */
 export function NotificationSettingsSummary({
+    isAvailable,
     preferences,
     notifyByEmail,
     chatWebhooks,
     onManage,
 }: NotificationSettingsSummaryProperties) {
     const optionalStates = Object.values(preferences);
-    const enabledCount =
-        1 + optionalStates.filter((isEnabled) => isEnabled).length;
+    const enabledCount = isAvailable
+        ? 1 + optionalStates.filter((isEnabled) => isEnabled).length
+        : 0;
     const totalCount = 1 + optionalStates.length;
-    const channels = [
-        'In-app',
-        ...(notifyByEmail ? ['Email'] : []),
-        ...(Object.keys(CHAT_APP_TITLES) as ChatApp[])
-            .filter((app) => chatWebhooks[app]?.enabled)
-            .map((app) => CHAT_APP_TITLES[app]),
-    ];
+    const channels = isAvailable
+        ? [
+              'In-app',
+              ...(notifyByEmail ? ['Email'] : []),
+              ...(Object.keys(CHAT_APP_TITLES) as ChatApp[])
+                  .filter((app) => chatWebhooks[app]?.enabled)
+                  .map((app) => CHAT_APP_TITLES[app]),
+          ]
+        : [];
 
     return (
         <div className="flex flex-col gap-3">
@@ -65,16 +71,20 @@ export function NotificationSettingsSummary({
                     icon={AlarmBellRingIcon}
                     label="Delivery channels"
                 >
-                    <ul className="flex flex-wrap justify-end gap-1">
-                        {channels.map((channel) => (
-                            <li
-                                key={channel}
-                                className="rounded border border-gray-300 px-2 py-0.5 text-xs leading-4 font-semibold text-gray-700 dark:border-dark-700 dark:text-dark-200"
-                            >
-                                {channel}
-                            </li>
-                        ))}
-                    </ul>
+                    {channels.length === 0 ? (
+                        'None'
+                    ) : (
+                        <ul className="flex flex-wrap justify-end gap-1">
+                            {channels.map((channel) => (
+                                <li
+                                    key={channel}
+                                    className="rounded border border-gray-300 px-2 py-0.5 text-xs leading-4 font-semibold text-gray-700 dark:border-dark-700 dark:text-dark-200"
+                                >
+                                    {channel}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </NotificationSettingsSummaryRow>
             </dl>
         </div>

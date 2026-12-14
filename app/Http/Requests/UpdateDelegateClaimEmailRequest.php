@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Concerns\EmailChangeLimitRules;
 use App\Concerns\ProfileValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -11,7 +12,7 @@ use Illuminate\Validation\Rules\Unique;
 
 class UpdateDelegateClaimEmailRequest extends FormRequest
 {
-    use ProfileValidationRules;
+    use EmailChangeLimitRules, ProfileValidationRules;
 
     /**
      * Get the validation rules that apply to the request.
