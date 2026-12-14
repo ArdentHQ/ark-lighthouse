@@ -31,8 +31,7 @@ readonly class ConfirmationHistory implements JsonSerializable
     ) {}
 
     /**
-     * Collect when each active delegate confirmed upgrading to the release,
-     * and the share of network peers running it on each day.
+     * Collect when each active delegate confirmed upgrading to the release.
      */
     public static function current(Release $release): self
     {
@@ -59,9 +58,6 @@ readonly class ConfirmationHistory implements JsonSerializable
     }
 
     /**
-     * The percentage of peers running the release on each day: the day's
-     * average for finished days, and the current share for today.
-     *
      * @return array<string, float>
      */
     private static function peersUpgraded(Release $release, CarbonImmutable $today): array
@@ -124,7 +120,7 @@ readonly class ConfirmationHistory implements JsonSerializable
     /**
      * The running total of confirmations at the end of each day, from the day
      * the release was published until today, or until the day the whole
-     * active set had confirmed, alongside that day's peer upgrade percentage.
+     * active set had confirmed.
      *
      * @return list<array{date: string, confirmed: int, peersUpgraded: float|null}>
      */

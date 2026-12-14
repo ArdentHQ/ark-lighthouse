@@ -12,9 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * An hourly count of the network peers running a release. Kept only until
- * its day is over and averaged into a peer upgrade day.
- *
  * @property int $id
  * @property int $release_id
  * @property int $peers
@@ -29,8 +26,6 @@ class PeerObservation extends Model
     use HasFactory;
 
     /**
-     * The release the peers were counted against.
-     *
      * @return BelongsTo<Release, $this>
      */
     public function release(): BelongsTo
@@ -38,9 +33,6 @@ class PeerObservation extends Model
         return $this->belongsTo(Release::class);
     }
 
-    /**
-     * The share of peers running the release, as a percentage.
-     */
     public function percentage(): float
     {
         return $this->upgraded / $this->peers * 100;

@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * The average share of network peers that ran a release over a whole day.
- *
  * @property int $id
  * @property int $release_id
  * @property Carbon $date
@@ -28,8 +26,6 @@ class PeerUpgradeDay extends Model
     use HasFactory;
 
     /**
-     * The release the peers were counted against.
-     *
      * @return BelongsTo<Release, $this>
      */
     public function release(): BelongsTo

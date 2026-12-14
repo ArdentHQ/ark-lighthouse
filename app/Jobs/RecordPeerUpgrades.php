@@ -24,12 +24,8 @@ class RecordPeerUpgrades implements ShouldBeUnique, ShouldQueue
     public int $uniqueFor = 3600;
 
     /**
-     * Count the peers running the latest published release, then average the
-     * counts of every finished day into that day's peer upgrade percentage.
-     *
-     * Peers come and go during the day, so a single count is a poor measure
-     * of a whole day. Finished days are averaged on every run, so a missed run
-     * only drops that hour's count.
+     * Finished days are averaged on every run, so a missed run only drops
+     * that hour's count.
      */
     public function handle(): void
     {
