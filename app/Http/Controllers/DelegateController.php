@@ -51,6 +51,7 @@ class DelegateController extends Controller
             'statusCounts' => DelegateStatusCounts::current(),
             'delegates' => UserDelegateResource::collection($table->paginate($query)),
             'perPageOptions' => DelegateTableQuery::PER_PAGE_OPTIONS,
+            'defaultPerPage' => DelegateTableQuery::DEFAULT_PER_PAGE,
             'direction' => $table->direction,
             'search' => $table->search,
             'status' => $status,
