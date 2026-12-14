@@ -9,6 +9,7 @@ import type { Delegate, PaginatedResource, SortDirection } from '@/types';
 type WelcomeProperties = {
     delegates: PaginatedResource<Delegate>;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
 };
@@ -16,6 +17,7 @@ type WelcomeProperties = {
 export default function Welcome({
     delegates,
     perPageOptions,
+    defaultPerPage,
     direction,
     search,
 }: WelcomeProperties) {
@@ -34,6 +36,7 @@ export default function Welcome({
                     <DelegatesTable
                         delegates={delegates}
                         perPageOptions={perPageOptions}
+                        defaultPerPage={defaultPerPage}
                         direction={direction}
                         search={search}
                     />

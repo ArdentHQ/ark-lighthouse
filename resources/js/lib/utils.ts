@@ -2,6 +2,9 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { clsx } from 'clsx';
 import type { ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import type { ListQuery, SortDirection } from '@/types';
+
+export const DEFAULT_SORT_DIRECTION: SortDirection = 'asc';
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -43,4 +46,20 @@ export function formatRank(rank: number | null): string {
 
 export function capitalise(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+/**
+ * Leave out the query values the server falls back to anyway, so list URLs
+ * only carry what the visitor changed.
+ */
+export function withoutDefaults(
+    query: ListQuery,
+    defaults: ListQuery,
+): ListQuery {
+    return Object.fromEntries(
+        Object.entries(query).map(([key, value]) => [
+            key,
+            value === defaults[key] ? undefined : value,
+        ]),
+    );
 }

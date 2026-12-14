@@ -1,24 +1,19 @@
 import { SearchInput } from '@/components/search-input';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import type { SortDirection } from '@/types';
+import type { ListQuery } from '@/types';
 import { home } from '@/routes';
 
 type DelegatesSearchProperties = {
     search: string;
-    perPage: number;
-    direction: SortDirection;
+    query: ListQuery;
 };
 
-export function DelegatesSearch({
-    search,
-    perPage,
-    direction,
-}: DelegatesSearchProperties) {
+export function DelegatesSearch({ search, query }: DelegatesSearchProperties) {
     const terms = useNetworkTerms();
     const searchState = useListSearch({
         route: home,
-        query: { per_page: perPage, direction },
+        query,
         search,
     });
 
