@@ -4,11 +4,11 @@ import {
     Area,
     CartesianGrid,
     ComposedChart,
-    Line,
     usePlotArea,
     useXAxisScale,
     useYAxisScale,
     XAxis,
+    Tooltip,
     YAxis,
     ZIndexLayer,
 } from 'recharts';
@@ -55,6 +55,12 @@ type EstimatedActivationColumnProperties = {
     day: number;
 };
 
+type ConfirmationsTooltipProperties = {
+    point?: ChartPoint;
+    firstDate: string;
+    activeTotal: number;
+};
+
 type MajorityLineProperties = {
     majorityThreshold: number;
     untilDay: number;
@@ -83,7 +89,7 @@ const Y_AXIS_WIDTH = 40;
 const PEERS_AXIS_ID = 'peers';
 const PEERS_AXIS_WIDTH = 44;
 const PEERS_TICKS = [0, 25, 50, 75, 100];
-const PEERS_LINE_DASH = '4 3';
+const PEERS_COLOR = 'var(--color-yellow-600)';
 const X_AXIS_HEIGHT = 24;
 const PLOT_PADDING = { left: 20, right: 25 };
 const MARKER_TOP_OFFSET = 6;
@@ -325,6 +331,36 @@ function MajorityLine({ majorityThreshold, untilDay }: MajorityLineProperties) {
     );
 }
 
+function ConfirmationsTooltip({
+    point,
+    firstDate,
+    activeTotal,
+}: ConfirmationsTooltipProperties) {
+    if (point === undefined) {
+        return null;
+    }
+
+    return (
+        <div className="flex flex-col gap-1 rounded-[5px] bg-gray-900 px-3 py-2 text-xs leading-4 whitespace-nowrap text-gray-50 shadow-sm dark:bg-dark-700 dark:text-dark-50">
+            <p className="font-semibold">
+                {formatDayAfter(firstDate, point.day)}
+            </p>
+            <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-blue-600" />
+                Confirmed {formatNumber(point.confirmed)} of{' '}
+                {formatNumber(activeTotal)}
+            </p>
+            <p className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-yellow-600" />
+                Peers upgraded{' '}
+                {point.peersUpgraded === null
+                    ? '-'
+                    : formatPeersUpgraded(point.peersUpgraded)}
+            </p>
+        </div>
+    );
+}
+
 function ConfirmationsChart({
     history,
     activeTotal,
@@ -332,6 +368,7 @@ function ConfirmationsChart({
     width,
 }: ConfirmationsChartProperties) {
     const gradientId = useId();
+    const peersGradientId = useId();
     const { resolvedAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
     const { days, today, estimatedActivation } = history;
@@ -365,9 +402,6 @@ function ConfirmationsChart({
         ? 'var(--color-dark-700)'
         : 'var(--color-gray-300)';
     const tickFill = isDark ? 'var(--color-dark-200)' : 'var(--color-gray-700)';
-    const peersColor = isDark
-        ? 'var(--color-yellow-600)'
-        : 'var(--color-yellow-700)';
     const gradientEndColor = isDark ? 'var(--color-dark-900)' : 'white';
     const dotFill = isDark ? 'var(--color-dark-900)' : 'white';
 
@@ -388,6 +422,20 @@ function ConfirmationsChart({
             <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="var(--color-blue-600)" />
+                    <stop
+                        offset="1"
+                        stopColor={gradientEndColor}
+                        stopOpacity={0}
+                    />
+                </linearGradient>
+                <linearGradient
+                    id={peersGradientId}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                >
+                    <stop offset="0" stopColor={PEERS_COLOR} />
                     <stop
                         offset="1"
                         stopColor={gradientEndColor}
@@ -442,30 +490,6 @@ function ConfirmationsChart({
                 tick={tickStyle}
                 tickFormatter={(value: number) => `${value}%`}
             />
-            <Line
-                yAxisId={PEERS_AXIS_ID}
-                dataKey="peersUpgraded"
-                type="linear"
-                stroke={peersColor}
-                strokeWidth={2}
-                strokeDasharray={PEERS_LINE_DASH}
-                zIndex={50}
-                dot={({ cx, cy, index }) =>
-                    hasPeersDot(points, index, daySpacing) ? (
-                        <circle
-                            key={index}
-                            cx={cx}
-                            cy={cy}
-                            r={3}
-                            fill={dotFill}
-                            stroke={peersColor}
-                            strokeWidth={2}
-                        />
-                    ) : null
-                }
-                activeDot={false}
-                isAnimationActive={false}
-            />
             <Area
                 dataKey="confirmed"
                 type="linear"
@@ -483,8 +507,53 @@ function ConfirmationsChart({
                           }
                         : false
                 }
-                activeDot={false}
+                activeDot={{
+                    r: 4,
+                    fill: dotFill,
+                    stroke: 'var(--color-blue-600)',
+                    strokeWidth: 2,
+                }}
                 isAnimationActive={false}
+            />
+            <Area
+                yAxisId={PEERS_AXIS_ID}
+                dataKey="peersUpgraded"
+                type="linear"
+                stroke={PEERS_COLOR}
+                strokeWidth={2}
+                fill={`url(#${peersGradientId})`}
+                fillOpacity={isDark ? 0.4 : 0.6}
+                dot={({ cx, cy, index }) =>
+                    hasPeersDot(points, index, daySpacing) ? (
+                        <circle
+                            key={index}
+                            cx={cx}
+                            cy={cy}
+                            r={3}
+                            fill={dotFill}
+                            stroke={PEERS_COLOR}
+                            strokeWidth={2}
+                        />
+                    ) : null
+                }
+                activeDot={{
+                    r: 4,
+                    fill: dotFill,
+                    stroke: PEERS_COLOR,
+                    strokeWidth: 2,
+                }}
+                isAnimationActive={false}
+            />
+            <Tooltip
+                cursor={{ stroke: tickFill, strokeDasharray: '1 2' }}
+                isAnimationActive={false}
+                content={({ payload }) => (
+                    <ConfirmationsTooltip
+                        point={payload?.[0]?.payload as ChartPoint | undefined}
+                        firstDate={firstDate}
+                        activeTotal={activeTotal}
+                    />
+                )}
             />
             <MajorityLine
                 majorityThreshold={majorityThreshold}
@@ -538,30 +607,22 @@ function ConfirmationsRange({ history }: ConfirmationsRangeProperties) {
     );
 }
 
-function PeersUpgradedSwatch() {
+function LegendDivider() {
     return (
-        <svg
+        <span
             aria-hidden="true"
-            viewBox="0 0 20 20"
-            className="size-5 text-yellow-700 dark:text-yellow-600"
-        >
-            <line
-                x1="2"
-                x2="18"
-                y1="10"
-                y2="10"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeDasharray={PEERS_LINE_DASH}
-            />
-        </svg>
+            className="h-3 w-px bg-gray-300 dark:bg-dark-700"
+        />
     );
 }
 
 function PeersUpgradedLegend({ peersUpgraded }: PeersUpgradedLegendProperties) {
     return (
         <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
-            <PeersUpgradedSwatch />
+            <LineMarkerIcon
+                aria-hidden="true"
+                className="size-5 text-yellow-600"
+            />
             <span className="text-gray-900 dark:text-dark-50">
                 Peers upgraded
             </span>
@@ -617,7 +678,7 @@ function ConfirmationsOverview({
                 )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
                         <LineMarkerIcon
                             aria-hidden="true"
@@ -631,6 +692,7 @@ function ConfirmationsOverview({
                             {formatNumber(activeTotal)}
                         </span>
                     </p>
+                    <LegendDivider />
                     <PeersUpgradedLegend peersUpgraded={peersUpgraded} />
                 </div>
                 <ConfirmationsRange history={history} />
@@ -689,7 +751,7 @@ function ConfirmationsLoading() {
                 </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
                         <LineMarkerIcon
                             aria-hidden="true"
@@ -700,8 +762,12 @@ function ConfirmationsLoading() {
                         </span>
                         <ValueSkeleton className="h-3.5 w-8" />
                     </p>
+                    <LegendDivider />
                     <p className="flex items-center gap-2 text-sm leading-5 font-medium whitespace-nowrap">
-                        <PeersUpgradedSwatch />
+                        <LineMarkerIcon
+                            aria-hidden="true"
+                            className="size-5 text-yellow-600"
+                        />
                         <span className="text-gray-900 dark:text-dark-50">
                             Peers upgraded
                         </span>
