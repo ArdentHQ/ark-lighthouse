@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Cache;
  * @property int|null $missed_block_height Height of the latest of those missed blocks.
  * @property string|null $observed_ip
  * @property string|null $observed_version
+ * @property CarbonInterface|null $observed_at When the delegate was last included in a version observation.
  * @property bool $is_notified Loaded by withNotificationSummary().
  * @property int $emails_sent Loaded by withNotificationSummary().
  * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
@@ -50,8 +51,6 @@ class Delegate extends Model
 
     public const string ACTIVE_COUNT_CACHE_KEY = 'delegates.active_count';
 
-    public const string VERSIONS_OBSERVED_AT_CACHE_KEY = 'delegates.versions_observed_at';
-
     /**
      * The number of top ranked delegates that are actively forging on the network.
      */
@@ -65,9 +64,9 @@ class Delegate extends Model
      */
     public static function versionsObservedAt(): ?CarbonImmutable
     {
-        $observedAt = Cache::get(self::VERSIONS_OBSERVED_AT_CACHE_KEY);
+        $observedAt = self::query()->max('observed_at');
 
-        return is_string($observedAt) ? CarbonImmutable::parse($observedAt) : null;
+        return $observedAt === null ? null : CarbonImmutable::parse($observedAt);
     }
 
     /**
@@ -283,6 +282,7 @@ class Delegate extends Model
             'is_resigned' => 'boolean',
             'missed_blocks' => 'integer',
             'missed_block_height' => 'integer',
+            'observed_at' => 'datetime',
         ];
     }
 

@@ -8,7 +8,6 @@ use App\Models\Delegate;
 use App\Models\Release;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Cache;
 
 class DelegateObservationSeeder extends Seeder
 {
@@ -34,8 +33,6 @@ class DelegateObservationSeeder extends Seeder
 
         $this->seedConfirmed(Delegate::query()->active()->upgradedTo($release)->orderBy('rank')->get(), $release->version);
         $this->seedNotConfirmed(Delegate::query()->active()->notUpgradedTo($release)->orderBy('rank')->get(), $release->version);
-
-        Cache::forever(Delegate::VERSIONS_OBSERVED_AT_CACHE_KEY, now()->subHour()->toIso8601String());
     }
 
     /**
@@ -75,6 +72,7 @@ class DelegateObservationSeeder extends Seeder
         $delegate->forceFill([
             'observed_ip' => fake()->unique()->ipv4(),
             'observed_version' => $version,
+            'observed_at' => now()->subHour(),
         ])->save();
     }
 }

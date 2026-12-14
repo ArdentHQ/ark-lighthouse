@@ -9,7 +9,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -45,7 +44,7 @@ class ObserveDelegateVersions implements ShouldBeUnique, ShouldQueue
         $peerVersions = $this->peerVersions();
 
         DB::transaction(function () use ($delegateIps, $peerVersions): void {
-            Delegate::query()->update(['observed_ip' => null, 'observed_version' => null]);
+            Delegate::query()->update(['observed_ip' => null, 'observed_version' => null, 'observed_at' => now()]);
 
             foreach ($delegateIps as $publicKey => $ip) {
                 Delegate::query()->where('public_key', $publicKey)->update([
@@ -54,8 +53,6 @@ class ObserveDelegateVersions implements ShouldBeUnique, ShouldQueue
                 ]);
             }
         });
-
-        Cache::forever(Delegate::VERSIONS_OBSERVED_AT_CACHE_KEY, now()->toIso8601String());
     }
 
     /**
