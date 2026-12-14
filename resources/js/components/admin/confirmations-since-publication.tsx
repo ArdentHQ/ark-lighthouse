@@ -142,14 +142,22 @@ function formatPeersUpgraded(percentage: number): string {
 }
 
 /**
- * A dashed line has no segment to draw for a day whose neighbours have no
- * value, so that day needs a dot of its own to stay visible.
+ * A day whose neighbours have no value has no line segment to draw, so it
+ * keeps its dot even when the days are too close together for dots.
  */
-function isLonePeersPoint(points: ChartPoint[], index: number): boolean {
+function hasPeersDot(
+    points: ChartPoint[],
+    index: number,
+    daySpacing: number,
+): boolean {
+    if ((points[index]?.peersUpgraded ?? null) === null) {
+        return false;
+    }
+
     return (
-        points[index]?.peersUpgraded !== null &&
-        (points[index - 1]?.peersUpgraded ?? null) === null &&
-        (points[index + 1]?.peersUpgraded ?? null) === null
+        daySpacing >= MIN_DOT_SPACING ||
+        ((points[index - 1]?.peersUpgraded ?? null) === null &&
+            (points[index + 1]?.peersUpgraded ?? null) === null)
     );
 }
 
@@ -358,8 +366,8 @@ function ConfirmationsChart({
         : 'var(--color-gray-300)';
     const tickFill = isDark ? 'var(--color-dark-200)' : 'var(--color-gray-700)';
     const peersColor = isDark
-        ? 'var(--color-dark-300)'
-        : 'var(--color-gray-500)';
+        ? 'var(--color-yellow-600)'
+        : 'var(--color-yellow-700)';
     const gradientEndColor = isDark ? 'var(--color-dark-900)' : 'white';
     const dotFill = isDark ? 'var(--color-dark-900)' : 'white';
 
@@ -443,13 +451,15 @@ function ConfirmationsChart({
                 strokeDasharray={PEERS_LINE_DASH}
                 zIndex={50}
                 dot={({ cx, cy, index }) =>
-                    isLonePeersPoint(points, index) ? (
+                    hasPeersDot(points, index, daySpacing) ? (
                         <circle
                             key={index}
                             cx={cx}
                             cy={cy}
                             r={3}
-                            fill={peersColor}
+                            fill={dotFill}
+                            stroke={peersColor}
+                            strokeWidth={2}
                         />
                     ) : null
                 }
@@ -533,7 +543,7 @@ function PeersUpgradedSwatch() {
         <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
-            className="size-5 text-gray-500 dark:text-dark-300"
+            className="size-5 text-yellow-700 dark:text-yellow-600"
         >
             <line
                 x1="2"
