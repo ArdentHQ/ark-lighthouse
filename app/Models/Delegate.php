@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\DelegateFilter;
 use App\Enums\DelegateStatus;
 use App\Models\Concerns\SearchesColumns;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -49,12 +50,24 @@ class Delegate extends Model
 
     public const string ACTIVE_COUNT_CACHE_KEY = 'delegates.active_count';
 
+    public const string VERSIONS_OBSERVED_AT_CACHE_KEY = 'delegates.versions_observed_at';
+
     /**
      * The number of top ranked delegates that are actively forging on the network.
      */
     public static function activeCount(): int
     {
         return (int) Cache::memo()->get(self::ACTIVE_COUNT_CACHE_KEY, 0);
+    }
+
+    /**
+     * When the versions of the delegates were last observed on-chain.
+     */
+    public static function versionsObservedAt(): ?CarbonImmutable
+    {
+        $observedAt = Cache::get(self::VERSIONS_OBSERVED_AT_CACHE_KEY);
+
+        return is_string($observedAt) ? CarbonImmutable::parse($observedAt) : null;
     }
 
     /**

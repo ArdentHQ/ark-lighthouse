@@ -163,6 +163,7 @@ it('should compare the versions observed on-chain for the active set against the
     Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subMonth()]);
     $release = Release::factory()->published()->create(['version' => '3.6.2']);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 6);
+    Cache::forever(Delegate::VERSIONS_OBSERVED_AT_CACHE_KEY, '2026-08-25T08:00:00+00:00');
 
     $upgraded = DelegateUpgrade::factory()->for($release, 'release');
     Delegate::factory()->observedOn('3.6.2')->has($upgraded, 'upgrades')->create(['rank' => 1]);
@@ -183,6 +184,7 @@ it('should compare the versions observed on-chain for the active set against the
                 'confirmedNotObserved' => 1,
                 'observedNotConfirmed' => 1,
                 'versionUnavailable' => 2,
+                'observedAt' => '2026-08-25T08:00:00+00:00',
             ])),
         );
 });

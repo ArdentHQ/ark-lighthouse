@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +54,8 @@ class ObserveDelegateVersions implements ShouldBeUnique, ShouldQueue
                 ]);
             }
         });
+
+        Cache::forever(Delegate::VERSIONS_OBSERVED_AT_CACHE_KEY, now()->toIso8601String());
     }
 
     /**
