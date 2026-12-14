@@ -22,7 +22,7 @@ Schedule::job(new SyncBlogPosts)->hourly();
 
 Schedule::job(new SyncMilestones)->daily();
 
-Schedule::job(new ObserveDelegateVersions)->dailyAt('08:00');
+Schedule::job(new ObserveDelegateVersions)->everyFourHours();
 
 Schedule::job(new SyncPeers)->everyFifteenMinutes();
 

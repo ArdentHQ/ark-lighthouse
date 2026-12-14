@@ -11,6 +11,7 @@ use Database\Seeders\DelegateUpgradeSeeder;
 use Database\Seeders\ReleaseSeeder;
 
 it('should seed observed versions covering every observed count', function () {
+    $this->freezeTime();
     $this->seed([DelegateSeeder::class, ReleaseSeeder::class, DelegateUpgradeSeeder::class, DelegateObservationSeeder::class]);
 
     expect(ObservedVersions::current(Release::latestPublished())->jsonSerialize())->toBe([
@@ -19,6 +20,7 @@ it('should seed observed versions covering every observed count', function () {
         'confirmedNotObserved' => 4,
         'observedNotConfirmed' => 2,
         'versionUnavailable' => Delegate::query()->active()->whereNull('observed_version')->count(),
+        'observedAt' => now()->subHour()->toIso8601String(),
     ]);
 });
 

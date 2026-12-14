@@ -13,6 +13,7 @@ export type ObservedVersions = {
     confirmedNotObserved: number;
     observedNotConfirmed: number;
     versionUnavailable: number;
+    observedAt: string | null;
 };
 
 export type NetworkStats = {
