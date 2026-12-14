@@ -129,6 +129,7 @@ export function AdminDelegatesTable({
             />
 
             <section
+                id="admin-delegates-list"
                 aria-labelledby="admin-delegates-heading"
                 className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
@@ -212,6 +213,7 @@ export function AdminDelegatesTable({
                         defaultPerPage={defaultPerPage}
                         route={adminDelegates}
                         query={query}
+                        scrollTargetId="admin-delegates-list"
                     />
                 </div>
             </section>
