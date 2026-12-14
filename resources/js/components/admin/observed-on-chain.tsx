@@ -67,7 +67,7 @@ export function ObservedOnChain({
                         {version ? ` on ${version}` : ''}
                     </span>
                 </p>
-                <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-3 lg:grid-cols-1">
+                <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-2 lg:grid-cols-1">
                     <ObservedCount
                         label="Confirmed, version not observed"
                         value={counts?.confirmedNotObserved}
@@ -79,6 +79,10 @@ export function ObservedOnChain({
                                 : 'Observed, not confirmed'
                         }
                         value={counts?.observedNotConfirmed}
+                    />
+                    <ObservedCount
+                        label="Observed on an older version"
+                        value={counts?.observedOutdated}
                     />
                     <ObservedCount
                         label="Version unavailable"
