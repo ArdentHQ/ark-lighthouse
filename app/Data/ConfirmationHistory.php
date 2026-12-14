@@ -67,10 +67,10 @@ readonly class ConfirmationHistory implements JsonSerializable
             ->mapWithKeys(fn (PeerUpgradeDay $day): array => [$day->date->toDateString() => $day->percentage])
             ->all();
 
-        $peers = Peer::query()->count();
+        $counts = Peer::countOnVersion($release->version);
 
-        if ($peers > 0) {
-            $percentages[$today->toDateString()] = Peer::query()->where('version', $release->version)->count() / $peers * 100;
+        if ($counts['peers'] > 0) {
+            $percentages[$today->toDateString()] = $counts['upgraded'] / $counts['peers'] * 100;
         }
 
         return $percentages;

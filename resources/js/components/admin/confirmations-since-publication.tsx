@@ -141,6 +141,18 @@ function formatPeersUpgraded(percentage: number): string {
     return formatPercentage(percentage / 100);
 }
 
+/**
+ * A dashed line has no segment to draw for a day whose neighbours have no
+ * value, so that day needs a dot of its own to stay visible.
+ */
+function isLonePeersPoint(points: ChartPoint[], index: number): boolean {
+    return (
+        points[index]?.peersUpgraded !== null &&
+        (points[index - 1]?.peersUpgraded ?? null) === null &&
+        (points[index + 1]?.peersUpgraded ?? null) === null
+    );
+}
+
 function quarterTicks(maximum: number): number[] {
     return [0, 0.25, 0.5, 0.75, 1].map((share) => Math.round(maximum * share));
 }
@@ -430,7 +442,17 @@ function ConfirmationsChart({
                 strokeWidth={2}
                 strokeDasharray={PEERS_LINE_DASH}
                 zIndex={50}
-                dot={false}
+                dot={({ cx, cy, index }) =>
+                    isLonePeersPoint(points, index) ? (
+                        <circle
+                            key={index}
+                            cx={cx}
+                            cy={cy}
+                            r={3}
+                            fill={peersColor}
+                        />
+                    ) : null
+                }
                 activeDot={false}
                 isAnimationActive={false}
             />

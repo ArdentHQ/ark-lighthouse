@@ -21,7 +21,7 @@ class RecordPeerUpgrades implements ShouldBeUnique, ShouldQueue
     /**
      * The number of seconds after which the job's unique lock will be released.
      */
-    public int $uniqueFor = 3600;
+    public int $uniqueFor = 3000;
 
     /**
      * Finished days are averaged on every run, so a missed run only drops
@@ -36,16 +36,20 @@ class RecordPeerUpgrades implements ShouldBeUnique, ShouldQueue
     private function observe(): void
     {
         $release = Release::latestPublished();
-        $peers = Peer::query()->count();
 
-        if ($release === null || $peers === 0) {
+        if ($release === null) {
+            return;
+        }
+
+        $counts = Peer::countOnVersion($release->version);
+
+        if ($counts['peers'] === 0) {
             return;
         }
 
         PeerObservation::create([
             'release_id' => $release->id,
-            'peers' => $peers,
-            'upgraded' => Peer::query()->where('version', $release->version)->count(),
+            ...$counts,
         ]);
     }
 
