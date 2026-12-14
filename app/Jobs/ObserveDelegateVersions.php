@@ -44,7 +44,7 @@ class ObserveDelegateVersions implements ShouldBeUnique, ShouldQueue
         $peerVersions = $this->peerVersions();
 
         DB::transaction(function () use ($delegateIps, $peerVersions): void {
-            Delegate::query()->update(['observed_ip' => null, 'observed_version' => null]);
+            Delegate::query()->update(['observed_ip' => null, 'observed_version' => null, 'observed_at' => now()]);
 
             foreach ($delegateIps as $publicKey => $ip) {
                 Delegate::query()->where('public_key', $publicKey)->update([
