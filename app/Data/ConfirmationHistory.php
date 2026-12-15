@@ -6,6 +6,8 @@ namespace App\Data;
 
 use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
+use App\Models\Peer;
+use App\Models\PeerUpgradeDay;
 use App\Models\Release;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonPeriod;
@@ -16,6 +18,7 @@ readonly class ConfirmationHistory implements JsonSerializable
 {
     /**
      * @param  Collection<int, CarbonImmutable>  $confirmedAt
+     * @param  array<string, float>  $peersUpgraded
      */
     private function __construct(
         private string $version,
@@ -23,6 +26,7 @@ readonly class ConfirmationHistory implements JsonSerializable
         private CarbonImmutable $today,
         private Collection $confirmedAt,
         private bool $allConfirmed,
+        private array $peersUpgraded,
         private ?string $estimatedActivation,
     ) {}
 
@@ -48,8 +52,28 @@ readonly class ConfirmationHistory implements JsonSerializable
             today: $today,
             confirmedAt: $confirmedAt,
             allConfirmed: $activeTotal > 0 && $confirmedAt->count() >= $activeTotal,
+            peersUpgraded: self::peersUpgraded($release, $today),
             estimatedActivation: self::estimateActivation($release)?->toIso8601String(),
         );
+    }
+
+    /**
+     * @return array<string, float>
+     */
+    private static function peersUpgraded(Release $release, CarbonImmutable $today): array
+    {
+        $percentages = $release->peerUpgradeDays()
+            ->get()
+            ->mapWithKeys(fn (PeerUpgradeDay $day): array => [$day->date->toDateString() => $day->percentage])
+            ->all();
+
+        $counts = Peer::countOnVersion($release->version);
+
+        if ($counts['peers'] > 0) {
+            $percentages[$today->toDateString()] = $counts['upgraded'] / $counts['peers'] * 100;
+        }
+
+        return $percentages;
     }
 
     /**
@@ -79,7 +103,7 @@ readonly class ConfirmationHistory implements JsonSerializable
      * @return array{
      *     version: string,
      *     today: string,
-     *     days: list<array{date: string, confirmed: int}>,
+     *     days: list<array{date: string, confirmed: int, peersUpgraded: float|null}>,
      *     estimatedActivation: string|null,
      * }
      */
@@ -98,7 +122,7 @@ readonly class ConfirmationHistory implements JsonSerializable
      * the release was published until today, or until the day the whole
      * active set had confirmed.
      *
-     * @return list<array{date: string, confirmed: int}>
+     * @return list<array{date: string, confirmed: int, peersUpgraded: float|null}>
      */
     private function cumulativeDays(): array
     {
@@ -111,9 +135,13 @@ readonly class ConfirmationHistory implements JsonSerializable
         foreach (CarbonPeriod::create($this->publishedOn, $lastDay->max($this->publishedOn)) as $day) {
             $endOfDay = $day->toImmutable()->endOfDay();
 
+            $date = $day->toDateString();
+            $peersUpgraded = $this->peersUpgraded[$date] ?? null;
+
             $days[] = [
-                'date' => $day->toDateString(),
+                'date' => $date,
                 'confirmed' => $this->confirmedAt->filter(fn (CarbonImmutable $confirmedAt): bool => $confirmedAt->lte($endOfDay))->count(),
+                'peersUpgraded' => $peersUpgraded === null ? null : round($peersUpgraded, 1),
             ];
         }
 

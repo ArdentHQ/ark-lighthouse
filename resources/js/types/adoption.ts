@@ -27,6 +27,7 @@ export type NetworkStats = {
 export type ConfirmationDay = {
     date: string;
     confirmed: number;
+    peersUpgraded: number | null;
 };
 
 export type ConfirmationHistory = {
