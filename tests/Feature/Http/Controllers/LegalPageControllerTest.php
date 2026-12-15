@@ -24,6 +24,7 @@ it('renders the legal page with the app domain filled in', function (string $rou
 it('renders the privacy policy tables', function () {
     $this->get(route('privacy'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('contentHtml', fn (string $html) => substr_count($html, '<table>') === 3),
+            ->where('contentHtml', fn (string $html) => substr_count($html, '<div class="table-wrapper"><table>') === 3
+                && substr_count($html, '</table></div>') === 3),
         );
 });
