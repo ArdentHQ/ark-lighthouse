@@ -3,6 +3,7 @@
 use App\Jobs\NotifyMilestoneProgress;
 use App\Jobs\NotifyUpgradeThresholdReached;
 use App\Jobs\ObserveDelegateVersions;
+use App\Jobs\RecordPeerUpgrades;
 use App\Jobs\SyncBlogPosts;
 use App\Jobs\SyncDelegates;
 use App\Jobs\SyncMilestones;
@@ -21,9 +22,11 @@ Schedule::job(new SyncBlogPosts)->hourly();
 
 Schedule::job(new SyncMilestones)->daily();
 
-Schedule::job(new ObserveDelegateVersions)->dailyAt('08:00');
+Schedule::job(new ObserveDelegateVersions)->everyFourHours();
 
 Schedule::job(new SyncPeers)->everyFifteenMinutes();
+
+Schedule::job(new RecordPeerUpgrades)->hourlyAt(5);
 
 Schedule::job(new NotifyMilestoneProgress)->everyFifteenMinutes();
 

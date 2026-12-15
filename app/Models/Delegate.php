@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\DelegateFilter;
 use App\Enums\DelegateStatus;
 use App\Models\Concerns\SearchesColumns;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\DelegateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Cache;
  * @property int|null $missed_block_height Height of the latest of those missed blocks.
  * @property string|null $observed_ip
  * @property string|null $observed_version
+ * @property CarbonInterface|null $observed_at When the delegate was last included in a version observation.
  * @property bool $is_notified Loaded by withNotificationSummary().
  * @property int $emails_sent Loaded by withNotificationSummary().
  * @property CarbonInterface|null $last_notified_at Loaded by withNotificationSummary().
@@ -55,6 +57,16 @@ class Delegate extends Model
     public static function activeCount(): int
     {
         return (int) Cache::memo()->get(self::ACTIVE_COUNT_CACHE_KEY, 0);
+    }
+
+    /**
+     * When the versions of the delegates were last observed on-chain.
+     */
+    public static function versionsObservedAt(): ?CarbonImmutable
+    {
+        $observedAt = self::query()->max('observed_at');
+
+        return $observedAt === null ? null : CarbonImmutable::parse($observedAt);
     }
 
     /**
@@ -270,6 +282,7 @@ class Delegate extends Model
             'is_resigned' => 'boolean',
             'missed_blocks' => 'integer',
             'missed_block_height' => 'integer',
+            'observed_at' => 'datetime',
         ];
     }
 

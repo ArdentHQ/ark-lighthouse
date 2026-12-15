@@ -11,6 +11,7 @@ use Database\Seeders\DelegateUpgradeSeeder;
 use Database\Seeders\ReleaseSeeder;
 
 it('should seed observed versions covering every observed count', function () {
+    $this->freezeTime();
     $this->seed([DelegateSeeder::class, ReleaseSeeder::class, DelegateUpgradeSeeder::class, DelegateObservationSeeder::class]);
 
     $observed = ObservedVersions::current(Release::latestPublished())->jsonSerialize();
@@ -22,8 +23,9 @@ it('should seed observed versions covering every observed count', function () {
         'observedNotConfirmed' => 2,
         'observedOutdated' => 2,
         'versionUnavailable' => 6,
+        'observedAt' => now()->subHour()->toIso8601String(),
     ]);
-    expect(array_sum(array_slice($observed, 1)))->toBe(Delegate::query()->active()->count());
+    expect(array_sum(array_slice($observed, 1, 5)))->toBe(Delegate::query()->active()->count());
 });
 
 it('should give every observed delegate an ip', function () {

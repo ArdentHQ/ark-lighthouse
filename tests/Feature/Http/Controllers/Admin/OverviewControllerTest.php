@@ -6,6 +6,7 @@ use App\Models\Delegate;
 use App\Models\DelegateUpgrade;
 use App\Models\Milestone;
 use App\Models\Peer;
+use App\Models\PeerUpgradeDay;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
@@ -163,6 +164,7 @@ it('should compare the versions observed on-chain for the active set against the
     Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subMonth()]);
     $release = Release::factory()->published()->create(['version' => '3.6.2']);
     Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 8);
+    $this->travelTo('2026-08-25 08:00:00');
 
     $upgraded = DelegateUpgrade::factory()->for($release, 'release');
     Delegate::factory()->observedOn('3.6.2')->has($upgraded, 'upgrades')->create(['rank' => 1]);
@@ -186,6 +188,7 @@ it('should compare the versions observed on-chain for the active set against the
                 'observedNotConfirmed' => 1,
                 'observedOutdated' => 2,
                 'versionUnavailable' => 1,
+                'observedAt' => '2026-08-25T08:00:00+00:00',
             ])),
         );
 });
@@ -248,10 +251,10 @@ it('should report the running total of active set confirmations for each day sin
                 'version' => '3.6.2',
                 'today' => '2026-09-05',
                 'days' => [
-                    ['date' => '2026-09-02', 'confirmed' => 0],
-                    ['date' => '2026-09-03', 'confirmed' => 2],
-                    ['date' => '2026-09-04', 'confirmed' => 2],
-                    ['date' => '2026-09-05', 'confirmed' => 2],
+                    ['date' => '2026-09-02', 'confirmed' => 0, 'peersUpgraded' => null],
+                    ['date' => '2026-09-03', 'confirmed' => 2, 'peersUpgraded' => null],
+                    ['date' => '2026-09-04', 'confirmed' => 2, 'peersUpgraded' => null],
+                    ['date' => '2026-09-05', 'confirmed' => 2, 'peersUpgraded' => null],
                 ],
                 'estimatedActivation' => null,
             ])),
@@ -272,8 +275,31 @@ it('should end the confirmation history on the day the whole active set confirme
         ->get(route('admin.overview'))
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
             ->where('confirmationHistory.days', [
-                ['date' => '2026-09-02', 'confirmed' => 1],
-                ['date' => '2026-09-03', 'confirmed' => 2],
+                ['date' => '2026-09-02', 'confirmed' => 1, 'peersUpgraded' => null],
+                ['date' => '2026-09-03', 'confirmed' => 2, 'peersUpgraded' => null],
+            ])),
+        );
+});
+
+it('should report the daily average share of peers running the release and the current share for today', function () {
+    $this->travelTo(now()->setDate(2026, 9, 5)->setTime(12, 0));
+
+    $release = Release::factory()->published()->create(['version' => '3.6.2', 'published_at' => now()->setDate(2026, 9, 2)->setTime(18, 0)]);
+    PeerUpgradeDay::factory()->for($release)->create(['date' => '2026-09-03', 'percentage' => 40.25]);
+    PeerUpgradeDay::factory()->for($release)->create(['date' => '2026-09-04', 'percentage' => 61.5]);
+    PeerUpgradeDay::factory()->for(Release::factory()->published()->create(['published_at' => now()->subYear()]))->create(['date' => '2026-09-02', 'percentage' => 90]);
+
+    Peer::factory()->count(5)->create(['version' => '3.6.2']);
+    Peer::factory()->count(3)->create(['version' => '3.5.0']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.overview'))
+        ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
+            ->where('confirmationHistory.days', [
+                ['date' => '2026-09-02', 'confirmed' => 0, 'peersUpgraded' => null],
+                ['date' => '2026-09-03', 'confirmed' => 0, 'peersUpgraded' => 40.3],
+                ['date' => '2026-09-04', 'confirmed' => 0, 'peersUpgraded' => 61.5],
+                ['date' => '2026-09-05', 'confirmed' => 0, 'peersUpgraded' => 62.5],
             ])),
         );
 });
