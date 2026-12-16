@@ -12,6 +12,7 @@ export type ObservedVersions = {
     observed: number;
     confirmedNotObserved: number;
     observedNotConfirmed: number;
+    observedOutdated: number;
     versionUnavailable: number;
     observedAt: string | null;
 };

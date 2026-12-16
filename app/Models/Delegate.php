@@ -442,6 +442,18 @@ class Delegate extends Model
     }
 
     /**
+     * Match delegates not observed on-chain running the version, whether
+     * observed on another one or not observed at all.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notObservedOn(Builder $query, string $version): void
+    {
+        $query->where(fn (Builder $query) => $query->whereNull('observed_version')->orWhere('observed_version', '!=', $version));
+    }
+
+    /**
      * Match delegates whose version could not be observed on-chain.
      *
      * @param  Builder<self>  $query

@@ -163,7 +163,7 @@ it('should report an empty active set before the active delegate count is synced
 it('should compare the versions observed on-chain for the active set against their upgrades', function () {
     Release::factory()->published()->create(['version' => '3.6.1', 'published_at' => now()->subMonth()]);
     $release = Release::factory()->published()->create(['version' => '3.6.2']);
-    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 6);
+    Cache::forever(Delegate::ACTIVE_COUNT_CACHE_KEY, 8);
     $this->travelTo('2026-08-25 08:00:00');
 
     $upgraded = DelegateUpgrade::factory()->for($release, 'release');
@@ -173,7 +173,9 @@ it('should compare the versions observed on-chain for the active set against the
     Delegate::factory()->has($upgraded, 'upgrades')->create(['rank' => 4]);
     Delegate::factory()->create(['rank' => 5]);
     Delegate::factory()->observedOn('3.6.1')->create(['rank' => 6]);
-    Delegate::factory()->observedOn('3.6.2')->create(['rank' => 7]);
+    Delegate::factory()->observedOn('3.5.0')->create(['rank' => 7]);
+    Delegate::factory()->observedOn('3.6.2')->has($upgraded, 'upgrades')->create(['rank' => 8]);
+    Delegate::factory()->observedOn('3.6.2')->create(['rank' => 9]);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.overview'))
@@ -182,9 +184,10 @@ it('should compare the versions observed on-chain for the active set against the
             ->where('observed', [
                 'version' => '3.6.2',
                 'observed' => 2,
-                'confirmedNotObserved' => 1,
+                'confirmedNotObserved' => 2,
                 'observedNotConfirmed' => 1,
-                'versionUnavailable' => 2,
+                'observedOutdated' => 2,
+                'versionUnavailable' => 1,
                 'observedAt' => '2026-08-25T08:00:00+00:00',
             ])),
         );
