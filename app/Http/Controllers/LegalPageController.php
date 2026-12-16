@@ -40,7 +40,11 @@ class LegalPageController extends Controller
         return Inertia::render('legal', [
             'title' => $title,
             'description' => $description,
-            'contentHtml' => Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
+            'contentHtml' => str_replace(
+                ['<table>', '</table>'],
+                ['<div class="table-wrapper"><table>', '</table></div>'],
+                Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
+            ),
         ]);
     }
 }

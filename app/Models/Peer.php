@@ -23,4 +23,25 @@ class Peer extends Model
 {
     /** @use HasFactory<PeerFactory> */
     use HasFactory;
+
+    /**
+     * Both counts come from one query, so a peer sync landing between two
+     * separate counts cannot skew them against each other.
+     *
+     * @return array{peers: int, upgraded: int}
+     */
+    public static function countOnVersion(string $version): array
+    {
+        /** @var object{peers: int|string, upgraded: int|string} $counts */
+        $counts = self::query()
+            ->selectRaw('count(*) as peers')
+            ->selectRaw('count(case when version = ? then 1 end) as upgraded', [$version])
+            ->toBase()
+            ->first();
+
+        return [
+            'peers' => (int) $counts->peers,
+            'upgraded' => (int) $counts->upgraded,
+        ];
+    }
 }

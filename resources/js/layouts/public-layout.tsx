@@ -9,8 +9,8 @@ export default function PublicLayout({
     flushBottomOnMobile = false,
 }: {
     children: React.ReactNode;
-    /** Pages that start with a back link use `compact` (12px below the header); `medium` caps the default at 32px. */
-    topSpacing?: 'compact' | 'medium' | 'default';
+    /** Pages that start with a back link use `compact` (12px below the header). */
+    topSpacing?: 'compact' | 'default';
     /** Pages whose last section spans the full width on mobile sit directly on the footer. */
     flushBottomOnMobile?: boolean;
 }) {
@@ -24,8 +24,7 @@ export default function PublicLayout({
                     flushBottomOnMobile && 'max-md:pb-0',
                     {
                         compact: 'pt-3',
-                        medium: 'pt-6 md:pt-8',
-                        default: 'pt-6 md:pt-8 lg:pt-12',
+                        default: 'pt-6 md:pt-8',
                     }[topSpacing],
                 )}
             >

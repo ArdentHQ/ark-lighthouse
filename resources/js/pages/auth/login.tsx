@@ -5,6 +5,7 @@ import { Label } from '@/components/form/label';
 import { PasswordInput } from '@/components/form/password-input';
 import { PageHead } from '@/components/page-head';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
 import { home } from '@/routes';
@@ -77,6 +78,11 @@ export default function Login({ canResetPassword }: LoginProperties) {
                                         error={errors.password ?? errors.email}
                                     />
                                 </div>
+
+                                <label className="flex cursor-pointer items-center gap-2 text-sm leading-5 font-medium text-gray-700 dark:text-dark-200">
+                                    <Checkbox name="remember" />
+                                    Remember me
+                                </label>
                             </div>
 
                             <div className="flex flex-col items-center gap-3">

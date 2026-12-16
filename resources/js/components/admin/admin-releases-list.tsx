@@ -94,7 +94,7 @@ export function AdminReleasesList({
     };
 
     return (
-        <div className="flex flex-col gap-3">
+        <div id="admin-releases-list" className="flex flex-col gap-3">
             <div className="overflow-hidden rounded-lg border border-gray-300 bg-white md:rounded-xl dark:border-dark-700 dark:bg-dark-900">
                 <StatusTabs
                     label="Release status"
@@ -178,6 +178,7 @@ export function AdminReleasesList({
                     perPageOptions={perPageOptions}
                     route={adminReleases}
                     query={query}
+                    scrollTargetId="admin-releases-list"
                 />
             )}
         </div>

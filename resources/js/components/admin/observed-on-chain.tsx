@@ -6,6 +6,7 @@ import {
 } from '@/components/ui/tooltip';
 import { ValueSkeleton } from '@/components/value-skeleton';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
+import { formatActivationDate } from '@/lib/dates';
 import { formatNumber } from '@/lib/utils';
 import type { ObservedVersions } from '@/types';
 
@@ -14,10 +15,36 @@ type ObservedOnChainProperties = {
     counts?: Omit<ObservedVersions, 'version'>;
 };
 
+type ObservedLastUpdatedProperties = {
+    observedAt: string | null;
+};
+
 type ObservedCountProperties = {
     label: string;
     value?: number;
 };
+
+function ObservedLastUpdated({ observedAt }: ObservedLastUpdatedProperties) {
+    const message =
+        observedAt === null
+            ? 'Not observed yet'
+            : `Last updated ${formatActivationDate(observedAt)} UTC`;
+
+    return (
+        <Tooltip>
+            <TooltipTrigger
+                aria-label={message}
+                className="flex shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-blue-600/50"
+            >
+                <InfoOutlineIcon
+                    aria-hidden="true"
+                    className="size-4 text-blue-gray-500 dark:text-dark-blue-300"
+                />
+            </TooltipTrigger>
+            <TooltipContent>{message}</TooltipContent>
+        </Tooltip>
+    );
+}
 
 function ObservedCount({ label, value }: ObservedCountProperties) {
     return (
@@ -47,12 +74,17 @@ export function ObservedOnChain({
             className="flex flex-col overflow-hidden rounded-md border border-gray-300 bg-white dark:border-dark-700 dark:bg-dark-900"
         >
             <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
-                <h2
-                    id="observed-on-chain-heading"
-                    className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5 dark:text-dark-50"
-                >
-                    Observed on-chain
-                </h2>
+                <div className="flex items-center gap-2">
+                    <h2
+                        id="observed-on-chain-heading"
+                        className="text-base leading-6 font-semibold text-gray-900 sm:text-lg sm:leading-7.5 dark:text-dark-50"
+                    >
+                        Observed on-chain
+                    </h2>
+                    {counts !== undefined && (
+                        <ObservedLastUpdated observedAt={counts.observedAt} />
+                    )}
+                </div>
                 <p className="rounded border border-gray-200 bg-gradient-to-l from-white to-gray-200 px-3 py-1 text-lg leading-7.5 font-semibold sm:rounded-md sm:text-2xl sm:leading-9 dark:border-dark-800 dark:from-dark-900 dark:to-dark-800">
                     {counts === undefined ? (
                         <ValueSkeleton className="h-5 w-5 bg-gray-300 sm:h-6 sm:w-6.5 dark:bg-dark-700" />
@@ -67,7 +99,7 @@ export function ObservedOnChain({
                         {version ? ` on ${version}` : ''}
                     </span>
                 </p>
-                <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-3 lg:grid-cols-1">
+                <div className="grid gap-0.5 overflow-hidden rounded-md md-lg:grid-cols-2 lg:grid-cols-1">
                     <ObservedCount
                         label="Confirmed, version not observed"
                         value={counts?.confirmedNotObserved}
@@ -79,6 +111,10 @@ export function ObservedOnChain({
                                 : 'Observed, not confirmed'
                         }
                         value={counts?.observedNotConfirmed}
+                    />
+                    <ObservedCount
+                        label="Observed on an older version"
+                        value={counts?.observedOutdated}
                     />
                     <ObservedCount
                         label="Version unavailable"

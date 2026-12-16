@@ -75,6 +75,20 @@ it('should store the ip and peer version of delegates whose blocks came from a s
         ->observed_version->toBe('3.12.1');
 });
 
+it('should record when the versions were last observed', function () {
+    $this->freezeTime();
+    $delegate = Delegate::factory()->create();
+    fakeRelayLog([
+        relayLogBlock('2026-08-25 22:00:00.596', '36,942,437', '95.216.18.147', $delegate),
+    ]);
+    Http::preventStrayRequests();
+    Http::fake(fakePeers(['95.216.18.147' => '3.13.0']));
+
+    ObserveDelegateVersions::dispatchSync();
+
+    expect(Delegate::versionsObservedAt()?->toIso8601String())->toBe(now()->toIso8601String());
+});
+
 it('should not observe delegates whose blocks came from more than one ip', function () {
     $delegate = Delegate::factory()->create();
     fakeRelayLog([
@@ -198,6 +212,7 @@ it('should leave existing observations untouched when the peers fail to load', f
     expect($delegate->fresh())
         ->observed_ip->toBe('78.46.171.77')
         ->observed_version->toBe('3.12.1');
+    expect(Delegate::versionsObservedAt())->toBeNull();
 });
 
 it('should leave existing observations untouched when the relay log has no received blocks', function () {
@@ -219,9 +234,9 @@ it('should fail when the relay log cannot be read', function () {
         ->toThrow(UnexpectedValueException::class, 'The relay log could not be read.');
 });
 
-it('should be scheduled to run daily at 8am', function () {
+it('should be scheduled to run every 4 hours', function () {
     $event = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => $event->description === ObserveDelegateVersions::class);
 
-    expect($event?->expression)->toBe('0 8 * * *');
+    expect($event?->expression)->toBe('0 */4 * * *');
 });

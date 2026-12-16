@@ -12,7 +12,9 @@ export type ObservedVersions = {
     observed: number;
     confirmedNotObserved: number;
     observedNotConfirmed: number;
+    observedOutdated: number;
     versionUnavailable: number;
+    observedAt: string | null;
 };
 
 export type NetworkStats = {
@@ -26,6 +28,7 @@ export type NetworkStats = {
 export type ConfirmationDay = {
     date: string;
     confirmed: number;
+    peersUpgraded: number | null;
 };
 
 export type ConfirmationHistory = {

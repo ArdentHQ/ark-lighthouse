@@ -13,7 +13,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useAdminDelegateDetails } from '@/hooks/use-admin-delegate-details';
 import { useListSearch } from '@/hooks/use-list-search';
 import { useNetworkTerms } from '@/hooks/use-network-terms';
-import { capitalise, formatNumber } from '@/lib/utils';
+import {
+    capitalise,
+    DEFAULT_SORT_DIRECTION,
+    formatNumber,
+    withoutDefaults,
+} from '@/lib/utils';
 import type {
     AdminDelegate,
     DelegateFilter,
@@ -29,6 +34,7 @@ type AdminDelegatesTableProperties = {
     delegates: PaginatedResource<AdminDelegate>;
     statusCounts: DelegateStatusCounts;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;
@@ -41,6 +47,7 @@ export function AdminDelegatesTable({
     delegates,
     statusCounts,
     perPageOptions,
+    defaultPerPage,
     direction,
     search,
     status,
@@ -49,14 +56,17 @@ export function AdminDelegatesTable({
     targetVersion,
 }: AdminDelegatesTableProperties) {
     const terms = useNetworkTerms();
-    const query: ListQuery = {
-        per_page: delegates.meta.per_page,
-        direction,
-        search: search || undefined,
-        status: status ?? undefined,
-        filters: filters.length > 0 ? filters : undefined,
-        to_notify: toNotify || undefined,
-    };
+    const query = withoutDefaults(
+        {
+            per_page: delegates.meta.per_page,
+            direction,
+            search: search || undefined,
+            status: status ?? undefined,
+            filters: filters.length > 0 ? filters : undefined,
+            to_notify: toNotify || undefined,
+        },
+        { per_page: defaultPerPage, direction: DEFAULT_SORT_DIRECTION },
+    );
 
     const searchState = useListSearch({
         route: adminDelegates,
@@ -119,6 +129,7 @@ export function AdminDelegatesTable({
             />
 
             <section
+                id="admin-delegates-list"
                 aria-labelledby="admin-delegates-heading"
                 className="flex flex-col gap-3 md:gap-0 md:rounded-xl md:border md:border-gray-300 md:bg-white dark:md:border-dark-700 dark:md:bg-dark-900"
             >
@@ -199,8 +210,10 @@ export function AdminDelegatesTable({
                         label={`${capitalise(terms.plural)} pagination`}
                         resource={delegates}
                         perPageOptions={perPageOptions}
+                        defaultPerPage={defaultPerPage}
                         route={adminDelegates}
                         query={query}
+                        scrollTargetId="admin-delegates-list"
                     />
                 </div>
             </section>

@@ -18,6 +18,7 @@ type AdminDelegatesProperties = {
     statusCounts: DelegateStatusCounts;
     delegates: PaginatedResource<AdminDelegate>;
     perPageOptions: number[];
+    defaultPerPage: number;
     direction: SortDirection;
     search: string;
     status: DelegateStatus | null;

@@ -62,6 +62,7 @@ class DelegateFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'observed_ip' => fake()->ipv4(),
             'observed_version' => $version,
+            'observed_at' => now(),
         ]);
     }
 
