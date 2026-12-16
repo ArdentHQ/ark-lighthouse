@@ -10,6 +10,7 @@ use App\Networks\Network;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Number;
 
 /**
  * An admin DeveloperSeeder creates.
@@ -78,10 +79,12 @@ it('charts the seeded confirmations since the release was published', function (
     $confirmed = Delegate::query()->active()->upgradedTo($release)->count();
     $software = app(Network::class)->nodeSoftwareName();
     $publishedOn = $release->published_at?->format('j M');
+    $peers = Peer::countOnVersion($release->version);
+    $peersUpgraded = Number::percentage($peers['upgraded'] / $peers['peers'] * 100, maxPrecision: 1);
 
     signInAs($width, OVERVIEW_ADMIN_EMAIL)
         ->navigate(route('admin.overview'))
-        ->assertVisible(OVERVIEW_CHART." [role=\"img\"][aria-label=\"{$confirmed} of {$activeTotal} active ".delegateTermPlural()." confirmed {$software} {$release->version} since {$publishedOn}.\"]")
+        ->assertVisible(OVERVIEW_CHART." [role=\"img\"][aria-label=\"{$confirmed} of {$activeTotal} active ".delegateTermPlural()." confirmed {$software} {$release->version} since {$publishedOn}. {$peersUpgraded} of peers run it.\"]")
         ->assertSeeIn(OVERVIEW_CHART_LEGEND, "{$confirmed} of {$activeTotal}")
         ->assertSeeIn(OVERVIEW_CHART, 'majority of the active set')
         ->assertNoJavaScriptErrors();
